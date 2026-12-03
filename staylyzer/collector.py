@@ -139,28 +139,28 @@ def resolve_keys(cfg, limiter):
         if MOCK:
             p["key"] = "mock-" + str(zlib.crc32(s.encode()))
             continue
+        # /search w Xotelo jest tylko przez płatny RapidAPI, więc szukamy na darmowej liście obiektów miejscowości
+        loc = next((q["key"].split("-")[0] for q in cfg["properties"] if q.get("key")), None)
+        lst = []
         try:
-            q = parse.urlencode({"query": s, "location_type": "accommodation"})
-            j = http_json(f"{cfg['api']}/search?{q}", limiter)
-            lst = ((j.get("result") or {}).get("list")) or []
+            for off in (0, 100):
+                j = http_json(f"{cfg['api']}/list?" + parse.urlencode(
+                    {"location_key": loc, "limit": 100, "offset": off, "sort": "best_value"}), limiter)
+                lst += ((j.get("result") or {}).get("list")) or []
         except Exception as e:
-            log(f"UWAGA: nie udało się wyszukać '{s}': {e}")
+            log(f"UWAGA: nie udało się pobrać listy obiektów dla '{s}': {e}")
             continue
         words = [w.lower() for w in s.replace(",", " ").split() if len(w) > 2]
-        pick = None
-        for it in lst:
-            nm = str(it.get("name", "")).lower()
-            if it.get("hotel_key") and all(w in nm or w in str(it.get("geo", "")).lower() for w in words[:2]):
-                pick = it
-                break
+        cands = [it for it in lst if it.get("key") and all(w in str(it.get("name", "")).lower() for w in words[:2])]
+        cands.sort(key=lambda it: -((it.get("review_summary") or {}).get("count") or 0))
+        pick = cands[0] if cands else None
         if not pick:
-            log(f"UWAGA: brak pewnego dopasowania dla '{s}'. Kandydaci: "
-                + "; ".join(f"{i.get('name')} [{i.get('hotel_key')}]" for i in lst[:5]))
+            log(f"UWAGA: brak dopasowania dla '{s}'.")
             continue
-        p["key"] = pick["hotel_key"]
-        cache[s] = {"key": pick["hotel_key"], "name": pick.get("name")}
+        p["key"] = pick["key"]
+        cache[s] = {"key": pick["key"], "name": pick.get("name")}
         changed = True
-        log(f"Znaleziono '{s}' -> {pick.get('name')} [{pick['hotel_key']}]")
+        log(f"Znaleziono '{s}' -> {pick.get('name')} [{pick['key']}]")
     if changed:
         os.makedirs(DATA, exist_ok=True)
         json.dump(cache, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

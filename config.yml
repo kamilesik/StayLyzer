@@ -21,8 +21,9 @@ zones:
 probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
 
 # role: own = Twój obiekt (wyróżniony w panelu), competitor = konkurent
-# key = klucz hotelu z TripAdvisor (Xotelo). Zamiast key możesz wpisać search: nazwa,
-# a kolektor sam znajdzie klucz przy pierwszym uruchomieniu i zapamięta go w data/resolved_keys.json.
+# key = klucz hotelu z TripAdvisor (Xotelo): część adresu strony obiektu, np. g815488-d4508810.
+# Zamiast key możesz wpisać search: fragment nazwy (kolektor znajdzie obiekt na liście obiektów
+# w tej samej miejscowości i zapamięta klucz w data/resolved_keys.json).
 properties:
   - {name: "mikroKlimat II (Apartament 1)", key: g815488-d15847702, role: own}
   - {name: "Wydma Las",                 key: g815488-d26578160, role: competitor}
@@ -31,8 +32,8 @@ properties:
   - {name: "Sun & Sea",                 key: g815488-d21387813, role: competitor}
   - {name: "Marina Plaza",              key: g815488-d15734600, role: competitor}
   - {name: "Apartamenty Relax",         key: g815488-d21236696, role: competitor}
-  - {name: "Dom Zdrojowy",              search: "Dom Zdrojowy Jastarnia", role: competitor}
-  - {name: "Hotel Jastarnia",           search: "Hotel Jastarnia", role: competitor}
+  - {name: "Dom Zdrojowy Resort & SPA",   key: g815488-d617599,  role: competitor}
+  - {name: "Hotel Jastarnia",           key: g815488-d4508810,  role: competitor}
 
 # Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
 # Sezon mikroKlimat: od majówki do końca października 2027.
