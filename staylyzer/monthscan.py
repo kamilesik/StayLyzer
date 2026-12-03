@@ -37,7 +37,9 @@ def run(req_path, cfg):
             for ad in sp.get("adults", [2]):
                 for n in sp.get("nights", NIGHTS):
                     for rm in sp.get("rooms", [1]):
-                        jobs.append((sp["key"], d, n, ad, rm))
+                        # API wymaga: liczba osób >= liczba apartamentów; per_room = tyle osób na apartament
+                        a_eff = rm * int(sp["per_room"]) if sp.get("per_room") else ad
+                        jobs.append((sp["key"], d, n, a_eff, rm))
         d += timedelta(days=1)
     log(f"{rid}: {len(jobs)} zapytań")
 
