@@ -34,6 +34,8 @@ properties:
   - {name: "Apartamenty Relax",         key: g815488-d21236696, role: competitor}
   - {name: "Dom Zdrojowy Resort & SPA",   key: g815488-d617599,  role: competitor}
   - {name: "Hotel Jastarnia",           key: g815488-d4508810,  role: competitor}
+  - {name: "Apartamenty Białe Piaski",  key: g815488-d23284300, role: competitor}
+  - {name: "Apartamenty Zatoka",        key: g815488-d23269304, role: competitor}
 
 # Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
 # Sezon mikroKlimat: od majówki do końca października 2027.
