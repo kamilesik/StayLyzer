@@ -1,0 +1,62 @@
+# StayLyzer: konfiguracja monitoringu konkurencji.
+# Tu zmieniasz obiekty i zakres dat. Nie trzeba ruszać kodu.
+# Po zapisaniu zmian w tym pliku kolejny codzienny przebieg użyje nowych ustawień.
+
+timezone: Europe/Warsaw
+currency: EUR                # Xotelo nie obsługuje PLN. Dashboard przelicza na PLN kursem NBP.
+api: https://data.xotelo.com/api
+rate_limit_sec: 0.35         # minimalny odstęp między zapytaniami (uprzejmość wobec API)
+workers: 2                   # liczba równoległych zapytań
+max_queries_per_run: 4000    # twardy limit zapytań na jeden przebieg
+time_budget_min: 100         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
+
+# Jak często odświeżamy termin, zależnie od tego, ile dni zostało do przyjazdu.
+zones:
+  - {max_days: 14,   every: 1}   # codziennie
+  - {max_days: 60,   every: 2}   # co 2 dni
+  - {max_days: 9999, every: 7}   # raz w tygodniu
+probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
+
+# role: own = Twój obiekt (wyróżniony w panelu), competitor = konkurent
+# key = klucz hotelu z TripAdvisor (Xotelo). Zamiast key możesz wpisać search: nazwa,
+# a kolektor sam znajdzie klucz przy pierwszym uruchomieniu i zapamięta go w data/resolved_keys.json.
+properties:
+  - {name: "mikroKlimat II (Apartament 1)", key: g815488-d15847702, role: own}
+  - {name: "Wydma Las",                 key: g815488-d26578160, role: competitor}
+  - {name: "Corka Rybaka",              key: g815488-d15661243, role: competitor}
+  - {name: "Blue Apart",                key: g815488-d23791593, role: competitor}
+  - {name: "Sun & Sea",                 key: g815488-d21387813, role: competitor}
+  - {name: "Marina Plaza",              key: g815488-d15734600, role: competitor}
+  - {name: "Apartamenty Relax",         key: g815488-d21236696, role: competitor}
+  - {name: "Dom Zdrojowy",              search: "Dom Zdrojowy Jastarnia", role: competitor}
+  - {name: "Hotel Jastarnia",           search: "Hotel Jastarnia", role: competitor}
+
+# Profile monitoringu. Każdy profil to: zakresy dat przyjazdu x długości pobytu x liczba osób.
+profiles:
+  lato2027:
+    ranges:
+      - {from: 2027-06-01, to: 2027-08-31, step: 1}   # sezon: każdy dzień
+      - {from: 2027-05-01, to: 2027-05-31, step: 3}   # maj i wrzesień: co 3 dni
+      - {from: 2027-09-01, to: 2027-09-30, step: 3}
+    nights: [3, 7, 14]
+    probe_nights: [1]
+    guests: [{adults: 2}, {adults: 4}]
+  najblizsze:                                          # ciągłość z obecnym arkuszem: najbliższe tygodnie
+    ranges:
+      - {rolling_days: 45, step: 1}
+    nights: [2, 3]
+    probe_nights: []
+    guests: [{adults: 2}, {adults: 4}]
+
+# Terminy kluczowe: sprawdzane codziennie przez cały okres i pokazywane na wykresie "Jak zmienia się cena terminu".
+# (soboty lipca i sierpnia 2027)
+key_dates:
+  - 2027-07-03
+  - 2027-07-10
+  - 2027-07-17
+  - 2027-07-24
+  - 2027-07-31
+  - 2027-08-07
+  - 2027-08-14
+  - 2027-08-21
+  - 2027-08-28

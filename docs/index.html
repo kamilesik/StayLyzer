@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayLyzer: monitoring konkurencji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--surface:#fff;--ink:#17191c;--ink2:#555d68;--grid:#e6e8eb;--axis:#c4c9cf;--accent:#1f6fd1;--soft:#eaf2fc;--good:#0a7a1c;--warn:#a85f00;--crit:#c0282a;--own:#257de0;--font:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-h:"Comfortaa","Lexend",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1114;--surface:#191b1f;--ink:#eceef1;--ink2:#a0a8b3;--grid:#2b2f35;--axis:#474d55;--accent:#4a9bf5;--soft:#1b2a3d;--good:#53c556;--warn:#e8a23c;--crit:#eb6263;--own:#338ced}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--font)}
+h1,h2,h3{font-family:var(--font-h);line-height:1.25;margin:0;font-weight:700}
+header.site{background:linear-gradient(#46526f,#7d879d 55%);position:sticky;top:0;z-index:10}
+header.site .in{max-width:1220px;margin:0 auto;padding:6px 20px;display:flex;align-items:center;gap:20px}
+.logo{font:700 26px var(--font-h);color:#fff;white-space:nowrap}.logo span{color:#f4c761}
+nav{display:flex;gap:2px 18px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav button{font:700 14px var(--font-h);color:#fff;background:none;border:0;border-bottom:3px solid transparent;padding:14px 2px;cursor:pointer;opacity:.92;white-space:nowrap}
+nav button[aria-selected=true]{border-bottom-color:#f4c761;opacity:1}
+.stamp{color:#fff;font-size:12px;text-align:right;line-height:1.3;white-space:nowrap}
+@media(max-width:900px){.stamp{display:none}}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px 64px}
+.controls{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--grid);border-radius:4px;padding:12px 16px;margin:22px 0}
+.controls label{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+select{font:600 14px var(--font);padding:6px 10px;border:1px solid var(--axis);border-radius:3px;background:var(--surface);color:var(--ink)}
+section.tab{display:none}section.tab.on{display:block}
+h2.sec{font-size:clamp(24px,3.6vw,34px);font-weight:500;margin:26px 0 8px}
+p.lead{color:var(--ink2);max-width:880px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:4px;padding:18px 20px;margin:0 0 18px}
+.card h3{font-size:18px;margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--grid);border-radius:4px;padding:14px 16px}
+.kpi b{display:block;font:700 28px var(--font-h)}.kpi span{font-size:13px;color:var(--ink2)}
+.chartbox{position:relative;height:380px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:left}
+th{font-size:12.5px;color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.heat{overflow:auto;max-height:70vh;border:1px solid var(--grid);border-radius:4px;background:var(--surface)}
+.heat table{width:auto;font-size:12px;border-collapse:separate;border-spacing:0}
+.heat th,.heat td{padding:3px 4px;text-align:center;border:0;min-width:34px;white-space:nowrap}
+.heat th.name,.heat td.name{position:sticky;left:0;background:var(--surface);text-align:left;min-width:170px;z-index:2;font-weight:600;padding:3px 10px;border-right:1px solid var(--grid)}
+.heat thead th{position:sticky;top:0;background:var(--surface);z-index:3;font-size:11px}
+.heat td.c{border-radius:2px;border:1px solid var(--surface)}
+.heat td.own-name{color:var(--own)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--accent)}
+.pos{color:var(--good)}.neg{color:var(--crit)}
+.note{font-size:13px;color:var(--ink2);margin-top:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--ink2)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin:6px 0 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header class="site"><div class="in">
+  <div class="logo">Stay<span>Lyzer</span></div>
+  <nav id="nav" role="tablist"></nav>
+  <div class="stamp" id="stamp"></div>
+</div></header>
+<div class="wrap">
+  <div class="controls" id="controls">
+    <label>Waluta <select id="cur"><option value="PLN">PLN</option><option value="EUR">EUR</option></select></label>
+    <label>Długość pobytu <select id="nights"></select></label>
+    <label>Liczba osób <select id="adults"></select></label>
+  </div>
+  <section class="tab" id="t-przeglad"></section>
+  <section class="tab" id="t-kalendarz"></section>
+  <section class="tab" id="t-rynek"></section>
+  <section class="tab" id="t-dostepnosc"></section>
+  <section class="tab" id="t-pobyt"></section>
+  <section class="tab" id="t-termin"></section>
+  <section class="tab" id="t-zmiany"></section>
+  <section class="tab" id="t-dane"></section>
+</div>
+<script>
+(function(){
+'use strict';
+var TABS=[['przeglad','Przegląd'],['kalendarz','Kalendarz cen'],['rynek','Rynek'],['dostepnosc','Dostępność'],['pobyt','Długość pobytu'],['termin','Cena terminu w czasie'],['zmiany','Zmiany'],['dane','O danych']];
+var COL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#7a5af8','#6b7280','#0f766e','#b45309','#be123c'];
+var D=null, charts={}, cur='PLN';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fx(){return cur==='PLN'&&D.fx?D.fx.eur_pln:1}
+function money(v){return v==null?'—':Math.round(v*fx()).toLocaleString('pl-PL')+' '+cur}
+function mv(v){return v==null?null:Math.round(v*fx())}
+function med(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+var MN=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+function dlab(s){var p=s.split('-');return +p[2]+' '+MN[+p[1]-1]}
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+/* ---------- indeksy danych ---------- */
+var L=[], byKey={}, own=-1;
+function index(){
+  L=D.latest.map(function(r){return {p:r[0],ci:r[1],n:r[2],a:r[3],st:r[4],best:r[5],no:r[6],od:r[7],offers:r[8]}});
+  byKey={};L.forEach(function(r){byKey[r.p+'|'+r.ci+'|'+r.n+'|'+r.a]=r});
+  own=D.properties.findIndex(function(p){return p.role==='own'});
+}
+function sel(){return {n:+$('nights').value,a:+$('adults').value}}
+function rowsFor(n,a){return L.filter(function(r){return r.n===n&&r.a===a})}
+function datesFor(n,a){var s={};rowsFor(n,a).forEach(function(r){s[r.ci]=1});return Object.keys(s).sort()}
+function fillSelects(){
+  var ns={},as={};L.forEach(function(r){ns[r.n]=1;as[r.a]=1});
+  var nk=Object.keys(ns).map(Number).sort(function(a,b){return a-b}),ak=Object.keys(as).map(Number).sort(function(a,b){return a-b});
+  var pn=$('nights').value,pa=$('adults').value;
+  $('nights').innerHTML=nk.map(function(n){return '<option value="'+n+'">'+n+(n===1?' noc':(n<5?' noce':' nocy'))+'</option>'}).join('');
+  $('adults').innerHTML=ak.map(function(a){return '<option value="'+a+'">'+a+' os.</option>'}).join('');
+  var dn=nk.indexOf(7)>=0?'7':String(nk[0]),da=ak.indexOf(4)>=0?'4':String(ak[0]);
+  $('nights').value=pn&&nk.indexOf(+pn)>=0?pn:dn;$('adults').value=pa&&ak.indexOf(+pa)>=0?pa:da;
+}
+function compStats(n,a){
+  var out={};
+  rowsFor(n,a).forEach(function(r){
+    var o=out[r.ci]||(out[r.ci]={comp:[],own:null,ownSt:null,empty:0,seen:0});
+    if(r.p===own){o.own=r.best;o.ownSt=r.st;return}
+    if(r.st==='error')return;
+    o.seen++;
+    if(r.st==='ok')o.comp.push(r.best);else if(r.st==='empty')o.empty++;
+  });
+  return out;
+}
+
+/* ---------- widoki ---------- */
+function vPrzeglad(){
+  var s=sel(),st=compStats(s.n,s.a),tot=D.totals;
+  var okShare=tot.observations?Math.round(100*tot.ok/tot.observations):0;
+  var h='<h2 class="sec">Przegląd rynku</h2><p class="lead">Ceny konkurencji z TripAdvisor (Booking.com, Agoda i inne portale), zbierane automatycznie każdego dnia. Wybierz długość pobytu i liczbę osób u góry strony.</p>';
+  h+='<div class="cards"><div class="kpi"><b>'+D.properties.length+'</b><span>obiektów w monitoringu</span></div>'
+   +'<div class="kpi"><b>'+tot.observations.toLocaleString('pl-PL')+'</b><span>zapisanych sprawdzeń cen</span></div>'
+   +'<div class="kpi"><b>'+okShare+'%</b><span>sprawdzeń z ceną (reszta: brak oferty lub błąd)</span></div>'
+   +'<div class="kpi"><b>'+(D.runs.length?D.runs[D.runs.length-1].date:'—')+'</b><span>ostatni przebieg zbierania</span></div></div>';
+  var kd=D.key_dates.filter(function(d){return st[d]});
+  if(own<0||!kd.length){h+='<div class="card"><div class="empty">Brak jeszcze danych dla terminów kluczowych przy tym wyborze pobytu.</div></div>';$('t-przeglad').innerHTML=h;return}
+  h+='<div class="card"><h3>Twoja cena na tle rynku: terminy kluczowe</h3><table><thead><tr><th>Przyjazd</th><th class="num">Twoja cena za noc</th><th class="num">Mediana konkurentów</th><th class="num">Różnica</th><th class="num">Konkurenci bez oferty</th></tr></thead><tbody>';
+  kd.forEach(function(d){
+    var o=st[d],m=med(o.comp),diff=(o.own!=null&&m)?(o.own/m-1)*100:null;
+    var cls=diff==null?'':(diff>5?'pos':(diff<-5?'neg':''));
+    h+='<tr><td>'+dlab(d)+'</td><td class="num">'+(o.ownSt==='empty'?'brak oferty':money(o.own))+'</td><td class="num">'+money(m)+'</td><td class="num '+cls+'">'+(diff==null?'—':(Math.round(diff)>0?'+':'')+Math.round(diff)+'%')+'</td><td class="num">'+(o.seen?o.empty+' z '+o.seen:'—')+'</td></tr>';
+  });
+  h+='</tbody></table><div class="note">Cena za noc przy najtańszej ofercie z portali. „Brak oferty” nie zawsze oznacza zajęty termin: może to być minimalny pobyt, zamknięta sprzedaż albo obiekt bez oferty na tę liczbę osób.</div></div>';
+  $('t-przeglad').innerHTML=h;
+}
+function vKalendarz(){
+  var s=sel(),dates=datesFor(s.n,s.a);
+  var h='<h2 class="sec">Kalendarz cen</h2><p class="lead">Wiersz to obiekt, kolumna to dzień przyjazdu. Im ciemniejszy kolor, tym wyższa cena za noc. Szare „—” oznacza brak oferty, a „!” błąd odczytu. Najechanie pokazuje szczegóły i datę ostatniego odczytu.</p>';
+  if(!dates.length){$('t-kalendarz').innerHTML=h+'<div class="card"><div class="empty">Brak danych dla tego wyboru.</div></div>';return}
+  var vals=rowsFor(s.n,s.a).filter(function(r){return r.st==='ok'}).map(function(r){return r.best});
+  var lo=Math.min.apply(0,vals),hi=Math.max.apply(0,vals);
+  h+='<div class="heat"><table><thead><tr><th class="name">Obiekt</th>';
+  dates.forEach(function(d){var p=d.split('-');h+='<th title="'+d+'">'+(+p[2])+'<br>'+MN[+p[1]-1]+'</th>'});
+  h+='</tr></thead><tbody>';
+  var order=D.properties.map(function(p,i){return i}).sort(function(a,b){return (b===own)-(a===own)||a-b});
+  order.forEach(function(i){
+    var p=D.properties[i];
+    h+='<tr><td class="name'+(i===own?' own-name':'')+'">'+esc(p.name)+(i===own?' <span class="tag">Ty</span>':'')+'</td>';
+    dates.forEach(function(d){
+      var r=byKey[i+'|'+d+'|'+s.n+'|'+s.a];
+      if(!r){h+='<td></td>';return}
+      if(r.st==='ok'){
+        var t=hi>lo?(r.best-lo)/(hi-lo):0.5;
+        var bg='rgba(31,111,209,'+(0.10+0.80*t).toFixed(2)+')';
+        h+='<td class="c" style="background:'+bg+';color:'+(t>0.5?'#fff':'inherit')+'" title="'+esc(p.name)+', przyjazd '+d+', '+money(r.best)+' za noc ('+esc(r.offers.replace(/\|/g,', ').replace(/=/g,' '))+' EUR). Odczyt: '+r.od+'">'+mv(r.best)+'</td>';
+      }else if(r.st==='empty')h+='<td class="c" style="color:var(--ink2)" title="brak oferty, odczyt '+r.od+'">—</td>';
+      else h+='<td class="c" style="color:var(--crit)" title="błąd odczytu '+r.od+'">!</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div><div class="note">Skala kolorów: od '+money(lo)+' do '+money(hi)+' za noc.</div>';
+  $('t-kalendarz').innerHTML=h;
+}
+function vRynek(){
+  var s=sel(),st=compStats(s.n,s.a),dates=Object.keys(st).sort();
+  $('t-rynek').innerHTML='<h2 class="sec">Rynek: pasmo cen</h2><p class="lead">Najtańszy, środkowy (mediana) i najdroższy konkurent dla każdego dnia przyjazdu, a na tle tego Twoja cena. Szukaj dni, w których jesteś wyraźnie poniżej mediany: tam jest miejsce na podwyżkę.</p><div class="card"><div class="chartbox"><canvas id="c-band"></canvas></div></div>';
+  kill('band');if(!dates.length)return;
+  var ds=dates.filter(function(d){return st[d].comp.length>=1});
+  function line(label,f,color,w,dash){return {label:label,data:ds.map(function(d){return f(st[d])}),borderColor:color,backgroundColor:color,borderWidth:w,borderDash:dash||[],pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:true}}
+  charts.band=new Chart($('c-band'),{type:'line',data:{labels:ds.map(dlab),datasets:[
+    line('Najdroższy konkurent',function(o){return mv(Math.max.apply(0,o.comp))},css('--axis'),1.5,[5,4]),
+    line('Mediana konkurentów',function(o){return mv(med(o.comp))},css('--ink2'),2),
+    line('Najtańszy konkurent',function(o){return mv(Math.min.apply(0,o.comp))},css('--axis'),1.5,[5,4]),
+    line('Ty',function(o){return mv(o.own)},css('--own'),3)]},
+   options:chartOpts('Cena za noc ('+cur+')')});
+}
+function vDostepnosc(){
+  var s=sel(),st=compStats(s.n,s.a),dates=Object.keys(st).sort().filter(function(d){return st[d].seen>0});
+  $('t-dostepnosc').innerHTML='<h2 class="sec">Dostępność konkurencji</h2><p class="lead">Jaki odsetek konkurentów nie ma oferty na dany dzień przyjazdu. Wysoki słupek to zwykle dobry sygnał popytu (terminy się wyprzedają), ale to tylko przybliżenie: brak oferty może też oznaczać minimalny pobyt albo zamkniętą sprzedaż.</p><div class="card"><div class="chartbox"><canvas id="c-av"></canvas></div></div>';
+  kill('av');if(!dates.length)return;
+  charts.av=new Chart($('c-av'),{type:'bar',data:{labels:dates.map(dlab),datasets:[{label:'Konkurenci bez oferty (%)',data:dates.map(function(d){return Math.round(100*st[d].empty/st[d].seen)}),backgroundColor:css('--accent'),borderRadius:3}]},
+    options:chartOpts('% konkurentów bez oferty',{max:100,legend:false})});
+}
+function vPobyt(){
+  var s=sel(),pick=$('t-pobyt').dataset.pick;
+  var all=L.filter(function(r){return r.a===s.a}),cnt={};
+  all.forEach(function(r){cnt[r.ci]=(cnt[r.ci]||{});cnt[r.ci][r.n]=1});
+  var dates=Object.keys(cnt).filter(function(d){return Object.keys(cnt[d]).length>=3}).sort();
+  if(!pick||dates.indexOf(pick)<0)pick=dates[0];
+  var h='<h2 class="sec">Długość pobytu a cena</h2><p class="lead">Cena za noc zwykle spada przy dłuższym pobycie. Wykres pokazuje, jak mocno rabatują konkurenci i czy Twój cennik wygląda podobnie. Jeśli obiekt nie ma punktu przy danej długości, to nie miał wtedy oferty (np. minimalny pobyt).</p>';
+  if(!dates.length){$('t-pobyt').innerHTML=h+'<div class="card"><div class="empty">Potrzebne są odczyty dla co najmniej trzech długości pobytu w tym samym terminie.</div></div>';return}
+  h+='<div class="controls"><label>Dzień przyjazdu <select id="pdate">'+dates.map(function(d){return '<option value="'+d+'"'+(d===pick?' selected':'')+'>'+d+'</option>'}).join('')+'</select></label></div><div class="card"><div class="chartbox"><canvas id="c-los"></canvas></div></div>';
+  $('t-pobyt').innerHTML=h;$('pdate').onchange=function(){$('t-pobyt').dataset.pick=this.value;vPobyt()};
+  kill('los');
+  var ns=Object.keys(all.reduce(function(m,r){if(r.ci===pick)m[r.n]=1;return m},{})).map(Number).sort(function(a,b){return a-b});
+  var ds=D.properties.map(function(p,i){return {label:p.name+(i===own?' (Ty)':''),data:ns.map(function(n){var r=byKey[i+'|'+pick+'|'+n+'|'+s.a];return r&&r.st==='ok'?mv(r.best):null}),borderColor:COL[i%COL.length],backgroundColor:COL[i%COL.length],borderWidth:i===own?3.5:2,pointRadius:4,tension:.2,spanGaps:true}});
+  charts.los=new Chart($('c-los'),{type:'line',data:{labels:ns.map(function(n){return n+(n===1?' noc':' nocy')}),datasets:ds},options:chartOpts('Cena za noc ('+cur+')')});
+}
+function vTermin(){
+  var s=sel(),pick=$('t-termin').dataset.pick;
+  var kd=D.key_dates.filter(function(d){return D.history[d]});
+  if(!pick||kd.indexOf(pick)<0)pick=kd[0];
+  var h='<h2 class="sec">Jak zmienia się cena jednego terminu</h2><p class="lead">Dla wybranego dnia przyjazdu widzisz, jak ceny każdego obiektu zmieniały się dzień po dniu w miarę zbliżania się terminu. Dzięki temu zobaczysz, kiedy konkurenci podnoszą i obniżają ceny. Wykres wypełnia się z każdym dniem zbierania.</p>';
+  if(!kd.length){$('t-termin').innerHTML=h+'<div class="card"><div class="empty">Historia pojawi się po kilku dniach zbierania danych.</div></div>';return}
+  h+='<div class="controls"><label>Dzień przyjazdu <select id="kdate">'+kd.map(function(d){return '<option value="'+d+'"'+(d===pick?' selected':'')+'>'+d+'</option>'}).join('')+'</select></label></div><div class="card"><div class="chartbox"><canvas id="c-kd"></canvas></div></div>';
+  $('t-termin').innerHTML=h;$('kdate').onchange=function(){$('t-termin').dataset.pick=this.value;vTermin()};
+  kill('kd');
+  var H=D.history[pick],days={};
+  Object.keys(H).forEach(function(k){var p=k.split('|');if(+p[1]===s.n&&+p[2]===s.a)H[k].forEach(function(x){days[x[0]]=1})});
+  var labels=Object.keys(days).sort();
+  var ds=D.properties.map(function(p,i){var m={};(H[i+'|'+s.n+'|'+s.a]||[]).forEach(function(x){m[x[0]]=x[1]});
+    return {label:p.name+(i===own?' (Ty)':''),data:labels.map(function(d){return m[d]==null?null:mv(m[d])}),borderColor:COL[i%COL.length],backgroundColor:COL[i%COL.length],borderWidth:i===own?3.5:2,pointRadius:labels.length<25?3:0,tension:.2,spanGaps:true}});
+  charts.kd=new Chart($('c-kd'),{type:'line',data:{labels:labels.map(dlab),datasets:ds},options:chartOpts('Cena za noc ('+cur+')')});
+}
+function vZmiany(){
+  var h='<h2 class="sec">Ostatnie zmiany</h2><p class="lead">Zmiany ceny o co najmniej 10% oraz terminy, które zniknęły z oferty lub do niej wróciły (porównanie dwóch ostatnich odczytów z różnych dni).</p><div class="card">';
+  var ev=D.events;
+  if(!ev.length)h+='<div class="empty">Zmiany pojawią się od drugiego dnia zbierania danych.</div>';
+  else{h+='<table><thead><tr><th>Odczyt</th><th>Obiekt</th><th>Przyjazd</th><th>Pobyt</th><th>Zdarzenie</th></tr></thead><tbody>';
+    ev.slice(0,120).forEach(function(e){
+      var p=D.properties[e.prop],t;
+      if(e.type==='price'){var pc=(e.now/e.was-1)*100;t='<span class="'+(pc>0?'pos':'neg')+'">'+(pc>0?'podwyżka ':'obniżka ')+Math.abs(pc).toFixed(0)+'%</span>: '+money(e.was)+' → '+money(e.now)}
+      else if(e.type==='soldout')t='<span class="neg">termin zniknął z oferty</span> (było '+money(e.was)+')';
+      else t='<span class="pos">oferta wróciła</span>: '+money(e.now);
+      h+='<tr><td>'+e.date+'</td><td>'+esc(p.name)+'</td><td>'+e.check_in+'</td><td>'+e.nights+' n., '+e.adults+' os.</td><td>'+t+'</td></tr>';
+    });h+='</tbody></table>'}
+  $('t-zmiany').innerHTML=h+'</div>';
+}
+function vDane(){
+  var t=D.totals,runs=D.runs.slice(-14).reverse();
+  var h='<h2 class="sec">O danych</h2><div class="card"><h3>Skąd są ceny</h3><p>Ceny pochodzą z wyszukiwarki TripAdvisor przez darmowe API Xotelo. Pokazują najniższą ofertę z portali takich jak Booking.com czy Agoda, za pokój za noc, dla wybranej długości pobytu i liczby osób. To ceny widoczne dla gościa, a nie dostępność z systemu rezerwacyjnego.</p><p>Xotelo podaje ceny w EUR. Przeliczamy je na PLN kursem NBP'+(D.fx?' z dnia '+D.fx.date+' ('+D.fx.eur_pln.toFixed(4)+')':'')+'.</p></div>';
+  h+='<div class="card"><h3>Jak czytać „brak oferty”</h3><p>Brak oferty nie oznacza rezerwacji. Przyczyną może być wyprzedanie terminu, zamknięta sprzedaż, minimalny pobyt dłuższy niż sprawdzany albo obiekt bez oferty dla takiej liczby osób. Dlatego zbieramy kilka długości pobytu i dwie liczby osób.</p></div>';
+  h+='<div class="card"><h3>Ile zebraliśmy</h3><p>Zapisanych sprawdzeń: '+t.observations.toLocaleString('pl-PL')+' (z ceną: '+(t.ok||0).toLocaleString('pl-PL')+', brak oferty: '+(t.empty||0).toLocaleString('pl-PL')+', błędy: '+(t.error||0).toLocaleString('pl-PL')+'). Aktualizacja panelu: '+D.generated+'.</p>';
+  if(runs.length){h+='<table><thead><tr><th>Dzień</th><th class="num">Zapytań</th><th class="num">Z ceną</th><th class="num">Brak oferty</th><th class="num">Błędy</th><th class="num">Czas (s)</th></tr></thead><tbody>'+runs.map(function(r){return '<tr><td>'+r.date+'</td><td class="num">'+r.queries+'</td><td class="num">'+r.ok+'</td><td class="num">'+r.empty+'</td><td class="num">'+r.error+'</td><td class="num">'+r.seconds+'</td></tr>'}).join('')+'</tbody></table>'}
+  h+='</div><div class="card"><h3>Obiekty w monitoringu</h3><p>'+D.properties.map(function(p){return esc(p.name)+(p.role==='own'?' (Ty)':'')}).join(', ')+'. Listę zmieniasz w pliku config.yml w repozytorium.</p></div>';
+  $('t-dane').innerHTML=h;
+}
+function chartOpts(ytitle,o){o=o||{};
+  return {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+   plugins:{legend:{display:o.legend!==false,position:'bottom',labels:{color:css('--ink2'),usePointStyle:true,boxWidth:8,font:{family:'Lexend'}}},
+     tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+(c.parsed.y==null?'brak':c.parsed.y.toLocaleString('pl-PL'))}}}},
+   scales:{x:{ticks:{color:css('--ink2'),maxTicksLimit:16,autoSkip:true},grid:{display:false}},
+     y:{max:o.max,beginAtZero:o.max!=null,title:{display:true,text:ytitle,color:css('--ink2')},ticks:{color:css('--ink2')},grid:{color:css('--grid')}}}};
+}
+
+/* ---------- start ---------- */
+var VIEWS={przeglad:vPrzeglad,kalendarz:vKalendarz,rynek:vRynek,dostepnosc:vDostepnosc,pobyt:vPobyt,termin:vTermin,zmiany:vZmiany,dane:vDane};
+var activeTab='przeglad';
+function render(){VIEWS[activeTab]()}
+function show(id){
+  activeTab=id;
+  TABS.forEach(function(t){$('t-'+t[0]).classList.toggle('on',t[0]===id)});
+  Array.prototype.forEach.call($('nav').children,function(b){b.setAttribute('aria-selected',b.dataset.t===id)});
+  $('controls').style.display=(id==='dane'||id==='zmiany')?'none':'flex';
+  history.replaceState(null,'','#'+id);render();
+}
+$('nav').innerHTML=TABS.map(function(t){return '<button role="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('');
+$('nav').onclick=function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)};
+['cur','nights','adults'].forEach(function(id){$(id).onchange=function(){cur=$('cur').value;render()}});
+fetch('data.json?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  D=j;if(!D.fx)$('cur').value='EUR',cur='EUR';
+  $('stamp').innerHTML='Dane z: '+D.generated+'<br>'+(D.fx?'1 EUR = '+D.fx.eur_pln.toFixed(2)+' PLN (NBP)':'kursy EUR');
+  index();fillSelects();
+  var h=location.hash.slice(1);show(VIEWS[h]?h:'przeglad');
+}).catch(function(){
+  $('controls').style.display='none';
+  $('t-przeglad').innerHTML='<div class="card"><div class="empty"><h3>Brak danych</h3><p>Pierwszy przebieg zbierania jeszcze się nie odbył. Uruchom go ręcznie w zakładce Actions repozytorium (Run workflow) i odśwież tę stronę po kilkunastu minutach.</p></div></div>';
+  $('t-przeglad').classList.add('on');
+});
+})();
+</script>
+</body>
+</html>

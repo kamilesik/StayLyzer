@@ -1,0 +1,65 @@
+name: Zbieranie cen
+
+on:
+  schedule:
+    - cron: "17 5 * * *"      # codziennie ok. 06:17-07:17 czasu polskiego
+  workflow_dispatch:           # przycisk "Run workflow" do ręcznego uruchomienia
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: staylyzer
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Zbierz ceny
+        id: collect
+        continue-on-error: true
+        run: python -m staylyzer.collector
+      - name: Zbuduj dane panelu
+        run: python -m staylyzer.export
+      - name: Zapisz dane w repozytorium
+        run: |
+          git config user.name "StayLyzer bot"
+          git config user.email "staylyzer-bot@users.noreply.github.com"
+          git add data docs/data.json
+          git diff --cached --quiet || git commit -m "Dane z $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push
+      - name: Zgłoś błąd, jeśli zbieranie się nie udało
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "Zbieranie cen zakończyło się błędem (większość zapytań nieudana). Sprawdź log kroku 'Zbierz ceny'."
+          exit 1
+
+  deploy:
+    needs: collect
+    if: always() && needs.collect.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4
