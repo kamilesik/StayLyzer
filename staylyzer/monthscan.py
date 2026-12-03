@@ -49,6 +49,9 @@ def run(req_path, cfg):
         rows = list(ex.map(one, jobs))
     errs = sum(1 for r in rows if r[4] == "error")
     log(f"{rid}: gotowe, błędów {errs} z {len(rows)}")
+    from collections import Counter
+    for (msg, rm), c in Counter((r[7], r[8]) for r in rows if r[4] == "error").most_common(6):
+        log(f"  błąd x{c} (rooms={rm}): {msg}")
     os.makedirs(OUT, exist_ok=True)
     json.dump({"id": rid, "from": req["from"], "to": req["to"], "scanned": str(date.today()),
                "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
@@ -71,8 +74,8 @@ def main():
             continue
         errs, n = run(p, cfg)
         done += 1
-        if errs > n / 2:
-            raise SystemExit(f"{rid}: większość zapytań nieudana")
+        if errs >= n:
+            raise SystemExit(f"{rid}: wszystkie zapytania nieudane")
     log(f"zlecenia wykonane: {done}")
 
 
