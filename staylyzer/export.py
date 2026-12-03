@@ -29,6 +29,16 @@ def main():
         key = p.get("key") or (cache.get(p.get("search")) or {}).get("key")
         if key:
             props.append(dict(key=key, name=p["name"], role=p.get("role", "competitor")))
+    cov = {}
+    cvp = os.path.join(DATA, "coverage.json")
+    if os.path.exists(cvp):
+        cov = json.load(open(cvp, encoding="utf-8"))
+    for p in props:
+        c = cov.get(p["key"]) or {}
+        p["status"] = c.get("status", "unknown")
+        p["open_until"] = c.get("open_until")
+        p["last_price"] = c.get("last_price")
+        p["last_probe"] = c.get("last_probe")
     idx = {p["key"]: i for i, p in enumerate(props)}
     key_dates = {str(to_date(d)) for d in cfg.get("key_dates", [])}
 

@@ -6,9 +6,9 @@ timezone: Europe/Warsaw
 currency: EUR                # Xotelo nie obsługuje PLN. Dashboard przelicza na PLN kursem NBP.
 api: https://data.xotelo.com/api
 rate_limit_sec: 0.35         # minimalny odstęp między zapytaniami (uprzejmość wobec API)
-workers: 3                   # liczba równoległych zapytań
+workers: 6                   # liczba równoległych zapytań (przy 3 było ok. 29 zapytań/min)
 max_queries_per_run: 4500    # twardy limit zapytań na jeden przebieg
-time_budget_min: 120         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
+time_budget_min: 150         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
 
 # Jak często odświeżamy termin, zależnie od tego, ile dni zostało do przyjazdu.
 # Teraz wszystkie terminy sezonu są daleko, więc dostają odczyt co 7 dni, a im bliżej, tym gęściej.
@@ -19,6 +19,14 @@ zones:
   - {max_days: 9999, every: 7}   # dalej: raz w tygodniu
 # Terminy kluczowe (lista na dole): codziennie do 60 dni przed przyjazdem, dalej co 2 dni.
 probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
+
+# Sonda zasięgu (pierwszy krok każdego przebiegu): sprawdza na kilku terminach sezonu, czy obiekt ma
+# w ogóle jakieś oferty. Obiekt bez ofert jest omijany przy pełnym skanowaniu, a sonda sprawdza go
+# co kilka dni, żeby złapać moment, gdy otworzy sprzedaż. Własnego obiektu nigdy nie pomijamy.
+probe_samples: 6                 # ile terminów sezonu sprawdza sonda (każdy dla 2 i 4 osób)
+dormant_probe_every: 2           # obiekt bez ofert: sonda co tyle dni
+active_probe_every: 7            # obiekt z ofertami: sonda co tyle dni (wykrywa dalsze otwarcie kalendarza)
+open_margin_days: 21             # skanujemy terminy do (ostatnia znaleziona oferta + tyle dni) oraz terminy kluczowe
 
 # role: own = Twój obiekt (wyróżniony w panelu), competitor = konkurent
 # key = klucz hotelu z TripAdvisor (Xotelo): część adresu strony obiektu, np. g815488-d4508810.

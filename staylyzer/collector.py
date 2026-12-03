@@ -78,6 +78,8 @@ def http_json(url, limiter=None, tries=4):
 def mock_rates(key, ci, nights, adults):
     """Sztuczne dane do testów (bez internetu)."""
     h = zlib.crc32(f"{key}|{ci}|{adults}".encode())
+    if zlib.crc32(key.encode()) % 4 == 0:   # co czwarty obiekt nie ma ofert (test omijania)
+        return "empty", None, 0, ""
     if h % 11 == 0:
         return "empty", None, 0, ""
     if nights == 1 and h % 3 == 0:
@@ -166,6 +168,109 @@ def resolve_keys(cfg, limiter):
         json.dump(cache, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+# ---------------------------------------------------------------- zasięg cen (sonda)
+COV_PATH = os.path.join(DATA, "coverage.json")
+
+
+def load_cov():
+    if os.path.exists(COV_PATH):
+        try:
+            return json.load(open(COV_PATH, encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def save_cov(cov):
+    os.makedirs(DATA, exist_ok=True)
+    json.dump(cov, open(COV_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def probe_dates(cfg, today, n):
+    """n terminów rozłożonych na cały sezon, zawsze wtorek/środa/czwartek (rzadziej wyprzedane)."""
+    alld = sorted({d for prof in cfg["profiles"].values() for d in checkin_dates(prof, today)
+                   if d <= today + timedelta(days=355)})
+    if not alld:
+        return []
+    want = 1 + today.toordinal() % 3
+    pool = [d for d in alld if d.weekday() == want] or alld
+    out = []
+    for i in range(n):
+        base = alld[round(i * (len(alld) - 1) / max(1, n - 1))]
+        cand = min(pool, key=lambda d: (abs((d - base).days), d))
+        if cand not in out:
+            out.append(cand)
+    return out
+
+
+def due_for_probe(cfg, st, today):
+    if not st or not st.get("last_probe"):
+        return True
+    every = int(cfg.get("dormant_probe_every", 2)) if st.get("status") == "dormant" \
+        else int(cfg.get("active_probe_every", 7))
+    return (today - to_date(st["last_probe"])).days >= every
+
+
+def mark_open(st, today, max_ci):
+    if st.get("status") != "active":
+        st["since"] = str(today)
+    st["status"] = "active"
+    st["empty_probes"] = 0
+    st["last_price"] = str(today)
+    st["open_until"] = max(x for x in (st.get("open_until"), str(max_ci)) if x)
+
+
+def probe_round(cfg, limiter, cov, props, today, workers):
+    """Pierwszy krok przebiegu: sprawdza, czy obiekt ma w ogóle jakieś oferty na sezon.
+    Obiekt bez ofert dostaje status 'dormant' i jest omijany przy pełnym skanowaniu."""
+    dates = probe_dates(cfg, today, int(cfg.get("probe_samples", 6)))
+    ads, nights = [], min([n for pr in cfg["profiles"].values() for n in pr.get("nights", [2])] or [2])
+    for pr in cfg["profiles"].values():
+        for g in pr["guests"]:
+            if g["adults"] not in ads:
+                ads.append(g["adults"])
+    due = [p for p in props if due_for_probe(cfg, cov.get(p["key"]), today)]
+    if not due or not dates:
+        return [], set()
+    jobs = [(p["key"], ci, a) for p in due for ci in dates for a in ads]
+    log(f"Sonda zasięgu: {len(due)} obiektów × {len(dates)} terminów × {len(ads)} (osoby) = {len(jobs)} zapytań.")
+
+    def one(j):
+        r = fetch_rates(cfg, limiter, j[0], j[1], nights, j[2])
+        r.update(obs_date=str(today), hotel_key=j[0], check_in=str(j[1]), nights=nights, adults=j[2])
+        return r
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        rows = list(ex.map(one, jobs))
+    by = {}
+    for r in rows:
+        by.setdefault(r["hotel_key"], []).append(r)
+    for p in due:
+        rs = by.get(p["key"], [])
+        if not rs or sum(r["status"] == "error" for r in rs) > len(rs) / 2:
+            log(f"  {p['name']}: sonda nieudana (błędy API), status bez zmian.")
+            continue
+        st = cov.get(p["key"]) or {"status": "unknown", "empty_probes": 0, "open_until": None,
+                                   "last_price": None, "since": str(today)}
+        st["last_probe"] = str(today)
+        oks = [r for r in rs if r["status"] == "ok"]
+        if oks:
+            mark_open(st, today, max(r["check_in"] for r in oks))
+        else:
+            st["empty_probes"] = st.get("empty_probes", 0) + 1
+            if p.get("role") == "own":
+                st["status"] = "active"          # własnego obiektu nigdy nie pomijamy
+            elif st["status"] in ("unknown", "dormant") or st["empty_probes"] >= 2:
+                if st["status"] != "dormant":
+                    st["since"] = str(today)
+                st["status"] = "dormant"
+        cov[p["key"]] = st
+        log(f"  {p['name']}: {'oferty są' if oks else 'brak ofert'} -> {st['status']}"
+            + (f", otwarte do {st['open_until']}" if st.get("open_until") else ""))
+    probed = {(r["hotel_key"], r["check_in"], r["nights"], r["adults"]) for r in rows}
+    return rows, probed
+
+
 # ---------------------------------------------------------------- plan
 def checkin_dates(profile, today):
     out = set()
@@ -193,11 +298,27 @@ def interval_for(cfg, ci, today, key_dates):
     return 7
 
 
-def build_tasks(cfg, today):
+def build_tasks(cfg, today, cov=None, probed=None):
     key_dates = {to_date(d) for d in cfg.get("key_dates", [])}
     horizon = today + timedelta(days=355)
     seen, tasks = set(), []
     props = [p for p in cfg["properties"] if p.get("key")]
+    cov = cov or {}
+    probed = probed or set()
+    margin = timedelta(days=int(cfg.get("open_margin_days", 21)))
+
+    def allowed(p, ci):
+        st = cov.get(p["key"])
+        if not st or p.get("role") == "own":
+            return True
+        if st.get("status") == "dormant":
+            return False                       # obiekt bez ofert: omijamy, sprawdza go sonda
+        ou = st.get("open_until")
+        if not ou:
+            return True
+        # poza znanym zasięgiem skanujemy tylko terminy kluczowe (brak oferty na szczycie to informacja)
+        return ci <= to_date(ou) + margin or ci in key_dates
+
     for pname, prof in cfg["profiles"].items():
         dates = checkin_dates(prof, today)
         for ci in dates:
@@ -212,6 +333,8 @@ def build_tasks(cfg, today):
                         if k in seen:
                             continue
                         seen.add(k)
+                        if not allowed(p, ci) or (p["key"], str(ci), n, g["adults"]) in probed:
+                            continue
                         every = int(cfg.get("probe_every", 7)) if probe else interval_for(cfg, ci, today, key_dates)
                         phase = zlib.crc32("|".join(map(str, k)).encode()) % every
                         if today.toordinal() % every == phase:
@@ -273,7 +396,16 @@ def main():
     log(f"StayLyzer start {now:%Y-%m-%d %H:%M}" + (" [TRYB TESTOWY]" if MOCK else ""))
     update_fx(today)
     resolve_keys(cfg, limiter)
-    tasks = build_tasks(cfg, today)
+    workers = int(cfg.get("workers", 2))
+    props = [p for p in cfg["properties"] if p.get("key")]
+    cov = load_cov()
+    prows, probed = probe_round(cfg, limiter, cov, props, today, workers)
+    append_rows(today, prows)
+    save_cov(cov)
+    dorm = [p["name"] for p in props if (cov.get(p["key"]) or {}).get("status") == "dormant"]
+    log(f"Zasięg: aktywnych {len([p for p in props if p['name'] not in dorm])}, pomijanych (bez ofert) {len(dorm)}"
+        + (": " + ", ".join(dorm) if dorm else "") + ".")
+    tasks = build_tasks(cfg, today, cov, probed)
     cap = int(cfg.get("max_queries_per_run", 4000))
     if len(tasks) > cap:
         log(f"Zadań {len(tasks)} > limit {cap}, tną nadmiar (najdalsze terminy).")
@@ -281,6 +413,9 @@ def main():
     log(f"Do wykonania: {len(tasks)} zapytań.")
     budget = float(cfg.get("time_budget_min", 100)) * 60
     counts = {"ok": 0, "empty": 0, "error": 0}
+    for r in prows:
+        counts[r["status"]] += 1
+    scan_ok = {}
     buf = []
     stop = threading.Event()
 
@@ -293,22 +428,28 @@ def main():
         return r
 
     done = 0
-    with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 2))) as ex:
+    with ThreadPoolExecutor(max_workers=workers) as ex:
         for r in ex.map(work, tasks):
             if r is None:
                 continue
             done += 1
             counts[r["status"]] += 1
+            if r["status"] == "ok":
+                scan_ok[r["hotel_key"]] = max(scan_ok.get(r["hotel_key"], ""), r["check_in"])
             buf.append(r)
             if len(buf) >= 200:
                 append_rows(today, buf)
                 buf = []
                 log(f"  {done}/{len(tasks)}  ok={counts['ok']} brak={counts['empty']} błąd={counts['error']}")
             # ochrona przed zasypywaniem niedziałającego API
-            if done == 60 and counts["error"] >= 54:
+            if done == 60 and counts["error"] - sum(r["status"] == "error" for r in prows) >= 54:
                 stop.set()
                 log("API prawie nie odpowiada (90% błędów w pierwszych 60). Przerywam.")
     append_rows(today, buf)
+    for k, mx in scan_ok.items():
+        mark_open(cov.setdefault(k, {"status": "unknown", "last_probe": str(today)}), today, mx)
+    save_cov(cov)
+    done += len(prows)
 
     sec = round(time.time() - t0)
     os.makedirs(DATA, exist_ok=True)
