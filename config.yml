@@ -11,12 +11,12 @@ max_queries_per_run: 4500    # twardy limit zapytań na jeden przebieg
 time_budget_min: 120         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
 
 # Jak często odświeżamy termin, zależnie od tego, ile dni zostało do przyjazdu.
+# Teraz wszystkie terminy sezonu są daleko, więc dostają odczyt co 7 dni, a im bliżej, tym gęściej.
 zones:
   - {max_days: 7,    every: 1}   # tydzień do przyjazdu: codziennie
-  - {max_days: 21,   every: 2}   # do 3 tygodni: co 2 dni
-  - {max_days: 60,   every: 4}   # do 2 miesięcy: co 4 dni
-  - {max_days: 120,  every: 7}   # do 4 miesięcy: raz w tygodniu
-  - {max_days: 9999, every: 14}  # dalej: co 2 tygodnie
+  - {max_days: 30,   every: 2}   # do miesiąca: co 2 dni
+  - {max_days: 90,   every: 4}   # do 3 miesięcy: co 4 dni
+  - {max_days: 9999, every: 7}   # dalej: raz w tygodniu
 # Terminy kluczowe (lista na dole): codziennie do 60 dni przed przyjazdem, dalej co 2 dni.
 probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
 
@@ -34,48 +34,23 @@ properties:
   - {name: "Dom Zdrojowy",              search: "Dom Zdrojowy Jastarnia", role: competitor}
   - {name: "Hotel Jastarnia",           search: "Hotel Jastarnia", role: competitor}
 
-# Profile monitoringu. Każdy profil to: zakresy dat przyjazdu x długości pobytu x liczba osób.
-# Ten sam termin w kilku profilach jest sprawdzany tylko raz.
+# Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
+# Sezon mikroKlimat: od majówki do końca października 2027.
 profiles:
-  swieta_sylwester:            # TERAZ: Twój szczyt sprzedaży. Pobyty 3-7 nocy.
+  sezon:
     ranges:
-      - {from: 2026-12-18, to: 2027-01-03, step: 1}
-    nights: [3, 4, 7]
-    probe_nights: []
-    guests: [{adults: 2}, {adults: 4}]
-  zima:                        # grudzień-luty: weekendy, ferie, długie pobyty
-    ranges:
-      - {from: 2026-12-04, to: 2027-02-28, step: 1}
-    nights: [2, 3, 7]
-    probe_nights: [1]
-    guests: [{adults: 2}, {adults: 4}]
-  ramiona_sezonu:             # majówka-maj oraz wrzesień-październik
-    ranges:
-      - {from: 2027-03-01, to: 2027-05-31, step: 2}
-      - {from: 2027-04-28, to: 2027-05-04, step: 1}   # majówka: każdy dzień
-      - {from: 2027-05-24, to: 2027-05-31, step: 1}   # Boże Ciało 27.05
-      - {from: 2027-09-01, to: 2027-10-31, step: 1}
-    nights: [2, 3, 7]
-    probe_nights: [1]
-    guests: [{adults: 2}, {adults: 4}]
-  lato:                       # czerwiec-sierpień: pełny sezon
-    ranges:
-      - {from: 2027-06-01, to: 2027-08-31, step: 1}
-    nights: [3, 7, 14]
-    probe_nights: [1]
+      - {from: 2027-04-28, to: 2027-10-31, step: 1}   # każdy dzień przyjazdu
+    nights: [2, 3, 7, 14]        # weekend, 3 noce, tydzień, dwa tygodnie
+    probe_nights: [1]            # 1 noc raz w tygodniu: wykrywa minimalny pobyt konkurenta
     guests: [{adults: 2}, {adults: 4}]
 
 # Terminy kluczowe: sprawdzane najgęściej i pokazywane na wykresie "Cena terminu w czasie".
-# Sprawdź i popraw według swojego kalendarza (ferie zimowe, święta, długie weekendy).
+# Popraw według swojego kalendarza.
 key_dates:
-  - 2026-12-23      # Wigilia (przyjazd)
-  - 2026-12-27
-  - 2026-12-29
-  - 2026-12-30      # Sylwester
-  - 2027-01-02
-  - 2027-04-30      # majówka
-  - 2027-05-01
+  - 2027-04-30      # majówka (piątek)
+  - 2027-05-01      # majówka (sobota)
   - 2027-05-26      # Boże Ciało
+  - 2027-06-25      # koniec roku szkolnego, start wakacji
   - 2027-07-03
   - 2027-07-10
   - 2027-07-17
@@ -84,4 +59,8 @@ key_dates:
   - 2027-08-07
   - 2027-08-13      # długi weekend sierpniowy
   - 2027-08-21
+  - 2027-08-28
+  - 2027-09-04
+  - 2027-09-18
+  - 2027-10-09
   - 2027-10-29      # długi weekend listopadowy
