@@ -93,13 +93,13 @@ def mock_rates(key, ci, nights, adults):
     return "ok", p, 2, f"BookingCom={p}|Agoda={p + 3}"
 
 
-def fetch_rates(cfg, limiter, key, ci, nights, adults):
+def fetch_rates(cfg, limiter, key, ci, nights, adults, rooms=1):
     if MOCK:
         st, best, n, offers = mock_rates(key, ci, nights, adults)
         return dict(status=st, best_eur=best, n_offers=n, offers=offers, err="")
     co = to_date(ci) + timedelta(days=nights)
     q = parse.urlencode({"hotel_key": key, "chk_in": str(ci), "chk_out": str(co),
-                         "currency": cfg.get("currency", "EUR"), "adults": adults, "rooms": 1})
+                         "currency": cfg.get("currency", "EUR"), "adults": adults, "rooms": rooms})
     try:
         j = http_json(f"{cfg['api']}/rates?{q}", limiter)
     except Exception as e:

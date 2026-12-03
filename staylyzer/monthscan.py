@@ -26,22 +26,24 @@ def run(req_path, cfg):
     a, b = to_date(req["from"]), to_date(req["to"])
     if (b - a).days > 30:
         raise SystemExit(f"{rid}: zakres dłuższy niż 31 dni")
-    adults = req.get("adults", [2])
-    nights = req.get("nights", NIGHTS)
+    # zlecenie albo ma wspólne adults/nights/rooms dla wszystkich obiektów, albo osobne "specs" na obiekt
+    specs = req.get("specs") or [{"key": k, "adults": req.get("adults", [2]), "nights": req.get("nights", NIGHTS),
+                                  "rooms": req.get("rooms", [1])} for k in req["objects"]]
     limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
     jobs = []
     d = a
     while d <= b:
-        for key in req["objects"]:
-            for ad in adults:
-                for n in nights:
-                    jobs.append((key, d, n, ad))
+        for sp in specs:
+            for ad in sp.get("adults", [2]):
+                for n in sp.get("nights", NIGHTS):
+                    for rm in sp.get("rooms", [1]):
+                        jobs.append((sp["key"], d, n, ad, rm))
         d += timedelta(days=1)
     log(f"{rid}: {len(jobs)} zapytań")
 
     def one(j):
-        r = fetch_rates(cfg, limiter, j[0], j[1], j[2], j[3])
-        return [j[0], str(j[1]), j[2], j[3], r["status"], r["best_eur"], r["offers"], r["err"]]
+        r = fetch_rates(cfg, limiter, j[0], j[1], j[2], j[3], j[4])
+        return [j[0], str(j[1]), j[2], j[3], r["status"], r["best_eur"], r["offers"], r["err"], j[4]]
 
     with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
         rows = list(ex.map(one, jobs))
@@ -49,7 +51,7 @@ def run(req_path, cfg):
     log(f"{rid}: gotowe, błędów {errs} z {len(rows)}")
     os.makedirs(OUT, exist_ok=True)
     json.dump({"id": rid, "from": req["from"], "to": req["to"], "scanned": str(date.today()),
-               "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err"],
+               "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
                "names": req.get("names", {}), "rows": rows},
               open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
