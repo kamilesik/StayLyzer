@@ -9,14 +9,15 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: staylyzer-monthscan
-  cancel-in-progress: false
-
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        id: [sezon2027-04, sezon2027-05, sezon2027-06, sezon2027-07, sezon2027-08, sezon2027-09, sezon2027-10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,13 +25,22 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Skan zakresu dat
-        run: python -m staylyzer.monthscan
+        run: |
+          if [ -f "scans/requests/${{ matrix.id }}.json" ] && [ ! -f "data/monthscan/${{ matrix.id }}.json" ]; then
+            python -m staylyzer.monthscan "${{ matrix.id }}"
+          else
+            echo "brak zlecenia albo wynik już istnieje"
+          fi
       - name: Zapisz wynik
         if: always()
         run: |
           git config user.name "StayLyzer bot"
           git config user.email "staylyzer-bot@users.noreply.github.com"
           git add data/monthscan
-          git diff --cached --quiet || git commit -m "Skan miesiąca"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Skan miesiąca ${{ matrix.id }}"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((RANDOM % 15 + 5))
+          done
+          exit 1
