@@ -1,4 +1,4 @@
-{"id":"lipiec2027-pokoje","from":"2027-07-01","to":"2027-07-31",
+{"id":"lipiec2027-pokoje","v":2,"from":"2027-07-01","to":"2027-07-31",
  "specs":[{"key":"g815488-d26578160","adults":[2],"nights":[5],"rooms":[2,3,4,5,6,7,8]},
           {"key":"g815488-d15847702","adults":[2],"nights":[7],"rooms":[2]}],
  "names":{"g815488-d26578160":"Wydma Las","g815488-d15847702":"mikroKlimat II (Apartament 1)"}}
