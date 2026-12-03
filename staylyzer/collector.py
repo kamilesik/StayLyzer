@@ -184,9 +184,9 @@ def checkin_dates(profile, today):
 
 
 def interval_for(cfg, ci, today, key_dates):
-    if ci in key_dates:
-        return 1
     dd = (ci - today).days
+    if ci in key_dates:
+        return 1 if dd <= 60 else 2   # terminy kluczowe: gęsto, żeby widzieć dynamikę cen
     for z in cfg["zones"]:
         if dd <= z["max_days"]:
             return int(z["every"])
@@ -199,9 +199,7 @@ def build_tasks(cfg, today):
     seen, tasks = set(), []
     props = [p for p in cfg["properties"] if p.get("key")]
     for pname, prof in cfg["profiles"].items():
-        dates = sorted(set(checkin_dates(prof, today)) | {d for d in key_dates if d >= today})
-        if pname != "lato2027":
-            dates = checkin_dates(prof, today)
+        dates = checkin_dates(prof, today)
         for ci in dates:
             if ci > horizon:
                 continue

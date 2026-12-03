@@ -6,15 +6,18 @@ timezone: Europe/Warsaw
 currency: EUR                # Xotelo nie obsługuje PLN. Dashboard przelicza na PLN kursem NBP.
 api: https://data.xotelo.com/api
 rate_limit_sec: 0.35         # minimalny odstęp między zapytaniami (uprzejmość wobec API)
-workers: 2                   # liczba równoległych zapytań
-max_queries_per_run: 4000    # twardy limit zapytań na jeden przebieg
-time_budget_min: 100         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
+workers: 3                   # liczba równoległych zapytań
+max_queries_per_run: 4500    # twardy limit zapytań na jeden przebieg
+time_budget_min: 120         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
 
 # Jak często odświeżamy termin, zależnie od tego, ile dni zostało do przyjazdu.
 zones:
-  - {max_days: 14,   every: 1}   # codziennie
-  - {max_days: 60,   every: 2}   # co 2 dni
-  - {max_days: 9999, every: 7}   # raz w tygodniu
+  - {max_days: 7,    every: 1}   # tydzień do przyjazdu: codziennie
+  - {max_days: 21,   every: 2}   # do 3 tygodni: co 2 dni
+  - {max_days: 60,   every: 4}   # do 2 miesięcy: co 4 dni
+  - {max_days: 120,  every: 7}   # do 4 miesięcy: raz w tygodniu
+  - {max_days: 9999, every: 14}  # dalej: co 2 tygodnie
+# Terminy kluczowe (lista na dole): codziennie do 60 dni przed przyjazdem, dalej co 2 dni.
 probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
 
 # role: own = Twój obiekt (wyróżniony w panelu), competitor = konkurent
@@ -32,31 +35,53 @@ properties:
   - {name: "Hotel Jastarnia",           search: "Hotel Jastarnia", role: competitor}
 
 # Profile monitoringu. Każdy profil to: zakresy dat przyjazdu x długości pobytu x liczba osób.
+# Ten sam termin w kilku profilach jest sprawdzany tylko raz.
 profiles:
-  lato2027:
+  swieta_sylwester:            # TERAZ: Twój szczyt sprzedaży. Pobyty 3-7 nocy.
     ranges:
-      - {from: 2027-06-01, to: 2027-08-31, step: 1}   # sezon: każdy dzień
-      - {from: 2027-05-01, to: 2027-05-31, step: 3}   # maj i wrzesień: co 3 dni
-      - {from: 2027-09-01, to: 2027-09-30, step: 3}
+      - {from: 2026-12-18, to: 2027-01-03, step: 1}
+    nights: [3, 4, 7]
+    probe_nights: []
+    guests: [{adults: 2}, {adults: 4}]
+  zima:                        # grudzień-luty: weekendy, ferie, długie pobyty
+    ranges:
+      - {from: 2026-12-04, to: 2027-02-28, step: 1}
+    nights: [2, 3, 7]
+    probe_nights: [1]
+    guests: [{adults: 2}, {adults: 4}]
+  ramiona_sezonu:             # majówka-maj oraz wrzesień-październik
+    ranges:
+      - {from: 2027-03-01, to: 2027-05-31, step: 2}
+      - {from: 2027-04-28, to: 2027-05-04, step: 1}   # majówka: każdy dzień
+      - {from: 2027-05-24, to: 2027-05-31, step: 1}   # Boże Ciało 27.05
+      - {from: 2027-09-01, to: 2027-10-31, step: 1}
+    nights: [2, 3, 7]
+    probe_nights: [1]
+    guests: [{adults: 2}, {adults: 4}]
+  lato:                       # czerwiec-sierpień: pełny sezon
+    ranges:
+      - {from: 2027-06-01, to: 2027-08-31, step: 1}
     nights: [3, 7, 14]
     probe_nights: [1]
     guests: [{adults: 2}, {adults: 4}]
-  najblizsze:                                          # ciągłość z obecnym arkuszem: najbliższe tygodnie
-    ranges:
-      - {rolling_days: 45, step: 1}
-    nights: [2, 3]
-    probe_nights: []
-    guests: [{adults: 2}, {adults: 4}]
 
-# Terminy kluczowe: sprawdzane codziennie przez cały okres i pokazywane na wykresie "Jak zmienia się cena terminu".
-# (soboty lipca i sierpnia 2027)
+# Terminy kluczowe: sprawdzane najgęściej i pokazywane na wykresie "Cena terminu w czasie".
+# Sprawdź i popraw według swojego kalendarza (ferie zimowe, święta, długie weekendy).
 key_dates:
+  - 2026-12-23      # Wigilia (przyjazd)
+  - 2026-12-27
+  - 2026-12-29
+  - 2026-12-30      # Sylwester
+  - 2027-01-02
+  - 2027-04-30      # majówka
+  - 2027-05-01
+  - 2027-05-26      # Boże Ciało
   - 2027-07-03
   - 2027-07-10
   - 2027-07-17
   - 2027-07-24
   - 2027-07-31
   - 2027-08-07
-  - 2027-08-14
+  - 2027-08-13      # długi weekend sierpniowy
   - 2027-08-21
-  - 2027-08-28
+  - 2027-10-29      # długi weekend listopadowy
