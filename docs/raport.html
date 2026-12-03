@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cennik mikroKlimat</title>
+<style>
+/* Plan: spokojny raport dla właściciela. Neutralne tło, jeden akcent (niebieski), seria 1 = mikroKlimat, reszta = konkurenci. Układ: zakładki, treść w kartach, duże litery i krótkie zdania. */
+:root{color-scheme:light;--bg:#f4f5f7;--surface:#fff;--ink:#17191c;--ink2:#555d68;--grid:#e6e8eb;--axis:#c4c9cf;--line:rgba(11,11,11,.10);--accent:#1f6fd1;--accent-ink:#fff;--soft:#eaf2fc;--good:#0a7a1c;--warn:#a85f00;--crit:#c0282a;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1114;--surface:#191b1f;--ink:#eceef1;--ink2:#a0a8b3;--grid:#2b2f35;--axis:#474d55;--line:rgba(255,255,255,.10);--accent:#4a9bf5;--accent-ink:#0b0b0b;--soft:#1b2a3d;--good:#53c556;--warn:#e8a23c;--crit:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1114;--surface:#191b1f;--ink:#eceef1;--ink2:#a0a8b3;--grid:#2b2f35;--axis:#474d55;--line:rgba(255,255,255,.10);--accent:#4a9bf5;--accent-ink:#0b0b0b;--soft:#1b2a3d;--good:#53c556;--warn:#e8a23c;--crit:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+header.site{background:linear-gradient(#46526f,#7d879d 55%);position:sticky;top:0;z-index:10;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+header.site .in{max-width:1180px;margin:0 auto;padding:6px 20px;display:flex;align-items:center;gap:20px;flex-wrap:nowrap}
+.logo{white-space:nowrap;font-family:var(--font-h);font-size:27px;font-weight:500;color:#fff;text-decoration:none;letter-spacing:-.01em}
+.logo span{color:#f4c761}
+nav.tabs{display:flex;gap:2px 20px;flex-wrap:nowrap;flex:1;overflow-x:auto;scrollbar-width:none;justify-content:center}
+@media (max-width:900px){.stampbox{display:none}nav.tabs{justify-content:flex-start}}
+nav.tabs button{font:600 14.5px var(--font-h);color:#fff;background:none;border:0;border-bottom:3px solid transparent;padding:14px 2px;cursor:pointer;opacity:.92;white-space:nowrap}
+nav.tabs button:hover{opacity:1}
+nav.tabs button[aria-selected="true"]{border-bottom-color:#f4c761;opacity:1}
+.stampbox{color:#fff;text-align:right;line-height:1.25;white-space:nowrap}.stampbox b{display:block;font:700 14px var(--font-h)}.stampbox small{font-size:11.5px;opacity:.9}
+.btn-blue{font:700 14.5px var(--font-h);background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{display:none;padding-top:8px}section.tab.on{display:block}
+h1.sec{font-size:clamp(30px,4.6vw,44px);text-align:center;margin:46px 0 30px;font-weight:400}
+.hero{display:grid;gap:30px 48px;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);align-items:start;margin:40px 0 36px}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(32px,5vw,50px);font-weight:400;letter-spacing:-.01em}
+.hero .lead{font-weight:500;font-size:16.5px;margin:22px 0 14px;max-width:62ch}.hero .lead2{font-weight:300;font-size:16px;margin:0;max-width:62ch;color:var(--ink2)}
+.sidecard{background:#f8f1e8;padding:18px 20px 12px;border-radius:2px}
+.sidecard h3{font:700 16px var(--font-h);margin-bottom:8px}
+.sidecard .f{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:11px 0;border-top:1px solid #e8dccb}.sidecard .f:first-of-type{border-top:0}
+.sidecard .f b{display:block;font-weight:500;font-size:14.5px}.sidecard .f span{display:block;font-size:13.5px;font-weight:300;color:var(--ink2);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:24px}
+.card h2{font-size:21px;margin-bottom:8px}.card h3{font-size:16px;margin-bottom:6px}
+.sub{color:var(--ink2);font-size:14.5px;font-weight:300;margin:0 0 14px;max-width:78ch}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:2px;padding:16px 18px}
+.tile b{display:block;font:500 30px var(--font-h);letter-spacing:-.02em;line-height:1.15}.tile span{display:block;color:var(--ink2);font-size:14px;font-weight:300;margin-top:8px}
+.pill{display:inline-block;font:700 12px var(--font-h);padding:3px 10px;border-radius:3px;border:1.5px solid currentColor;white-space:nowrap;line-height:1.45;align-self:start;justify-self:start}
+.pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}.pill.info{color:var(--accent)}
+.num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);font:700 13.5px var(--font-h);align-self:start;justify-self:start}
+.rows{display:flex;flex-direction:column}.rows .r{display:grid;grid-template-columns:116px 1fr;gap:6px 14px;padding:13px 0;border-top:1px solid var(--grid);align-items:start}.rows .r.n{grid-template-columns:36px 1fr}.rows .r:first-child{border-top:0}
+.rows .r p{margin:0;font-weight:300}.rows .r strong{display:block;font-weight:500}
+@media (max-width:520px){.rows .r{grid-template-columns:1fr}}
+.chartbox{position:relative;height:300px}.chartbox.sm{height:240px}
+.note{font-size:13.5px;color:var(--ink2);font-weight:300;margin:10px 0 0}
+.take{margin:14px 0 0;padding:12px 14px;border-left:4px solid var(--teal);background:var(--soft);font-size:14.5px;font-weight:400}
+.take b{font-family:var(--font-h);color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}table.t th,table.t td{text-align:left;padding:10px 10px;border-top:1px solid var(--grid);vertical-align:top;font-weight:300}table.t td strong{font-weight:500}table.t th{color:var(--ink2);font:600 13.5px var(--font-h);border-top:0}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;margin-top:10px;text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2);margin-bottom:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ta{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;max-width:560px}
+.ta-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ta-name{font:800 22px var(--font-h);color:#002b11}.ta-top small{display:block;font-size:11.5px;color:var(--ink2);font-weight:300}
+.ta-price{text-align:right}.ta-price b{font:800 20px var(--font-h);display:block}
+.ta-fields{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:12px 0;font-size:13.5px;font-weight:500}.ta-fields div{border:1px solid #b9bfc9;border-radius:8px;padding:6px 10px}.ta-fields small{display:block;font-size:11px;color:var(--ink2);font-weight:300}
+.ta-deal{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;flex-wrap:wrap}.ta-logo{font:800 15px var(--font-h);color:#003b95}.ta-note{flex:1;font-size:12.5px;color:var(--ink2);font-weight:300;min-width:130px}.ta-deal b{font:800 17px var(--font-h)}
+.ta-btn{background:#00e58b;border:2px solid #0b2f1a;border-radius:99px;padding:5px 14px;font:700 13px var(--font-h);color:#0b2f1a}
+.ta-legend{list-style:none;margin:12px 0 0;padding:0;font-size:13.5px;font-weight:300}.ta-legend li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:4px 0}.ta-legend b{width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 11.5px var(--font-h)}
+.wx{display:grid;gap:18px}
+.explain{border-top:4px solid var(--teal)}
+.explain h2{font-size:26px}
+.explain .big{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.explain .big>div:last-child{background:var(--soft);padding:16px 18px}
+.explain p{font-weight:300}.explain p strong{font-weight:500}
+.yes,.no{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:8px 0}.yes b,.no b{display:block;font-weight:500}.yes p,.no p{margin:0}
+.ico{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}.ico.y{background:var(--good)}.ico.n{background:var(--crit)}.ico.m{background:var(--warn)}
+.chk{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--grid);align-items:start}.chk:first-of-type{border-top:0}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--teal)}.chk strong{display:block;font-weight:500}.chk small{display:block;color:var(--ink2);margin-top:2px;font-size:13.5px;font-weight:300}
+footer.site{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--ink2);font-weight:300}
+</style>
+<header class="site"><div class="in">
+ <a class="logo" href="#start" aria-label="mikroKlimat, raport cenowy">mikro<span>K</span>limat</a>
+ <nav class="tabs" role="tablist" aria-label="Sekcje">
+  <button role="tab" data-t="start">Podsumowanie</button>
+  <button role="tab" data-t="wykresy">Wykresy</button>
+  <button role="tab" data-t="dane">Jak zbieraliśmy dane</button>
+  <button role="tab" data-t="silnik">Silnik cen</button>
+  <button role="tab" data-t="nauka">Wnioski</button>
+  <button role="tab" data-t="pro">Jak robią to pro</button>
+  <button role="tab" data-t="dalej">Co dalej</button>
+ </nav>
+ <div class="stampbox"><b>Raport cenowy</b><small>dane z 2.12.2026 · ceny w zł za noc</small></div>
+</div></header>
+<div class="wrap">
+<!-- PODSUMOWANIE -->
+<section class="tab" id="t-start">
+ <div class="hero">
+  <div><h1>Ceny mikroKlimat na tle konkurencji w Jastarni</h1>
+   <p class="lead">Przez prawie 4 miesiące codziennie sprawdzaliśmy ceny 9 obiektów w Jastarni, w tym Twojego. Ten raport pokazuje, co z tego wynika i jak ustawić ceny na przyszły sezon.</p>
+   <p class="lead2">Wszystkie ceny są w złotych za noc. Dane pochodzą z Booking.com i innych portali, a pobieraliśmy je automatycznie, bez żadnych kosztów.</p></div>
+  <aside class="sidecard"><h3>Dane w skrócie</h3>
+   <div class="f"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f9e88" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b>Zakres dat: 12.08–2.12.2026</b><span>Od pierwszego dnia zbierania danych do dziś. Obejmuje koniec sezonu (sierpień, wrzesień) i okres po sezonie. Nie ma czerwca i lipca.</span></div></div>
+   <div class="f"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f9e88" stroke-width="1.6"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg><div><b>9 obiektów szczegółowo + 63 w okolicy</b><span>Ceny 9 obiektów sprawdzaliśmy codziennie od 12.08. Dodatkowo od 2.10 lista 63 obiektów w okolicy była sprawdzana tylko pod kątem „jest oferta / nie ma”, i to jednym terminem dziennie na obiekt.</span></div></div>
+   <div class="f"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f9e88" stroke-width="1.6"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><div><b>40 937 cen i 82 629 sprawdzeń</b><span>Tyle razy zapytaliśmy o cenę albo dostępność. Każde pytanie to jeden obiekt i jedne daty.</span></div></div>
+   <div class="f"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f9e88" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Kurs EUR/PLN z NBP: 4,30–4,48</b><span>Ceny przychodzą w euro, więc przeliczyliśmy je na złote kursem z dnia pobrania.</span></div></div>
+  </aside>
+ </div>
+ <div class="card explain">
+  <h2>Skąd są te ceny i czy to widać z Booking.com?</h2>
+  <p class="sub" style="font-size:16px;color:var(--ink)">Krótka odpowiedź: tak, to są ceny z Booking.com, ale nie mamy wglądu w Booking.com. Czytamy je z TripAdvisor.</p>
+  <div class="big">
+   <div>
+    <p style="margin-top:0"><strong>Jak to działa.</strong> TripAdvisor jest porównywarką cen, trochę jak Skyscanner, tylko dla noclegów. Sam niczego nie sprzedaje. Przy każdym obiekcie pokazuje przyciski w stylu „Zobacz ofertę na Booking.com” i „Zobacz na Agoda”. Żeby pokazać cenę, każdy portal przekazuje tam swoją aktualną stawkę dla wybranych dat.</p>
+    <p><strong>Co zrobiło nasze narzędzie.</strong> Codziennie pytało TripAdvisor tak, jak zrobiłby to klient: „ile kosztuje ten obiekt od ... do ..., dla 4 osób, w 1 pokoju?”. TripAdvisor odpowiadał cenami z Booking.com (69% odpowiedzi), Agoda (30%) i Vio (1%). Narzędzie zapisywało je do arkusza.</p>
+    <svg viewBox="0 0 520 96" width="100%" role="img" aria-label="Booking.com wysyła ceny do TripAdvisor, narzędzie pyta TripAdvisor i zapisuje do arkusza" style="max-width:560px;color:var(--ink)">
+     <g font-family="system-ui,sans-serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+      <rect x="2" y="22" width="108" height="52" rx="9" fill="none" stroke="var(--axis)" stroke-width="1.5"/><text x="56" y="45" font-weight="700">Booking.com</text><text x="56" y="62" fill="var(--ink2)" font-size="11.5">ma ceny i rezerwacje</text>
+      <rect x="206" y="22" width="108" height="52" rx="9" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="260" y="45" font-weight="700">TripAdvisor</text><text x="260" y="62" fill="var(--ink2)" font-size="11.5">porównywarka</text>
+      <rect x="410" y="22" width="108" height="52" rx="9" fill="none" stroke="var(--axis)" stroke-width="1.5"/><text x="464" y="45" font-weight="700">Nasz arkusz</text><text x="464" y="62" fill="var(--ink2)" font-size="11.5">ceny co dzień</text>
+      <path d="M112 48h92" stroke="var(--ink2)" stroke-width="1.6" fill="none" marker-end="url(#ar)"/><text x="158" y="40" fill="var(--ink2)" font-size="11">wysyła cenę</text>
+      <path d="M408 48h-92" stroke="var(--ink2)" stroke-width="1.6" fill="none" marker-end="url(#ar)"/><text x="362" y="40" fill="var(--ink2)" font-size="11">pytamy o cenę</text>
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink2)"/></marker></defs>
+     </g></svg>
+    <p style="margin:16px 0 8px"><strong>Tak to wygląda w TripAdvisor.</strong> To widzi gość i to samo „widziało” nasze narzędzie:</p><div class="ta" role="img" aria-label="Ilustracja: strona obiektu w TripAdvisor z ceną z Booking.com">
+ <div class="ta-top"><div><b class="ta-name">Mikroklimat II</b><small>strona obiektu w TripAdvisor (ilustracja)</small></div><div class="ta-price"><b>122 $</b><small>Booking.com</small></div></div>
+ <div class="ta-fields"><div><small>Przyjazd</small>śr., 22 wrz</div><div><small>Wyjazd</small>śr., 29 wrz</div><div><small>Pokoje i goście</small>1 pokój, 2 osoby</div></div>
+ <div class="ta-deal"><span class="ta-logo">Booking.com</span><span class="ta-note">✓ Bezpłatna rezygnacja do 22.08</span><b>122 $</b><span class="ta-btn">View deal</span></div>
+ <ol class="ta-legend"><li><b>1</b> daty i liczba osób, które wpisuje gość (u nas robił to skrypt)</li><li><b>2</b> cena i nazwa portalu, z którego pochodzi. Tę cenę zapisujemy do arkusza</li><li><b>3</b> przycisk „View deal” przenosi gościa na stronę Booking.com, gdzie rezerwuje</li></ol>
+</div>
+    <p class="note">Nie logujemy się do Booking.com i nie widzimy jego wnętrza. Dlatego Booking.com nie wie o naszym narzędziu, a my nie potrzebujemy do niego żadnego dostępu.</p>
+   </div>
+   <div>
+    <div class="yes"><span class="ico y">✓</span><p style="margin:0"><b>Widzimy cenę, jaką zobaczyłby gość</b>Dla Ciebie i konkurentów w ten sam sposób, więc porównanie jest uczciwe. Cena może być spóźniona o kilka godzin.</p></div>
+    <div class="no"><span class="ico n">✗</span><p style="margin:0"><b>Nie widzimy rezerwacji, kalendarza ani liczby wolnych pokoi</b>To są dane wewnętrzne obiektu. Bez dostępu do Booking.com nikt ich nie zobaczy, także u konkurencji.</p></div>
+    <div class="no"><span class="ico m">?</span><p style="margin:0"><b>„Brak ceny” nie znaczy jednoznacznie „pełne”</b>Może znaczyć: wyprzedane, zamknięte, za krótki pobyt albo obiekt w ogóle nie wysyła cen do TripAdvisor. Tak jest np. z Willa Cove: 0 ofert przez 5 miesięcy.</p></div>
+    <div class="take"><b>Wniosek:</b> do porównywania cen dane są dobre. Do mierzenia obłożenia nie wystarczą. Dlatego w dalszych krokach potrzebujemy Twoich rezerwacji z Booking.com (zakładka „Co dalej”).</div>
+   </div>
+  </div>
+ </div>
+
+ <h2 style="font-size:19px;margin:24px 0 10px">Najważniejsze liczby</h2>
+ <div class="tiles">
+  <div class="tile"><b>22%</b><span><strong style="font-weight:500">Jak często u Ciebie było jeszcze wolne.</strong> Dla każdej daty między 17.08 a 7.09 pytaliśmy: „czy da się to zarezerwować?”. U Ciebie odpowiedź „tak” padła w 22% pytań, a „nie” w 78%, czyli najpewniej termin był już zajęty. U konkurentów „tak” było w 57–90% przypadków. Wniosek: zapełniałeś się szybciej od rynku. <em>Uwaga: odpowiedź „nie” może też wynikać z minimum 3 nocy, więc 22% może być zaniżone.</em></span></div>
+  <div class="tile"><b>1 278 → 452 zł</b><span>tyle kosztowała noc u największego konkurenta (Wydma Las): w pierwszym tygodniu zbierania danych i w grudniu. Sezon to prawie 3 razy wyższa cena.</span></div>
+  <div class="tile"><b>530 → 420 zł</b><span>tyle spadała Twoja cena na wybrane terminy we wrześniu, gdy zbliżał się przyjazd i nikt nie rezerwował (ok. −20%).</span></div>
+  <div class="tile"><b>ok. 10 z 63</b><span>obiektów w okolicy było otwartych w listopadzie. Poza sezonem rynek prawie nie istnieje.</span></div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Co pokazują dane</h2><p class="sub">Od najpilniejszych do najmniej pilnych.</p>
+   <div class="rows">
+    <div class="r"><span class="pill warn">Za tanio</span><p><strong>Pierwsza połowa września wyprzedana przy ok. 475–500 zł</strong>Na wiele terminów 3–20.09 nie było już ceny do pobrania, bo wszystko było zajęte. Skoro się wyprzedałeś, bazę można było podnieść.</p></div>
+    <div class="r"><span class="pill warn">Za późno</span><p><strong>Druga połowa września wisiała do końca</strong>Cena spadała z ok. 530 do 390–430 zł dopiero tuż przed terminem. W tym samym czasie: Wydma Las 549 zł, Relax 493 zł, Corka Rybaka 462 zł, Blue Apart 366 zł.</p></div>
+    <div class="r"><span class="pill warn">Brak rabatu</span><p><strong>Cena nie zależy od długości pobytu, minimum to 3 noce</strong>Wydma Las i Blue Apart biorą 1–2 noce i dają 22–41% rabatu za długi pobyt. Ty nie masz czym zachęcić do dłuższego pobytu.</p></div>
+    <div class="r"><span class="pill info">Sezon</span><p><strong>Zamykasz się 1.10, a trzech konkurentów działa do 12.10 i dalej</strong>Ale ich ceny po sezonie są niskie (330–450 zł), a Wydma Las ma wolne prawie wszystko. Samo przedłużenie sezonu nie jest oczywistym zyskiem.</p></div>
+    <div class="r"><span class="pill good">Działa</span><p><strong>Rabat tuż przed terminem</strong>Obniżka o ok. 20% w ostatnich dniach to dokładnie to, co robią profesjonalne firmy (RENTUJEMY).</p></div>
+   </div></div>
+  <div class="card"><h2>Co z tego wynika dla nowego narzędzia</h2><p class="sub">Zakładka „Silnik cen” opiera się na tych pięciu zasadach.</p>
+   <div class="rows">
+    <div class="r n"><span class="num">1</span><p><strong>Cena = cena bazowa × sezon × obłożenie × termin</strong>Sezon ma kształt z danych: Wydma Las i Ty spadaliście z sierpnia na wrzesień tak samo.</p></div>
+    <div class="r n"><span class="num">2</span><p><strong>Zajęte terminy podnoszą cenę, a puste ją obniżają</strong>Skoro zapełniałeś się szybciej niż rynek, system ma też dopłaty przy wysokim obłożeniu (do +22%).</p></div>
+    <div class="r n"><span class="num">3</span><p><strong>Luki i minimalny pobyt zależą od terminu</strong>1 noc na ostatnią chwilę i w lukach między rezerwacjami, 3 noce na dalekie terminy.</p></div>
+    <div class="r n"><span class="num">4</span><p><strong>Rabaty za dłuższy pobyt</strong>5+ nocy −8%, 7+ −12%, 14+ −18% (do ustawienia).</p></div>
+    <div class="r n"><span class="num">5</span><p><strong>Ceny konkurencji jako sufit</strong>Gdy obłożenie jest niskie, cena nie przekracza ceny Wydma Las o więcej niż ustawiony margines.</p></div>
+   </div></div>
+ </div>
+ <p class="note">Ograniczenia: dane zaczynają się 12.08, więc nie ma czerwca ani lipca. W silniku te miesiące to założenie do ustawienia. Medianę liczę z kilkuset pobrań na tydzień, więc przy pojedynczych tygodniach (zwłaszcza Twoich) liczby mogą się nieco różnić od siebie.</p>
+</section>
+
+<!-- WYKRESY -->
+<section class="tab" id="t-wykresy">
+ <h1 class="sec">Wykresy z danych</h1>
+ <div class="grid g2">
+  <div class="card" style="grid-column:1/-1"><h2>Ile kosztuje noc: w sezonie i po nim</h2><p class="sub">Typowa cena za noc przy pobycie na 2 noce, wg tygodnia przyjazdu (data = poniedziałek tygodnia). Przerwa w linii oznacza, że w tym tygodniu nie było oferty (wyprzedane albo zamknięte).</p>
+   <div class="legend" id="lg-price"></div><div class="chartbox" style="height:340px"><canvas id="c-price" role="img" aria-label="Cena za noc wg tygodnia"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> od 10 do 31 sierpnia ceny spadają o połowę, a od października rynek jest płaski. Wydma Las trzyma ok. 450 zł niezależnie od tygodnia. Blue Apart schodzi do ok. 295 zł w połowie listopada.</div>
+   <details><summary>Pokaż jako tabelę</summary><div class="scroll"><table class="t" id="tb-price"></table></div></details></div>
+  <div class="card"><h2>Jak często jest wolne</h2><p class="sub">Jaki procent sprawdzonych terminów miał ofertę (wg miesiąca przyjazdu). Im niżej, tym częściej zajęte albo zamknięte.</p>
+   <div class="legend" id="lg-av"></div><div class="chartbox"><canvas id="c-av" role="img" aria-label="Dostępność wg miesiąca"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> Wydma Las ma wolne prawie zawsze (słaby popyt zimą). Corka Rybaka ma stałe ok. 48% wolnych, czyli mniej więcej połowa terminów jest zajęta.</div>
+   <p class="note">Sierpień obejmuje tylko terminy od 21.08. 0% oznacza „wyprzedane albo zamknięte”.</p></div>
+  <div class="card"><h2>Czy długi pobyt jest tańszy</h2><p class="sub">Typowa cena za noc przy pobycie na 1, 2, 3 ... 14 nocy (wrzesień).</p>
+   <div class="legend" id="lg-los"></div><div class="chartbox"><canvas id="c-los" role="img" aria-label="Cena za noc wg długości pobytu"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> Blue Apart: 581 zł za 1 noc, 251 zł za noc przy 14 nocach. Wydma Las: od 552 do 395 zł. Relax nie robi rabatu wcale. U Ciebie linia rośnie, ale to częściowo złudzenie: krótkie pobyty były dostępne tylko w późnych, tańszych terminach.</div></div>
+  <div class="card"><h2>Twoja cena a zbliżający się termin</h2><p class="sub">Typowa cena za noc (pobyt 2 noce) zależnie od tego, ile dni zostało do przyjazdu (wrzesień).</p>
+   <div class="chartbox sm"><canvas id="c-lead" role="img" aria-label="Cena wg dni do przyjazdu"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> cena spada ze 475 zł (15–21 dni przed) do 423 zł (0–2 dni przed). Dopiero ostatnie dni dają rabat.</div>
+   <p class="note">Liczba obserwacji: 22+ dni: 3, 15–21: 8, 10–14: 9, 6–9: 21, 3–5: 29, 0–2: 51. Dalekie przedziały mają mało danych, więc to kierunek, nie dokładna wartość.</p></div>
+  <div class="card"><h2>Czy ceny zależą od dnia tygodnia</h2><p class="sub">Różnica ceny względem średniej tygodnia, poza sezonem (październik–grudzień).</p>
+   <div class="chartbox sm"><canvas id="c-wd" role="img" aria-label="Cena wg dnia tygodnia"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> Wydma Las i Corka Rybaka nie różnicują dni tygodnia wcale (±1%). Blue Apart dopłaca +7,5% w piątek. Relax obniża weekend o 5–8%.</div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Pogoda w Jastarni</h2><p class="sub">Prognoza pogody, którą system pobierał codziennie (Open-Meteo). Dla dni minionych pokazana jest prognoza z dnia najbliższego danej daty, dla dni przyszłych (do 17.12) to nadal prognoza.</p>
+   <div class="wx"><div><h3>Temperatura maksymalna w ciągu dnia (°C)</h3><div class="chartbox sm"><canvas id="c-temp" role="img" aria-label="Temperatura dzienna"></canvas></div></div>
+   <div><h3>Opady w ciągu dnia (mm)</h3><div class="chartbox sm"><canvas id="c-rain" role="img" aria-label="Opady dzienne"></canvas></div></div></div>
+   <div class="take"><b>Co to znaczy:</b> sierpień i wrzesień to 16–25°C z kilkoma dniami deszczu (np. 29.08: 47 mm). Od połowy października robi się wyraźnie chłodniej i od listopada temperatura spada do kilku stopni. To dobrze tłumaczy, dlaczego po sezonie popyt jest niski mimo niskich cen.</div>
+   <div class="take"><b>Pomysł na przyszłość: pogoda jako sygnał do ceny.</b> System już teraz zbiera prognozę na 16 dni naprzód. Można ją wykorzystać tak: gdy prognoza na najbliższy weekend jest słoneczna, a apartament nadal jest wolny, cenę da się podnieść (np. o 5–10%), bo szansa, że ktoś zarezerwuje, jest większa. Gdy prognoza jest deszczowa i weekend jest pusty, można z ceną zejść. Obecnie to tylko pomysł do sprawdzenia: żeby ustalić, o ile podnosić, potrzebujemy Twojej historii rezerwacji i porównania ich z pogodą.</div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Z jakich portali pochodzą ceny</h2><p class="sub">Z którego portalu pochodziła najlepsza oferta, którą pokazał TripAdvisor. Booking.com ma 69% ofert, Agoda 30%.</p>
+   <div class="legend" id="lg-ota"></div><div class="chartbox sm"><canvas id="c-ota" role="img" aria-label="Udział portali"></canvas></div>
+   <div class="take"><b>Co to znaczy:</b> dla Twojego obiektu 100% cen to Booking.com. Agoda jest ważna głównie u Wydma Las, Relax i Corka Rybaka.</div></div>
+ </div>
+</section>
+
+<!-- JAK ZBIERALISMY DANE -->
+<section class="tab" id="t-dane">
+ <h1 class="sec">Jak zbieraliśmy dane</h1>
+ <div class="grid">
+  <div class="card"><h2>Jak TripAdvisor pokazuje cenę z Booking.com</h2><p class="sub">TripAdvisor nie sprzedaje noclegów. Zbiera aktualne stawki z portali (Booking.com, Agoda, Vio) i wyświetla je przy obiekcie dla wybranych dat. Nasze narzędzie pytało o dokładnie te dane, więc widzimy to, co klient widzi przed kliknięciem „View deal”.</p><div class="ta" role="img" aria-label="Ilustracja: strona obiektu w TripAdvisor z ceną z Booking.com">
+ <div class="ta-top"><div><b class="ta-name">Mikroklimat II</b><small>strona obiektu w TripAdvisor (ilustracja)</small></div><div class="ta-price"><b>122 $</b><small>Booking.com</small></div></div>
+ <div class="ta-fields"><div><small>Przyjazd</small>śr., 22 wrz</div><div><small>Wyjazd</small>śr., 29 wrz</div><div><small>Pokoje i goście</small>1 pokój, 2 osoby</div></div>
+ <div class="ta-deal"><span class="ta-logo">Booking.com</span><span class="ta-note">✓ Bezpłatna rezygnacja do 22.08</span><b>122 $</b><span class="ta-btn">View deal</span></div>
+ <ol class="ta-legend"><li><b>1</b> daty i liczba osób, które wpisuje gość (u nas robił to skrypt)</li><li><b>2</b> cena i nazwa portalu, z którego pochodzi. Tę cenę zapisujemy do arkusza</li><li><b>3</b> przycisk „View deal” przenosi gościa na stronę Booking.com, gdzie rezerwuje</li></ol>
+</div></div>
+  <div class="card"><h2>Pomysł: dlaczego tak, a nie inaczej</h2>
+   <div class="rows">
+    <div class="r n"><span class="num">1</span><p><strong>Booking.com nikomu nie udostępnia cen ani obłożenia konkurencji</strong>Jego oficjalne API służy tylko do zarządzania własnym obiektem, a nowych partnerów obecnie nie przyjmuje. Nie ma legalnego sposobu, żeby po prostu „zapytać Booking o konkurencję”.</p></div>
+    <div class="r n"><span class="num">2</span><p><strong>Mieliśmy tylko darmowe narzędzia, więc zrobiliśmy z nich system za 0 zł</strong>Arkusz Google z automatami (Apps Script), Xotelo (darmowy dostęp do cen z TripAdvisor), kurs z NBP i prognoza pogody z Open-Meteo.</p></div>
+    <div class="r n"><span class="num">3</span><p><strong>Pytamy o to samo, co zapytałby klient</strong>Ten sam obiekt, te same daty, te same 4 osoby, codziennie o tej samej godzinie. Dzięki temu widać zmiany w czasie i można porównywać dzień do dnia.</p></div>
+    <div class="r n"><span class="num">4</span><p><strong>Stałe „terminy kontrolne” zamiast przypadkowych dat</strong>Ten sam termin sprawdzany codziennie pokazuje, jak cena zmienia się wraz ze zbliżaniem się przyjazdu. A osobna „drabina” pobytów 1–14 nocy dla tej samej daty pokazuje wyłącznie wpływ długości pobytu, bez wpływu dnia tygodnia czy sezonu.</p></div>
+   </div></div>
+
+  <div class="card"><h2>Co robił system w tle</h2><p class="sub">Siedem automatów, które uruchamiały się same, bez Twojego udziału. Jeśli któryś nie zdążył w limicie 5 minut, sam wznawiał się po 2 minutach (do 20 razy).</p>
+   <div class="scroll"><table class="t"><thead><tr><th>Co</th><th>Kiedy</th><th>Co zapisywał</th><th>Zapytań na przebieg</th></tr></thead><tbody>
+    <tr><td><strong>Ceny dzienne</strong></td><td>codziennie 8:00</td><td>Cena za noc i portal (Booking, Agoda, Vio) dla 9 obiektów, pobyt 4 osób w 1 pokoju. Zakładka <em>Ceny_dzienne</em>.</td><td>9 obiektów × 44 terminy = 396</td></tr>
+    <tr><td><strong>Pogoda</strong></td><td>codziennie 8:10</td><td>Prognoza na 16 dni: temperatura, opady, wiatr. Zakładka <em>Pogoda</em>.</td><td>1</td></tr>
+    <tr><td><strong>Test liczby pokoi</strong></td><td>codziennie 8:30</td><td>Czy jest oferta na 1, 2, ... 8 pokoi naraz. Zakładka <em>Wolne_pokoje</em>. Szczegóły niżej.</td><td>do 8 na obiekt i termin (do 3 168)</td></tr>
+    <tr><td><strong>Rynek w promieniu</strong></td><td>codziennie 8:45</td><td>Tylko „jest oferta / brak oferty” dla 63 obiektów w okolicy, 2 osoby w 1 pokoju. Jeden termin na obiekt dziennie, dane są dopiero od 2.10. Zakładka <em>Oblozenie_rynek</em>.</td><td>ok. 50 dziennie (63 obiekty, jeden termin każdy)</td></tr>
+    <tr><td><strong>Drabina długości pobytu</strong></td><td>poniedziałki 9:15</td><td>Ceny dla pobytów 1, 2, 3, 4, 5, 6, 7, 10 i 14 nocy w 6 datach przyjazdu. Zakładka <em>Ceny_LOS</em>.</td><td>9 × 54 = 486</td></tr>
+    <tr><td><strong>Kalendarz miesięczny</strong></td><td>1. dnia miesiąca</td><td>Mapa „tanio / średnio / drogo” z TripAdvisor. Zakładka <em>Kalendarz_miesieczny</em>.</td><td>9 + próbki</td></tr>
+    <tr><td><strong>Lista obiektów w okolicy</strong></td><td>1. dnia miesiąca</td><td>Wszystkie obiekty z TripAdvisor w promieniu do 2,5 km od Ciebie (w praktyce w odległości do 0,8 km). Zakładka <em>Radius_konkurenci</em>.</td><td>kilka</td></tr>
+   </tbody></table></div>
+   <p class="note">Przy każdym przebiegu skrypt pobierał też kurs EUR/PLN z NBP. Ceny w EUR z Xotelo zamieniał na złote tym kursem.</p></div>
+
+  <div class="grid g2">
+   <div class="card"><h2>Jakie terminy sprawdzaliśmy</h2>
+    <div class="rows">
+     <div class="r"><span class="pill info">Sezon</span><p>Na początku 10 stałych terminów od końca sierpnia do końca września, po 2 noce: ostatni weekend wakacji, pierwszy weekend po rozpoczęciu szkoły, środki tygodnia w „głębokim wrześniu” i ostatni dzień sezonu.</p></div>
+     <div class="r"><span class="pill info">Po sezonie</span><p>Od października zestaw „kroczący”: każdy dzień przez najbliższe 14 dni (pobyt 2 i 3 noce), plus terminy za 3, 4 i 5 tygodni (w tym Boże Narodzenie i Sylwester).</p></div>
+     <div class="r"><span class="pill info">Maksimum</span><p>W naszych danych najdalszy termin to 47 dni do przodu.</p></div>
+    </div></div>
+   <div class="card"><h2>Limity narzędzia</h2><p class="sub">Czego z tego zestawu nie da się zobaczyć.</p>
+    <table class="t"><tbody>
+     <tr><td><strong>Obiekty</strong></td><td>Tylko te, które mają profil na TripAdvisor. Twój apartament jest tam jako jeden profil („Apartament 1”).</td></tr>
+     <tr><td><strong>Portale</strong></td><td>Tylko Booking.com, Agoda i Vio. Nie ma Airbnb ani rezerwacji bezpośrednich.</td></tr>
+     <tr><td><strong>Goście</strong></td><td>Ceny: 4 osoby / 1 pokój. Rynek: 2 osoby / 1 pokój. Test pokoi: do 8 pokoi i 32 osób.</td></tr>
+     <tr><td><strong>Pobyty</strong></td><td>Codziennie 2 i 3 noce. Dłuższe (do 14 nocy) tylko raz w tygodniu w 6 datach.</td></tr>
+     <tr><td><strong>Zakres dat</strong></td><td>Do 47 dni naprzód. Nie ma czerwca i lipca 2026.</td></tr>
+     <tr><td><strong>Mapa cen miesiąca</strong></td><td>Działa tylko dla Wydma Las i Blue Apart.</td></tr>
+     <tr><td><strong>Stabilność</strong></td><td>Xotelo jest darmowe i nieoficjalne. Może zmienić zasady lub przestać działać bez ostrzeżenia.</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="card"><h2>Czy narzędzie próbowało zgadnąć, ile jest pokoi?</h2>
+   <p class="sub" style="font-size:16px;color:var(--ink)">Tak, to był pomysł „testu liczby pokoi”. Ale bez żadnych prawdziwych rezerwacji.</p>
+   <div class="grid g2">
+    <div>
+     <p style="margin-top:0"><strong>Jak to działało.</strong> Narzędzie pytało TripAdvisor o <em>ofertę</em> (nie o rezerwację) dla coraz większej grupy: 1 pokój dla 4 osób, potem 2 pokoje dla 8 osób, 3 pokoje dla 12 osób i tak aż do 8 pokoi dla 32 osób. Przy pierwszej odpowiedzi „brak oferty” przerywało. Największa liczba pokoi, na którą jeszcze była oferta, miała być przybliżoną liczbą wolnych pokoi w obiekcie. Nic nie było rezerwowane, a obiekt nie wiedział, że ktoś pyta.</p>
+     <p><strong>Co z tego wyszło.</strong> Przy dużych obiektach test dociera do sufitu. Przy małych daje 0–3, co pokrywa się z tym, że są małe. Ale trzeba na to patrzeć ostrożnie.</p>
+    </div>
+    <div class="scroll"><table class="t"><thead><tr><th>Obiekt</th><th>Typowy wynik (pokoi)</th><th>Uwaga</th></tr></thead><tbody>
+     <tr><td>Wydma Las</td><td>7–8</td><td>Sufit, nie realna liczba</td></tr>
+     <tr><td>Blue Apart</td><td>od 0 do 7, średnio 4</td><td>Najbardziej zmienny</td></tr>
+     <tr><td>Corka Rybaka</td><td>0–3, średnio 0,65</td><td></td></tr>
+     <tr><td>Apartamenty Relax</td><td>0–2, średnio 0,34</td><td></td></tr>
+     <tr><td>mikroKlimat</td><td>0–3, średnio 0,18</td><td>Jeden profil w TripAdvisor</td></tr>
+     <tr><td>Marina Plaza, Sun&amp;Sea</td><td>0–4, średnio 0,2</td><td></td></tr>
+     <tr><td>Apart Morze, Willa Cove</td><td>0</td><td>Prawie nigdy nie ma oferty</td></tr>
+    </tbody></table></div>
+   </div>
+   <div class="take"><b>Dlaczego to nie jest wiarygodne obłożenie:</b> (1) U Wydma Las wynik skupia się na 7 pokojach (2080 razy) i 8 (1379 razy). To wygląda na limit portali, które nie pozwalają szukać dla dowolnie wielkiej grupy (7 pokoi = 28 osób), a nie na liczbę pokoi w obiekcie. (2) Każdy pokój ma w teście 4 osoby, więc apartament dla mniejszej liczby gości w ogóle nie pokaże oferty. (3) „Pokój” w ofercie portalu to typ pokoju, a nie jednostka. (4) Brak oferty może znaczyć też zamknięty obiekt. <b>Do mierzenia obłożenia potrzebujemy Twoich rezerwacji z Booking.com.</b></div>
+  </div>
+
+  <div class="card"><h2>Co zebraliśmy łącznie</h2>
+   <div class="scroll"><table class="t"><thead><tr><th>Zakładka w arkuszu</th><th>Co zawiera</th><th>Wierszy</th></tr></thead><tbody>
+    <tr><td>Ceny_dzienne</td><td>Ceny i dostępność, 4 osoby / 1 pokój, 9 obiektów</td><td>40 937</td></tr>
+    <tr><td>Wolne_pokoje</td><td>Test liczby pokoi (1–8)</td><td>82 629</td></tr>
+    <tr><td>Ceny_LOS</td><td>Ceny wg długości pobytu 1–14 nocy</td><td>5 704</td></tr>
+    <tr><td>Oblozenie_rynek</td><td>Jest / brak oferty u 63 obiektów w okolicy (od 2.10)</td><td>2 966</td></tr>
+    <tr><td>Pogoda</td><td>Prognozy temperatury, opadów i wiatru</td><td>416</td></tr>
+    <tr><td>Kalendarz_miesieczny</td><td>Mapa cen z TripAdvisor (2 obiekty) i próbki</td><td>279</td></tr>
+    <tr><td>Radius_konkurenci</td><td>Lista obiektów w okolicy, oceny, odległość</td><td>154</td></tr>
+   </tbody></table></div></div>
+ </div>
+</section>
+
+<!-- SILNIK -->
+<section class="tab" id="t-silnik">
+ <h1 class="sec">Silnik cen</h1>
+ <style>
+ .eng{display:grid;gap:18px;grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+ @media (max-width:880px){.eng{grid-template-columns:1fr}}
+ .ctl{display:flex;flex-direction:column;gap:10px}
+ .ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;color:var(--ink2);font-weight:300}
+ .ctl label output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}.ctl label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--teal)}
+ .ctl label.ck{display:flex;gap:8px;align-items:center;font-size:14.5px;color:var(--ink);font-weight:400}.ctl label.ck input{accent-color:var(--teal)}
+ .ctl h3{margin-top:10px;font:700 12px var(--font-h);letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+ .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button,.btn{font:600 13.5px var(--font-h);border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:2px;padding:9px 13px;cursor:pointer}
+ .seg button[aria-pressed="true"],.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+ .ctl input[type=date],.ctl select{font:inherit;font-size:14.5px;padding:8px 8px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink);width:100%}
+ .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;background:#eceef2;padding:6px}
+ .calhead .btn{background:#b9bfcb;border-color:#b9bfcb;color:#fff;padding:7px 12px}
+ .calhead h2{font-size:17px;text-transform:capitalize;flex:1;text-align:center;background:#fff;padding:7px 10px;border:1px solid var(--line)}
+ .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.cal .dh{font:600 13px var(--font-h);color:var(--ink);text-align:center;padding:6px 0}
+ .cell{position:relative;min-height:78px;border:0;border-radius:0;padding:5px 6px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+ .cell .dn{font-size:12.5px;display:flex;justify-content:space-between;gap:2px}.cell .pr{font:700 16px var(--font-h);font-variant-numeric:tabular-nums}
+ .cell .tg{font-size:10.5px;font-weight:500}.cell.past{opacity:.35;cursor:default}.cell.empty{cursor:default;background:#fafafa}
+ .cell.booked{background:#ffc2c2!important;color:#9a5a5a!important}
+ .cell.sel{outline:3px solid var(--ink);outline-offset:-3px}.cell.gap::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#e07a1f;box-shadow:0 0 0 2px #fff}
+ .calleg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;margin:0 0 10px}.calleg span{display:inline-flex;align-items:center;gap:7px}.calleg i{display:inline-block;width:22px;height:22px}
+ .bd{font-size:14.5px}.bd .l{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;padding:7px 0;border-top:1px solid var(--grid)}.bd .l:first-child{border-top:0}
+ .bd .v{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}.up{color:var(--good)}.dn2{color:var(--crit)}.fin{font:700 22px var(--font-h)}
+ textarea.out{width:100%;height:120px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#f6f7f9;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:8px}
+ </style>
+ <div class="take" style="margin:0 0 16px"><b>Jak tego używać:</b> to wersja próbna. Kliknij dzień w kalendarzu, żeby zobaczyć, z czego składa się jego cena. Przełącz tryb na „zajęte/wolne” i zaznacz kilka rezerwacji, a zobaczysz, jak zmieniają się ceny luk i całego miesiąca. Rezerwacje w kalendarzu są przykładowe.</div>
+ <div class="eng">
+  <div class="card ctl" id="ctl"><h2>Ustawienia</h2>
+   <p class="sub" style="margin:0">Zmieniaj suwaki, kalendarz i wykres przeliczają się od razu.</p>
+   <h3>Gotowe strategie</h3><div class="seg" id="presets"></div>
+   <h3>Ceny (zł za noc)</h3><div id="c-price-ctl" class="ctl"></div>
+   <h3>Sezon</h3><div id="c-season-ctl" class="ctl"></div>
+   <h3>Obłożenie</h3><div id="c-occ-ctl" class="ctl"></div>
+   <h3>Termin i weekend</h3><div id="c-term-ctl" class="ctl"></div>
+   <h3>Pobyt i konkurencja</h3><div id="c-stay-ctl" class="ctl"></div>
+   <h3>Symulacja</h3>
+   <label>Dzisiejsza data (symulowana)<input type="date" id="in-today"></label>
+  </div>
+  <div class="grid" style="align-content:start;min-width:0">
+   <div class="card"><div class="calhead"><div class="seg"><button class="btn" id="m-prev" aria-label="Poprzedni miesiąc">‹</button><button class="btn" id="m-next" aria-label="Następny miesiąc">›</button></div><h2 id="m-title"></h2>
+     <div class="seg" id="mode" role="group" aria-label="Tryb kliknięcia"><button data-m="view" aria-pressed="true">Klik: podgląd ceny</button><button data-m="book" aria-pressed="false">Klik: zajęte/wolne</button></div></div>
+    <div class="calleg"><span><i style="background:#8ae88f"></i>Dostępne (ciemniejsza zieleń = wyższa cena)</span><span><i style="background:#ffc2c2"></i>Zajęte (przykład)</span><span><i style="background:#fff;border:1px solid var(--line);position:relative"><b style="position:absolute;left:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#e07a1f"></b></i>Luka do wypełnienia</span></div>
+    <div class="cal" id="cal"></div></div>
+   <div class="grid g2">
+    <div class="card"><h2 id="bd-title">Skąd ta cena</h2><div class="bd" id="bd"></div></div>
+    <div class="card"><h2>Wycena pobytu</h2><p class="sub" style="margin:0 0 8px">Od wybranego dnia, z rabatem za długość pobytu.</p><div class="ctl"><label>Liczba nocy<output id="o-n"></output><input type="range" id="in-n" min="1" max="14" step="1"></label></div><div class="bd" id="stay"></div></div>
+   </div>
+   <div class="card"><h2>Cena na cały sezon 2027</h2><p class="sub">Cena za noc dla każdego dnia od 1.05 do 31.10, liczona od symulowanej daty. Przerywana linia to cena Wydma Las z 2026 roku (jedyne dane rynkowe, jakie mamy).</p>
+    <div class="chartbox"><canvas id="c-season" role="img" aria-label="Cena na sezon 2027"></canvas></div></div>
+   <div class="card"><h2>Eksport cen</h2><p class="sub">Gotowy format do wprowadzenia na stronę lub do systemu rezerwacji. Zawiera wolne dni, 120 dni od symulowanej daty.</p>
+    <div class="seg"><button class="btn pri" id="b-json">Kopiuj JSON</button><button class="btn" id="b-csv">Kopiuj CSV</button></div><p class="note" id="exp-msg"></p><textarea class="out" id="exp" readonly aria-label="Wyeksportowane ceny"></textarea></div>
+  </div>
+ </div>
+</section>
+
+<!-- NAUKA -->
+<section class="tab" id="t-nauka">
+ <h1 class="sec">Wnioski</h1>
+ <div class="grid">
+  <div class="card"><h2>Od RENTUJEMY: co przenieść, a co nie</h2><p class="sub">Z artykułu o strategii cenowej RENTUJEMY (marzec 2025). To firma zarządzająca najmem w dużych miastach, więc część reguł trzeba dopasować do sezonowego kurortu. Ostatnia kolumna pokazuje, co już działa w zakładce „Silnik cen”.</p>
+   <div class="scroll"><table class="t"><thead><tr><th>Technika</th><th>Jak działa u nich</th><th>Jak zastosować u Ciebie</th><th>W prototypie</th></tr></thead><tbody>
+    <tr><td><strong>Cena bazowa, minimum i maksimum</strong></td><td>Każda oferta ma bazę, dolny próg i górny limit bezpieczeństwa.</td><td>Chronią przed błędem automatu. Minimum powinno pokrywać koszt sprzątania i próg opłacalności.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Profil obłożenia</strong></td><td>0% obłożenia: −50%, 20%: −30% od bazy.</td><td>U Ciebie rynek jest odwrotny: sprzedajesz szybciej niż konkurencja, więc potrzebne są też dopłaty przy wysokim obłożeniu.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Rabat tuż przed terminem</strong></td><td>−5% na 4 dni, −10% na 3, −20% dzień przed.</td><td>Już to robisz (ok. 530 → 420 zł). Warto sprawdzić, czy rabat nie zaczyna się za późno przy pustych terminach.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Minimalny pobyt zmienny w czasie</strong></td><td>1 noc w ostatniej chwili, 2–3 w środku, 4 daleko w przód. Inaczej w weekend.</td><td>Masz stałe 3 noce. Wydma Las i Blue Apart biorą 1–2 noce i łapią to, czego Ty nie możesz przyjąć.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Luki w kalendarzu</strong></td><td>Luki 1–2 noce: −20% w tygodniu, −10% w weekend, plus minimum 1 noc.</td><td>Przy 9 apartamentach luki będą częste. To szybki zysk.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Rabaty tygodniowe i miesięczne</strong></td><td>Dłuższe pobyty to niższe koszty sprzątania i stabilniejszy przychód.</td><td>Najlepiej działają we wrześniu i październiku, kiedy kalendarz inaczej by stał pusty.</td><td><span class="pill good">Tak</span></td></tr>
+    <tr><td><strong>Grupowanie ofert</strong></td><td>Oferty dzielone na segmenty z własnymi regułami.</td><td>Apartamenty w różnych segmentach (rozmiar, widok) dostaną osobne bazy i profile.</td><td><span class="pill warn">Później</span></td></tr>
+    <tr><td><strong>Codzienne alerty o problemach</strong></td><td>System wysyła na Slacka listę ofert z problemem.</td><td>Alert, gdy cena wyjdzie poza widełki, kalendarz się „rozjedzie” albo konkurent zmieni cenę o ponad 15%.</td><td><span class="pill warn">Później</span></td></tr>
+    <tr><td><strong>Działania w panelu Booking.com</strong></td><td>Genius, kampanie, pakiety, zwiększenie widoczności na 14/30 dni.</td><td>Ręczne działania poza narzędziem. Warto je włączyć w październiku, kiedy popyt spada.</td><td><span class="pill info">Ręcznie</span></td></tr>
+   </tbody></table></div>
+   <p class="note">RENTUJEMY zastrzega, że sama dynamiczna wycena nie wystarcza: liczy się też jakość zdjęć, opisów i szybka odpowiedź gościom. To tekst marketingowy firmy, więc podane w nim liczby to przykłady, nie wyniki do skopiowania.</p></div>
+  <div class="grid g2">
+   <div class="card"><h2>Od konkurencji w Jastarni</h2>
+    <div class="rows">
+     <div class="r"><span class="pill info">Wydma Las</span><p>119 apartamentów, stała cena ok. 450 zł po sezonie. We wrześniu obniża ceny nawet o 15%, ale na pierwszy weekend po szkole podniósł o 25%. <strong>Nauka:</strong> testuj podwyżki na konkretnych terminach, nie obniżaj wszystkiego naraz.</p></div>
+     <div class="r"><span class="pill info">Blue Apart</span><p>Najbardziej stroma krzywa: 581 zł za 1 noc, 251 zł za noc przy 14 nocach. Piątek +7,5%. Mimo cen 300–330 zł zimą ma 94–98% wolnego. <strong>Nauka:</strong> głęboki rabat nie tworzy popytu zimą.</p></div>
+     <div class="r"><span class="pill info">Corka Rybaka</span><p>Stałe ok. 415 zł i mniej więcej połowa terminów zajęta od października. Minimum 3 noce. <strong>Nauka:</strong> jedyny model zimowy, który wygląda na działający: niski, stały cennik.</p></div>
+     <div class="r"><span class="pill info">Apt. Relax</span><p>Minimum 5 nocy, stałe ok. 500 zł, rzadko wolne. <strong>Nauka:</strong> wysokie minimum może się opłacać przy małej podaży.</p></div>
+    </div></div>
+   <div class="card"><h2>Co robisz już dobrze</h2>
+    <div class="rows">
+     <div class="r"><span class="pill good">Tempo</span><p>Pierwsza połowa września wyprzedana, więc oferta i lokalizacja się bronią.</p></div>
+     <div class="r"><span class="pill good">Rabat</span><p>Obniżka do ok. 20% w ostatnich dniach już działa.</p></div>
+     <div class="r"><span class="pill good">Dane</span><p>Masz codzienne dane z 9 obiektów od 12.08. Większość właścicieli nie ma żadnych.</p></div>
+    </div></div>
+  </div>
+ </div>
+</section>
+
+<!-- PRO -->
+<section class="tab" id="t-pro">
+ <h1 class="sec">Jak to robią profesjonaliści</h1>
+ <div class="take" style="margin:0 0 16px"><b>Skąd to jest:</b> przeanalizowałem materiały PriceLabs, czyli popularnego narzędzia do dynamicznych cen (strona produktowa, FAQ i pięć artykułów z ich bloga). To firma sprzedająca oprogramowanie, więc część liczb jest przykładowa i dotyczy głównie Airbnb. Poniżej: co z tego już mamy, czego brakuje i co warto zrobić w pierwszej kolejności.</div>
+ <div class="grid">
+  <div class="card"><h2>Cztery kroki, które robi każdy system cen</h2><p class="sub">U PriceLabs i u konkurencyjnych narzędzi to ten sam schemat. Nasz monitoring odpowiada za pierwszy krok.</p>
+   <div class="rows">
+    <div class="r n"><span class="num">1</span><p><strong>Dane rynku</strong>Ceny i zapełnienie konkurencji, sezon, dzień tygodnia, wydarzenia, święta. U nas: ceny z Booking.com przez TripAdvisor, pogoda.</p></div>
+    <div class="r n"><span class="num">2</span><p><strong>Dane o Tobie</strong>Twoja historia i przyszłe rezerwacje: ile masz zajęte na dany termin, w porównaniu z zeszłym rokiem. U nas: tego jeszcze brakuje.</p></div>
+    <div class="r n"><span class="num">3</span><p><strong>Cena na każdą noc</strong>Algorytm liczy cenę dla każdej nocy osobno, z uwzględnieniem Twoich limitów. U nas: silnik cen.</p></div>
+    <div class="r n"><span class="num">4</span><p><strong>Codzienna synchronizacja</strong>Nowe ceny i minimum pobytu trafiają automatycznie do wszystkich kanałów. U nas: na razie eksport do pliku.</p></div>
+   </div></div>
+
+  <div class="card"><h2>Twoja cena na tle pasma konkurencji</h2><p class="sub">Tak wygląda wykres „przyszłe ceny rynku” w profesjonalnych narzędziach: pasmo od najtańszego do najdroższego konkurenta i Twoja linia. Tu na danych z 2026 (4 konkurentów, tygodnie przyjazdu).</p>
+   <div class="legend" id="lg-band"></div><div class="chartbox"><canvas id="c-band" role="img" aria-label="Cena mikroKlimat na tle pasma konkurencji"></canvas></div>
+   <div class="take"><b>Jak to czytać:</b> gdy Twoja linia jest nad pasmem, jesteś droższy od wszystkich, w środku jesteś w normie rynku, pod pasmem najtańszy. Przez większość tych tygodni byłeś w dolnej części pasma, a w tygodniach 31.08 i 14.09 nawet pod nim, czyli taniej niż każdy z czterech porównywanych konkurentów (wartość z 31.08 jest mniej pewna). Profesjonaliści używają takiego wykresu, żeby zobaczyć, gdzie jest miejsce na podwyżkę.</div></div>
+
+  <div class="card"><h2>Co mamy, a czego jeszcze nie</h2><p class="sub">Na podstawie funkcji PriceLabs porównanych z naszym narzędziem.</p>
+   <div class="scroll"><table class="t"><thead><tr><th>Funkcja</th><th>Co robią profesjonaliści</th><th>U nas teraz</th><th>Czego potrzeba</th></tr></thead><tbody><tr><td><strong>Podstawa, minimum i maksimum ceny</strong></td><td>Każdy apartament ma cenę bazową oraz dolny i górny limit, które chronią przed błędem automatu.</td><td><span class="pill good">Mamy</span> Są w silniku cen.</td><td>Ustalić Twoje realne limity (koszt doby, próg opłacalności).</td></tr><tr><td><strong>Profile sezonowe i obłożenia</strong></td><td>Cena zmienia się z sezonem i z tym, jak zapełnia się kalendarz. Profil sezonowy można dopasować do swojego rynku.</td><td><span class="pill good">Mamy</span> Sezon i obłożenie są w silniku.</td><td>Sezon czerwiec–lipiec z Twojej historii rezerwacji, nie z założenia.</td></tr><tr><td><strong>Dynamiczne minimum pobytu i luki</strong></td><td>Krótsze minimum w tygodniu i w lukach między rezerwacjami, często razem z rabatem.</td><td><span class="pill good">Mamy</span> Silnik robi to dla luk 1–4 nocy i wg terminu.</td><td>Sprawdzić na historii, ile luk dało się wypełnić.</td></tr><tr><td><strong>Rabaty za dłuższy pobyt i za ostatnią chwilę</strong></td><td>Tygodniowe i miesięczne rabaty; zniżki na nieobsadzone noce tuż przed terminem.</td><td><span class="pill good">Mamy</span> W silniku (5+, 7+, 14+ nocy; −5/−10/−20% przed terminem).</td><td>Skalibrować progi na Twoich rezerwacjach.</td></tr><tr><td><strong>Śledzenie konkurencji i zestaw porównawczy</strong></td><td>Własny „comp set”: wybrane obiekty podobne do Twojego (lokalizacja, rozmiar, standard) i ich ceny na kolejne daty.</td><td><span class="pill warn">Częściowo</span> Ceny 9 obiektów od 12.08. W zestawie są martwe obiekty.</td><td>Posprzątać zestaw, dodać podobne obiekty i nadać im wagi.</td></tr><tr><td><strong>Pogoda</strong></td><td>U profesjonalistów to rzadko cecha standardowa; liczy się raczej popyt i wydarzenia.</td><td><span class="pill warn">Częściowo</span> Prognoza 16 dni jest zbierana, ale nie wpływa na ceny.</td><td>Test na Twoich rezerwacjach: czy słoneczne weekendy sprzedają się szybciej.</td></tr><tr><td><strong>Własne rezerwacje i obłożenie</strong></td><td>Cały system opiera się na Twojej historii i przyszłych rezerwacjach.</td><td><span class="pill crit">Brakuje</span> Nie mamy ich w narzędziu.</td><td>Eksport rezerwacji z Booking.com lub synchronizacja kalendarza.</td></tr><tr><td><strong>Tempo rezerwacji (pacing)</strong></td><td>Porównanie, ile rezerwacji masz na dziś na dany termin i ile miałeś rok temu. To najwcześniejszy sygnał zmiany popytu.</td><td><span class="pill crit">Brakuje</span> Brak danych o rezerwacjach.</td><td>Historia rezerwacji z 2025 i 2026.</td></tr><tr><td><strong>Wydarzenia lokalne</strong></td><td>Podwyżki na festiwale, imprezy sportowe i konferencje w pobliżu.</td><td><span class="pill crit">Brakuje</span> Nie mamy kalendarza wydarzeń.</td><td>Lista wydarzeń w Jastarni i na Helu, do uzupełnienia raz w roku.</td></tr><tr><td><strong>Dziennik zmian cen i alerty</strong></td><td>Zapis każdej propozycji, reguły, która ją wywołała, i tego, czy ją przyjąłeś. Do tego powiadomienia o problemach.</td><td><span class="pill crit">Brakuje</span> Brak.</td><td>Zakładka „Propozycje cen” w arkuszu i cotygodniowy e-mail.</td></tr><tr><td><strong>Automatyczna synchronizacja cen</strong></td><td>Ceny przeliczane codziennie i wysyłane do wszystkich kanałów jednocześnie.</td><td><span class="pill crit">Brakuje</span> Ręczny eksport CSV.</td><td>System rezerwacji (channel manager) albo ręczne wgranie do Extranetu.</td></tr></tbody></table></div></div>
+
+  <div class="card"><h2>Sześć mierników, które warto śledzić co tydzień</h2><p class="sub">Zawsze razem, a nie pojedynczo, i z zapisem, kiedy zmieniłeś ceny albo ograniczenia. Wszystkie policzymy, gdy tylko będziemy mieli Twoje rezerwacje.</p>
+   <div class="tiles" style="margin-bottom:16px">
+    <div class="tile"><b>—</b><span>Przychód z noclegów<br><small>po podłączeniu rezerwacji</small></span></div>
+    <div class="tile"><b>—</b><span>Obłożenie<br><small>po podłączeniu rezerwacji</small></span></div>
+    <div class="tile"><b>— zł</b><span>ADR, średnia cena za noc</span></div>
+    <div class="tile"><b>— zł</b><span>RevPAR, przychód na dostępną noc</span></div>
+   </div>
+   <div class="scroll"><table class="t"><thead><tr><th>Miernik</th><th>Co to jest</th><th>Jak go używać</th></tr></thead><tbody><tr><td><strong>Przychód z noclegów</strong></td><td>Suma opłat za noclegi w okresie, po rabatach, bez sprzątania i podatków.</td><td>Porównuj z tym samym okresem rok wcześniej. Zanim obwinisz cenę, sprawdź popyt i wydarzenia.</td></tr><tr><td><strong>Obłożenie</strong></td><td>Zajęte noce podzielone przez noce do sprzedania.</td><td>Niskie nie zawsze znaczy „za drogo”: najpierw sprawdź minimum pobytu. Częste wyprzedanie z wyprzedzeniem może znaczyć, że byłeś za tani.</td></tr><tr><td><strong>ADR, średnia cena za noc</strong></td><td>Przychód podzielony przez liczbę zajętych nocy.</td><td>Porównuj podobne terminy, bo weekendy i święta podnoszą średnią. Poprawiaj ceny na wybrane daty, a nie wszystkie równo.</td></tr><tr><td><strong>RevPAR, przychód na dostępną noc</strong></td><td>ADR razy obłożenie. Łączy cenę i zapełnienie w jedną liczbę.</td><td>Najlepsza jedna liczba do oceny strategii. Pokazuje, czy wyższa cena nie zabiła obłożenia.</td></tr><tr><td><strong>Średnia długość pobytu</strong></td><td>Liczba nocy podzielona przez liczbę rezerwacji.</td><td>Pokazuje, jakich gości przyciągasz. Porównaj koszt sprzątania z przychodem z krótkich pobytów.</td></tr><tr><td><strong>Okno rezerwacji</strong></td><td>Ile dni przed przyjazdem gość rezerwuje (średnia i mediana).</td><td>Zanim zmienisz zniżki za wczesną rezerwację, sprawdź, czy cały rynek też rezerwuje później.</td></tr></tbody></table></div>
+   <p class="note"><strong>Przykład RevPAR:</strong> jeśli sprzedasz 80% nocy po średnio 500 zł, RevPAR to 400 zł. Gdy podniesiesz cenę do 560 zł, a obłożenie spadnie do 65%, RevPAR to 364 zł, czyli mniej, mimo że cena wzrosła. Dlatego patrzymy na RevPAR, a nie samą cenę.</p></div>
+
+  <div class="card"><h2>Złote zasady, w które zgadzają się wszystkie źródła</h2><p class="sub">Z około 45 artykułów wybrałem to, co najczęściej się powtarza i co da się sprawdzić na Twoich danych. To zasady, nie gwarancje: źródło to firma sprzedająca oprogramowanie.</p>
+   <div class="rows">
+    <div class="r n"><span class="num">1</span><p><strong>Oceniaj RevPAR, a nie samą cenę</strong>150 zł przy 90% obłożenia (135 zł na dostępną noc) wygrywa z 200 zł przy 60% (120 zł). Wyższa cena nie zawsze oznacza wyższy przychód.</p></div>
+    <div class="r n"><span class="num">2</span><p><strong>Cena minimalna wynika z kosztów, nie z odczucia</strong>Koszt sprzątania na pobyt podziel przez średnią długość pobytu, dodaj koszty stałe rozłożone na zajęte noce i prowizję. Poniżej tej kwoty nie schodzisz nigdy, także przy rabacie last-minute.</p></div>
+    <div class="r n"><span class="num">3</span><p><strong>Zmieniaj cenę bazową małymi krokami</strong>O 5–10%, co najmniej 2 tygodnie przerwy, jedna zmiana naraz. Inaczej nie wiadomo, co zadziałało.</p></div>
+    <div class="r n"><span class="num">4</span><p><strong>Sprawdzian ceny po 30 dniach</strong>Obłożenie powyżej 90% oznacza, że jesteś za tani. Poniżej 60% przy dobrej ofercie: za drogi. Cel na miesiąc to ok. 75–85%. Jeśli cena minimalna działa przez ponad 21 z najbliższych 30 dni, zejdź z bazą o ok. 5%.</p></div>
+    <div class="r n"><span class="num">5</span><p><strong>Najpierw poluzuj minimum pobytu, potem tnij cenę</strong>Zmianę ograniczeń łatwo cofnąć, obniżki cen trudniej. Jeśli wąskim gardłem jest sprzątanie, podnieś minimum zamiast ceny.</p></div>
+    <div class="r n"><span class="num">6</span><p><strong>Do ok. 14–21 dni przed przyjazdem trzymaj cenę, potem schodź etapami</strong>Nie obniżaj kalendarza z wyprzedzeniem, bo uczy to gości czekać. Najgłębsze zniżki dopiero w ostatnim tygodniu.</p></div>
+    <div class="r n"><span class="num">7</span><p><strong>Jeden słaby tydzień to szum</strong>Trend to ok. 3 słabe tygodnie z rzędu w kilku zakresach dat. Efekt zmiany ceny oceniaj po 7–10 dniach.</p></div>
+    <div class="r n"><span class="num">8</span><p><strong>Zanim obniżysz cenę, popraw ofertę</strong>Zdjęcia, opis, udogodnienia i odpowiedzi na recenzje. Dla pustych tygodni poza sezonem lepsze są rabaty za dłuższy pobyt niż niższa cena za noc.</p></div>
+    <div class="r n"><span class="num">9</span><p><strong>Wydarzenia ustawiaj 90–120 dni wcześniej</strong>Z dniami sąsiednimi i minimum równym długości wydarzenia. Zawsze najpierw sprawdź tempo rezerwacji, czy program naprawdę czegoś nie widzi.</p></div>
+    <div class="r n"><span class="num">10</span><p><strong>Zestaw konkurencji tylko z podobnych obiektów</strong>Ta sama okolica, podobna wielkość i standard, nie średnia dla całej miejscowości. Zestaw przeglądaj co miesiąc.</p></div>
+   </div></div>
+
+  <div class="card"><h2>Ceń od kwoty netto, czyli ile zostaje po prowizji</h2><p class="sub">Dla apartamentów prowizja Booking.com to zwykle 10–15%, a przy rezerwacji bezpośredniej płacisz tylko ok. 3% opłaty kartą. Wzór: cena = kwota, którą chcesz dostać ÷ (1 − prowizja). Wpisz swoją prowizję z Extranetu, bo wartości poniżej są przykładowe.</p>
+   <div class="grid g2"><div class="ctl" style="display:flex;flex-direction:column;gap:10px">
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:300">Ile chcesz dostać za noc na rękę (zł)<input type="number" id="nt-net" value="500" min="0" step="10" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:2px"></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:300">Prowizja Booking.com (%)<input type="number" id="nt-com" value="15" min="0" max="40" step="0.5" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:2px"></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:300">Opłata przy rezerwacji bezpośredniej (%)<input type="number" id="nt-card" value="3" min="0" max="10" step="0.5" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:2px"></label></div>
+    <div class="tiles" style="grid-template-columns:1fr 1fr" id="nt-out"></div></div>
+   <div class="take"><b>Co to znaczy:</b> ta sama kwota na rękę wymaga wyższej ceny na Booking.com niż u Ciebie na stronie. Jeśli ceny w obu kanałach mają być jednakowe (masz „gwarancję najniższej ceny”), każda rezerwacja bezpośrednia jest dla Ciebie zyskowniejsza. Zanim ustawisz różne ceny, sprawdź umowę z Booking.com, bo zasady parytetu cen zależą od umowy.</div>
+   <p class="note">Genius obniża prowizję o 1–3%, ale wymaga od Ciebie co najmniej 10% zniżki dla uprawnionych gości.</p></div>
+
+  <div class="card"><h2>Rabaty za długość pobytu: siatka 3×3</h2><p class="sub">Profesjonaliści ustalają rabat osobno dla każdej długości pobytu i każdego sezonu, licząc od progu opłacalności, a nie od cen konkurencji. To przykładowe widełki startowe do przetestowania, nie gotowe liczby dla Jastarni.</p>
+   <div class="scroll"><table class="t"><thead><tr><th>Pobyt</th><th>Szczyt (sierpień)</th><th>Sezon pośredni (wrzesień)</th><th>Poza sezonem</th></tr></thead><tbody>
+    <tr><td><strong>Tydzień (7–13 nocy)</strong></td><td>10–15%</td><td>15–20%</td><td>20–25%</td></tr>
+    <tr><td><strong>14–27 nocy</strong></td><td>do ustalenia</td><td>do ustalenia</td><td>do ustalenia</td></tr>
+    <tr><td><strong>Miesiąc (28+ nocy)</strong></td><td>20–25%</td><td>30–35%</td><td>35–40%</td></tr></tbody></table></div>
+   <div class="take"><b>Co to znaczy:</b> im słabszy sezon, tym większy rabat za dłuższy pobyt, bo i tak nie sprzedasz tej nocy po pełnej cenie, a oszczędzasz na sprzątaniu. W szczycie wystarczy mały rabat albo żaden. Nasz silnik ma teraz jedną stałą skalę (5+ nocy −8%, 7+ −12%, 14+ −18%). Następny krok to rabat zależny od sezonu. Co kwartał: gdy w sezonie poza szczytem pobyty długie to mniej niż 20% nocy, pogłębiaj rabat lub obniż minimum, a gdy to ponad 60% rezerwacji szczytu, rabat jest za duży.</div></div>
+
+  <div class="card"><h2>Niesprzedana data: cena czy widoczność?</h2><p class="sub">Zanim obniżysz cenę, ustal przyczynę. Profesjonaliści zadają to pytanie dla każdej pustej daty.</p>
+   <div class="scroll"><table class="t"><thead><tr><th>Objaw</th><th>Prawdopodobna przyczyna</th><th>Pierwszy krok</th></tr></thead><tbody>
+    <tr><td>Jeden lub dwa słabsze tygodnie</td><td>Zwykły spadek popytu albo za wysoka baza</td><td>Zostaw automat, potem sprawdź bazę</td></tr>
+    <tr><td>Dużo wejść, mało rezerwacji, cena OK</td><td>Słabe zdjęcia, opis lub udogodnienia</td><td>Odśwież ofertę</td></tr>
+    <tr><td>Spadek ocen gości</td><td>Problem z obsługą lub czystością</td><td>Napraw, potem odpowiedz na opinie</td></tr>
+    <tr><td>Konkurenci się zapełniają, Ty nie</td><td>Za wysoka cena lub za długie minimum</td><td>Najpierw minimum, potem cena</td></tr>
+    <tr><td>Cena bazowa niezmieniona od ponad roku</td><td>Punkt odniesienia nie pasuje do rynku</td><td>Przelicz bazę na aktualnych danych</td></tr></tbody></table></div></div>
+
+  <div class="card"><h2>Rytm pracy właściciela</h2><p class="sub">Profesjonaliści traktują ceny jako stałą rutynę, a nie jednorazowe ustawienie. Nie musi to zajmować więcej niż kilkadziesiąt minut tygodniowo.</p>
+   <div class="rows">
+    <div class="r"><span class="pill info">Codziennie</span><p>Narzędzie przelicza ceny samo. Ty nic nie robisz, o ile nie dostaniesz alertu.</p></div>
+    <div class="r"><span class="pill info">Co poniedziałek</span><p>Kalendarz na 30/60/90 dni: tempo rezerwacji względem zeszłego roku, ruchy konkurencji, daty z dużymi zmianami cen, luki w kalendarzu. Dla pustych dat sprawdź: cena czy widoczność.</p></div>
+    <div class="r"><span class="pill info">Co miesiąc</span><p>20–30 minut: obłożenie, średnia cena, RevPAR, okno rezerwacji, cena netto. Przegląd zestawu konkurencji i dziennika zmian.</p></div>
+    <div class="r"><span class="pill info">Co kwartał</span><p>Limity (minimum i maksimum), profile sezonowe i cena bazowa. Usuń nadpisania, które miały wygasnąć, i reguły sprzeczne ze sobą.</p></div>
+    <div class="r"><span class="pill info">Przed sezonem</span><p>Przeglądaj ceny z poprzedniego roku, zaplanuj wydarzenia i święta na 90–120 dni naprzód, zamów sprzątanie na święta (ok. 14 dni wcześniej).</p></div>
+   </div></div>
+
+  <div class="card"><h2>Pomysły dla Twojego narzędzia, od najprostszych</h2>
+   <h3 style="margin-top:6px">Można zrobić od razu, bez dostępu do Booking.com</h3>
+   <div class="rows">
+    <div class="r n"><span class="num">1</span><p><strong>Pasmo cen konkurencji w silniku</strong>Nowy wykres sezonu: Twoja cena z silnika na tle najtańszego i najdroższego konkurenta. Od razu widać, czy proponowana cena jest sensowna.</p></div>
+    <div class="r n"><span class="num">2</span><p><strong>Ręczne nadpisanie ceny na zakres dat</strong>Np. „od 5 do 7 marca stała cena 650 zł, minimum 4 noce”. Ręczne ustawienie ma pierwszeństwo przed automatem. Przydaje się na wydarzenia i długie weekendy.</p></div>
+    <div class="r n"><span class="num">3</span><p><strong>Własne profile sezonu</strong>Możliwość ustawienia wskaźników sezonu osobno dla każdego miesiąca (u profesjonalistów: szczyt +20–50%, sezon pośredni ±10%, poza sezonem −15–30%). U nas rozstęp jest większy, bo sierpień jest ok. 3 razy droższy niż grudzień.</p></div>
+    <div class="r n"><span class="num">4</span><p><strong>Kalendarz wydarzeń</strong>Lista imprez, długich weekendów i terminów wakacji w poszczególnych województwach z premią na te dni. Premie dobieramy na swojej historii; liczby z artykułów dotyczą USA.</p></div>
+    <div class="r n"><span class="num">5</span><p><strong>Dziennik zmian cen</strong>Zapis: data, termin, stara i nowa cena, powód (np. „luka 1 noc”) i czy przyjęto propozycję. Po miesiącu widać, które reguły się sprawdzają.</p></div>
+   </div>
+   <h3 style="margin-top:18px">Po podłączeniu rezerwacji z Booking.com</h3>
+   <div class="rows">
+    <div class="r n"><span class="num">6</span><p><strong>Panel mierników (KPI)</strong>Sześć liczb z tabeli wyżej, osobno dla każdego apartamentu i dla całości, z porównaniem do zeszłego roku i do rynku.</p></div>
+    <div class="r n"><span class="num">7</span><p><strong>Tempo rezerwacji względem zeszłego roku</strong>Na każdy tydzień: ile masz zajęte dziś, a ile miałeś rok temu o tej samej porze. Jeśli zostajesz w tyle, system proponuje zniżkę albo krótsze minimum, zanim luka się powiększy.</p></div>
+    <div class="r n"><span class="num">8</span><p><strong>Cena netto po prowizji</strong>Średnia cena po odjęciu prowizji Booking.com. Pokazuje, ile naprawdę zarabiasz, i pozwala porównać Booking z rezerwacją bezpośrednią. Na Twojej stronie jest „gwarancja najniższej ceny”, więc ceny w obu kanałach muszą być takie same.</p></div>
+    <div class="r n"><span class="num">9</span><p><strong>Pogoda jako dodatkowy sygnał</strong>Gdy historia pokaże, że słoneczne weekendy sprzedają się szybciej, dopłata za dobrą prognozę przy wolnych pokojach.</p></div>
+   </div>
+   <h3 style="margin-top:18px">Później</h3>
+   <div class="rows">
+    <div class="r n"><span class="num">10</span><p><strong>Cotygodniowy raport i alerty</strong>E-mail w poniedziałek z mierznikami, zmianami u konkurencji o ponad 15%, terminami zostającymi w tyle i problemami w danych. U profesjonalistów to przegląd raz w tygodniu, a nie codzienne zaglądanie do kalendarza.</p></div>
+    <div class="r n"><span class="num">11</span><p><strong>Grupy apartamentów</strong>Apartamenty o podobnym rozmiarze mają wspólne ustawienia, zmieniane jednym ruchem. Przy kilku apartamentach to oszczędność czasu.</p></div>
+    <div class="r n"><span class="num">12</span><p><strong>Pakiety i oferta bezzwrotna</strong>Np. trzecia noc gratis w miesiącach poza sezonem albo tańsza stawka bezzwrotna. Do testowania w Extranecie, bez udziału narzędzia.</p></div>
+    <div class="r n"><span class="num">13</span><p><strong>Test na wybranych terminach</strong>Przez kilka tygodni narzędzie zarządza częścią terminów, a reszta zostaje po Twojemu. Porównujemy RevPAR obu grup.</p></div>
+   </div></div>
+
+  <div class="card"><h2>Czego nie kopiować 1:1</h2>
+   <div class="rows">
+    <div class="r n"><span class="num">!</span><p><strong>Liczby z artykułów są przykładowe</strong>Podwyżki o 100–200% na festiwale czy 28 dni okna rezerwacji dla wybrzeża pochodzą z amerykańskich przykładów. Ustawimy własne liczby na Twoich danych.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>To narzędzie jest głównie dla Airbnb</strong>Ty sprzedajesz przez Booking.com i własną stronę. Rezerwacja bezpośrednia i polityka anulacji działają inaczej.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Wyższe obłożenie to nie wszystko</strong>Sprawdzaj RevPAR i wynik po kosztach sprzątania i prowizji. Droższe sprzątanie przy krótkich pobytach może zjeść zysk.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Obietnice zysków potraktuj ostrożnie</strong>Deklaracje typu „+20–30% RevPAR” nie mają podanej metody. Dlatego w naszym planie jest test przed wdrożeniem, a nie wiara w liczby.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Bez bazy danych o Twoich rezerwacjach żadne zasady nie zadziałają dobrze</strong>Dynamiczne ceny słabo działają w cienkim rynku, przy stałych kontraktach i gdy sama oferta słabo konwertuje. To trzeba sprawdzić przed zaufaniem automatowi.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Źródła</strong>Ok. 45 artykułów ze strony PriceLabs (strona produktu, FAQ i blog): ceny i minimum pobytu, sezon, wydarzenia, kanały i prowizje, mierniki, testy A/B, rytm pracy. Pełna synteza jest w dokumencie projektu „revenue-management-playbook”.</p></div>
+   </div></div>
+ </div>
+</section>
+
+<!-- CO DALEJ -->
+<section class="tab" id="t-dalej">
+ <h1 class="sec">Co dalej</h1>
+ <div class="take" style="margin:0 0 16px"><b>Najważniejsze:</b> narzędzie jest gotowe do kalibracji, ale nie ma jeszcze Twoich rezerwacji. Dlatego pierwszy krok jest po Twojej stronie: dostęp do danych z Booking.com. Zaznaczone kroki zapamiętują się w tej przeglądarce.</div>
+ <div class="grid g2">
+  <div class="card"><h2>1. Do zrobienia po Twojej stronie (Booking.com)</h2><p class="sub">Nazwy pozycji w menu Extranetu mogą się trochę różnić, w razie wątpliwości zrób zrzut ekranu.</p>
+   <div id="ck-a"></div></div>
+  <div class="card"><h2>2. Do zrobienia po mojej stronie</h2><p class="sub">Kolejność ma znaczenie: każdy krok korzysta z poprzedniego.</p>
+   <div id="ck-b"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>Plan na najbliższe tygodnie</h2><p class="sub">Kolejność wynika z tego, co zależy od czego. Zakresy czasu są orientacyjne.</p>
+  <div class="rows">
+   <div class="r"><span class="pill info">Tydzień 1–2</span><p><strong>Dane i koszty.</strong> Eksport rezerwacji z Booking.com, koszty doby, prowizja, umowa. Sprzątam zestaw konkurencji i ustawiam terminy kontrolne na czerwiec–wrzesień 2027 oraz na grudzień.</p></div>
+   <div class="r"><span class="pill info">Tydzień 3–4</span><p><strong>Pierwsze liczby.</strong> Policzę RevPAR, ADR, długość pobytu, okno rezerwacji i tempo względem zeszłego roku. Ustalimy próg opłacalności, minimum i maksimum.</p></div>
+   <div class="r"><span class="pill info">Tydzień 5–6</span><p><strong>Kalibracja silnika.</strong> Dopasowanie sezonu, rabatów i minimum pobytu do Twojej historii. Silnik liczy w cieniu, niczego nie zmieniając.</p></div>
+   <div class="r"><span class="pill info">Tydzień 7–12</span><p><strong>Test.</strong> Jedna zmiana naraz na części apartamentów albo terminów, 4–6 tygodni, potem porównanie RevPAR z resztą. Dziennik zmian od pierwszego dnia.</p></div>
+   <div class="r"><span class="pill info">Przed sezonem 2027</span><p><strong>Wdrożenie.</strong> Wydarzenia i święta wprowadzone 90–120 dni wcześniej, rabaty sezonowe, cotygodniowy rytm przeglądów i alerty. Automatyczny zapis cen po decyzji o systemie rezerwacji.</p></div>
+  </div></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>3. Jak podpiąć zapis cen</h2><p class="sub">Trzy drogi, można zacząć od najprostszej.</p>
+   <div class="rows">
+    <div class="r n"><span class="num">A</span><p><strong>Ręcznie, z naszej propozycji (najprostsze, na start)</strong>Narzędzie liczy ceny i daje plik CSV. Ty wgrywasz je do Extranetu (masowa edycja cen) albo przepisujesz kilka najważniejszych. Zero ryzyka błędu automatu.</p></div>
+    <div class="r n"><span class="num">B</span><p><strong>Przez system rezerwacji (channel manager)</strong>Programy typu Smoobu, Beds24 czy Hostaway łączą się z Booking.com i same zmieniają ceny. Narzędzie wysyłałoby im ceny automatycznie. To jedyna dobra droga do pełnej automatyki, bo bezpośrednie połączenie z Booking.com jest zamknięte dla nowych partnerów.</p></div>
+    <div class="r n"><span class="num">C</span><p><strong>Własna strona (twojmikroklimat.pl)</strong>Strona działa na WooCommerce, który ma otwarte API do zmiany cen. To najłatwiejszy element do zautomatyzowania.</p></div>
+   </div></div>
+  <div class="card"><h2>Zanim cokolwiek zmienimy na żywo</h2>
+   <div class="rows">
+    <div class="r n"><span class="num">!</span><p><strong>Najpierw dwa tygodnie „w cieniu”</strong>Narzędzie liczy ceny codziennie i zapisuje je w arkuszu, ale niczego nie zmienia. Porównujemy je z Twoimi cenami i poprawiamy ustawienia.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Widełki bezpieczeństwa</strong>Cena minimalna i maksymalna zawsze obowiązują, nawet gdy coś się zepsuje.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Ty zatwierdzasz zmiany</strong>Na początku narzędzie tylko proponuje. Automatyczne zapisywanie włączamy dopiero, gdy propozycje się sprawdzą.</p></div>
+    <div class="r n"><span class="num">!</span><p><strong>Te same ceny w każdym kanale</strong>Własna strona i Booking.com powinny mieć te same ceny, inaczej goście wybiorą tańszy kanał.</p></div>
+   </div></div>
+ </div>
+</section>
+<footer class="site"><p><a href="index.html" style="color:var(--accent)">← Panel na żywo (StayLyzer)</a></p>Raport przygotowany na podstawie arkusza „mikroKlimat - Monitoring konkurencji”. Ceny z EUR przeliczone kursem NBP z dnia pobrania. Dostępność z TripAdvisor jest przybliżeniem, nie rezerwacjami z Booking.com.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- dane z arkusza (agregaty, złote za noc) ---------- */
+var WEEKS=['08-10','08-17','08-24','08-31','09-07','09-14','09-21','09-28','10-05','10-12','10-19','10-26','11-02','11-09','11-16','11-23','11-30','12-07','12-14','12-21','12-28','01-04'];
+var PW={
+ 'Mikroklimat':{'08-24':711,'08-31':420,'09-07':498,'09-14':411,'09-21':423,'09-28':424},
+ 'Wydma Las':{'01-04':453,'08-10':1278,'08-17':1086,'08-24':991,'08-31':590,'09-07':589,'09-14':589,'09-21':549,'09-28':508,'10-05':464,'10-12':451,'10-19':451,'10-26':453,'11-02':454,'11-09':461,'11-16':452,'11-23':451,'11-30':452,'12-07':452,'12-14':452,'12-21':477,'12-28':549},
+ 'Blue Apart':{'01-04':395,'08-24':784,'08-31':594,'09-07':567,'09-14':452,'09-21':366,'09-28':359,'10-05':355,'10-12':354,'10-19':363,'10-26':314,'11-02':319,'11-09':365,'11-16':295,'11-23':299,'11-30':313,'12-07':313,'12-14':313,'12-21':371,'12-28':395},
+ 'Corka Rybaka':{'08-10':693,'08-31':550,'09-07':461,'09-14':461,'09-21':462,'10-19':415,'10-26':417},
+ 'Apartamenty Relax':{'08-24':594,'08-31':498,'09-07':494,'09-14':494,'09-21':488,'09-28':403,'10-05':398,'11-09':449,'12-28':500}
+};
+var NAMES=['Mikroklimat','Wydma Las','Blue Apart','Corka Rybaka','Apartamenty Relax'];
+var AV={'Mikroklimat':[10,31,0,0,0],'Wydma Las':[60,90,96,100,100],'Blue Apart':[17,63,91,98,94],'Corka Rybaka':[23,43,49,47,48],'Apartamenty Relax':[20,75,17,30,0]};
+var LOSN=[1,2,3,4,5,6,7,10,14];
+var LOS={'Mikroklimat':{1:385,2:417,3:472,4:493,5:493,6:511,7:517,10:517,14:517},'Wydma Las':{2:552,3:500,4:471,5:457,6:446,7:424,10:405,14:395},'Blue Apart':{1:581,2:384,3:332,4:306,5:293,6:289,7:272,10:263,14:251},'Corka Rybaka':{2:462,3:418,4:415,5:415,6:415,7:407,10:394,14:384},'Apartamenty Relax':{2:497,3:499,4:499,5:500,6:502,7:500,10:499,14:499}};
+var LEAD={l:['22+ dni','15–21 dni','10–14 dni','6–9 dni','3–5 dni','0–2 dni'],v:[525,475,473,427,426,423]};
+var WX=[["08-12",20.3,0],["08-13",20.5,0],["08-14",23.8,0],["08-15",24.5,0],["08-16",20.3,0],["08-17",20.2,0.1],["08-18",18,1.8],["08-19",18.5,9],["08-20",20.1,2.1],["08-21",22.8,0],["08-22",18.3,25.5],["08-23",17.7,1],["08-24",19,0],["08-25",17.6,0.68],["08-26",17.8,0],["08-27",19.7,0],["08-28",21.8,0.3],["08-29",19.8,47.1],["08-30",21.2,14.1],["08-31",18.1,11.7],["09-01",20.1,2.7],["09-02",18.6,0],["09-03",18.2,0],["09-04",20,1.8],["09-05",22.1,0],["09-06",22.6,0],["09-07",19.9,1.2],["09-08",21.2,0],["09-09",19.4,2.2],["09-10",17.1,0.13],["09-11",17.7,0],["09-12",18.2,0],["09-13",17.3,0.4],["09-14",17.9,0],["09-15",16.8,0],["09-16",17.9,13.2],["09-17",15.9,1.2],["09-18",17.9,0.1],["09-19",18.5,0],["09-20",18.6,9.4],["09-21",16.4,10.4],["09-22",16.2,16.23],["09-23",15.8,1.5],["09-24",16,0.6],["09-25",16,0],["09-26",16.2,2.7],["09-27",18.6,0],["09-28",20.9,0],["09-29",18.8,0],["09-30",17.7,0],["10-01",17.6,0],["10-02",17.5,0],["10-03",16.1,0],["10-04",16,0],["10-05",16.6,0],["10-06",16.7,0],["10-07",16.4,0],["10-08",17.1,1.5],["10-09",12.3,2.7],["10-10",15.5,0.8],["10-11",13.4,0],["10-12",11.6,2.65],["10-13",13,2.2],["10-14",14.5,3.6],["10-15",13.7,0],["10-16",14.8,0],["10-17",14.1,0.8],["10-18",13.9,0],["10-19",11.5,0],["10-20",13.1,0.4],["10-21",14.7,1.75],["10-22",14.3,10.3],["10-23",12.3,0],["10-24",12.8,0.1],["10-25",11.7,2.9],["10-26",12.3,0],["10-27",12.2,0],["10-28",9.9,0],["10-29",12.6,0.3],["10-30",11.6,0],["10-31",11.2,4.6],["11-01",9.5,0.2],["11-02",10.5,0],["11-03",11.3,3.15],["11-04",10.5,0.1],["11-05",11,0],["11-06",10.7,0],["11-07",8.3,0],["11-08",6.8,0],["11-09",5,1.2],["11-10",8.7,0.6],["11-11",6.9,5.8],["11-12",9.7,13.6],["11-13",7.4,3],["11-14",8.7,1.3],["11-15",7.1,0],["11-16",8,1.2],["11-17",10,4.73],["11-18",10,8.03],["11-19",7.2,14.4],["11-20",5.8,0],["11-21",6.3,0.6],["11-22",5.6,0],["11-23",4.1,2],["11-24",6.8,2.8],["11-25",6,2.6],["11-26",4.4,0.2],["11-27",3.3,0],["11-28",1.5,0],["11-29",0.6,0],["11-30",2.4,0],["12-01",2.3,0],["12-02",4.1,1.5],["12-03",7.2,1],["12-04",6.2,0],["12-05",6.3,0],["12-06",5.4,0.68],["12-07",4.4,0.08],["12-08",4,0],["12-09",3.9,1.05],["12-10",4.1,1.2],["12-11",3.9,1.6],["12-12",2.5,0.2],["12-13",8.2,1.8],["12-14",8.2,0.6],["12-15",5.3,3.2],["12-16",4.9,2.05]];
+var WDL=['Pn','Wt','Śr','Czw','Pt','Sb','Nd'];
+var WD={'Blue Apart':[-1.0,-3.8,-5.2,1.8,7.5,3.2,-2.4],'Apartamenty Relax':[2.7,2.7,2.7,2.7,2.7,-5.3,-8.4]};
+var OTAH=['Wydma Las','Blue Apart','Corka Rybaka','Apartamenty Relax','Mikroklimat','Sun& Sea','Marina Plaza'];
+var OTA={'Wydma Las':[3636,2336,0],'Blue Apart':[3137,89,0],'Corka Rybaka':[1502,487,0],'Apartamenty Relax':[1039,1020,0],'Mikroklimat':[401,0,0],'Sun& Sea':[435,360,0],'Marina Plaza':[306,284,214]};
+
+/* ---------- motyw i wykresy ---------- */
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var charts={};
+function colors(){return{ink:css('--ink'),ink2:css('--ink2'),grid:css('--grid'),axis:css('--axis'),s:[css('--s1'),css('--s2'),css('--s3'),css('--s4'),css('--s5')],surface:css('--surface')}}
+function mk(id,cfg){if(charts[id])charts[id].destroy();var el=document.getElementById(id);if(!el||!window.Chart)return;charts[id]=new Chart(el,cfg)}
+function baseOpts(c,yTitle,xTitle){return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:c.surface,titleColor:c.ink,bodyColor:c.ink,borderColor:c.axis,borderWidth:1,padding:10}},scales:{x:{grid:{display:false},border:{color:c.axis},ticks:{color:c.ink2,maxRotation:0,autoSkip:true},title:{display:!!xTitle,text:xTitle,color:c.ink2}},y:{grid:{color:c.grid},border:{display:false},ticks:{color:c.ink2},title:{display:!!yTitle,text:yTitle,color:c.ink2}}}}}
+function legend(id,names,cols){document.getElementById(id).innerHTML=names.map(function(n,i){return '<span><i style="background:'+cols[i]+'"></i>'+n+'</span>'}).join('')}
+function lab(w){var p=w.split('-');return p[1]+'.'+p[0]}
+function zl(v){return v==null?'brak':Math.round(v).toLocaleString('pl-PL')+' zł'}
+function drawWykresy(){
+ var c=colors(),S=c.s;
+ Chart.defaults.font.family=css('--font');Chart.defaults.font.size=12;
+ legend('lg-price',NAMES,S);legend('lg-av',NAMES,S);legend('lg-los',NAMES,S);legend('lg-ota',['Booking.com','Agoda.com','Vio.com'],[S[0],S[1],S[2]]);
+ var o=baseOpts(c,'zł za noc','Poniedziałek tygodnia przyjazdu (dd.mm)');
+ o.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+zl(x.parsed.y)}};
+ mk('c-price',{type:'line',data:{labels:WEEKS.map(lab),datasets:NAMES.map(function(n,i){return{label:n,data:WEEKS.map(function(w){var v=PW[n][w];return v==null?null:v}),borderColor:S[i],backgroundColor:S[i],borderWidth:i===0?3.5:2,pointRadius:i===0?4:2.5,pointHoverRadius:6,tension:.25,spanGaps:false}})},options:o});
+ var t='<thead><tr><th>Tydzień</th>'+NAMES.map(function(n){return '<th>'+n+'</th>'}).join('')+'</tr></thead><tbody>'+WEEKS.map(function(w){return '<tr><td>'+lab(w)+'</td>'+NAMES.map(function(n){var v=PW[n][w];return '<td>'+(v==null?'–':zl(v))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+ document.getElementById('tb-price').innerHTML=t;
+ var oa=baseOpts(c,'% terminów z ofertą');oa.scales.y.max=100;oa.scales.y.min=0;
+ oa.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+x.parsed.y+'%'}};
+ mk('c-av',{type:'bar',data:{labels:['Sierpień','Wrzesień','Październik','Listopad','Grudzień'],datasets:NAMES.map(function(n,i){return{label:n,data:AV[n],backgroundColor:S[i],borderRadius:3,borderSkipped:'bottom'}})},options:oa});
+ var ol=baseOpts(c,'zł za noc','Liczba nocy');ol.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+zl(x.parsed.y)}};
+ mk('c-los',{type:'line',data:{labels:LOSN,datasets:NAMES.map(function(n,i){return{label:n,data:LOSN.map(function(l){var v=LOS[n][l];return v==null?null:v}),borderColor:S[i],backgroundColor:S[i],borderWidth:i===0?3.5:2,pointRadius:3,tension:.2,spanGaps:true}})},options:ol});
+ var od=baseOpts(c,'zł za noc');od.scales.y.min=0;od.plugins.tooltip.callbacks={label:function(x){return zl(x.parsed.y)+' za noc'}};
+ mk('c-lead',{type:'bar',data:{labels:LEAD.l,datasets:[{data:LEAD.v,backgroundColor:S[0],borderRadius:4,borderSkipped:'bottom'}]},options:od});
+ var ow=baseOpts(c,'% względem średniej tygodnia');ow.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+(x.parsed.y>0?'+':'')+x.parsed.y+'%'}};
+ mk('c-wd',{type:'bar',data:{labels:WDL,datasets:[{label:'Blue Apart',data:WD['Blue Apart'],backgroundColor:S[2],borderRadius:3},{label:'Apartamenty Relax',data:WD['Apartamenty Relax'],backgroundColor:S[4],borderRadius:3}]},options:ow});
+ 
+ var ox=function(y){var o=baseOpts(c,y);o.scales.x.ticks.callback=function(v,i){var l=WX[i][0].split('-');return (i%10===0)?l[1]+'.'+l[0]:''};o.plugins.tooltip.callbacks={title:function(x){var l=WX[x[0].dataIndex][0].split('-');return l[1]+'.'+l[0]}};return o};
+ var ot=ox('°C');ot.plugins.tooltip.callbacks.label=function(x){return x.parsed.y+' °C'};
+ mk('c-temp',{type:'line',data:{labels:WX.map(function(r){return r[0]}),datasets:[{data:WX.map(function(r){return r[1]}),borderColor:S[4],backgroundColor:S[4],borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.25}]},options:ot});
+ var or_=ox('mm');or_.plugins.tooltip.callbacks.label=function(x){return x.parsed.y+' mm'};
+ mk('c-rain',{type:'bar',data:{labels:WX.map(function(r){return r[0]}),datasets:[{data:WX.map(function(r){return r[2]}),backgroundColor:S[2],borderRadius:2,borderSkipped:'bottom'}]},options:or_});
+ var oo=baseOpts(c,null);oo.indexAxis='y';oo.scales.x.stacked=true;oo.scales.y.stacked=true;oo.scales.x.max=100;oo.scales.x.grid={color:c.grid};oo.scales.y.grid={display:false};oo.scales.x.title={display:true,text:'% ofert z danego portalu',color:c.ink2};oo.scales.y.title={display:false};
+ oo.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+x.parsed.x.toFixed(0)+'% ('+OTA[x.label][x.datasetIndex]+' ofert)'}};
+ var pc=['Booking.com','Agoda.com','Vio.com'];
+ mk('c-ota',{type:'bar',data:{labels:OTAH,datasets:pc.map(function(p,j){return{label:p,data:OTAH.map(function(h){var a=OTA[h];return 100*a[j]/(a[0]+a[1]+a[2])}),backgroundColor:S[j],borderColor:c.surface,borderWidth:2}})},options:oo});
+}
+
+
+function drawBand(){var c=colors(),S=c.s;var ws=['08-24','08-31','09-07','09-14','09-21','09-28'],comp=['Wydma Las','Blue Apart','Corka Rybaka','Apartamenty Relax'];
+ var lo=[],hi=[],me=[];ws.forEach(function(w){var v=comp.map(function(n){return PW[n][w]}).filter(function(x){return x!=null});lo.push(Math.min.apply(null,v));hi.push(Math.max.apply(null,v));me.push(PW['Mikroklimat'][w])});
+ legend('lg-band',['Pasmo konkurencji (najtańszy–najdroższy)','mikroKlimat'],['#cfe9e3',S[0]]);
+ var o=baseOpts(c,'zł za noc','Poniedziałek tygodnia przyjazdu (dd.mm)');o.plugins.tooltip.callbacks={label:function(x){return x.dataset.label+': '+zl(x.parsed.y)}};
+ mk('c-band',{type:'line',data:{labels:ws.map(lab),datasets:[{label:'Najtańszy konkurent',data:lo,borderColor:'#8fcfc1',backgroundColor:'#cfe9e3',borderWidth:1,pointRadius:0,fill:false,tension:.2},{label:'Najdroższy konkurent',data:hi,borderColor:'#8fcfc1',backgroundColor:'#cfe9e3',borderWidth:1,pointRadius:0,fill:'-1',tension:.2},{label:'mikroKlimat',data:me,borderColor:S[1],backgroundColor:S[1],borderWidth:3.5,pointRadius:4,tension:.2}]},options:o})}
+/* ---------- silnik cen (zł) ---------- */
+var DAY=864e5;
+function pad(n){return String(n).padStart(2,'0')}
+function D(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])}
+function iso(t){var x=new Date(t);return x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate())}
+function dow(s){return new Date(D(s)).getUTCDay()}
+function isWe(s){var d=dow(s);return d===5||d===6}
+var MON=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+/* indeks sezonu: 1,0 = połowa września. Od 10.08 z danych 2026, wcześniej założenie. */
+var ANCH=[['01-05',.80],['03-01',.70],['05-01',.70],['06-01',.85],['06-20',1.2],['07-01',1.7],['07-15',2.2],['08-01',2.3],['08-10',2.17],['08-17',1.84],['08-24',1.68],['08-31',1.02],['09-07',1.0],['09-14',1.0],['09-21',.93],['09-28',.86],['10-05',.79],['11-01',.77],['12-15',.77],['12-28',.93]];
+var AD=ANCH.map(function(a){var p=a[0].split('-');return[Math.round((Date.UTC(2001,+p[0]-1,+p[1])-Date.UTC(2001,0,1))/DAY),a[1]]});
+function doy(s){var p=s.split('-');return Math.round((Date.UTC(2001,+p[1]-1,+p[2])-Date.UTC(2001,0,1))/DAY)}
+function seasonIdx(s){var d=doy(s);var pts=AD.concat([[AD[0][0]+365,AD[0][1]]]);var a=pts[pts.length-2],b=pts[pts.length-1];if(d<pts[0][0])d+=365;
+ for(var i=0;i<pts.length-1;i++){if(d>=pts[i][0]&&d<=pts[i+1][0]){a=pts[i];b=pts[i+1];break}}
+ var t=b[0]===a[0]?0:(d-a[0])/(b[0]-a[0]);var v=a[1]+(b[1]-a[1])*t;return 1+(v-1)*S.season}
+var BENCH=[];Object.keys(PW['Wydma Las']).forEach(function(k){var p=k.split('-');BENCH.push([Math.round((Date.UTC(2001,+p[0]-1,+p[1])-Date.UTC(2001,0,1))/DAY),PW['Wydma Las'][k]])});
+function bench(s){var d=doy(s),best=null,bd=99;BENCH.forEach(function(b){var x=Math.abs(b[0]-d);if(x<bd){bd=x;best=b[1]}});return bd<=3?best:null}
+var PROF={ost:[[0,-35],[25,-20],[50,-5],[75,5],[100,12]],zr:[[0,-25],[25,-10],[50,0],[75,10],[100,22]],agr:[[0,-15],[25,-5],[50,5],[75,18],[100,35]]};
+function occAdj(o){var p=PROF[S.prof];if(o<=p[0][0])return p[0][1];for(var i=0;i<p.length-1;i++){if(o<=p[i+1][0]){var t=(o-p[i][0])/(p[i+1][0]-p[i][0]);return p[i][1]+(p[i+1][1]-p[i][1])*t}}return p[p.length-1][1]}
+var S={base:480,min:370,max:1500,season:1,wk:5,early:5,lm:1,gap:1,los:1,cap:1,capPct:10,prof:'zr',manOcc:50,today:'2027-08-10',month:'2027-08',sel:'2027-08-26',mode:'view',nights:2,booked:{}};
+['2027-08-12','2027-08-13','2027-08-14','2027-08-15','2027-08-16','2027-08-18','2027-08-19','2027-08-21','2027-08-22','2027-08-23','2027-08-24','2027-08-25','2027-08-28','2027-08-29','2027-08-30'].forEach(function(d){S.booked[d]=1});
+function occFor(s){var m=s.slice(0,7),n=0;for(var k in S.booked){if(k.slice(0,7)===m)n++}if(!n)return{v:S.manOcc,src:'założone (brak rezerwacji w tym miesiącu)'};var dm=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();return{v:Math.round(100*n/dm),src:'z zaznaczonych rezerwacji'}}
+function gapLen(s){if(S.booked[s])return null;var t=D(s),a=1,l=false,b=1,r=false;for(;a<=6;a++){if(S.booked[iso(t-a*DAY)]){l=true;break}}for(;b<=6;b++){if(S.booked[iso(t+b*DAY)]){r=true;break}}if(!l||!r)return null;var len=(a-1)+(b-1)+1;return len<=4?len:null}
+function minStay(s){var lead=(D(s)-D(S.today))/DAY,we=isWe(s),g=gapLen(s);if(g&&S.gap)return{n:1,why:'luka '+g+' '+(g===1?'noc':'noce')+': 1 noc'};
+ var n,w;if(lead<=3){n=1;w='ostatnia chwila (do 3 dni)'}else if(lead<=14){n=we?2:1;w='do 14 dni'}else if(lead<=30){n=2;w='14–30 dni'}else if(lead<=60){n=we?3:2;w='30–60 dni'}else{n=we?4:3;w='ponad 60 dni'}return{n:n,why:w+(we?', weekend':', środek tygodnia')}}
+function calc(s){
+ if(S.booked[s])return null;var lead=Math.round((D(s)-D(S.today))/DAY),st=[];var idx=seasonIdx(s);var p=S.base*idx;
+ st.push({l:'Cena bazowa (połowa września)',v:S.base});st.push({l:'Sezon (indeks '+idx.toFixed(2)+')',pct:(idx-1)*100,p:p});
+ var oc=occFor(s),oa=occAdj(oc.v);p*=1+oa/100;st.push({l:'Obłożenie '+oc.v+'%',pct:oa,p:p,note:oc.src});
+ var wa=isWe(s)?S.wk:0;p*=1+wa/100;st.push({l:'Weekend (piątek, sobota)',pct:wa,p:p});
+ var ta=0,tl=lead+' dni do przyjazdu';if(lead<=1)ta=-20*S.lm;else if(lead<=3)ta=-10*S.lm;else if(lead<=4)ta=-5*S.lm;else if(lead>=45){ta=S.early;tl='Wcześnie ('+lead+' dni do przyjazdu)'}
+ p*=1+ta/100;st.push({l:tl,pct:ta,p:p});
+ var g=gapLen(s),ga=0;if(g&&S.gap){ga=g<=2?(isWe(s)?-10:-20):(isWe(s)?-5:-10)}p*=1+ga/100;st.push({l:g?('Luka '+g+(g===1?' noc':' noce')):'Luka w kalendarzu',pct:ga,p:p});
+ var b=bench(s),before=p,capped=false;if(S.cap&&b&&oc.v<70){var lim=b*(1+S.capPct/100);if(p>lim){p=lim;capped=true}}
+ st.push({l:'Limit: cena Wydma Las ('+(b==null?'brak danych':zl(b))+' + '+S.capPct+'%)',pct:capped?(p/before-1)*100:0,p:p,note:(b&&oc.v>=70)?'wyłączony przy obłożeniu 70%+':''});
+ var f=Math.max(S.min,Math.min(S.max,p)),cl=f!==p;f=Math.round(f/5)*5;
+ return{date:s,lead:lead,st:st,final:f,clamped:cl,min:S.min,max:S.max,bench:b,ms:minStay(s),gap:g,occ:oc.v}}
+function losDisc(n){if(!S.los)return 0;return n>=14?18:n>=7?12:n>=5?8:0}
+
+/* ---------- interfejs silnika ---------- */
+var CT={price:[['base','Cena bazowa (połowa września)',250,1100,10],['min','Cena minimalna',200,900,10],['max','Cena maksymalna',600,2500,50]],
+ season:[['season','Siła sezonowości (1 = jak w danych 2026)',0.5,1.5,.05]],
+ occ:[['manOcc','Założone obłożenie, gdy brak rezerwacji (%)',0,100,5]],
+ term:[['wk','Dopłata piątek i sobota (%)',0,15,1],['early','Dopłata przy rezerwacji z wyprzedzeniem 45+ dni (%)',0,15,1],['lm','Siła rabatu tuż przed terminem (1 = −5/−10/−20%)',0,2,.1]],
+ stay:[['capPct','Margines nad ceną Wydma Las (%), gdy obłożenie poniżej 70%',0,40,1]]};
+function ctl(id,list){var h='';list.forEach(function(x){h+='<label for="in-'+x[0]+'"><span>'+x[1]+'</span><output id="o-'+x[0]+'"></output><input type="range" id="in-'+x[0]+'" min="'+x[2]+'" max="'+x[3]+'" step="'+x[4]+'"></label>'});document.getElementById(id).innerHTML=h}
+function chk(id,k,label){var e=document.createElement('label');e.className='ck';e.innerHTML='<input type="checkbox" id="ck-'+k+'"> '+label;document.getElementById(id).appendChild(e)}
+function initCtl(){
+ ctl('c-price-ctl',CT.price);ctl('c-season-ctl',CT.season);ctl('c-occ-ctl',CT.occ);ctl('c-term-ctl',CT.term);ctl('c-stay-ctl',CT.stay);
+ var pf=document.createElement('label');pf.innerHTML='<span>Jak cena reaguje na obłożenie</span><span></span><select id="in-prof" style="grid-column:1/-1"><option value="ost">Ostrożnie: mocne rabaty przy pustym kalendarzu</option><option value="zr">Zrównoważenie</option><option value="agr">Odważnie: wysokie dopłaty przy zajętych terminach</option></select>';document.getElementById('c-occ-ctl').insertBefore(pf,document.getElementById('c-occ-ctl').firstChild);
+ chk('c-term-ctl','gap','Rabaty i minimum 1 noc dla luk');chk('c-stay-ctl','los','Rabat za długi pobyt (5+ nocy −8%, 7+ −12%, 14+ −18%)');chk('c-stay-ctl','cap','Ogranicz cenę do poziomu Wydma Las');
+ document.querySelectorAll('#ctl input[type=range]').forEach(function(i){var k=i.id.slice(3);i.addEventListener('input',function(){S[k]=+i.value;upd()})});
+ ['gap','los','cap'].forEach(function(k){document.getElementById('ck-'+k).addEventListener('change',function(e){S[k]=e.target.checked?1:0;upd()})});
+ document.getElementById('in-prof').addEventListener('change',function(e){S.prof=e.target.value;upd()});
+ document.getElementById('in-today').addEventListener('change',function(e){if(e.target.value){S.today=e.target.value;upd()}});
+ document.getElementById('in-n').addEventListener('input',function(e){S.nights=+e.target.value;upd()});
+ var pr=[['Ostrożna',{prof:'ost',base:440,wk:3,early:3,lm:1.2,capPct:0}],['Zrównoważona',{prof:'zr',base:480,wk:5,early:5,lm:1,capPct:10}],['Odważna',{prof:'agr',base:540,wk:8,early:8,lm:.8,capPct:25}]];
+ var box=document.getElementById('presets');box.innerHTML=pr.map(function(p,i){return '<button data-i="'+i+'" aria-pressed="'+(i===1)+'">'+p[0]+'</button>'}).join('');
+ box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;Object.assign(S,pr[+b.dataset.i][1]);box.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});upd()});
+ document.getElementById('m-prev').addEventListener('click',function(){shiftMonth(-1)});document.getElementById('m-next').addEventListener('click',function(){shiftMonth(1)});
+ document.getElementById('mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
+ document.getElementById('cal').addEventListener('click',function(e){var c=e.target.closest('.cell[data-d]');if(!c||c.classList.contains('past'))return;var d=c.dataset.d;if(S.mode==='book'){if(S.booked[d])delete S.booked[d];else S.booked[d]=1}S.sel=d;upd()});
+ document.getElementById('b-json').addEventListener('click',function(){copy('json')});document.getElementById('b-csv').addEventListener('click',function(){copy('csv')});
+}
+function shiftMonth(n){var y=+S.month.slice(0,4),m=+S.month.slice(5)-1+n;var d=new Date(Date.UTC(y,m,1));S.month=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1);upd()}
+function syncCtl(){Object.keys(CT).forEach(function(g){CT[g].forEach(function(x){var i=document.getElementById('in-'+x[0]);i.value=S[x[0]];var v=S[x[0]];document.getElementById('o-'+x[0]).textContent=(x[0]==='base'||x[0]==='min'||x[0]==='max')?zl(v):(x[0]==='season'||x[0]==='lm')?'×'+(+v).toFixed(2).replace(/0$/,''):v+'%'})});
+ ['gap','los','cap'].forEach(function(k){document.getElementById('ck-'+k).checked=!!S[k]});document.getElementById('in-prof').value=S.prof;document.getElementById('in-today').value=S.today;document.getElementById('in-n').value=S.nights;document.getElementById('o-n').textContent=S.nights}
+function hex2rgb(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+var RAMP=['#d9f7db','#c9f3cc','#b8f0bc','#a6ecaa','#97ea9d','#8ae88f','#78df81','#66d670','#55cc61','#46c254','#3bb74a'];
+function heat(t){var i=Math.max(0,Math.min(RAMP.length-1,Math.round(t*(RAMP.length-1))));var c=RAMP[i],r=hex2rgb(c),L=(0.299*r[0]+0.587*r[1]+0.114*r[2]);return{bg:c,fg:'#101a2e'}}
+function fmt(n){return Math.round(n).toLocaleString('pl-PL')}
+function nz(n){return n===1?'noc':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'noce':'nocy'}
+function drawCal(){
+ var y=+S.month.slice(0,4),m=+S.month.slice(5)-1;document.getElementById('m-title').textContent=MON[m]+' '+y;
+ var first=Date.UTC(y,m,1),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),off=(new Date(first).getUTCDay()+6)%7;var cells=[],prices=[];
+ for(var d=1;d<=dim;d++){var s=y+'-'+pad(m+1)+'-'+pad(d);var r=D(s)>=D(S.today)?calc(s):null;cells.push([s,r]);if(r)prices.push(r.final)}
+ var lo=Math.min.apply(null,prices.length?prices:[0]),hi=Math.max.apply(null,prices.length?prices:[1]);
+ var h=['P','W','S','C','P','S','N'].map(function(x){return '<div class="dh">'+x+'</div>'}).join('');for(var i=0;i<off;i++)h+='<div class="cell empty"></div>';
+ cells.forEach(function(c){var s=c[0],r=c[1],past=D(s)<D(S.today),bk=S.booked[s];var cls='cell'+(past?' past':'')+(bk?' booked':'')+(s===S.sel?' sel':'')+(r&&r.gap&&S.gap?' gap':'');var st='';var inner='<span class="dn"><span>'+(+s.slice(8))+'</span></span>';
+  if(bk){inner+='<span class="pr" style="font-size:12px">zajęte</span><span class="tg"> </span>'}else if(r){var hc=heat(hi===lo?.4:(r.final-lo)/(hi-lo));st=' style="background:'+hc.bg+';color:'+hc.fg+'"';inner+='<span class="pr">'+fmt(r.final)+'</span><span class="tg">min '+r.ms.n+' '+nz(r.ms.n)+'</span>'}else{inner+='<span class="pr" style="font-size:12px"> </span>'}
+  h+='<button class="'+cls+'" data-d="'+s+'"'+st+' aria-label="'+s+(bk?' zajęte':r?' cena '+r.final+' złotych':'')+'">'+inner+'</button>'});
+ document.getElementById('cal').innerHTML=h}
+function drawBd(){
+ var s=S.sel,r=s&&!S.booked[s]?calc(s):null,el=document.getElementById('bd'),t=document.getElementById('bd-title');
+ if(!s){el.innerHTML='<p class="sub">Kliknij dzień w kalendarzu.</p>';return}
+ t.textContent='Skąd ta cena: '+(+s.slice(8))+' '+MON[+s.slice(5,7)-1];
+ if(S.booked[s]){el.innerHTML='<p class="sub">Ten dzień jest zajęty. Przełącz tryb na „zajęte/wolne”, żeby go zwolnić.</p>';return}
+ if(!r||r.lead<0){el.innerHTML='<p class="sub">Ten dzień jest przed symulowaną datą dzisiejszą.</p>';return}
+ var h='';r.st.forEach(function(x,i){if(i===0){h+='<div class="l"><span>'+x.l+'</span><span></span><span class="v">'+fmt(x.v)+' zł</span></div>';return}
+  var cls=x.pct>0.05?'up':x.pct<-0.05?'dn2':'';h+='<div class="l"><span>'+x.l+(x.note?'<br><small style="color:var(--ink2)">'+x.note+'</small>':'')+'</span><span class="v '+cls+'">'+(x.pct>0.05?'+':'')+(Math.abs(x.pct)<0.05?'0':Math.round(x.pct))+'%</span><span class="v">'+fmt(x.p)+' zł</span></div>'});
+ h+='<div class="l"><span>Widełki bezpieczeństwa</span><span class="v">min '+fmt(r.min)+'</span><span class="v">max '+fmt(r.max)+' zł</span></div>';
+ h+='<div class="l"><span><strong>Cena końcowa za noc</strong>'+(r.clamped?'<br><small style="color:var(--warn)">przycięta do widełek</small>':'')+'</span><span></span><span class="v fin">'+fmt(r.final)+' zł</span></div>';
+ h+='<div class="l"><span>Minimalny pobyt<br><small style="color:var(--ink2)">'+r.ms.why+'</small></span><span></span><span class="v"><strong>'+r.ms.n+' '+nz(r.ms.n)+'</strong></span></div>';el.innerHTML=h}
+function drawStay(){
+ var el=document.getElementById('stay'),s=S.sel,n=S.nights;if(!s||D(s)<D(S.today)){el.innerHTML='<p class="sub">Wybierz dzień przyjazdu.</p>';return}
+ var tot=0,bad=null,t=D(s);for(var i=0;i<n;i++){var d=iso(t+i*DAY);if(S.booked[d]){bad=d;break}tot+=calc(d).final}
+ if(bad){el.innerHTML='<p class="sub">Pobyt nakłada się na zajęty dzień '+(+bad.slice(8))+'.'+bad.slice(5,7)+'. Skróć go albo wybierz inny dzień.</p>';return}
+ var dc=losDisc(n),net=tot*(1-dc/100),ms=minStay(s).n,ok=n>=ms;
+ el.innerHTML='<div class="l"><span>Suma za '+n+' '+nz(n)+'</span><span></span><span class="v">'+fmt(tot)+' zł</span></div>'+(dc?'<div class="l"><span>Rabat za długość pobytu</span><span class="v up">−'+dc+'%</span><span class="v">'+fmt(net)+' zł</span></div>':'')+
+ '<div class="l"><span><strong>Do zapłaty</strong><br><small style="color:var(--ink2)">średnio '+fmt(net/n)+' zł za noc</small></span><span></span><span class="v fin">'+fmt(net)+' zł</span></div>'+
+ '<div class="l"><span>Minimalny pobyt w dniu przyjazdu</span><span></span><span class="v '+(ok?'up':'dn2')+'">'+ms+' '+nz(ms)+(ok?' ✓ spełniony':' ✗ za krótki')+'</span></div>'}
+
+function ntRun(){var n=+document.getElementById('nt-net').value||0,c=(+document.getElementById('nt-com').value||0)/100,k=(+document.getElementById('nt-card').value||0)/100;
+ var b=c<1?n/(1-c):0,d=k<1?n/(1-k):0;
+ document.getElementById('nt-out').innerHTML='<div class="tile"><b>'+fmt(b)+' zł</b><span>cena na Booking.com, żeby zostało '+fmt(n)+' zł<br>(prowizja ok. '+fmt(b-n)+' zł)</span></div><div class="tile"><b>'+fmt(d)+' zł</b><span>cena na Twojej stronie dla tej samej kwoty na rękę<br>(opłata ok. '+fmt(d-n)+' zł)</span></div><div class="tile" style="grid-column:1/-1"><b>'+fmt(b-d)+' zł</b><span>tyle zostaje Ci więcej z każdej nocy zarezerwowanej bezpośrednio, przy tej samej cenie dla gościa jak na Booking.com</span></div>'}
+function ntInit(){['nt-net','nt-com','nt-card'].forEach(function(i){var e=document.getElementById(i);if(e)e.addEventListener('input',ntRun)});ntRun()}
+function seasonData(){var out=[],t0=D('2027-05-01'),t1=D('2027-10-31'),bl=[];for(var t=t0;t<=t1;t+=DAY){var s=iso(t);var r=D(s)>=D(S.today)?calc(s):null;out.push(r?r.final:null);bl.push(bench(s))}return{out:out,bl:bl,t0:t0}}
+function drawSeason(){var c=colors(),sd=seasonData();var labels=[];for(var i=0;i<sd.out.length;i++){var s=iso(sd.t0+i*DAY);labels.push(+s.slice(8)+'.'+s.slice(5,7))}
+ var o=baseOpts(c,'zł za noc');o.scales.x.ticks.callback=function(v,i){return i%14===0?labels[i]:''};o.plugins.legend={display:true,labels:{color:c.ink2,boxWidth:12}};
+ o.plugins.tooltip.callbacks={title:function(x){return x[0].label},label:function(x){return x.dataset.label+': '+zl(x.parsed.y)}};
+ mk('c-season',{type:'line',data:{labels:labels,datasets:[{label:'Twoja cena (silnik)',data:sd.out,borderColor:c.s[0],backgroundColor:c.s[0]+'22',fill:true,borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:.2,spanGaps:false},{label:'Wydma Las 2026 (dane)',data:sd.bl,borderColor:c.s[1],borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:4,spanGaps:false},{label:'Cena minimalna',data:sd.out.map(function(){return S.min}),borderColor:c.axis,borderWidth:1,pointRadius:0,borderDash:[2,3]}]},options:o})}
+function exportRows(){var rows=[];for(var i=0;i<120;i++){var s=iso(D(S.today)+i*DAY);if(S.booked[s])continue;var r=calc(s);if(!r)continue;rows.push({date:s,price_pln:r.final,min_stay:r.ms.n})}return rows}
+function drawExp(){document.getElementById('exp').value=JSON.stringify(exportRows().slice(0,200),null,1)}
+function copy(kind){var r=exportRows(),txt=kind==='json'?JSON.stringify(r,null,1):'date,price_pln,min_stay\n'+r.map(function(x){return [x.date,x.price_pln,x.min_stay].join(',')}).join('\n');var ta=document.getElementById('exp'),msg=document.getElementById('exp-msg');ta.value=txt;
+ function fallback(){ta.focus();ta.select();msg.textContent='Zaznaczono tekst. Skopiuj go skrótem Ctrl+C.'}
+ try{navigator.clipboard.writeText(txt).then(function(){msg.textContent='Skopiowano '+r.length+' dni ('+kind.toUpperCase()+').'},fallback)}catch(e){fallback()}}
+function upd(){syncCtl();drawCal();drawBd();drawStay();drawSeason();drawExp()}
+
+/* ---------- lista "co dalej" ---------- */
+var CKA=[
+ ['a1','Pobierz z Extranetu listę rezerwacji za 2025 i 2026','Rezerwacje, eksport do Excela/CSV. Potrzebne: data przyjazdu i wyjazdu, apartament, cena, data zrobienia rezerwacji, status (anulowana?). Z tego policzymy obłożenie, faktyczne ceny i jak wcześnie goście rezerwują.'],
+ ['a2','Sprawdź, co masz w Extranecie','Czy jest eksport kalendarza (iCal) lub synchronizacja kalendarza, zakładka z analityką (obłożenie, średnia cena, porównanie z podobnymi obiektami) i masowa edycja cen. Zrób zrzuty ekranu tych miejsc.'],
+ ['a3','Podaj podstawowe liczby','Ile masz apartamentów i dla ilu osób każdy, koszt sprzątania, najniższa cena, poniżej której nie schodzisz, obecne minimum pobytu, zasady anulacji.'],
+ ['a4','Zdecyduj, jak mają się zmieniać ceny','Na początek rekomenduję tryb „propozycja do zatwierdzenia”. Automatyczne wpisywanie włączymy po kilku tygodniach.'],
+ ['a6','Podaj koszty doby','Koszt sprzątania na pobyt, koszty stałe miesięcznie na apartament i prowizję Booking.com z Extranetu (w tym czy masz Genius). Z tego policzę próg opłacalności i ceny netto.'],
+ ['a7','Sprawdź w umowie z Booking.com, czy obowiązuje parytet cen','Od tego zależy, czy możesz mieć w kanałach różne ceny. Do czasu wyjaśnienia trzymaj identyczne ceny na Booking.com i na swojej stronie.'],
+ ['a5','Powiedz, czy używasz systemu rezerwacji (channel managera)','Jeśli nie, rozważymy Smoobu, Beds24 albo podobny, bo to on pozwala bezpiecznie automatyzować ceny na Booking.com.']
+];
+var CKB=[
+ ['b0','Próg opłacalności i ceny netto','Policzę cenę minimalną z kosztów doby, a ceny w silniku wyświetlę też jako kwotę na rękę po prowizji.'],
+ ['b1','Zakładka „Moje rezerwacje” w arkuszu','Import pliku z Booking.com, liczenie obłożenia, średniej ceny i tempa rezerwacji osobno dla każdego apartamentu.'],
+ ['b2','Kalibracja silnika na Twojej historii','Sprawdzamy, ile wyszłoby przychodu, gdyby w 2026 ceny były takie, jak wyliczy silnik, i ustawiamy cenę bazową, minimum i profil obłożenia.'],
+ ['b3','Porządek w monitoringu konkurencji','Usuwamy martwe obiekty (Willa Cove, Apart Morze), dodajemy Dom Zdrojowy i Hotel Jastarnia, zapisujemy ceny od razu w złotych i wprowadzamy terminy kontrolne na czerwiec–wrzesień 2027.'],
+ ['b4','Silnik jako automat w arkuszu','Ta sama logika, co w prototypie, uruchamiana codziennie. Wynik trafia do zakładki „Propozycje cen” i do e-maila.'],
+ ['b4a','Audyt cen: Booking.com a Twoja strona','Porównam ceny w obu kanałach dla co najmniej 10 zakresów dat z najbliższych 90 dni i wyłapię stare promocje oraz różnice.'],
+ ['b4b','Kalendarz wydarzeń i nadpisania','Lista wydarzeń, długich weekendów i terminów wakacji z premią i minimum pobytu, wprowadzana 90–120 dni przed terminem.'],
+ ['b5','Tryb cienia przez 2 tygodnie','Silnik liczy, ale niczego nie zmienia. Porównujemy jego ceny z Twoimi.'],
+ ['b5w','Sygnał pogodowy do cen','Prognoza na 16 dni już się zbiera. Po zebraniu Twoich rezerwacji sprawdzimy, czy słoneczne weekendy sprzedają się szybciej, i jeśli tak, dodamy do silnika dopłatę za ładną pogodę przy wolnych pokojach (i obniżkę przy deszczowym, pustym weekendzie).'],
+ ['b6','Zapis cen i alerty','Eksport do Extranetu lub połączenie z systemem rezerwacji i własną stroną. Alerty: cena poza widełkami, konkurent zmienił cenę o ponad 15%, zatrzymało się pobieranie danych.']
+];
+function ckStore(){try{return JSON.parse(localStorage.getItem('mk-ck')||'{}')}catch(e){return{}}}
+function ckSave(o){try{localStorage.setItem('mk-ck',JSON.stringify(o))}catch(e){}}
+function drawCk(){var st=ckStore();[['ck-a',CKA],['ck-b',CKB]].forEach(function(p){var h='';p[1].forEach(function(x){h+='<div class="chk"><input type="checkbox" id="'+x[0]+'" '+(st[x[0]]?'checked':'')+'><label for="'+x[0]+'"><strong>'+x[1]+'</strong><small>'+x[2]+'</small></label></div>'});var el=document.getElementById(p[0]);el.innerHTML=h;el.addEventListener('change',function(e){if(e.target.type==='checkbox'){var s=ckStore();s[e.target.id]=e.target.checked;ckSave(s)}})})}
+
+/* ---------- zakładki ---------- */
+var TABS=['start','wykresy','dane','silnik','nauka','pro','dalej'],inited={};
+function show(t){if(TABS.indexOf(t)<0)t='start';TABS.forEach(function(x){document.getElementById('t-'+x).classList.toggle('on',x===t)});
+ document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t)});
+ if(t==='wykresy')drawWykresy();if(t==='pro')drawBand();if(t==='silnik'){if(!inited.eng){initCtl();inited.eng=1}upd()}if(t==='dalej'&&!inited.ck){drawCk();inited.ck=1}}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.t;show(b.dataset.t);window.scrollTo(0,0)})});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+function redraw(){var h=location.hash.slice(1);if(h==='wykresy')drawWykresy();if(h==='pro')drawBand();if(h==='silnik')drawSeason()}
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+ntInit();show(location.hash.slice(1));
+})();
+</script>
+<style id="kontrast">
+/* Poprawki czytelności (telefon, tryb ciemny): kolory tła i tekstu zawsze z tej samej pary */
+:root{--teal:#0a7f72;--font-h:var(--font);--side:#f8f1e8;--raise:#eceef2;--field:#fff;--cellempty:#f1f3f6;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--teal:#2fbfae;--side:#23262c;--raise:#23272d;--field:#191b1f;--cellempty:#202328;--onacc:#0b0b0b}}
+:root[data-theme="dark"]{--teal:#2fbfae;--side:#23262c;--raise:#23272d;--field:#191b1f;--cellempty:#202328;--onacc:#0b0b0b}
+.sidecard{background:var(--side)}
+.seg button,.btn{background:var(--field);color:var(--ink);border-color:var(--axis)}
+.seg button[aria-pressed="true"],.btn.pri,.btn-blue{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.ctl input[type=date],.ctl select,textarea.out{background:var(--field);color:var(--ink)}
+.calhead{background:var(--raise)}
+.calhead .btn{background:var(--field);border-color:var(--axis);color:var(--ink)}
+.calhead h2{background:var(--field);color:var(--ink)}
+.cell.empty{background:var(--cellempty)}
+.cell.booked{color:#6b2f2f!important}
+.ico{color:var(--onacc)}
+.ta{--ink:#17191c;--ink2:#4a525c;--line:rgba(11,11,11,.12);color:#17191c;background:#fff}
+.ta-legend b{background:#0a7f72;color:#fff}
+.ta-note,.ta small{color:#4a525c}
+.sub,.note,.hero .lead2,.sidecard .f span,table.t td,table.t th,.chk small,.ta-legend,.ta-note,.ta small{font-weight:400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink2:#b9c0ca}}
+:root[data-theme="dark"]{--ink2:#b9c0ca}
+</style>
+</body>
+</html>
