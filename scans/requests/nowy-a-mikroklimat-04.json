@@ -1,0 +1,62 @@
+{
+ "id": "nowy-a-mikroklimat-04",
+ "from": "2027-07-15",
+ "to": "2027-08-13",
+ "note": "Symulacja analizy nowego obiektu: pełny skan 15.04-15.10.2027",
+ "specs": [
+  {
+   "key": "g815488-d15847702",
+   "adults": [
+    2
+   ],
+   "nights": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    14
+   ],
+   "rooms": [
+    1
+   ]
+  },
+  {
+   "key": "g815488-d15847702",
+   "adults": [
+    4
+   ],
+   "nights": [
+    2,
+    3,
+    7
+   ],
+   "rooms": [
+    1
+   ]
+  },
+  {
+   "key": "g815488-d15847702",
+   "per_room": 2,
+   "nights": [
+    3,
+    7
+   ],
+   "rooms": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ ],
+ "names": {
+  "g815488-d15847702": "mikroKlimat II (Apartament 1)"
+ }
+}
