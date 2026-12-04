@@ -46,11 +46,11 @@ properties:
   - {name: "Apartamenty Zatoka",        key: g815488-d23269304, role: competitor}
 
 # Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
-# Sezon mikroKlimat: od majówki do końca października 2027.
+# Sezon mikroKlimat (analiza nowego obiektu, 2026-12-04): 15 kwietnia - 15 października 2027.
 profiles:
   sezon:
     ranges:
-      - {from: 2027-04-28, to: 2027-10-31, step: 1}   # każdy dzień przyjazdu
+      - {from: 2027-04-15, to: 2027-10-15, step: 1}   # każdy dzień przyjazdu
     nights: [2, 3, 7, 14]        # weekend, 3 noce, tydzień, dwa tygodnie
     probe_nights: [1]            # 1 noc raz w tygodniu: wykrywa minimalny pobyt konkurenta
     guests: [{adults: 2}, {adults: 4}]

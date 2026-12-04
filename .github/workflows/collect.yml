@@ -1,7 +1,10 @@
 name: Zbieranie cen
 
 on:
-  # Cron wyłączony 2026-12-04 – zbieranie tylko ręcznie (Run workflow). Żeby przywrócić: schedule: - cron: "17 5 * * *"
+  # Monitoring w tle włączony ponownie 2026-12-04 na prośbę Kamila: codziennie ok. 6:17 czasu polskiego.
+  # Żeby wyłączyć: usuń sekcję schedule.
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:           # przycisk "Run workflow" do ręcznego uruchomienia
 
 permissions:
