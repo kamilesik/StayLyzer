@@ -55,6 +55,7 @@ h2+p{color:var(--muted);margin:0 0 20px;max-width:70ch}
 .cell.up{background:var(--up-bg)}.cell.up .p{color:var(--amber-ink)}
 .cell.down{background:var(--down-bg)}.cell.down .p{color:var(--blue)}
 .cell.closed{background:repeating-linear-gradient(135deg,var(--mist) 0 6px,transparent 6px 11px);outline:1px dashed var(--line)}
+.cell.sold{background:var(--ink);color:#fff;opacity:.55}.cell.sold .d{color:#c9ccd3}.cell.sold .p{font-size:10px;font-weight:500}
 .cell.alert{box-shadow:inset 0 0 0 2px currentColor}
 .cell.up.alert{color:var(--amber-ink)}.cell.down.alert{color:var(--blue)}
 .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
@@ -124,7 +125,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   <p>Kliknij dzień, żeby zobaczyć, skąd wzięła się propozycja. Ramka oznacza zmianę na tyle dużą, że wyślemy ją w powiadomieniu.</p>
   <div class="cal">
    <div><div class="months" id="months"></div>
-    <div class="key"><span><i style="background:var(--up-bg)"></i>podnieś</span><span><i style="background:var(--down-bg)"></i>obniż</span><span><i style="background:var(--mist)"></i>bez zmian</span><span><i style="background:repeating-linear-gradient(135deg,var(--mist) 0 4px,transparent 4px 8px);outline:1px dashed var(--line)"></i>dziś bez sprzedaży, cena na otwarcie</span><span><i style="background:var(--amber);border-radius:50%;width:8px;height:8px"></i>wydarzenie</span></div>
+    <div class="key"><span><i style="background:var(--up-bg)"></i>podnieś</span><span><i style="background:var(--down-bg)"></i>obniż</span><span><i style="background:var(--mist)"></i>bez zmian</span><span><i style="background:repeating-linear-gradient(135deg,var(--mist) 0 4px,transparent 4px 8px);outline:1px dashed var(--line)"></i>dziś bez sprzedaży, cena na otwarcie</span><span><i style="background:var(--ink);opacity:.55"></i>zajęte? (brak w sprzedaży w trakcie sezonu)</span><span><i style="background:var(--amber);border-radius:50%;width:8px;height:8px"></i>wydarzenie</span></div>
    </div>
    <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
@@ -158,6 +159,7 @@ try { prof = localStorage.getItem('sp-prof') || prof; } catch (e) {}
 if (!P[prof]) prof = 'zrownowazony';
 
 function calc(n) {
+  if (n.sold) return { nw: n.current_pln, t: 0, diff: 0, alert: false, dir: 'sold' };
   const p = P[prof];
   let t = n.signals.reduce((a, s) => a + s.pct, 0) * p.strength;
   t = Math.max(-p.max_change, Math.min(p.max_change, t));
@@ -171,7 +173,7 @@ const R = () => D.nights.map(n => ({ n, c: calc(n) }));
 function header(rs) {
   document.getElementById('prof').innerHTML = Object.entries(P).map(([k, v]) =>
     `<button type="button" data-p="${k}" aria-pressed="${k === prof}">${esc(v.label)}</button>`).join('');
-  const open = rs.filter(r => !r.n.closed);
+  const open = rs.filter(r => !r.n.closed && !r.n.sold);
   const alerts = open.filter(r => r.c.alert).length;
   const sumNow = open.reduce((a, r) => a + r.n.current_pln, 0), sumNew = open.reduce((a, r) => a + r.c.nw, 0);
   const byM = {};
@@ -184,7 +186,9 @@ function header(rs) {
   const flat = ms.filter(x => Math.abs(x[1]) < 0.03).map(x => MN[x[0] - 1]);
   if (flat.length) f += (flat.length > 1 ? 'Miesiące ' : 'Miesiąc ') + flat.join(', ') + ' bez większych zmian. ';
   const closed = rs.filter(r => r.n.closed).length;
-  if (closed) f += `${closed} nocy sezonu nie ma dziś w sprzedaży na Booking.com: podajemy dla nich cenę na otwarcie.`;
+  if (closed) f += `${closed} nocy sezonu nie ma dziś w sprzedaży na Booking.com: podajemy dla nich cenę na otwarcie. `;
+  const sold = rs.filter(r => r.n.sold).length;
+  if (sold) f += `${sold} nocy w okresie sprzedaży nie da się dziś zarezerwować: najpewniej są już sprzedane albo zablokowane.`;
   document.getElementById('finding').textContent = f;
   document.getElementById('kpis').innerHTML = [
     [String(alerts), 'nocy do zmiany w powiadomieniu'],
@@ -229,7 +233,7 @@ function months(rs) {
     const first = dt(list[0].n.date), pad = (first.getDay() + 6) % 7;
     const cells = list.map(({ n, c }) => {
       const cls = ['cell', n.closed ? 'closed' : c.dir, c.alert && !n.closed ? 'alert' : '', n.signals.some(s => s.key === 'wydarzenie') ? 'ev' : '', sel === n.date ? 'sel' : ''].join(' ');
-      return `<button type="button" class="${cls}" data-d="${n.date}" aria-label="${dlabel(n.date)}: ${c.nw} zł"><span class="d">${dt(n.date).getDate()}</span><span class="p">${c.nw}</span></button>`;
+      return `<button type="button" class="${cls}" data-d="${n.date}" aria-label="${dlabel(n.date)}: ${c.nw} zł"><span class="d">${dt(n.date).getDate()}</span><span class="p">${n.sold ? 'zajęte?' : c.nw}</span></button>`;
     }).join('');
     return `<div class="month"><h3>${MN[first.getMonth()][0].toUpperCase() + MN[first.getMonth()].slice(1)} ${first.getFullYear()}</h3><div class="dows">${DW.map(d => `<span>${d}</span>`).join('')}</div><div class="days">${'<span class="pad"></span>'.repeat(pad)}${cells}</div></div>`;
   }).join('');
@@ -244,8 +248,8 @@ function panel() {
   const mk = Object.entries(n.market).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<dt>${esc(nameOf(k))}</dt><dd>${zl(v)}</dd>`).join('');
   document.getElementById('panel').innerHTML = `
     <div class="when">${DW[(d.getDay() + 6) % 7]}, ${dlabel(n.date)} 2027 · noc</div>
-    <div class="big">${n.closed ? '' : `<s>${zl(n.current_pln)}</s>`}<b>${zl(c.nw)}</b>${n.closed ? '' : `<span class="chg ${c.dir}">${pct(c.diff / n.current_pln)}</span>`}</div>
-    <div class="when">${n.closed ? 'Dziś bez sprzedaży na Booking.com. Cena na otwarcie z Twojej typowej pozycji wobec rynku.' : n.current_src === 'booking' ? 'Teraz: cena na Booking.com dla 2 osób, za noc' : 'Brak oferty na Booking.com; „teraz” to mediana Twoich cen w tym miesiącu'}${c.alert && !n.closed ? ' · <span class="flag ' + c.dir + '">powiadomienie</span>' : ''}</div>
+    <div class="big">${n.sold ? '<b>Zajęte?</b>' : `${n.closed ? '' : `<s>${zl(n.current_pln)}</s>`}<b>${zl(c.nw)}</b>${n.closed ? '' : `<span class="chg ${c.dir}">${pct(c.diff / n.current_pln)}</span>`}`}</div>
+    <div class="when">${n.sold ? 'Booking.com nie ma dziś żadnego pobytu z tą nocą, choć sezon jest otwarty. Najpewniej noc jest już sprzedana albo zablokowana; sprawdź w kalendarzu. Sygnały poniżej pokazują, jak wygląda rynek.' : n.closed ? 'Dziś bez sprzedaży na Booking.com. Cena na otwarcie z Twojej typowej pozycji wobec rynku.' : n.current_src === 'booking' ? 'Teraz: cena na Booking.com dla 2 osób, za noc' : 'Brak oferty na Booking.com; „teraz” to mediana Twoich cen w tym miesiącu'}${c.alert && !n.closed ? ' · <span class="flag ' + c.dir + '">powiadomienie</span>' : ''}</div>
     <div class="chips">${sig}</div>
     <dl class="facts">
       ${n.min_stay ? `<dt>Minimalny pobyt</dt><dd>${n.min_stay} ${n.min_stay < 5 ? 'noce' : 'nocy'}</dd>` : ''}
@@ -263,7 +267,7 @@ function ranges(rs) {
     if (last && last.key === key && last.month === r.n.month) { last.to = r.n.date; last.list.push(r); }
     else out.push({ key, month: r.n.month, from: r.n.date, to: r.n.date, list: [r], nw: r.c.nw, closed: r.n.closed });
   });
-  const rows = out.filter(g => g.closed || g.list.some(r => r.c.dir !== 'same'));
+  const rows = out.filter(g => g.closed || g.list.some(r => r.c.dir !== 'same' && r.c.dir !== 'sold'));
   const reasons = g => { const c = {}; g.list.forEach(r => r.n.signals.forEach(s => { c[s.label] = (c[s.label] || 0) + Math.abs(s.pct); })); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', '); };
   const label = g => { const a = dt(g.from), b = dt(g.to); return g.from === g.to ? dlabel(g.from) : (a.getMonth() === b.getMonth() ? a.getDate() + '–' + dlabel(g.to) : dlabel(g.from) + ' – ' + dlabel(g.to)); };
   ranges.text = rows.map(g => `${label(g)}: ${g.nw} zł${g.closed ? ' (otwarcie)' : ''}`).join('\n');

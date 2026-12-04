@@ -54,35 +54,48 @@ def latest(con, refs_like):
                                    ORDER BY observed_at DESC, ref DESC) = 1""").fetchall()
 
 
-def nightly_from_stays(stays, nights_list, lam=0.15):
-    """Ceny poszczególnych nocy z cen pobytów: stays = {dzień_przyjazdu: cena_za_noc} dla pobytu L nocy.
+def nightly_from_stays(stays, nights_list, lam=0.15, same_month=True):
+    """Ceny poszczególnych nocy z cen pobytów.
 
+    stays = {"L": długość, "p": {dzień_przyjazdu: cena_za_noc}} albo lista takich słowników
+    (różne długości pobytu razem lepiej wyznaczają cenę każdej nocy).
     Rozwiązuje min ||A n - L p||^2 + lam ||D n||^2, gdzie wiersz A sumuje L kolejnych nocy.
+    Pobyty przez przełom miesięcy pomijamy (same_month), bo ich cena nie jest sumą cen nocy.
     Zwraca {noc: cena} tylko dla nocy pokrytych co najmniej jednym pobytem.
     """
     if not stays:
         return {}
-    L = stays["L"]
-    obs = {d: p for d, p in stays["p"].items() if p is not None}
-    if not obs:
-        return {}
+    if isinstance(stays, dict):
+        stays = [stays]
     idx = {d: i for i, d in enumerate(nights_list)}
     rows, rhs, covered = [], [], set()
-    for d, p in obs.items():
-        cols = [idx[d + timedelta(days=k)] for k in range(L) if d + timedelta(days=k) in idx]
-        if len(cols) < L:
-            continue
-        r = np.zeros(len(nights_list))
-        r[cols] = 1.0
-        rows.append(r)
-        rhs.append(L * p)
-        covered.update(cols)
+    Ls = []
+    for st in stays:
+        L = st["L"]
+        for d, p in st["p"].items():
+            if p is None:
+                continue
+            last = d + timedelta(days=L - 1)
+            if same_month and last.month != d.month:
+                continue  # pobyt przez przełom miesięcy: Booking liczy go inaczej niż sumę nocy (zasady analizy, pkt 3)
+            cols = [idx[d + timedelta(days=k)] for k in range(L) if d + timedelta(days=k) in idx]
+            if len(cols) < L:
+                continue
+            r = np.zeros(len(nights_list))
+            r[cols] = 1.0
+            rows.append(r)
+            rhs.append(L * p)
+            covered.update(cols)
+            Ls.append(L)
     if not rows:
         return {}
+    L = statistics.median(Ls)
     A = np.array(rows)
     n = len(nights_list)
     D = np.zeros((n - 1, n))
     for i in range(n - 1):
+        if same_month and nights_list[i].month != nights_list[i + 1].month:
+            continue  # cennik zmienia się z miesiącem: nie wygładzamy przez przełom
         D[i, i], D[i, i + 1] = -1.0, 1.0
     M = np.vstack([A, np.sqrt(lam) * L * D])
     b = np.concatenate([np.array(rhs), np.zeros(n - 1)])
@@ -124,8 +137,12 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         return (max(ok) if ok else 0) if probed else None
 
     # ceny nocy
-    own_n = nightly_from_stays(stays(own), nights)
-    comp_n = {hk: nightly_from_stays(stays(hk), nights) for hk in competitors + benchmarks}
+    def all_stays(hk, adults=2):
+        Ls = sorted({L for ci, L, ad, rm, st, p in by.get(hk, []) if ad == adults and rm == 1 and L >= 3})
+        return [stays(hk, L, adults) for L in Ls]
+
+    own_n = nightly_from_stays(all_stays(own), nights)
+    comp_n = {hk: nightly_from_stays(all_stays(hk), nights) for hk in competitors + benchmarks}
     active = [hk for hk in competitors + benchmarks if len(comp_n[hk]) >= 20]
 
     def season_median(series):
@@ -180,8 +197,9 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
                 continue
             cur, cur_src = own_rel * mm, "otwarcie"
         elif cur is None:
+            # w okresie sprzedaży, ale żaden pobyt nie obejmuje tej nocy: najpewniej sprzedana albo zablokowana
             cur = own_month.get(d.month) or own_med
-            cur_src = "mediana_miesiaca"
+            cur_src = "brak_oferty"
 
         # 1. rynek cenowy: kształt cen rynku vs Twój na ten termin
         idx_vals, comp_detail = [], []
@@ -255,7 +273,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         out.append({
             "date": d.isoformat(), "dow": d.weekday(), "month": d.month,
             "current_eur": round(cur, 2), "current_pln": round(cur * fx), "current_src": cur_src,
-            "closed": closed,
+            "closed": closed, "sold": cur_src == "brak_oferty",
             "own_offer": own_n.get(d) is not None, "own_free": f, "min_stay": ms,
             "signals": [{"key": k, "label": l, "pct": round(x, 4), "text": t} for k, l, x, t in sig],
             "tip": tip,
