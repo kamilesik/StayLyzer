@@ -45,7 +45,7 @@ Cel biznesowy: hub → darmowy raport → e-mail → demo/rozmowa → produkty p
 
 Zebrane z rozmów i z pamięci (wszystko to Kamil powiedział sam):
 
-- Zbudował stary monitoring w Arkuszach Google (zebrano 40 937 cen, 82 629 testów liczby pokoi, 5 704 ceny wg długości pobytu, 2 966 sprawdzeń rynku w ~4 miesiące). Arkusz: „mikroKlimat - Monitoring konkurencji”, id `1oRyJaUFBXYgqfJykY63ydlBTMB732uCey1bzjHC-TIY` (Google Drive, właściciel kamilesik@gmail.com). Jest bliski limitu 10 mln komórek, stąd nowe narzędzie.
+- Zbudował stary monitoring w Arkuszach Google (zebrano 40 937 cen, 82 629 testów liczby pokoi, 5 704 ceny wg długości pobytu, 2 966 sprawdzeń rynku w ~4 miesiące). Arkusz: „mikroKlimat - Monitoring konkurencji” (na Google Drive właściciela; identyfikatora i adresu nie zapisujemy w publicznym repo). Jest bliski limitu 10 mln komórek, stąd nowe narzędzie.
 - Nowe narzędzie ma być **darmowe**, z dashboardem po polsku, działać w tle jak arkusz, być jak najprostsze; Xotelo jako źródło akceptuje (ryzyko zdefiniowane w pkt 9).
 - Konkurenci lato 2027: własny obiekt + dotychczasowych 8 konkurentów minus dwóch bez ofert (Willa Cove, Apart Morze) plus Dom Zdrojowy i Hotel Jastarnia. W `config.yml` są też Apartamenty Białe Piaski i Apartamenty Zatoka.
 - Pensjonat otwarty **tylko od majówki do końca października**; rezerwacje na sezon są przyjmowane od grudnia–stycznia. Monitorować wyłącznie sezon, nie święta/sylwester.
