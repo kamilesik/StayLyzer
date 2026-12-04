@@ -1,0 +1,5 @@
+data_pobrania,okno_id,check_in,check_in_day,check_out,check_out_day,hotel_key,nazwa_hotelu,zrodlo_OTA,cena_eur_noc,kurs_eur_pln,cena_pln_noc,dostepnosc,dni_do_przyjazdu
+PRZYKLAD ->,W0,,,,,,,,,,,,
+2026-08-12 21:56,W1,2026-08-21,pt,2026-08-23,nd,g815488-d15847702,Mikroklimat II (Apartament 1),,,"4,3033",,NIE,9
+2026-08-17 08:01,W5,2026-09-08,wt,2026-09-10,czw,g815488-d26578160,Wydma Las,Booking.com,137,"4,2900","587,73",TAK,22
+2026-08-17 08:01,W5,2026-09-08,wt,2026-09-10,czw,g815488-d26578160,Wydma Las,Agoda,"139,5","4,2900","598,46",TAK,22

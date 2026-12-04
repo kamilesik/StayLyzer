@@ -1,0 +1,10 @@
+# Uruchomienie na serwerze (Docker):
+#   docker compose run --rm portier build --staylyzer /app            # przebuduj magazyn z danych StayLyzer
+#   docker compose run --rm portier build --sheet /data/raw/arkusz.xlsx
+#   docker compose run --rm portier stats
+# Folder ./portier-data na serwerze = cała baza; kopia zapasowa = kopia tego folderu.
+services:
+  portier:
+    build: .
+    volumes:
+      - ./portier-data:/data

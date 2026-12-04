@@ -1,0 +1,62 @@
+# Szablon ustawień klienta SmartPortier (etap 0: tylko struktura, silnik cen wejdzie w etapie 1).
+# PRAWDZIWY plik (z cenami minimalnymi, linkami iCal itd.) trzymamy w folderze danych:
+#   $PORTIER_DATA/clients/mikroklimat.yml
+# NIGDY w tym publicznym repozytorium. Tu są tylko informacje publiczne ze strony obiektu.
+
+client_id: mikroklimat
+name: mikroKlimat Jastarnia
+timezone: Europe/Warsaw
+currency: PLN
+season: {from: 2027-04-28, to: 2027-10-31}
+
+# Typy apartamentów (ze strony twojmikroklimat.pl, ceny "od" z 2026-12-04).
+# Rekomendacje liczymy na typ, nie na każdy apartament osobno.
+unit_types:
+  - id: ap4
+    name: Apartament 4-osobowy (32–38 m²)
+    units: [2, 3, 6, 7]
+    max_guests: 4
+    base_price_pln: 440        # do potwierdzenia: cennik 2027 od wspólnika
+    min_price_pln: null        # ustala wspólnik: koszt nocy + prowizja + marża
+    max_price_pln: null
+  - id: ap5
+    name: Apartament 5-osobowy (39–47 m²)
+    units: [1, 5, 9]
+    max_guests: 5
+    base_price_pln: 460
+    min_price_pln: null
+    max_price_pln: null
+  - id: ap6
+    name: Apartament 6-osobowy (49 m²)
+    units: [4, 8]
+    max_guests: 6
+    base_price_pln: 480
+    min_price_pln: null
+    max_price_pln: null
+
+# Kalendarz własny: link iCal każdego apartamentu (prywatne, tylko w prawdziwym pliku).
+calendars: {}
+#  1: https://...ical...
+
+# Zestaw konkurencji: klucze z config.yml StayLyzer; benchmark = duży hotel z revenue managementem.
+compset:
+  own: g815488-d15847702
+  benchmark: [g815488-d617599, g815488-d4508810]   # Dom Zdrojowy, Hotel Jastarnia (do weryfikacji)
+
+pricing:
+  profile: zrownowazony          # lagodny | zrownowazony | agresywny
+  rounding_pln: 10
+  manual_price_wins: true        # ręcznie wpisana cena ma pierwszeństwo
+  signals:                       # każdy sygnał można wyłączyć osobno
+    market_price: true
+    market_supply: true
+    own_pace: true
+    gap_filler: true
+    last_minute: true
+    events: true
+    weather: false               # włączymy w kwietniu
+    benchmark: true
+
+notifications:
+  channels: [email]              # email | telegram | whatsapp
+  digest_time: "09:00"
