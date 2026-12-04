@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propozycja cen mikroKlimat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: cennik do decyzji, czytany przy kawie przez właściciela
+   IDEA tablica cen w recepcji: każda noc z ceną i karteczką „dlaczego”
+   PICTURE wykres sezonu: cena obecna vs proponowana na tle cen rynku, z wydarzeniami
+   COLOUR noc nad zatoką (ink) w nagłówku, ciepła biel, bursztyn = podnieś, błękit zatoki = obniż
+   TYPE Inter 800 + 300 (jak strona SmartPortier), cyfry tabelaryczne
+   LAYOUT laptop: nagłówek z wnioskiem i liczbami, pod nim pełnej szerokości wykres; kalendarz + panel nocy obok siebie; telefon: jedna kolumna */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#0f1115,#eceae4);--mist:light-dark(#f4f3ef,#171a20);--line:light-dark(#e4e2dc,#2a2e36);--muted:light-dark(#5e6470,#a3a8b3);--amber:#f2a33a;--amber-ink:light-dark(#a8620a,#f2b45a);--up-bg:light-dark(#fff1dc,#3a2a12);--blue:light-dark(#2f6db5,#7fb0ea);--down-bg:light-dark(#e3eefa,#14253a);--hero:#0f1115;--hero-2:#171a20}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{background:var(--hero);color:#fff;padding:28px 0 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:8px}
+.brand small{font-weight:500;color:#a3a8b3;font-size:13px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:end;margin:30px 0 22px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0;font-weight:800;text-wrap:balance}
+h1 span{display:block;font-weight:300}
+.find{color:#cfd2d8;font-size:17px;margin:14px 0 0;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--hero-2);border:1px solid #22262e;border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:#a3a8b3}
+.ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:#a3a8b3}
+.seg{display:inline-flex;background:var(--hero-2);border:1px solid #2a2e36;border-radius:999px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;color:#cfd2d8;background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0f1115}
+.seg button:focus-visible,.cell:focus-visible,.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chartbox{background:var(--hero-2);border-radius:18px 18px 0 0;padding:14px 14px 6px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#cfd2d8;padding:0 4px 6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.fig{position:relative;height:clamp(260px,34vw,360px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,sans-serif;fill:#a3a8b3}
+section{padding:clamp(28px,4vw,52px) 0}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2+p{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.cal{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.month h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.dows,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dows span{font-size:11px;color:var(--muted);text-align:center}
+.cell{border:0;border-radius:8px;background:var(--mist);color:var(--ink);font:inherit;padding:4px 2px;min-height:44px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.cell .d{font-size:10.5px;color:var(--muted)}
+.cell .p{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cell.up{background:var(--up-bg)}.cell.up .p{color:var(--amber-ink)}
+.cell.down{background:var(--down-bg)}.cell.down .p{color:var(--blue)}
+.cell.closed{background:repeating-linear-gradient(135deg,var(--mist) 0 6px,transparent 6px 11px);outline:1px dashed var(--line)}
+.cell.alert{box-shadow:inset 0 0 0 2px currentColor}
+.cell.up.alert{color:var(--amber-ink)}.cell.down.alert{color:var(--blue)}
+.cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cell.ev::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber);margin-top:2px}
+.pad{visibility:hidden}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:14px 0 0}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.panel{position:sticky;top:16px;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--bg)}
+.panel .when{font-size:14px;color:var(--muted)}
+.panel .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+.panel .big s{color:var(--muted);font-size:18px}
+.panel .big b{font-size:40px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.chg{font-weight:700;white-space:nowrap}.chg.up{color:var(--amber-ink)}.chg.down{color:var(--blue)}
+.chips{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.chip{border-radius:12px;padding:10px 12px;background:var(--mist);font-size:14px}
+.chip b{display:flex;justify-content:space-between;gap:10px}
+.chip b em{font-style:normal;white-space:nowrap}
+.chip.up b em{color:var(--amber-ink)}.chip.down b em{color:var(--blue)}
+.chip p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.facts{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:14px;margin:0}
+.facts dt{color:var(--muted)}.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.tip{margin-top:12px;font-size:14px;border-left:3px solid var(--amber);padding:4px 0 4px 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.why{color:var(--muted);font-size:14px}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--up-bg);color:var(--amber-ink);white-space:nowrap}
+.flag.down{background:var(--down-bg);color:var(--blue)}
+.btn{font:600 14px Inter,sans-serif;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.bar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;font-size:15px}
+.notes div{background:var(--mist);border-radius:16px;padding:16px 18px}
+.notes h3{margin:0 0 6px;font-size:16px}
+.notes p,.notes ul{margin:0;color:var(--muted)}
+.notes ul{padding-left:18px}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13px}
+@media(max-width:900px){.top{grid-template-columns:1fr}.cal{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:transform .12s}.cell:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="brand"><span><i></i>SmartPortier <small>· Doradca cen, prototyp</small></span><small id="meta"></small></div>
+  <div class="top">
+   <div>
+    <h1>Propozycja cen na sezon 2027<span id="obj">mikroKlimat, Jastarnia</span></h1>
+    <p class="find" id="finding"></p>
+   </div>
+   <div>
+    <div class="ctrl"><span>Profil:</span><div class="seg" role="group" aria-label="Profil cen" id="prof"></div></div>
+    <div class="kpis" id="kpis"></div>
+   </div>
+  </div>
+  <div class="chartbox">
+   <div class="legend"><span><i style="background:#a3a8b3"></i>Cena obecna (Booking.com)</span><span><i style="background:var(--amber)"></i>Proponowana</span><span><i style="background:#4b5260;height:10px"></i>Konkurencja: od najtańszej do najdroższej</span><span><i style="background:#7fb0ea;height:2px"></i>Mediana konkurencji</span></div>
+   <div class="fig"><svg id="chart" role="img" aria-label="Wykres cen za noc w sezonie"></svg></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section>
+  <h2>Każda noc z ceną i uzasadnieniem</h2>
+  <p>Kliknij dzień, żeby zobaczyć, skąd wzięła się propozycja. Ramka oznacza zmianę na tyle dużą, że wyślemy ją w powiadomieniu.</p>
+  <div class="cal">
+   <div><div class="months" id="months"></div>
+    <div class="key"><span><i style="background:var(--up-bg)"></i>podnieś</span><span><i style="background:var(--down-bg)"></i>obniż</span><span><i style="background:var(--mist)"></i>bez zmian</span><span><i style="background:repeating-linear-gradient(135deg,var(--mist) 0 4px,transparent 4px 8px);outline:1px dashed var(--line)"></i>dziś bez sprzedaży, cena na otwarcie</span><span><i style="background:var(--amber);border-radius:50%;width:8px;height:8px"></i>wydarzenie</span></div>
+   </div>
+   <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+ </section>
+ <section>
+  <div class="bar"><div><h2>Do wpisania w kalendarzu</h2><p style="margin:0;color:var(--muted)">Noce z tą samą proponowaną ceną połączone w zakresy, żeby wpisywać jak najmniej.</p></div><button class="btn" id="copy" type="button">Kopiuj listę</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Noce</th><th class="n">Teraz</th><th class="n">Propozycja</th><th class="n">Zmiana</th><th>Główne powody</th></tr></thead><tbody id="ranges"></tbody></table></div>
+ </section>
+ <section>
+  <h2>Jak to liczymy i czego jeszcze nie wiemy</h2>
+  <p>Propozycja = cena obecna × (1 + suma sygnałów × siła profilu), z limitem zmiany i zaokrągleniem do 10 zł.</p>
+  <div class="notes" id="notes"></div>
+ </section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const P = D.profiles;
+const MN = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const MG = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const DW = ['pon','wt','śr','czw','pt','sob','nd'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
+const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100)) + '%';
+const dt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dlabel = s => { const d = dt(s); return d.getDate() + ' ' + MG[d.getMonth()]; };
+let prof = 'zrownowazony', sel = null;
+try { prof = localStorage.getItem('sp-prof') || prof; } catch (e) {}
+if (!P[prof]) prof = 'zrownowazony';
+
+function calc(n) {
+  const p = P[prof];
+  let t = n.signals.reduce((a, s) => a + s.pct, 0) * p.strength;
+  t = Math.max(-p.max_change, Math.min(p.max_change, t));
+  const nw = Math.round(n.current_pln * (1 + t) / 10) * 10;
+  const diff = nw - n.current_pln;
+  const alert = Math.abs(diff) >= p.alert_pln && Math.abs(diff) / n.current_pln >= p.alert_pct;
+  return { nw, t, diff, alert, dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };
+}
+const R = () => D.nights.map(n => ({ n, c: calc(n) }));
+
+function header(rs) {
+  document.getElementById('prof').innerHTML = Object.entries(P).map(([k, v]) =>
+    `<button type="button" data-p="${k}" aria-pressed="${k === prof}">${esc(v.label)}</button>`).join('');
+  const open = rs.filter(r => !r.n.closed);
+  const alerts = open.filter(r => r.c.alert).length;
+  const sumNow = open.reduce((a, r) => a + r.n.current_pln, 0), sumNew = open.reduce((a, r) => a + r.c.nw, 0);
+  const byM = {};
+  open.forEach(r => { const m = r.n.month; (byM[m] = byM[m] || { now: 0, nw: 0 }); byM[m].now += r.n.current_pln; byM[m].nw += r.c.nw; });
+  const ms = Object.entries(byM).map(([m, v]) => [Number(m), v.nw / v.now - 1]);
+  const ups = ms.filter(x => x[1] >= 0.03), downs = ms.filter(x => x[1] <= -0.03);
+  const nm = xs => xs.map(x => MN[x[0] - 1] + ' ' + pct(x[1])).join(', ');
+  let f = ups.length ? 'Podnieś ceny: ' + nm(ups) + '. ' : '';
+  f += downs.length ? 'Obniż: ' + nm(downs) + '. ' : '';
+  const flat = ms.filter(x => Math.abs(x[1]) < 0.03).map(x => MN[x[0] - 1]);
+  if (flat.length) f += (flat.length > 1 ? 'Miesiące ' : 'Miesiąc ') + flat.join(', ') + ' bez większych zmian. ';
+  const closed = rs.filter(r => r.n.closed).length;
+  if (closed) f += `${closed} nocy sezonu nie ma dziś w sprzedaży na Booking.com: podajemy dla nich cenę na otwarcie.`;
+  document.getElementById('finding').textContent = f;
+  document.getElementById('kpis').innerHTML = [
+    [String(alerts), 'nocy do zmiany w powiadomieniu'],
+    [pct(sumNew / sumNow - 1), 'średnia zmiana ceny nocy'],
+    [(sumNew - sumNow >= 0 ? '+' : '−') + zl(Math.abs(sumNew - sumNow)), 'na 1 apartament, gdyby każda noc się sprzedała']
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+const svg = document.getElementById('chart');
+function chart() {
+  const rs = R(), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const m = { l: 52, r: 14, t: 12, b: 26 };
+  const vals = [];
+  rs.forEach(r => { vals.push(r.n.current_pln, r.c.nw); Object.values(r.n.market).forEach(v => vals.push(v)); });
+  const lo = Math.floor(Math.min(...vals) / 100) * 100, hi = Math.ceil(Math.max(...vals) / 100) * 100;
+  const N = rs.length, x = i => m.l + (W - m.l - m.r) * i / (N - 1), y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  let s = '';
+  const step = (hi - lo) / 100 > 8 ? 200 : 100;
+  for (let v = lo; v <= hi; v += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2e36"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  rs.forEach((r, i) => { const d = dt(r.n.date); if (d.getDate() === 1 || (i === 0 && d.getDate() < 20)) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H - m.b}" stroke="#2a2e36"/>` + (W > 520 || d.getMonth() % 2 ? `<text x="${x(i) + 4}" y="${H - 8}">${MN[d.getMonth()].slice(0, W > 700 ? 20 : 3)}</text>` : ''); });
+  let band = '', med = [];
+  rs.forEach((r, i) => { const v = Object.values(r.n.market); if (v.length >= 2) { band += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(Math.min(...v))}" y2="${y(Math.max(...v))}" stroke="#4b5260" stroke-width="${Math.max(1.5, (W - 66) / N)}"/>`; } if (v.length >= 3) { const so = [...v].sort((a, b) => a - b); med.push([i, so[Math.floor(so.length / 2)]]); } });
+  s += band;
+  rs.forEach((r, i) => { if (r.n.closed) s += `<rect x="${x(i) - (W - 66) / N / 2}" y="${m.t}" width="${(W - 66) / N}" height="${H - m.t - m.b}" fill="#ffffff" opacity=".04"/>`; });
+  const path = pts => pts.map((p, k) => (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+  s += `<path d="${path(med)}" fill="none" stroke="#7fb0ea" stroke-width="1.5" opacity=".9"/>`;
+  s += `<path d="${path(rs.map((r, i) => [i, r.n.current_pln]))}" fill="none" stroke="#a3a8b3" stroke-width="2" stroke-dasharray="${rs.some(r => r.n.closed) ? '0' : '0'}"/>`;
+  s += `<path d="${path(rs.map((r, i) => [i, r.c.nw]))}" fill="none" stroke="#f2a33a" stroke-width="2.5"/>`;
+  (D.events || []).forEach(e => { const i = rs.findIndex(r => r.n.date === e.from); if (i >= 0) s += `<circle cx="${x(i)}" cy="${m.t + 6}" r="4" fill="#f2a33a"/>`; });
+  if (sel) { const i = rs.findIndex(r => r.n.date === sel); if (i >= 0) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H - m.b}" stroke="#fff" stroke-dasharray="3 3"/><circle cx="${x(i)}" cy="${y(rs[i].c.nw)}" r="5" fill="#f2a33a" stroke="#0f1115" stroke-width="2"/>`; }
+  s += `<text x="${m.l + 6}" y="${m.t + 14}" style="font-size:11px">zł za noc</text>`;
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(chart); ro.observe(svg);
+svg.addEventListener('click', ev => { const b = svg.getBoundingClientRect(); const i = Math.round((ev.clientX - b.left - 52) / (b.width - 66) * (D.nights.length - 1)); if (D.nights[i]) pick(D.nights[i].date, true); });
+
+function months(rs) {
+  const g = {};
+  rs.forEach(r => { const k = r.n.date.slice(0, 7); (g[k] = g[k] || []).push(r); });
+  document.getElementById('months').innerHTML = Object.entries(g).map(([k, list]) => {
+    const first = dt(list[0].n.date), pad = (first.getDay() + 6) % 7;
+    const cells = list.map(({ n, c }) => {
+      const cls = ['cell', n.closed ? 'closed' : c.dir, c.alert && !n.closed ? 'alert' : '', n.signals.some(s => s.key === 'wydarzenie') ? 'ev' : '', sel === n.date ? 'sel' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-d="${n.date}" aria-label="${dlabel(n.date)}: ${c.nw} zł"><span class="d">${dt(n.date).getDate()}</span><span class="p">${c.nw}</span></button>`;
+    }).join('');
+    return `<div class="month"><h3>${MN[first.getMonth()][0].toUpperCase() + MN[first.getMonth()].slice(1)} ${first.getFullYear()}</h3><div class="dows">${DW.map(d => `<span>${d}</span>`).join('')}</div><div class="days">${'<span class="pad"></span>'.repeat(pad)}${cells}</div></div>`;
+  }).join('');
+}
+
+function panel() {
+  const n = D.nights.find(x => x.date === sel); if (!n) return;
+  const c = calc(n), d = dt(n.date);
+  const nameOf = k => D.names[k] || k;
+  const sig = n.signals.length ? n.signals.map(s => `<div class="chip ${s.pct > 0 ? 'up' : 'down'}"><b><span>${esc(s.label)}</span><em>${pct(s.pct * P[prof].strength)}</em></b><p>${esc(s.text)}</p></div>`).join('')
+    : '<div class="chip"><b><span>Brak wyraźnych sygnałów</span></b><p>Cena obecna jest w zgodzie z rynkiem na tę noc.</p></div>';
+  const mk = Object.entries(n.market).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<dt>${esc(nameOf(k))}</dt><dd>${zl(v)}</dd>`).join('');
+  document.getElementById('panel').innerHTML = `
+    <div class="when">${DW[(d.getDay() + 6) % 7]}, ${dlabel(n.date)} 2027 · noc</div>
+    <div class="big">${n.closed ? '' : `<s>${zl(n.current_pln)}</s>`}<b>${zl(c.nw)}</b>${n.closed ? '' : `<span class="chg ${c.dir}">${pct(c.diff / n.current_pln)}</span>`}</div>
+    <div class="when">${n.closed ? 'Dziś bez sprzedaży na Booking.com. Cena na otwarcie z Twojej typowej pozycji wobec rynku.' : n.current_src === 'booking' ? 'Teraz: cena na Booking.com dla 2 osób, za noc' : 'Brak oferty na Booking.com; „teraz” to mediana Twoich cen w tym miesiącu'}${c.alert && !n.closed ? ' · <span class="flag ' + c.dir + '">powiadomienie</span>' : ''}</div>
+    <div class="chips">${sig}</div>
+    <dl class="facts">
+      ${n.min_stay ? `<dt>Minimalny pobyt</dt><dd>${n.min_stay} ${n.min_stay < 5 ? 'noce' : 'nocy'}</dd>` : ''}
+      ${n.own_free != null ? `<dt>Wolne u Ciebie na Booking.com</dt><dd>${n.own_free}${n.own_free >= 8 ? '+' : ''}</dd>` : ''}
+      ${mk ? `<dt style="grid-column:1/-1;margin-top:8px;font-weight:600;color:var(--ink)">Konkurencja, ta noc</dt>${mk}` : ''}
+    </dl>
+    ${n.tip ? `<div class="tip">${esc(n.tip)}</div>` : ''}`;
+}
+
+function ranges(rs) {
+  const out = [];
+  rs.forEach(r => {
+    const last = out[out.length - 1];
+    const key = r.c.nw + '|' + r.n.closed;
+    if (last && last.key === key && last.month === r.n.month) { last.to = r.n.date; last.list.push(r); }
+    else out.push({ key, month: r.n.month, from: r.n.date, to: r.n.date, list: [r], nw: r.c.nw, closed: r.n.closed });
+  });
+  const rows = out.filter(g => g.closed || g.list.some(r => r.c.dir !== 'same'));
+  const reasons = g => { const c = {}; g.list.forEach(r => r.n.signals.forEach(s => { c[s.label] = (c[s.label] || 0) + Math.abs(s.pct); })); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', '); };
+  const label = g => { const a = dt(g.from), b = dt(g.to); return g.from === g.to ? dlabel(g.from) : (a.getMonth() === b.getMonth() ? a.getDate() + '–' + dlabel(g.to) : dlabel(g.from) + ' – ' + dlabel(g.to)); };
+  ranges.text = rows.map(g => `${label(g)}: ${g.nw} zł${g.closed ? ' (otwarcie)' : ''}`).join('\n');
+  document.getElementById('ranges').innerHTML = rows.map(g => {
+    const now = g.list.reduce((a, r) => a + r.n.current_pln, 0) / g.list.length;
+    const al = g.list.some(r => r.c.alert);
+    const d = g.nw - now;
+    return `<tr><td data-l="Noce">${label(g)} <span class="why">(${g.list.length})</span>${al && !g.closed ? ' <span class="flag ' + (d > 0 ? '' : 'down') + '">powiadomienie</span>' : ''}</td><td class="n" data-l="Teraz">${g.closed ? '–' : zl(now)}</td><td class="n" data-l="Propozycja"><b>${zl(g.nw)}</b></td><td class="n" data-l="Zmiana">${g.closed ? 'otwarcie' : pct(d / now)}</td><td class="why" data-l="Powody">${esc(reasons(g) || '–')}</td></tr>`;
+  }).join('');
+}
+
+function notes() {
+  document.getElementById('notes').innerHTML = D.notes.map(([h, t]) => `<div><h3>${esc(h)}</h3>${Array.isArray(t) ? '<ul>' + t.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : `<p>${esc(t)}</p>`}</div>`).join('');
+  document.getElementById('meta').textContent = `Dane z ${dlabel(D.scanned)} ${D.scanned.slice(0, 4)} · kurs EUR ${String(D.fx).replace('.', ',')} zł`;
+  document.getElementById('foot').textContent = D.footer;
+}
+
+function pick(d, scroll) { sel = d; render(); }
+function render() { const rs = R(); header(rs); months(rs); panel(); ranges(rs); chart(); }
+
+document.getElementById('prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prof = b.dataset.p; try { localStorage.setItem('sp-prof', prof); } catch (x) {} render(); });
+document.getElementById('months').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) pick(b.dataset.d); });
+document.getElementById('copy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(ranges.text); e.target.textContent = 'Skopiowano'; } catch (x) { e.target.textContent = 'Nie udało się skopiować'; } setTimeout(() => e.target.textContent = 'Kopiuj listę', 1800); });
+const firstAlert = D.nights.map(n => ({ n, c: calc(n) })).find(r => r.c.alert && !r.n.closed);
+sel = (firstAlert || { n: D.nights[0] }).n.date;
+notes(); render();
+}
+</script>
+</body>
+</html>

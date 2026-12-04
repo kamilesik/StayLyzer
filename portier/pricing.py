@@ -1,0 +1,278 @@
+"""Silnik rekomendacji cen v1 (etap 1, tylko dane rynkowe z Xotelo).
+
+Dla każdej nocy sezonu liczy cenę proponowaną = cena obecna x (1 + suma sygnałów x siła),
+z ograniczeniem największej zmiany i zaokrągleniem. Każdy sygnał ma wartość w % i zdanie
+uzasadnienia, więc raport może pokazać „dlaczego”.
+
+Ważne założenia (wypisane też w raporcie):
+- Cena obecna = cena mikroKlimatu na Booking.com dla 2 osób, za noc. Booking podaje cenę całego
+  pobytu, więc cenę każdej nocy odtwarzamy z pobytów 7-nocnych (najmniejsze kwadraty z lekkim
+  wygładzeniem). Dla nocy bez żadnej oferty bierzemy medianę miesiąca.
+- „Brak oferty” nie znaczy „zajęte”. Sondę wolnych jednostek (1..8 naraz) czytamy jako sygnał
+  pomocniczy, nie jako pewne obłożenie.
+- Silnik nie zna jeszcze kalendarza wspólnika (wszystkich 9 apartamentów). Gdy dostaniemy iCal,
+  sygnał „własne tempo” przejdzie na prawdziwe obłożenie.
+"""
+import statistics
+from datetime import date, timedelta
+
+import numpy as np
+
+PROFILES = {
+    "lagodny": {"label": "Łagodny", "strength": 0.5, "max_change": 0.10, "alert_pct": 0.10, "alert_pln": 50},
+    "zrownowazony": {"label": "Zrównoważony", "strength": 1.0, "max_change": 0.20, "alert_pct": 0.08, "alert_pln": 40},
+    "agresywny": {"label": "Agresywny", "strength": 1.5, "max_change": 0.30, "alert_pct": 0.05, "alert_pln": 30},
+}
+
+# Kalendarz popytu 2027 (noce, których dotyczy dopłata). Źródła w dokumencie planu.
+EVENTS_2027 = [
+    ("2027-04-30", "2027-05-02", 0.15, "Majówka"),
+    ("2027-05-26", "2027-05-29", 0.10, "Boże Ciało, długi weekend"),
+    ("2027-06-25", "2027-06-26", 0.05, "Koniec roku szkolnego"),
+    ("2027-07-30", "2027-07-31", 0.08, "Salt Wave Festival (termin 2027 do potwierdzenia)"),
+    ("2027-08-13", "2027-08-14", 0.05, "Długi weekend sierpniowy"),
+    ("2027-09-03", "2027-09-04", 0.05, "Pierwszy weekend września"),
+]
+
+SHOULDER = {4, 5, 6, 9, 10}           # miesiące, w których zależy nam na zapełnianiu luk
+PEAK = (date(2027, 6, 26), date(2027, 8, 29))
+
+
+def daterange(a, b):
+    d = a
+    while d <= b:
+        yield d
+        d += timedelta(days=1)
+
+
+def latest(con, refs_like):
+    """Najnowsza obserwacja każdego zapytania ze skanów sezonu (monthscan)."""
+    return con.execute(f"""
+        SELECT hotel_key, check_in, nights, adults, rooms, status, price_eur, ref, observed_at
+        FROM rate_obs WHERE origin = 'monthscan' AND ({refs_like})
+        QUALIFY row_number() OVER (PARTITION BY hotel_key, check_in, nights, adults, rooms
+                                   ORDER BY observed_at DESC, ref DESC) = 1""").fetchall()
+
+
+def nightly_from_stays(stays, nights_list, lam=0.15):
+    """Ceny poszczególnych nocy z cen pobytów: stays = {dzień_przyjazdu: cena_za_noc} dla pobytu L nocy.
+
+    Rozwiązuje min ||A n - L p||^2 + lam ||D n||^2, gdzie wiersz A sumuje L kolejnych nocy.
+    Zwraca {noc: cena} tylko dla nocy pokrytych co najmniej jednym pobytem.
+    """
+    if not stays:
+        return {}
+    L = stays["L"]
+    obs = {d: p for d, p in stays["p"].items() if p is not None}
+    if not obs:
+        return {}
+    idx = {d: i for i, d in enumerate(nights_list)}
+    rows, rhs, covered = [], [], set()
+    for d, p in obs.items():
+        cols = [idx[d + timedelta(days=k)] for k in range(L) if d + timedelta(days=k) in idx]
+        if len(cols) < L:
+            continue
+        r = np.zeros(len(nights_list))
+        r[cols] = 1.0
+        rows.append(r)
+        rhs.append(L * p)
+        covered.update(cols)
+    if not rows:
+        return {}
+    A = np.array(rows)
+    n = len(nights_list)
+    D = np.zeros((n - 1, n))
+    for i in range(n - 1):
+        D[i, i], D[i, i + 1] = -1.0, 1.0
+    M = np.vstack([A, np.sqrt(lam) * L * D])
+    b = np.concatenate([np.array(rhs), np.zeros(n - 1)])
+    sol, *_ = np.linalg.lstsq(M, b, rcond=None)
+    return {nights_list[i]: float(sol[i]) for i in sorted(covered)}
+
+
+def clamp(x, lo, hi):
+    return max(lo, min(hi, x))
+
+
+def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None):
+    today = today or date.today()
+    a, b = season
+    nights = list(daterange(a, b))
+    rows = latest(con, refs_like)
+    if not rows:
+        raise SystemExit("Brak danych skanu sezonu dla wybranych zleceń.")
+    by = {}
+    for hk, ci, L, ad, rm, st, p, ref, ts in rows:
+        by.setdefault(hk, []).append((ci, L, ad, rm, st, p))
+    scanned = max(r[8] for r in rows).date()
+
+    def stays(hk, L=7, adults=2):
+        return {"L": L, "p": {ci: (p if st == "ok" else None) for ci, LL, ad, rm, st, p in by.get(hk, [])
+                               if LL == L and ad == adults and rm == 1}}
+
+    def offers_any(hk, ci, adults=2):
+        return any(st == "ok" for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == adults and rm == 1)
+
+    def min_stay(hk, ci):
+        ls = sorted(L for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == 2 and rm == 1 and st == "ok")
+        return ls[0] if ls else None
+
+    def free_units(hk, ci, L=7):
+        ok = [rm for c, LL, ad, rm, st, p in by.get(hk, []) if c == ci and LL == L and st == "ok"
+              and (rm > 1 or ad == 2)]
+        probed = any(c == ci and LL == L and rm > 1 for c, LL, ad, rm, st, p in by.get(hk, []))
+        return (max(ok) if ok else 0) if probed else None
+
+    # ceny nocy
+    own_n = nightly_from_stays(stays(own), nights)
+    comp_n = {hk: nightly_from_stays(stays(hk), nights) for hk in competitors + benchmarks}
+    active = [hk for hk in competitors + benchmarks if len(comp_n[hk]) >= 20]
+
+    def season_median(series):
+        vals = [v for v in series.values() if v]
+        return statistics.median(vals) if vals else None
+
+    comp_med = {hk: season_median(comp_n[hk]) for hk in active}
+    own_month = {}
+    for d, v in own_n.items():
+        own_month.setdefault(d.month, []).append(v)
+    own_month = {m: statistics.median(v) for m, v in own_month.items()}
+    own_med = season_median(own_n)
+
+    # podaż: wolne jednostki u konkurentów z sondą (bez dużych, gdzie sonda kończy się na 8+)
+    probe_comps = [hk for hk in competitors if any(free_units(hk, d) is not None for d in nights[:40])]
+    supply = {}
+    for d in nights:
+        vals = []
+        for hk in probe_comps:
+            f = free_units(hk, d)
+            if f is not None:
+                vals.append(min(f, 8) / 8)
+        avail = [1.0 if offers_any(hk, d) else 0.0 for hk in active]
+        if vals or avail:
+            supply[d] = 0.5 * (statistics.mean(vals) if vals else statistics.mean(avail)) + \
+                0.5 * (statistics.mean(avail) if avail else statistics.mean(vals))
+    supply_by_month = {}
+    for d, v in supply.items():
+        supply_by_month.setdefault(d.month, []).append(v)
+    supply_season = statistics.median(supply.values()) if supply else None
+
+    # okres sprzedaży mikroKlimatu na Booking.com (poza nim: obiekt zamknięty albo sprzedaż nieotwarta)
+    open_nights = sorted(own_n)
+    open_a, open_b = (open_nights[0], open_nights[-1]) if open_nights else (None, None)
+
+    def market_median(d):
+        vals = [comp_n[hk][d] for hk in active if comp_n[hk].get(d)]
+        return statistics.median(vals) if len(vals) >= 3 else None
+
+    rel = [own_n[d] / market_median(d) for d in open_nights if market_median(d)]
+    own_rel = statistics.median(rel) if rel else None
+
+    out = []
+    for d in nights:
+        sig = []
+        closed = open_a is None or not (open_a <= d <= open_b)
+        cur = own_n.get(d)
+        cur_src = "booking"
+        if closed:
+            mm = market_median(d)
+            if not (mm and own_rel):
+                continue
+            cur, cur_src = own_rel * mm, "otwarcie"
+        elif cur is None:
+            cur = own_month.get(d.month) or own_med
+            cur_src = "mediana_miesiaca"
+
+        # 1. rynek cenowy: kształt cen rynku vs Twój na ten termin
+        idx_vals, comp_detail = [], []
+        for hk in active:
+            v = comp_n[hk].get(d)
+            if v and comp_med[hk]:
+                idx_vals.append(v / comp_med[hk])
+                comp_detail.append((hk, v))
+        if len(idx_vals) >= 3 and own_med and not closed:
+            M = statistics.median(idx_vals)
+            O = cur / own_med
+            x = clamp(0.5 * (M / O - 1), -0.10, 0.10)
+            if abs(x) >= 0.01:
+                txt = (f"Rynek na tę noc jest {'droższy' if M > O else 'tańszy'} względem swojej normy niż Ty: "
+                       f"konkurencja {M * 100 - 100:+.0f}% od swojej mediany sezonu, Ty {O * 100 - 100:+.0f}% "
+                       f"(n={len(idx_vals)} obiektów)")
+                sig.append(("rynek", "Rynek " + ("drożeje" if x > 0 else "tanieje"), x, txt))
+
+        # 2. podaż w okolicy
+        if d in supply and supply_season:
+            ratio = supply[d] / supply_season
+            x = clamp(-0.4 * (ratio - 1), -0.08, 0.08)
+            if abs(x) >= 0.01:
+                txt = (f"Wolnych miejsc u konkurencji jest {'mniej' if ratio < 1 else 'więcej'} niż zwykle w sezonie "
+                       f"({ratio * 100:.0f}% typowego poziomu)")
+                sig.append(("podaz", "Mało wolnych miejsc" if x > 0 else "Dużo wolnych miejsc", x, txt))
+
+        # 3. benchmark: duże hotele wyprzedane albo wyraźnie drożej niż zwykle
+        for hk in benchmarks:
+            if hk in active and comp_n[hk].get(d) and comp_med.get(hk):
+                r = comp_n[hk][d] / comp_med[hk]
+                if r >= 1.25:
+                    sig.append(("benchmark", "Hotel podnosi ceny", 0.03,
+                                f"Duży hotel z revenue managementem ma na tę noc cenę {r * 100 - 100:+.0f}% ponad swoją medianę"))
+                    break
+            elif not offers_any(hk, d) and any(offers_any(hk, x) for x in nights):
+                sig.append(("benchmark", "Hotel bez wolnych miejsc", 0.04,
+                            "Duży hotel w okolicy nie ma na ten termin żadnej oferty (prawdopodobnie wyprzedany)"))
+                break
+
+        # 4. własne tempo (Booking.com); pobyt sondy musi mieścić się w okresie sprzedaży
+        f = None
+        if not closed:
+            f = free_units(own, d) if d + timedelta(days=6) <= open_b else None
+            if f is None and d + timedelta(days=2) <= open_b:
+                f = free_units(own, d, L=3)
+        lead = (d - today).days
+        if f is not None and not closed:
+            if f == 0 and own_n.get(d) is None and not offers_any(own, d):
+                sig.append(("tempo", "Brak wolnych na Booking", 0.06,
+                            "Na Booking.com nie ma już oferty tygodniowej od tego dnia; jeśli zostały apartamenty na stronie, możesz je sprzedawać drożej"))
+            elif f <= 1 and lead > 90:
+                sig.append(("tempo", "Szybka sprzedaż", 0.06,
+                            f"Na Booking.com została {f} wolna jednostka na tydzień od tego dnia, {lead} dni przed przyjazdem"))
+
+        # 5. wydarzenia
+        for s, e, x, name in EVENTS_2027:
+            if date.fromisoformat(s) <= d <= date.fromisoformat(e):
+                sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
+
+        # 6. weekend poza szczytem
+        if d.month in SHOULDER and d.weekday() in (4, 5) and not (PEAK[0] <= d <= PEAK[1]):
+            sig.append(("weekend", "Weekend", 0.05,
+                        "Piątek i sobota poza szczytem: duże hotele w Jastarni liczą za nie o 15–35% więcej"))
+
+        ms = min_stay(own, d)
+        tip = None
+        if d.month in SHOULDER and ms and ms >= 5:
+            tip = f"Minimalny pobyt {ms} nocy poza szczytem utrudnia zapełnianie luk; rozważ 3 noce"
+
+        out.append({
+            "date": d.isoformat(), "dow": d.weekday(), "month": d.month,
+            "current_eur": round(cur, 2), "current_pln": round(cur * fx), "current_src": cur_src,
+            "closed": closed,
+            "own_offer": own_n.get(d) is not None, "own_free": f, "min_stay": ms,
+            "signals": [{"key": k, "label": l, "pct": round(x, 4), "text": t} for k, l, x, t in sig],
+            "tip": tip,
+            "market": {hk: round(v * fx) for hk, v in comp_detail},
+            "supply": round(supply[d], 3) if d in supply else None,
+        })
+    return {"scanned": scanned.isoformat(), "fx": fx, "nights": out, "active": active,
+            "open": [open_a.isoformat(), open_b.isoformat()] if open_a else None,
+            "own_rel_market": round(own_rel, 3) if own_rel else None,
+            "probe_comps": probe_comps, "own": own}
+
+
+def apply_profile(night, profile, rounding=10):
+    pr = PROFILES[profile]
+    total = sum(s["pct"] for s in night["signals"]) * pr["strength"]
+    total = clamp(total, -pr["max_change"], pr["max_change"])
+    new = round(night["current_pln"] * (1 + total) / rounding) * rounding
+    diff = new - night["current_pln"]
+    alert = abs(diff) >= pr["alert_pln"] and abs(diff) / night["current_pln"] >= pr["alert_pct"]
+    return new, total, alert
