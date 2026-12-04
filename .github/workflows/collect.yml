@@ -1,8 +1,7 @@
 name: Zbieranie cen
 
 on:
-  schedule:
-    - cron: "17 5 * * *"      # codziennie ok. 06:17-07:17 czasu polskiego
+  # Cron wyłączony 2026-12-04 – zbieranie tylko ręcznie (Run workflow). Żeby przywrócić: schedule: - cron: "17 5 * * *"
   workflow_dispatch:           # przycisk "Run workflow" do ręcznego uruchomienia
 
 permissions:
