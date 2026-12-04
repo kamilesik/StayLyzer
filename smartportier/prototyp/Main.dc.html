@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>SmartPortier: strona główna</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0B1B3A;background:#fff}
+a{color:#2450F0;text-decoration:none}a:hover{text-decoration:underline}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+</style>
+</helmet>
+<div style="font-family:Inter,system-ui,sans-serif;color:#0B1B3A;font-size:17px;line-height:1.6;background:#fff">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 5%;border-bottom:1px solid #DDE3F0">
+<a href="#start" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#0B1B3A">
+<svg width="40" height="40" viewBox="0 0 48 48" role="img" aria-label="Logo SmartPortier: dzwonek recepcyjny"><rect width="48" height="48" rx="12" fill="#2450F0"/><circle cx="24" cy="13" r="2.4" fill="#fff"/><rect x="23" y="14.5" width="2" height="4" fill="#fff"/><path d="M12 32C12 24 17 19 24 19C31 19 36 24 36 32Z" fill="#fff"/><rect x="9" y="33" width="30" height="4.5" rx="2.2" fill="#fff"/><path d="M36 5L37.6 9.4L42 11L37.6 12.6L36 17L34.4 12.6L30 11L34.4 9.4Z" fill="#FFC53D"/></svg>
+<span style="font-size:23px;letter-spacing:-0.3px"><span style="font-weight:500">Smart</span><span style="font-weight:800">Portier</span></span>
+</a>
+<nav style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;font-size:16px;font-weight:500">
+<a href="#narzedzia" style="color:#0B1B3A">Narzędzia</a>
+<a href="#jak" style="color:#0B1B3A">Jak to działa</a>
+<a href="#faq" style="color:#0B1B3A">Pytania</a>
+<a href="#zapisz" style="display:inline-block;padding:11px 20px;border:1.5px solid #0B1B3A;border-radius:999px;color:#0B1B3A;text-decoration:none">Umów rozmowę</a>
+<a href="Narzedzie.dc.html" style="display:inline-block;padding:12px 22px;background:#2450F0;border-radius:999px;color:#fff;font-weight:600;text-decoration:none">Wypróbuj za darmo</a>
+</nav>
+</header>
+
+<section id="start" style="background:#F4F6FC;padding:64px 5% 76px">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 460px;min-width:0">
+<p style="margin:0 0 16px"><span style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:#DDF5E6;color:#0A5B32;font-size:15px;font-weight:700"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#1E8E5A"></span>Wersja podstawowa: za darmo</span></p>
+<h1 style="margin:0 0 18px;font-size:clamp(34px,4.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-1.2px;text-wrap:balance">Porównaj swoje ceny z konkurentem</h1>
+<p style="margin:0 0 26px;font-size:20px;line-height:1.5;color:#44506E;max-width:520px">Podaj link do obiektu z Tripadvisor. Raport gotowy w minutę.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:0 0 30px"><div style="background:#fff;border:1px solid #DDE3F0;border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px"><div style="background:#F4F6FB;border-radius:12px;height:76px;display:flex;align-items:center;justify-content:center"><svg width="110" height="62" viewBox="0 0 110 62" aria-hidden="true"><rect x="2" y="2" width="106" height="58" rx="10" fill="#fff" stroke="#DDE3F0" stroke-width="2"/><polyline points="12,44 30,36 46,42 66,22 98,14" fill="none" stroke="#2450F0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12,50 30,46 46,49 66,36 98,32" fill="none" stroke="#0F9D8A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="8" width="30" height="11" rx="5.5" fill="#FFC83D"/></svg></div><span style="font-size:17px;font-weight:700;line-height:1.2;padding:0 4px">Ceny dzień po dniu</span></div><div style="background:#fff;border:1px solid #DDE3F0;border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px"><div style="background:#F4F6FB;border-radius:12px;height:76px;display:flex;align-items:center;justify-content:center"><svg width="110" height="62" viewBox="0 0 110 62" aria-hidden="true"><rect x="2" y="2" width="106" height="58" rx="10" fill="#fff" stroke="#DDE3F0" stroke-width="2"/><rect x="14" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="31" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="48" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="65" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="82" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="14" y="25" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="31" y="25" width="13" height="11" rx="3.5" fill="#F6B8B8"/><path d="M35 28l5 5M40 28l-5 5" stroke="#C23B3B" stroke-width="2" stroke-linecap="round"/><rect x="48" y="25" width="13" height="11" rx="3.5" fill="#F6B8B8"/><path d="M52 28l5 5M57 28l-5 5" stroke="#C23B3B" stroke-width="2" stroke-linecap="round"/><rect x="65" y="25" width="13" height="11" rx="3.5" fill="#F6B8B8"/><path d="M69 28l5 5M74 28l-5 5" stroke="#C23B3B" stroke-width="2" stroke-linecap="round"/><rect x="82" y="25" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="14" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="31" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="48" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="65" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="82" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/></svg></div><span style="font-size:17px;font-weight:700;line-height:1.2;padding:0 4px">Dni bez oferty</span></div><div style="background:#fff;border:1px solid #DDE3F0;border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px"><div style="background:#F4F6FB;border-radius:12px;height:76px;display:flex;align-items:center;justify-content:center"><svg width="110" height="62" viewBox="0 0 110 62" aria-hidden="true"><rect x="2" y="2" width="106" height="58" rx="10" fill="#fff" stroke="#DDE3F0" stroke-width="2"/><rect x="14" y="10" width="13" height="11" rx="3.5" fill="#1E8E5A"/><rect x="31" y="10" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="48" y="10" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="65" y="10" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="82" y="10" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="14" y="25" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="31" y="25" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="48" y="25" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="65" y="25" width="13" height="11" rx="3.5" fill="#1E8E5A"/><rect x="82" y="25" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="14" y="40" width="13" height="11" rx="3.5" fill="#DDE3F0"/><rect x="31" y="40" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="48" y="40" width="13" height="11" rx="3.5" fill="#1E8E5A"/><rect x="65" y="40" width="13" height="11" rx="3.5" fill="#BFE8D0"/><rect x="82" y="40" width="13" height="11" rx="3.5" fill="#BFE8D0"/></svg></div><span style="font-size:17px;font-weight:700;line-height:1.2;padding:0 4px">Dostępność</span></div><div style="background:#fff;border:1px solid #DDE3F0;border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px"><div style="background:#F4F6FB;border-radius:12px;height:76px;display:flex;align-items:center;justify-content:center"><svg width="110" height="62" viewBox="0 0 110 62" aria-hidden="true"><rect x="2" y="2" width="106" height="58" rx="10" fill="#fff" stroke="#DDE3F0" stroke-width="2"/><circle cx="34" cy="28" r="15" fill="#FFC83D"/><rect x="28" y="42" width="12" height="7" rx="3" fill="#B57A00"/><path d="M28 28l5 5 8-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="58" y="16" width="38" height="11" rx="5.5" fill="#E3F4EA"/><rect x="58" y="33" width="28" height="11" rx="5.5" fill="#FFE9D6"/></svg></div><span style="font-size:17px;font-weight:700;line-height:1.2;padding:0 4px">Konkretne zalecenia</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px">
+<a href="Narzedzie.dc.html" style="display:inline-block;padding:16px 28px;background:#2450F0;border-radius:999px;color:#fff;font-size:18px;font-weight:600;text-decoration:none">Sprawdź swoje ceny za darmo</a>
+<a href="#jak" style="display:inline-block;padding:15px 26px;border:1.5px solid #0B1B3A;border-radius:999px;color:#0B1B3A;font-size:18px;font-weight:600;text-decoration:none">Jak to działa</a>
+</div>
+<p style="margin:0;font-size:15px;color:#44506E">Bez karty płatniczej. Po polsku.</p>
+</div>
+<div style="flex:1 1 440px;min-width:0">
+<div style="background:#fff;border:1px solid #DDE3F0;border-radius:20px;padding:24px;max-width:560px;margin:0 auto;box-shadow:0 10px 30px rgba(36,80,240,.08)">
+<p style="margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#44506E">Przykładowy raport</p>
+
+<p style="margin:0 0 12px;font-size:19px;font-weight:600;line-height:1.4">Do końca sierpnia ceny podobne, od września jesteś o 15–39% droższy.</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:6px;font-size:14px"><span style="display:inline-flex;align-items:center;gap:7px"><span style="display:inline-block;width:18px;height:4px;border-radius:2px;background:#2450F0"></span>Ty</span><span style="display:inline-flex;align-items:center;gap:7px"><span style="display:inline-block;width:18px;height:4px;border-radius:2px;background:#0E9F8E"></span>Konkurent</span><span style="display:inline-flex;align-items:center;gap:7px"><span style="display:inline-block;width:18px;height:11px;border-radius:3px;background:#FBE3E1"></span>brak Twojej oferty</span></div>
+<svg viewBox="0 0 520 262" width="100%" role="img" aria-label="Cena za noc dzień po dniu: Ty i konkurent, pobyt 7 nocy" style="display:block"><rect x="44" y="22" width="44.1" height="174" fill="#FBE3E1"/><text x="46" y="16" font-size="10.5" font-weight="600" fill="#9B1C1C" font-family="Inter,sans-serif">brak Twojej oferty</text><line x1="44" x2="500" y1="172.3" y2="172.3" stroke="#E3E8F3"/><text x="38" y="176.3" text-anchor="end" font-size="11" fill="#44506E" font-family="Inter,sans-serif">400</text><line x1="44" x2="500" y1="124.9" y2="124.9" stroke="#E3E8F3"/><text x="38" y="128.9" text-anchor="end" font-size="11" fill="#44506E" font-family="Inter,sans-serif">600</text><line x1="44" x2="500" y1="77.4" y2="77.4" stroke="#E3E8F3"/><text x="38" y="81.4" text-anchor="end" font-size="11" fill="#44506E" font-family="Inter,sans-serif">800</text><line x1="44" x2="500" y1="30.0" y2="30.0" stroke="#E3E8F3"/><text x="38" y="34.0" text-anchor="end" font-size="11" fill="#44506E" font-family="Inter,sans-serif">1000</text><polygon points="330.8,148.1 345.5,148.1 360.3,148.1 375.0,148.1 389.7,148.1 404.4,148.1 419.1,148.1 433.8,148.1 448.5,148.1 463.2,148.1 477.9,148.1 492.6,148.1 492.6,181.8 477.9,181.8 463.2,181.8 448.5,181.8 433.8,181.8 419.1,164.0 404.4,164.0 389.7,164.0 375.0,164.0 360.3,164.0 345.5,164.0 330.8,164.0" fill="#F59A55" fill-opacity=".28"/><line x1="323.5" x2="323.5" y1="22" y2="196" stroke="#2450F0" stroke-dasharray="4 4"/><text x="317.5" y="166" text-anchor="end" font-size="10.5" font-weight="700" fill="#2450F0" font-family="Inter,sans-serif">1 wrz: Twój min. pobyt</text><text x="317.5" y="179" text-anchor="end" font-size="10.5" font-weight="700" fill="#2450F0" font-family="Inter,sans-serif">spada z 7 na 3 noce</text><polyline points="51.4,59.6 66.1,59.6 80.8,59.6 95.5,59.6 110.2,59.6 124.9,59.6 139.6,59.6 154.3,59.6 169.0,59.6 183.7,59.6 198.5,59.6 213.2,59.6 227.9,59.6 242.6,44.9 257.3,64.9 272.0,85.0 286.7,104.0 301.4,123.9 316.1,143.8 330.8,164.0 345.5,164.0 360.3,164.0 375.0,164.0 389.7,164.0 404.4,164.0 419.1,164.0 433.8,181.8 448.5,181.8 463.2,181.8 477.9,181.8 492.6,181.8" fill="none" stroke="#0E9F8E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="95.5,64.9 110.2,64.9 124.9,64.9 139.6,64.9 154.3,64.9 169.0,64.9 183.7,64.9 198.5,64.9 213.2,64.9 227.9,64.9 242.6,66.0 257.3,77.4 272.0,89.0 286.7,100.7 301.4,112.3 316.1,123.9 330.8,148.1 345.5,148.1 360.3,148.1 375.0,148.1 389.7,148.1 404.4,148.1 419.1,148.1 433.8,148.1 448.5,148.1 463.2,148.1 477.9,148.1 492.6,148.1" fill="none" stroke="#2450F0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="492.6" cy="148.1" r="4.5" fill="#2450F0" stroke="#fff" stroke-width="2"/><circle cx="492.6" cy="181.8" r="4.5" fill="#0E9F8E" stroke="#fff" stroke-width="2"/><text x="404.4" y="160.0" text-anchor="middle" font-size="12" font-weight="800" fill="#A33B00" font-family="Inter,sans-serif">+15% do +39%</text><text x="484.6" y="139.1" text-anchor="end" font-size="11.5" font-weight="700" fill="#2450F0" font-family="Inter,sans-serif">Ty 502 zł</text><text x="484.6" y="200.8" text-anchor="end" font-size="11.5" font-weight="700" fill="#0E9F8E" font-family="Inter,sans-serif">Konkurent 360 zł</text><text x="51.4" y="214" text-anchor="middle" font-size="11" fill="#44506E" font-family="Inter,sans-serif">13 sie</text><text x="154.3" y="214" text-anchor="middle" font-size="11" fill="#44506E" font-family="Inter,sans-serif">20 sie</text><text x="257.3" y="214" text-anchor="middle" font-size="11" fill="#44506E" font-family="Inter,sans-serif">27 sie</text><text x="360.3" y="214" text-anchor="middle" font-size="11" fill="#44506E" font-family="Inter,sans-serif">3 wrz</text><text x="463.2" y="214" text-anchor="middle" font-size="11" fill="#44506E" font-family="Inter,sans-serif">10 wrz</text><text x="272" y="236" text-anchor="middle" font-size="11" fill="#6B7794" font-family="Inter,sans-serif">dzień przyjazdu · cena za noc w zł · pobyt 7 nocy</text></svg>
+<div style="background:#E8EEFF;border-radius:14px;padding:14px 16px;font-size:16px;margin-top:8px"><strong style="font-weight:600">Zalecenie:</strong> przetestuj niższą cenę w wolnych terminach.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="jak" style="padding:80px 5%">
+<div style="max-width:1160px;margin:0 auto">
+<h2 style="margin:0 0 8px;font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-0.6px;text-align:center">Raport w trzech krokach</h2>
+<p style="margin:0 0 44px;text-align:center;color:#44506E;font-size:19px">Bez arkuszy i bez zgadywania.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div style="flex:1 1 280px;min-width:0;background:#F4F6FC;border-radius:22px;padding:14px 14px 24px;border:1px solid #E3E8F3">
+<div style="background:#fff;border-radius:16px;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 #E3E8F3"><sc-if value="{{s.g1}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 280 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pole z linkiem do obiektu"><rect x="26" y="22" width="228" height="38" rx="19" fill="#F4F6FC" stroke="#C5CDE0" stroke-width="1.5"/><circle cx="48" cy="41" r="9" fill="#E8EEFF"/><circle cx="47" cy="40" r="3.6" fill="none" stroke="#2450F0" stroke-width="2"/><path d="M50 43l3.5 3.5" stroke="#2450F0" stroke-width="2" stroke-linecap="round"/><rect x="66" y="37" width="120" height="8" rx="4" fill="#C9D3EC"/><rect x="196" y="28" width="52" height="26" rx="13" fill="#2450F0"/><text x="222" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">Dalej</text><rect x="26" y="74" width="228" height="42" rx="12" fill="#fff" stroke="#DDE3F0" stroke-width="1.5"/><rect x="38" y="84" width="22" height="22" rx="6" fill="#2450F0"/><path d="M43 99v-7l6-4 6 4v7z" fill="#fff"/><rect x="68" y="85" width="96" height="8" rx="4" fill="#0B1B3A"/><rect x="68" y="99" width="64" height="6" rx="3" fill="#C9D3EC"/><text x="238" y="100" text-anchor="end" font-size="16" fill="#E5A800" font-family="Inter,system-ui,sans-serif">★</text></svg></sc-if><sc-if value="{{s.g2}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 280 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wybór konkurenta"><rect x="22" y="14" width="104" height="104" rx="14" fill="#E8EEFF" stroke="#2450F0" stroke-width="2"/><rect x="154" y="14" width="104" height="104" rx="14" fill="#fff" stroke="#0E9F8E" stroke-width="2"/><rect x="48" y="46" width="52" height="58" rx="4" fill="#2450F0"/><rect x="45" y="42" width="58" height="7" rx="3.5" fill="#1B3FB8"/><rect x="54" y="55" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="65" y="55" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="77" y="55" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="88" y="55" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="54" y="66" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="65" y="66" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="77" y="66" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="88" y="66" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="54" y="78" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="65" y="78" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="77" y="78" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="88" y="78" width="8" height="8" rx="1.8" fill="#CFDBFF"/><rect x="68" y="86" width="12" height="18" rx="2.5" fill="#1B3FB8"/><circle cx="74" cy="90" r="0" fill="none"/><rect x="180" y="46" width="52" height="58" rx="4" fill="#0E9F8E"/><rect x="177" y="42" width="58" height="7" rx="3.5" fill="#0B7A6C"/><rect x="186" y="55" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="197" y="55" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="209" y="55" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="220" y="55" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="186" y="66" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="197" y="66" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="209" y="66" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="220" y="66" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="186" y="78" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="197" y="78" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="209" y="78" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="220" y="78" width="8" height="8" rx="1.8" fill="#C9F0EA"/><rect x="200" y="86" width="12" height="18" rx="2.5" fill="#0B7A6C"/><circle cx="206" cy="90" r="0" fill="none"/><text x="74" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#2450F0" font-family="Inter,system-ui,sans-serif">Ty</text><text x="206" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0E9F8E" font-family="Inter,system-ui,sans-serif">Konkurent</text><circle cx="140" cy="66" r="14" fill="#FFC53D" stroke="#fff" stroke-width="3"/><text x="140" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="#5A3A00" font-family="Inter,system-ui,sans-serif">vs</text></svg></sc-if><sc-if value="{{s.g3}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 280 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Raport z wykresem"><rect x="30" y="14" width="140" height="102" rx="12" fill="#fff" stroke="#DDE3F0" stroke-width="1.5"/><polyline points="42,86 70,78 98,88 126,58 156,46" fill="none" stroke="#2450F0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="42,96 70,90 98,96 126,76 156,70" fill="none" stroke="#0E9F8E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="26" width="52" height="14" rx="7" fill="#FFE3A3"/><text x="68" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5A3A00" font-family="Inter,system-ui,sans-serif">502 zł</text><rect x="184" y="22" width="68" height="40" rx="10" fill="#FFEBDD"/><text x="218" y="48" text-anchor="middle" font-size="17" font-weight="800" fill="#A33B00" font-family="Inter,system-ui,sans-serif">+11%</text><rect x="184" y="70" width="68" height="40" rx="10" fill="#E6F4EC"/><path d="M200 92l7 7 14-15" fill="none" stroke="#1E8E5A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if></div>
+<div style="padding:18px 12px 0;display:flex;gap:14px;align-items:flex-start">
+<div style="flex:none;width:36px;height:36px;border-radius:50%;background:#2450F0;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center">{{s.n}}</div>
+<div><h3 style="margin:0 0 6px;font-size:21px;font-weight:600;line-height:1.25">{{s.title}}</h3><p style="margin:0;color:#44506E;font-size:16px;line-height:1.5">{{s.text}}</p></div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="narzedzia" style="background:#F4F6FC;padding:80px 5%">
+<div style="max-width:1160px;margin:0 auto">
+<h2 style="margin:0 0 8px;font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-0.6px;text-align:center">Narzędzia dla Twojego obiektu</h2>
+<p style="margin:0 auto 44px;max-width:720px;text-align:center;color:#44506E;font-size:19px">Więcej modułów już wkrótce.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<sc-for list="{{tools}}" as="t" hint-placeholder-count="6">
+<div style="flex:1 1 300px;min-width:0;background:{{t.bg}};border-radius:24px;padding:14px 14px 22px;display:flex;flex-direction:column;border:1px solid {{t.bd}}">
+<div style="background:#fff;border-radius:16px;height:178px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 #E3E8F3;filter:{{t.fil}};opacity:{{t.op}}"><sc-if value="{{t.k1}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wykres cen: Ty i konkurent"><line x1="24" x2="280" y1="80" y2="80" stroke="#E3E8F3"/><line x1="24" x2="280" y1="110" y2="110" stroke="#E3E8F3"/><line x1="24" x2="280" y1="140" y2="140" stroke="#E3E8F3"/><polyline points="30,120 70,112 110,124 150,98 190,106 230,84 272,92" fill="none" stroke="#0E9F8E" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30,108 70,96 110,102 150,74 190,70 230,56 272,60" fill="none" stroke="#2450F0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="230" cy="56" r="5" fill="#2450F0" stroke="#fff" stroke-width="2"/><circle cx="230" cy="84" r="5" fill="#0E9F8E" stroke="#fff" stroke-width="2"/><rect x="22" y="14" width="86" height="34" rx="10" fill="#FFE3A3"/><text x="65" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="#5A3A00" font-family="Inter,system-ui,sans-serif">502 zł</text><rect x="116" y="19" width="58" height="24" rx="12" fill="#FFEBDD"/><text x="145" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#A33B00" font-family="Inter,system-ui,sans-serif">▲ +11%</text><rect x="196" y="14" width="22" height="22" rx="5" fill="#FBE3E1"/><rect x="222" y="14" width="22" height="22" rx="5" fill="#FFD0AE"/><rect x="248" y="14" width="22" height="22" rx="5" fill="#F59A55"/></svg></sc-if><sc-if value="{{t.k2}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wiadomość od gościa i odpowiedź AI"><rect x="28" y="22" width="150" height="96" rx="14" fill="#EEF1F8"/><path d="M28 36 L103 84 L178 36" fill="none" stroke="#9AA6C4" stroke-width="2.5" stroke-linejoin="round"/><rect x="128" y="74" width="148" height="78" rx="14" fill="#fff" stroke="#2450F0" stroke-width="2"/><rect x="142" y="88" width="90" height="7" rx="3.5" fill="#C9D3EC"/><rect x="142" y="102" width="116" height="7" rx="3.5" fill="#C9D3EC"/><rect x="190" y="124" width="72" height="20" rx="10" fill="#2450F0"/><text x="226" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">Zatwierdź</text><path d="M262 80L264.6 86.4L271 89L264.6 91.6L262 98L259.4 91.6L253 89L259.4 86.4Z" fill="#FFC53D"/></svg></sc-if><sc-if value="{{t.k3}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Automatyczne wiadomości do gości"><rect x="24" y="20" width="170" height="44" rx="15" fill="#EEF1F8"/><text x="38" y="38" font-size="11" font-weight="700" fill="#0B1B3A" font-family="Inter,system-ui,sans-serif">Dojazd i zameldowanie</text><rect x="38" y="46" width="110" height="6" rx="3" fill="#C9D3EC"/><rect x="106" y="74" width="170" height="44" rx="15" fill="#2450F0"/><text x="120" y="92" font-size="11" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">Dziękujemy za pobyt!</text><rect x="120" y="100" width="100" height="6" rx="3" fill="#8FA8F8"/><text x="262" y="112" text-anchor="end" font-size="11" font-weight="700" fill="#BFD0FF" font-family="Inter,system-ui,sans-serif">✓✓</text><rect x="24" y="128" width="116" height="26" rx="13" fill="#FFF4D6"/><text x="82" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Inter,system-ui,sans-serif">★★★★★</text></svg></sc-if><sc-if value="{{t.k4}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Automatyczna cena na dzień"><rect x="18" y="14" width="78" height="26" rx="7" fill="#FBE3E1"/><rect x="110" y="14" width="78" height="26" rx="7" fill="#DDF0E6"/><rect x="202" y="14" width="78" height="26" rx="7" fill="#DDF0E6"/><rect x="18" y="130" width="78" height="26" rx="7" fill="#FFF4D6"/><rect x="110" y="130" width="78" height="26" rx="7" fill="#FBE3E1"/><rect x="202" y="130" width="78" height="26" rx="7" fill="#FFF4D6"/><rect x="62" y="34" width="176" height="64" rx="14" fill="#FFE3A3"/><text x="150" y="76" text-anchor="middle" font-size="28" font-weight="800" fill="#5A3A00" font-family="Inter,system-ui,sans-serif">420 zł</text><rect x="62" y="92" width="176" height="46" rx="12" fill="#fff" stroke="#DDE3F0"/><text x="76" y="120" font-size="13" font-weight="700" fill="#0B6B5F" font-family="Inter,system-ui,sans-serif">↑ 450 zł</text><text x="138" y="120" font-size="11.5" font-weight="600" fill="#0B6B5F" font-family="Inter,system-ui,sans-serif">+7%</text><rect x="172" y="102" width="56" height="26" rx="8" fill="#2450F0"/><text x="200" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">Wyślij ✦</text></svg></sc-if><sc-if value="{{t.k5}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Strona obiektu z kalendarzem rezerwacji"><rect x="34" y="12" width="232" height="148" rx="14" fill="#F4F6FC" stroke="#DDE3F0" stroke-width="2"/><circle cx="52" cy="28" r="4" fill="#F59A55"/><circle cx="66" cy="28" r="4" fill="#FFC53D"/><circle cx="80" cy="28" r="4" fill="#5FBE8E"/><rect x="96" y="22" width="150" height="12" rx="6" fill="#E3E8F3"/><g fill="#DDE6FF"><rect x="52" y="48" width="22" height="18" rx="4"/><rect x="80" y="48" width="22" height="18" rx="4"/><rect x="108" y="48" width="22" height="18" rx="4"/><rect x="136" y="48" width="22" height="18" rx="4"/><rect x="52" y="72" width="22" height="18" rx="4"/><rect x="80" y="72" width="22" height="18" rx="4"/><rect x="136" y="72" width="22" height="18" rx="4"/></g><g fill="#2450F0"><rect x="108" y="72" width="22" height="18" rx="4"/><rect x="164" y="72" width="22" height="18" rx="4"/></g><rect x="164" y="48" width="22" height="18" rx="4" fill="#FBE3E1"/><rect x="52" y="126" width="104" height="24" rx="12" fill="#2450F0"/><text x="104" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">Zarezerwuj</text><rect x="196" y="48" width="58" height="42" rx="10" fill="#DDF5E6"/><text x="225" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="#0A5B32" font-family="Inter,system-ui,sans-serif">0%</text><text x="225" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0A5B32" font-family="Inter,system-ui,sans-serif">prowizji</text></svg></sc-if><sc-if value="{{t.k6}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="E-book i kurs"><rect x="40" y="22" width="84" height="122" rx="8" fill="#2450F0"/><rect x="40" y="22" width="12" height="122" rx="6" fill="#1B3FB8"/><rect x="64" y="42" width="48" height="7" rx="3.5" fill="#fff"/><rect x="64" y="56" width="36" height="7" rx="3.5" fill="#BFD0FF"/><path d="M96 112L98.4 118L104.5 120.5L98.4 123L96 129L93.6 123L87.5 120.5L93.6 118Z" fill="#FFC53D"/><rect x="146" y="40" width="116" height="74" rx="12" fill="#fff" stroke="#DDE3F0" stroke-width="2"/><circle cx="204" cy="76" r="20" fill="#FFE3A3"/><path d="M198 66L214 76L198 86Z" fill="#8A5A00"/><rect x="158" y="124" width="92" height="8" rx="4" fill="#E3E8F3"/><rect x="158" y="124" width="56" height="8" rx="4" fill="#2450F0"/></svg></sc-if></div>
+<div style="padding:20px 12px 0;display:flex;flex-direction:column;gap:10px;flex:1">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<span style="font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#44506E">{{t.cat}}</span>
+<sc-if value="{{t.live}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;background:#DDF5E6;color:#0A5B32">Dostępne · za darmo</span></sc-if>
+<sc-if value="{{t.soon}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.75);color:#44506E">Wkrótce</span></sc-if>
+</div>
+<h3 style="margin:0;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-0.3px;color:{{t.hc}}">{{t.name}}</h3>
+<p style="margin:0;color:{{t.pc}};font-size:17px;flex:1">{{t.text}}</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">
+<a href="{{t.href}}" onClick="{{t.pick}}" style="font-weight:600;font-size:17px;color:{{t.cc}}">{{t.cta}}</a>
+<a href="{{t.href}}" onClick="{{t.pick}}" aria-label="{{t.cta}}" style="flex:none;width:52px;height:52px;border-radius:50%;border:1.5px solid {{t.cb}};display:flex;align-items:center;justify-content:center;color:{{t.cc}};font-size:24px;text-decoration:none;background:rgba(255,255,255,.6)">&rarr;</a>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="padding:80px 5%">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px">
+<sc-for list="{{why}}" as="w" hint-placeholder-count="3">
+<div style="flex:1 1 280px;min-width:0">
+<h3 style="margin:0 0 8px;font-size:21px;font-weight:600">{{w.title}}</h3>
+<p style="margin:0;color:#44506E;font-size:17px">{{w.text}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="zapisz" style="background:#0B1B3A;color:#fff;padding:80px 5%">
+<div style="max-width:720px;margin:0 auto">
+<h2 style="margin:0 0 10px;font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-0.6px;text-align:center">Chcesz przestać zgadywać ceny?</h2>
+<p style="margin:0 0 32px;text-align:center;color:#C9D3EC;font-size:19px">Zostaw e-mail. Odezwę się z raportem albo umówimy 15 minut rozmowy.</p>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="background:#fff;color:#0B1B3A;border-radius:18px;padding:28px;text-align:center">
+<h3 style="margin:0 0 8px;font-size:22px;font-weight:600">Dziękuję, zapisane.</h3>
+<p style="margin:0;color:#44506E">To prototyp strony, więc zapis nie jest jeszcze nigdzie wysyłany.</p>
+</div>
+</sc-if>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div style="background:#fff;color:#0B1B3A;border-radius:18px;padding:28px">
+<p style="margin:0 0 10px;font-weight:600;font-size:16px">Czego dotyczy zapytanie?</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" style="font:inherit;font-size:15px;font-weight:500;padding:9px 16px;border-radius:999px;cursor:pointer;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button>
+</sc-for>
+</div>
+<label for="mail" style="display:block;font-weight:600;font-size:16px;margin-bottom:6px">Twój e-mail</label>
+<input id="mail" type="email" value="{{email}}" onInput="{{onEmail}}" placeholder="jan@mojobiekt.pl" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:14px 16px;border:1.5px solid #9AA6C4;border-radius:12px;margin-bottom:16px;color:#0B1B3A;background:#fff">
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;color:#44506E;margin-bottom:18px;cursor:pointer"><input type="checkbox" checked="{{consent}}" onChange="{{onConsent}}" style="margin-top:4px;width:18px;height:18px;flex:none"><span>Chcę otrzymywać informacje o nowych narzędziach SmartPortier. Zgodę mogę wycofać w każdej chwili.</span></label>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin:0 0 14px;color:#9B1C1C;font-size:15px;font-weight:600">{{err}}</p></sc-if>
+<button type="button" onClick="{{onSend}}" style="width:100%;font:inherit;font-size:18px;font-weight:600;padding:16px;border:0;border-radius:999px;background:#2450F0;color:#fff;cursor:pointer">Zapisz mnie</button>
+<p style="margin:14px 0 0;font-size:14px;color:#44506E;text-align:center">Albo zadzwoń: umówimy 15 minut. Bez zobowiązań.</p>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section id="faq" style="padding:80px 5%">
+<div style="max-width:800px;margin:0 auto">
+<h2 style="margin:0 0 32px;font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-0.6px;text-align:center">Pytania</h2>
+<sc-for list="{{faq}}" as="f" hint-placeholder-count="4">
+<details style="border-top:1px solid #DDE3F0;padding:18px 0">
+<summary style="font-size:19px;font-weight:600;display:flex;justify-content:space-between;gap:16px">{{f.q}}<span aria-hidden="true" style="color:#2450F0">+</span></summary>
+<p style="margin:12px 0 0;color:#44506E;font-size:17px">{{f.a}}</p>
+</details>
+</sc-for>
+<div style="border-top:1px solid #DDE3F0"></div>
+</div>
+</section>
+
+<footer style="background:#F4F6FC;padding:36px 5%;border-top:1px solid #DDE3F0">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;font-size:15px;color:#44506E">
+<span><strong style="font-weight:500;color:#0B1B3A">Smart</strong><strong style="font-weight:800;color:#0B1B3A">Portier</strong> &copy; 2026</span>
+<span style="display:flex;flex-wrap:wrap;gap:6px 22px"><a href="#start" style="color:#44506E">Polityka prywatności</a><a href="#start" style="color:#44506E">Regulamin</a><a href="#zapisz" style="color:#44506E">Kontakt</a></span>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":3600}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { mod:'Analiza cen konkurencji', email:'', consent:false, sent:false, err:'' }; }
+  renderVals() {
+    const self = this;
+    const mods = ['Analiza cen konkurencji','Odpowiedzi na e-maile (AI)','Wiadomości do gości','Automatyczne ceny','Strona z rezerwacjami'];
+    const pickMod = (m) => () => self.setState({ mod: m });
+    const tools = [
+      { cat:'Ceny', name:'Analiza cen konkurencji', text:'Podaj obiekt i jednego konkurenta. W minutę dostajesz raport z zaleceniami, a nie tylko tabelę.', live:true, soon:false, cta:'Sprawdź swoje ceny', mod:mods[0] },
+      { cat:'AI', name:'Odpowiedzi na e-maile gości', text:'AI przygotowuje odpowiedzi na pytania o dostępność i cenę. Ty tylko zatwierdzasz.', live:false, soon:true, cta:'Chcę być pierwszy', mod:mods[1] },
+      { cat:'AI', name:'Wiadomości do gości', text:'Automatyczne wiadomości przed i po pobycie: dojazd, zameldowanie, prośba o opinię.', live:false, soon:true, cta:'Chcę być pierwszy', mod:mods[2] },
+      { cat:'Ceny', name:'Automatyczne ceny', text:'Rekomendacja ceny na każdy dzień sezonu i wysyłka do strony oraz Booking.com.', live:false, soon:true, cta:'Chcę być pierwszy', mod:mods[3] },
+      { cat:'Sprzedaż', name:'Strona z rezerwacjami', text:'Własna strona obiektu z kalendarzem. Rezerwacje bezpośrednie bez prowizji.', live:false, soon:true, cta:'Chcę być pierwszy', mod:mods[4] },
+      { cat:'Wiedza', name:'Kursy i e-booki', text:'Jak ustalać ceny w sezonie. Praktyczne materiały od właściciela obiektu.', live:false, soon:true, cta:'Daj znać', mod:'Kursy i e-booki' }
+    ].map((t,i) => ({ ...t, k1:i===0, k2:i===1, k3:i===2, k4:i===3, k5:i===4, k6:i===5, bg: t.live ? 'linear-gradient(160deg,#D6E2FF 0%,#EEF3FF 70%)' : '#ECEDF0', bd: t.live ? '#BFD0FF' : '#DADDE3', fil: t.live ? 'none' : 'grayscale(1)', op: t.live ? '1' : '0.5', hc: t.live ? '#0B1B3A' : '#8A92A5', pc: t.live ? '#2B3654' : '#8A92A5', cc: t.live ? '#2450F0' : '#8A92A5', cb: t.live ? '#0B1B3A' : '#B7BCC8', href: t.live ? 'Narzedzie.dc.html' : '#zapisz', pick: () => self.setState({ mod: t.mod }) }));
+    const chipList = mods.concat(['Kursy i e-booki']);
+    const chips = chipList.map(m => { const on = self.state.mod === m; return { label:m, pick:pickMod(m), border: on ? '#2450F0' : '#9AA6C4', bg: on ? '#2450F0' : '#fff', fg: on ? '#fff' : '#0B1B3A' }; });
+    return {
+      steps: [
+        { n:'1', g1:true, g2:false, g3:false, title:'Podaj swój obiekt', text:'Wklej link z Tripadvisor i wybierz okres.' },
+        { n:'2', g1:false, g2:true, g3:false, title:'Wybierz konkurenta', text:'Wskaż obiekt, z którym walczysz o gości.' },
+        { n:'3', g1:false, g2:false, g3:true, title:'Odbierz raport', text:'Wykresy, kalendarze i zalecenia. Wersja podstawowa za darmo.' }
+      ],
+      tools, chips,
+      why: [
+        { title:'Po polsku i prosto', text:'Bez żargonu revenue managementu. Każdy wniosek opisany zwykłym językiem.' },
+        { title:'Dane, nie przeczucia', text:'Ceny konkurencji z całego sezonu zamiast sprawdzania kilku dat ręcznie.' },
+        { title:'Sprawdzone na prawdziwym obiekcie', text:'Narzędzia testuję na własnych apartamentach w Jastarni.' }
+      ],
+      faq: [
+        { q:'Czy to naprawdę jest darmowe?', a:'Pierwszy raport cen jest darmowy. Płatne będą dopiero stały monitoring i automatyzacje.' },
+        { q:'Skąd bierzecie ceny konkurencji?', a:'Z publicznie widocznych ofert w portalach rezerwacyjnych. To dane orientacyjne, a nie gwarancja dokładności.' },
+        { q:'Czy to działa dla jednego apartamentu?', a:'Tak. Narzędzia powstają z myślą o małych obiektach: od jednego apartamentu do niewielkiego hotelu.' },
+        { q:'Czy muszę podłączać Booking.com?', a:'Nie. Raport powstaje bez dostępu do Twojego konta. Połączenia pojawią się przy automatyzacji.' }
+      ],
+      email: self.state.email, consent: self.state.consent,
+      sent: self.state.sent, notSent: !self.state.sent, hasErr: !!self.state.err, err: self.state.err,
+      pickPrices: () => self.setState({ mod: mods[0] }),
+      onEmail: (e) => self.setState({ email: e.target.value, err:'' }),
+      onConsent: (e) => self.setState({ consent: e.target.checked, err:'' }),
+      onSend: () => {
+        const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(self.state.email);
+        if (!ok) { self.setState({ err:'Wpisz poprawny adres e-mail.' }); return; }
+        if (!self.state.consent) { self.setState({ err:'Zaznacz zgodę, żebyśmy mogli się odezwać.' }); return; }
+        self.setState({ sent:true, err:'' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
