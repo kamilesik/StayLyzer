@@ -15,7 +15,9 @@ from pathlib import Path
 import yaml
 
 from . import warehouse
-from .pricing import EVENTS_2027, PROFILES, build
+import statistics
+
+from .pricing import EVENTS_2027, PROFILES, build, daterange, latest, nightly_from_stays
 
 ROOT = Path(__file__).resolve().parent
 OWN = "g815488-d15847702"
@@ -25,6 +27,102 @@ BENCH = ["g815488-d617599", "g815488-d4508810"]
 def names_from_config(path):
     cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return {p["key"]: p["name"] for p in cfg.get("properties", []) if p.get("key")}
+
+MN = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+MNF = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień",
+       "Październik", "Listopad", "Grudzień"]
+MLOC = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu",
+        "październiku", "listopadzie", "grudniu"]
+MG = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
+      "października", "listopada", "grudnia"]
+
+
+def dl(d):
+    return f"{d.day} {MG[d.month - 1]}"
+
+
+def analysis(con, refs, season, fx, names, own, res):
+    """Tabela „Ty na tle rynku” i najważniejsze fakty z tego samego skanu (2 osoby, Booking.com)."""
+    rows = latest(con, refs)
+    nights = list(daterange(*season))
+    months = sorted({d.month for d in nights})
+    out, silent = [], []
+    for hk, name in names.items():
+        rr = [r for r in rows if r[0] == hk and r[3] == 2 and r[4] == 1]
+        if not rr:
+            continue
+        Ls = sorted({r[2] for r in rr if r[2] >= 3})
+        n = nightly_from_stays([{"L": L, "p": {r[1]: (r[6] if r[5] == "ok" else None) for r in rr if r[2] == L}}
+                                for L in Ls], nights)
+        ms = {}
+        for r in rr:
+            if r[5] == "ok":
+                ms[r[1]] = min(ms.get(r[1], 99), r[2])
+        if not n:
+            silent.append(name)
+            continue
+        prices = {}
+        for d, v in n.items():
+            prices.setdefault(d.month, []).append(v * fx)
+        msm = {}
+        for d, v in ms.items():
+            msm.setdefault(d.month, []).append(v)
+        lo, hi = (min(min(v) for v in msm.values()), max(min(v) for v in msm.values())) if msm else (None, None)
+        out.append({"name": name, "own": hk == own,
+                    "prices": {m: round(statistics.median(v)) for m, v in prices.items()},
+                    "open": f"{dl(min(n))} – {dl(max(n))}",
+                    "min_stay": "–" if lo is None else (f"{lo}" if lo == hi else f"{lo}–{hi}"),
+                    "msm": {m: min(v) for m, v in msm.items()}})
+    out.sort(key=lambda r: (not r["own"], r["name"]))
+    me = next((r for r in out if r["own"]), None)
+    others = [r for r in out if not r["own"]]
+    facts = []
+    if me:
+        # 1. pozycja cenowa: miesiące, w których jesteś wyraźnie tańszy / droższy od mediany rynku
+        cheap, dear = [], []
+        for m in months:
+            o = me["prices"].get(m)
+            mk = [r["prices"][m] for r in others if r["prices"].get(m)]
+            if o and len(mk) >= 3:
+                x = o / statistics.median(mk) - 1
+                (cheap if x <= -0.1 else dear if x >= 0.1 else []).append((m, x, statistics.median(mk), o))
+        for m, x, mk, o in cheap:
+            facts.append((f"{MNF[m - 1]}: Twoja cena jest o {abs(x):.0%} niższa od rynku",
+                          f"Twoja typowa noc {o:.0f} zł, mediana konkurencji {mk:.0f} zł. Tu jest najprostszy zysk."))
+        for m, x, mk, o in dear:
+            facts.append((f"{MNF[m - 1]}: Twoja cena jest o {x:.0%} wyższa od rynku",
+                          f"Twoja typowa noc {o:.0f} zł, mediana konkurencji {mk:.0f} zł. Pilnuj obłożenia tych nocy."))
+        # 2. minimalny pobyt w miesiącach poza szczytem
+        long_ms = [m for m in months if me["msm"].get(m, 0) >= 5 and m in (5, 6, 9)]
+        if long_ms:
+            comp_ms = [r["msm"][m] for r in others for m in long_ms if r["msm"].get(m)]
+            facts.append(("Minimalny pobyt to Twoja największa bariera poza szczytem",
+                          f"W {' i '.join(MLOC[m - 1] for m in long_ms)} przyjmujesz pobyty od "
+                          f"{max(me['msm'][m] for m in long_ms)} nocy, a konkurencja zwykle od "
+                          f"{statistics.median(comp_ms):.0f} nocy. Krótsze pobyty (3 noce) pomogą zapełnić luki."))
+        # 3. okres sprzedaży
+        op = res.get("open")
+        early = [r["name"] for r in others if r["prices"].get(season[0].month)]
+        if op and early:
+            facts.append(("Sezon sprzedajesz krócej niż konkurencja",
+                          f"Booking.com ma Twoje noce od {dl(date.fromisoformat(op[0]))} do {dl(date.fromisoformat(op[1]))}. "
+                          f"{len(early)} z {len(others)} konkurentów sprzedaje już od połowy kwietnia do połowy października. "
+                          "Jeśli apartamenty mogą działać wcześniej i dłużej, w raporcie są dla tych nocy ceny na otwarcie."))
+        full = [r["name"] for r in others if all(not r["prices"].get(m) for m in (7, 8))
+                and any(r["prices"].get(m) for m in months)]
+        if full:
+            facts.append(("Część rynku na lipiec i sierpień już się zamknęła",
+                          f"{', '.join(full)}: brak wolnych terminów w lipcu i sierpniu, choć inne miesiące są w sprzedaży. "
+                          "Mniejsza podaż w szczycie wspiera wyższe ceny."))
+    sold = [n for n in res["nights"] if n.get("sold")]
+    if sold:
+        facts.append((f"{len(sold)} nocy w szczycie już niedostępnych",
+                      f"Od {dl(date.fromisoformat(sold[0]['date']))} do {dl(date.fromisoformat(sold[-1]['date']))} "
+                      "Booking.com nie ma żadnego pobytu. Najpewniej to rezerwacje albo blokada; potwierdzi to kalendarz iCal."))
+    if silent:
+        facts.append((f"{len(silent)} mniejszych konkurentów jeszcze nie sprzedaje sezonu 2027",
+                      ", ".join(silent) + ". Monitoring codziennie sprawdza, kiedy otworzą sprzedaż."))
+    return {"months": months, "rows": [{k: v for k, v in r.items() if k != "msm"} for r in out], "facts": facts}
 
 
 def notes(res, n_obs):
@@ -57,7 +155,7 @@ def notes(res, n_obs):
     return out
 
 
-def render(res, names, out, n_obs):
+def render(res, names, out, n_obs, ana=None):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
     data = {
         "profiles": PROFILES,
@@ -69,6 +167,7 @@ def render(res, names, out, n_obs):
                   "Propozycja jest wskazówką: ostateczną cenę ustala właściciel.",
         "scanned": res["scanned"],
         "fx": res["fx"],
+        "analysis": ana,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     Path(out).write_text(tpl.replace("__DATA__", js), encoding="utf-8")
@@ -90,7 +189,8 @@ def main(argv=None):
     s, e = (date.fromisoformat(x) for x in a.season.split(":"))
     res = build(con, OWN, comps, BENCH, (s, e), a.fx, refs_like=a.refs)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
-    render(res, names, a.out, n_obs)
+    ana = analysis(con, a.refs, (s, e), a.fx, names, OWN, res)
+    render(res, names, a.out, n_obs, ana)
     if a.json:
         Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"zapisano {a.out}: {len(res['nights'])} nocy, aktywnych konkurentów {len(res['active'])}")

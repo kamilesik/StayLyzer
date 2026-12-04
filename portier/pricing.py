@@ -157,7 +157,8 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     own_med = season_median(own_n)
 
     # podaż: wolne jednostki u konkurentów z sondą (bez dużych, gdzie sonda kończy się na 8+)
-    probe_comps = [hk for hk in competitors if any(free_units(hk, d) is not None for d in nights[:40])]
+    # tylko obiekty, które mają jakiekolwiek oferty (obiekt bez sprzedaży zaniżałby podaż)
+    probe_comps = [hk for hk in competitors if hk in active and any(free_units(hk, d) is not None for d in nights[:40])]
     supply = {}
     for d in nights:
         vals = []
