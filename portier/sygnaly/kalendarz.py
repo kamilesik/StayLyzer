@@ -42,7 +42,11 @@ PL_NUM = {"02": "DS", "04": "KP", "06": "LU", "08": "LB", "10": "LD", "12": "MA"
           "18": "PK", "20": "PD", "22": "PM", "24": "SL", "26": "SK", "28": "WN", "30": "WP", "32": "ZP"}
 
 
+LANG = {"CZ": "CS"}   # kod języka dla kraju, gdy inny niż kod kraju
+
+
 def _name(item, lang):
+    lang = LANG.get(lang, lang)
     names = item.get("name") or []
     for n in names:
         if n.get("language", "").upper() == lang:
@@ -148,7 +152,7 @@ def fetch(country, kind, year_from, year_to, get=siec.get_json):
     path = "PublicHolidays" if kind == "public" else "SchoolHolidays"
     items = []
     for y in range(year_from, year_to + 1):   # API przyjmuje najwyżej 3 lata naraz; bierzemy po roku
-        items += get(f"{API}/{path}", {"countryIsoCode": country, "languageIsoCode": country,
+        items += get(f"{API}/{path}", {"countryIsoCode": country, "languageIsoCode": LANG.get(country, country),
                                        "validFrom": f"{y}-01-01", "validTo": f"{y}-12-31"},
                      headers={"Accept": "text/json"})
     return items
@@ -164,6 +168,26 @@ def collect(town, data, today, proba=False, get=siec.get_json):
         rows += pub + sch + long_weekends(pub, c, now)
     rows = combine(rows + manual_rows(town, now))
     return [("kalendarz", "openholidays", rows, None)]
+
+
+def summary(rows):
+    """Krótki opis do próby (--proba): liczby wierszy i okresy w przyszłym roku."""
+    out, seen = [], {}
+    for r in rows:
+        seen.setdefault((r["country"], r["kind"]), []).append(r)
+    for (c, kind), rr in sorted(seen.items()):
+        out.append(f"{c} {kind}: {len(rr)} dni, {min(r['day'] for r in rr)} .. {max(r['day'] for r in rr)}")
+    y = date.today().year + 1
+    for c, kind in [("PL", "long_weekend"), ("PL", "school"), ("DE", "school"), ("CZ", "school")]:
+        per, prev = [], None
+        for r in sorted((r for r in seen.get((c, kind), []) if r["day"].year == y), key=lambda r: r["day"]):
+            if prev and (r["day"] - prev["day"]).days == 1 and r["name"] == prev["name"]:
+                per[-1][1] = r["day"]
+            else:
+                per.append([r["day"], r["day"], r["name"], r["share"]])
+            prev = r
+        out.append(f"{c} {kind} {y}: " + "; ".join(f"{a:%d.%m}-{b:%d.%m} {n} ({s:.0%})" for a, b, n, s in per[:25]))
+    return out
 
 
 # --- sygnał dla silnika -------------------------------------------------------------------------
