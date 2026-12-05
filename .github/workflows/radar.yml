@@ -1,0 +1,35 @@
+name: Radar nowych ofert
+
+# Raz w tygodniu: czy kandydaci z katalogu miejscowości zaczęli sprzedawać sezon na Booking.com
+# (strategia cen 2026-12-05). Jedno zapytanie na kandydata, ok. 90 tygodniowo dla Jastarni.
+on:
+  schedule:
+    - cron: "29 4 * * 1"        # poniedziałek, ok. 5:29 czasu polskiego
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m staylyzer.radar
+      - name: Zapisz wynik
+        run: |
+          git config user.name "StayLyzer bot"
+          git config user.email "staylyzer-bot@users.noreply.github.com"
+          git add data/radar
+          git diff --cached --quiet && exit 0
+          git commit -m "Radar nowych ofert $(date -u +%F)"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((RANDOM % 15 + 5))
+          done
+          exit 1

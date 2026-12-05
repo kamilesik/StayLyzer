@@ -98,3 +98,16 @@ key_dates:
   - 2027-09-18
   - 2027-10-09
   - 2027-10-29      # długi weekend listopadowy
+
+# Radar nowych ofert (strategia 2026-12-05): raz w tygodniu jedno zapytanie na kandydata z katalogu miejscowości,
+# którego jeszcze nie monitorujemy. Typy = typy Tripadvisor podobne do obiektu klienta (dla apartamentów
+# bez domków, kempingów, hoteli i pensjonatów ze śniadaniem). Workflow radar.yml, wynik data/radar/najnowszy.md.
+radar:
+  katalog: data/profil/jastarnia/xotelo.json
+  own: g815488-d15847702
+  promien_m: 2500
+  typy: [Limited Service Property, Villa, Condominium, Specialty Inn, Inn, Guest house, Lodge]
+  przyjazd: 2027-07-13            # wtorek w szczycie
+  noce: 7
+  osoby: 4
+  pomin: [g815488-d8669762]       # Willa Cove: odrzucona przez Kamila 2026-12-05
