@@ -1,0 +1,4 @@
+[
+ {"id":"b1","startDate":"2027-07-08","endDate":"2027-08-20","type":"School","name":[{"language":"DE","text":"Sommerferien"}],"nationwide":false,"subdivisions":[{"code":"DE-BE","shortName":"BE"},{"code":"DE-BB","shortName":"BB"}]},
+ {"id":"b2","startDate":"2027-07-29","endDate":"2027-09-08","type":"School","name":[{"language":"DE","text":"Sommerferien"}],"nationwide":false,"subdivisions":[{"code":"DE-BY","shortName":"BY"}]}
+]
