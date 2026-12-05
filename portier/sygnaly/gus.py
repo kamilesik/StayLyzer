@@ -130,11 +130,15 @@ def collect(town, data, today, proba=False, get=siec.get_json, pause=0.8):
         if u:
             units["powiat"] = u
     annual = [s for s in tourism_subjects(bdl) if s[0] != MONTHLY_SUBJECT]
-    subjects = [(MONTHLY_SUBJECT, "miesięczne", [])] + (annual[:3] if proba else annual)
+    if proba:
+        print("   gus, podgrupy turystyki: " + "; ".join(f"{i} {n} {lv}" for i, n, lv in annual), flush=True)
+        annual = [s for s in annual if "wykorzyst" in s[1].lower()][:2]
+    subjects = [(MONTHLY_SUBJECT, "miesięczne", [])] + annual
     rows = []
     for sid, sname, _ in subjects:
         vs = variables(bdl, sid)
         if proba:
+            print(f"   gus, {sid} {sname}: {len(vs)} zmiennych, np. " + "; ".join(var_label(v) for v in vs[:3]), flush=True)
             vs = vs[:5]
         if not vs:
             continue
