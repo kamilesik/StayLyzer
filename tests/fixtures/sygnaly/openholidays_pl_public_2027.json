@@ -1,0 +1,7 @@
+[
+ {"id":"a1","startDate":"2027-01-01","endDate":"2027-01-01","type":"Public","name":[{"language":"PL","text":"Nowy Rok"}],"nationwide":true},
+ {"id":"a2","startDate":"2027-05-01","endDate":"2027-05-01","type":"Public","name":[{"language":"PL","text":"Święto Pracy"}],"nationwide":true},
+ {"id":"a3","startDate":"2027-05-03","endDate":"2027-05-03","type":"Public","name":[{"language":"PL","text":"Święto Konstytucji 3 Maja"}],"nationwide":true},
+ {"id":"a4","startDate":"2027-05-27","endDate":"2027-05-27","type":"Public","name":[{"language":"PL","text":"Boże Ciało"}],"nationwide":true},
+ {"id":"a5","startDate":"2027-08-15","endDate":"2027-08-15","type":"Public","name":[{"language":"PL","text":"Wniebowzięcie Najświętszej Maryi Panny"}],"nationwide":true}
+]

@@ -37,8 +37,10 @@ def run(town_name, sources=None, data=None, today=None, proba=False):
             for table, origin, rows, key in mod.collect(town, data, today, proba):
                 if proba:
                     log(f"{name}: {table}/{origin}: {len(rows)} wierszy (próba, bez zapisu)")
-                    for r in rows[:3]:
-                        log("   ", {k: v for k, v in r.items() if v not in (None, "")})
+                    lines = mod.summary(rows) if hasattr(mod, "summary") else \
+                        [str({k: v for k, v in r.items() if v not in (None, "")}) for r in rows[:3]]
+                    for line in lines:
+                        log("   ", line)
                     continue
                 n = (warehouse.write_origin(table, origin, rows, data) if key is None
                      else warehouse.upsert_origin(table, origin, rows, key, data))
