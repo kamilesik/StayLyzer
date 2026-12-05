@@ -340,10 +340,16 @@ def interval_for(cfg, ci, today, key_dates):
     dd = (ci - today).days
     if ci in key_dates:
         return 1 if dd <= 60 else 2   # terminy kluczowe: gęsto, żeby widzieć dynamikę cen
+    every = 7
     for z in cfg["zones"]:
         if dd <= z["max_days"]:
-            return int(z["every"])
-    return 7
+            every = int(z["every"])
+            break
+    # okres rezerwacji szczytu (np. od stycznia): wybrane miesiące odświeżamy gęściej (zalecenie 23)
+    f = cfg.get("focus") or {}
+    if f and today >= to_date(f["from"]) and ci.month in f.get("months", []):
+        every = min(every, int(f.get("every", every)))
+    return every
 
 
 def build_tasks(cfg, today, cov=None, probed=None):
