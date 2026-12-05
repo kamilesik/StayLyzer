@@ -12,7 +12,50 @@
 "geo": {
 "latitude": 54.69581,
 "longitude": 18.68307
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d10050590-Reviews-Apartments_Willa_Ada-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d11641780",
+"name": "Osrodek Wczasowy Augustyna",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69649,
+"longitude": 18.67178
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d11641780-Reviews-Osrodek_Wczasowy_Augustyna-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d1181001",
+"name": "Exploris",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 4,
+"count": 5
+},
+"geo": {
+"latitude": 54.69302,
+"longitude": 18.69474
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d1181001-Reviews-Exploris-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d11834062",
+"name": "Osrodek Wypoczynkowo – Rehabilitacyjny „Aga”",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 5,
+"count": 1
+},
+"geo": {
+"latitude": 54.70119,
+"longitude": 18.67497
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d11834062-Reviews-Osrodek_Wypoczynkowo_Rehabilitacyjny_Aga-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d12337777",
@@ -25,7 +68,8 @@
 "geo": {
 "latitude": 54.693443,
 "longitude": 18.676996
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12337777-Reviews-Camping_Molo_Surf_SPOT_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d12450713",
@@ -38,7 +82,22 @@
 "geo": {
 "latitude": 54.69678,
 "longitude": 18.67949
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12450713-Reviews-Pokoje_Goscinne_Bemar-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d12498206",
+"name": "Dom Pod Dobrym Aniolem",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70212,
+"longitude": 18.67494
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12498206-Reviews-Dom_Pod_Dobrym_Aniolem-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d12535581",
@@ -51,7 +110,8 @@
 "geo": {
 "latitude": 54.69821,
 "longitude": 18.675552
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12535581-Reviews-Willa_Art-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d12541431",
@@ -64,7 +124,50 @@
 "geo": {
 "latitude": 54.6771,
 "longitude": 18.71958
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12541431-Reviews-Alkado_Domki_Jurata-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d12569190",
+"name": "Camping 110",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70394,
+"longitude": 18.67144
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12569190-Reviews-Camping_110-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d12846832",
+"name": "Pokoje Goscinne Labedz",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69736,
+"longitude": 18.67182
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12846832-Reviews-Pokoje_Goscinne_Labedz-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d12930915",
+"name": "Villa Pauza",
+"accommodation_type": "Villa",
+"review_summary": {
+"rating": 5,
+"count": 1
+},
+"geo": {
+"latitude": 54.69607,
+"longitude": 18.67986
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12930915-Reviews-Villa_Pauza-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d12988999",
@@ -77,7 +180,8 @@
 "geo": {
 "latitude": 54.69834,
 "longitude": 18.67695
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d12988999-Reviews-Jas-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d13418598",
@@ -90,7 +194,8 @@
 "geo": {
 "latitude": 54.69917,
 "longitude": 18.67001
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d13418598-Reviews-Surf_Wioska_w_Jastarni-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d13456858",
@@ -103,7 +208,8 @@
 "geo": {
 "latitude": 54.69617,
 "longitude": 18.67935
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d13456858-Reviews-Willa_Przystan-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d13493732",
@@ -116,7 +222,8 @@
 "geo": {
 "latitude": 54.69932,
 "longitude": 18.67409
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d13493732-Reviews-Domki_Elrino-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d13962990",
@@ -129,7 +236,8 @@
 "geo": {
 "latitude": 54.69961,
 "longitude": 18.67925
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d13962990-Reviews-Willa_Aura-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d14590900",
@@ -142,7 +250,8 @@
 "geo": {
 "latitude": 54.69781,
 "longitude": 18.68169
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d14590900-Reviews-Villa_Cannes_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d14929120",
@@ -155,7 +264,36 @@
 "geo": {
 "latitude": 54.69645,
 "longitude": 18.67273
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d14929120-Reviews-Villa_Pastelowa-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d1523384",
+"name": "Hotel Pod Orlem",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 1,
+"count": 4
+},
+"geo": {
+"latitude": 54.69913,
+"longitude": 18.67903
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d1523384-Reviews-Hotel_Pod_Orlem-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d15306374",
+"name": "Pokoje Goscinne Barbara",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70271,
+"longitude": 18.66237
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15306374-Reviews-Pokoje_Goscinne_Barbara-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15309056",
@@ -168,7 +306,8 @@
 "geo": {
 "latitude": 54.704533,
 "longitude": 18.663921
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15309056-Reviews-Domki_Kredka-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15319221",
@@ -181,7 +320,8 @@
 "geo": {
 "latitude": 54.70448,
 "longitude": 18.66149
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15319221-Reviews-Niebieska_Willa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15324526",
@@ -194,7 +334,8 @@
 "geo": {
 "latitude": 54.69818,
 "longitude": 18.6836
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15324526-Reviews-Dom_na_Wzgorzu-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15332587",
@@ -207,7 +348,8 @@
 "geo": {
 "latitude": 54.699055,
 "longitude": 18.66987
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15332587-Reviews-Paradise-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15339351",
@@ -220,7 +362,8 @@
 "geo": {
 "latitude": 54.69743,
 "longitude": 18.67269
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15339351-Reviews-Apartamenty_I_Pokoje_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15357768",
@@ -233,7 +376,36 @@
 "geo": {
 "latitude": 54.7044,
 "longitude": 18.66458
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15357768-Reviews-Willa_Laura-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d15593673",
+"name": "Blekitna Ostryga",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 5,
+"count": 1
+},
+"geo": {
+"latitude": 54.70378,
+"longitude": 18.65956
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15593673-Reviews-Blekitna_Ostryga-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d15632019",
+"name": "Apartamenty Lesne",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70724,
+"longitude": 18.65304
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15632019-Reviews-Apartamenty_Lesne-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15661243",
@@ -246,7 +418,8 @@
 "geo": {
 "latitude": 54.6967,
 "longitude": 18.68184
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15661243-Reviews-Corka_Rybaka_Apartments-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15689222",
@@ -259,7 +432,8 @@
 "geo": {
 "latitude": 54.70139,
 "longitude": 18.66884
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15689222-Reviews-Apartamenty_I_Pokoje_Mickiewicz-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15734600",
@@ -272,7 +446,8 @@
 "geo": {
 "latitude": 54.69849,
 "longitude": 18.67262
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15734600-Reviews-Marina_Plaza_Apartamenty_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15776461",
@@ -285,7 +460,8 @@
 "geo": {
 "latitude": 54.70282,
 "longitude": 18.67079
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15776461-Reviews-Apartamenty_Draga-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15811478",
@@ -298,7 +474,8 @@
 "geo": {
 "latitude": 54.68176,
 "longitude": 18.71527
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15811478-Reviews-Pod_Sosnami-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15828037",
@@ -311,7 +488,8 @@
 "geo": {
 "latitude": 54.70321,
 "longitude": 18.66957
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15828037-Reviews-Dom_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15847702",
@@ -324,7 +502,8 @@
 "geo": {
 "latitude": 54.69872,
 "longitude": 18.68229
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15847702-Reviews-Mikroklimat_II-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d15872572",
@@ -337,7 +516,22 @@
 "geo": {
 "latitude": 54.69771,
 "longitude": 18.68413
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d15872572-Reviews-ApartMorze_Apartamenty_na_Lesnej-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d16647857",
+"name": "Limba",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 3,
+"count": 2
+},
+"geo": {
+"latitude": 54.69913,
+"longitude": 18.67903
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d16647857-Reviews-Limba-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d16651750",
@@ -350,7 +544,22 @@
 "geo": {
 "latitude": 54.70006,
 "longitude": 18.67398
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d16651750-Reviews-Willa_Mewa-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d16671902",
+"name": "Stelmaszczyka Apartment",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70046,
+"longitude": 18.67437
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d16671902-Reviews-Stelmaszczyka_Apartment-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d16688039",
@@ -363,7 +572,8 @@
 "geo": {
 "latitude": 54.69875,
 "longitude": 18.67187
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d16688039-Reviews-Enklawa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d16956001",
@@ -376,7 +586,36 @@
 "geo": {
 "latitude": 54.69975,
 "longitude": 18.67353
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d16956001-Reviews-Domki_Letniskowe_Grazyna-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d17351818",
+"name": "Pokoje Goscinne U Ewy",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70423,
+"longitude": 18.66154
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17351818-Reviews-Pokoje_Goscinne_U_Ewy-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d17581215",
+"name": "Inez",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70121,
+"longitude": 18.66858
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17581215-Reviews-Inez-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d17662108",
@@ -389,7 +628,8 @@
 "geo": {
 "latitude": 54.70639,
 "longitude": 18.65899
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17662108-Reviews-Apartamenty_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d17665024",
@@ -402,7 +642,8 @@
 "geo": {
 "latitude": 54.69783,
 "longitude": 18.67307
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17665024-Reviews-Konik_Morski-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d17723272",
@@ -415,7 +656,8 @@
 "geo": {
 "latitude": 54.69825,
 "longitude": 18.68441
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17723272-Reviews-Pestka-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d17742246",
@@ -428,7 +670,8 @@
 "geo": {
 "latitude": 54.70528,
 "longitude": 18.66124
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d17742246-Reviews-Willa_Haven_Blueapart_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d1822221",
@@ -441,7 +684,50 @@
 "geo": {
 "latitude": 54.704857,
 "longitude": 18.659838
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d1822221-Reviews-Akwatel_Guest_House-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d1874571",
+"name": "Marina Resort Club",
+"accommodation_type": "Resort",
+"review_summary": {
+"rating": 1.5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69392,
+"longitude": 18.67729
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d1874571-Reviews-Marina_Resort_Club-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d19734893",
+"name": "Pokoje Jadwiga Konkel",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69873,
+"longitude": 18.670446
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d19734893-Reviews-Pokoje_Jadwiga_Konkel-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d19750687",
+"name": "Zamilla",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.703484,
+"longitude": 18.658033
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d19750687-Reviews-Zamilla-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d19825241",
@@ -454,7 +740,8 @@
 "geo": {
 "latitude": 54.715275,
 "longitude": 18.63381
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d19825241-Reviews-Maszoperia_Sun4hel-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d20044828",
@@ -467,7 +754,8 @@
 "geo": {
 "latitude": 54.70157,
 "longitude": 18.66365
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d20044828-Reviews-Baza_Kitefreaks-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d20162772",
@@ -480,7 +768,8 @@
 "geo": {
 "latitude": 54.70488,
 "longitude": 18.663363
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d20162772-Reviews-Domki_Letniskowe_Rajd-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21197248",
@@ -493,7 +782,8 @@
 "geo": {
 "latitude": 54.703445,
 "longitude": 18.6581
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21197248-Reviews-Villa_Dwa_Morza-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21205709",
@@ -506,7 +796,8 @@
 "geo": {
 "latitude": 54.697426,
 "longitude": 18.672665
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21205709-Reviews-Szyper-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21232198",
@@ -519,7 +810,8 @@
 "geo": {
 "latitude": 54.70154,
 "longitude": 18.664831
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21232198-Reviews-Willa_Rafa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21236696",
@@ -532,7 +824,8 @@
 "geo": {
 "latitude": 54.701195,
 "longitude": 18.67165
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21236696-Reviews-Apartamenty_i_Pokoje_Goscinne_Relax-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21260887",
@@ -545,7 +838,8 @@
 "geo": {
 "latitude": 54.695087,
 "longitude": 18.67928
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21260887-Reviews-Sonata_Camp_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21260899",
@@ -558,7 +852,8 @@
 "geo": {
 "latitude": 54.698868,
 "longitude": 18.67468
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21260899-Reviews-Horyzont_Pokoje_Goscinne-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21262427",
@@ -571,7 +866,36 @@
 "geo": {
 "latitude": 54.698215,
 "longitude": 18.679955
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21262427-Reviews-Apartamenty_Dune-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d21310035",
+"name": "Blueapart Apartamenty Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69808,
+"longitude": 18.678188
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21310035-Reviews-Blueapart_Apartamenty_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d21318259",
+"name": "Jezynowa 30",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704716,
+"longitude": 18.657192
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21318259-Reviews-Jezynowa_30-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21340906",
@@ -584,7 +908,8 @@
 "geo": {
 "latitude": 54.6934,
 "longitude": 18.69116
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21340906-Reviews-Zatoka_Komfortu-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21377735",
@@ -597,7 +922,22 @@
 "geo": {
 "latitude": 54.82517,
 "longitude": 18.244904
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21377735-Reviews-Pokoje_Goscinne_Dominika-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d21387813",
+"name": "Sun&Sea",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69687,
+"longitude": 18.687906
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21387813-Reviews-Sun_Sea-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21388447",
@@ -610,7 +950,8 @@
 "geo": {
 "latitude": 54.697174,
 "longitude": 18.673433
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21388447-Reviews-Willa_Zatoka-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d21392774",
@@ -623,7 +964,22 @@
 "geo": {
 "latitude": 54.69991,
 "longitude": 18.66858
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21392774-Reviews-BlueApart_Apartamenty_Na_Plazy_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d21409483",
+"name": "BlueApart Apartamenty Kosciuszki",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69852,
+"longitude": 18.68179
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d21409483-Reviews-BlueApart_Apartamenty_Kosciuszki-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23024681",
@@ -636,7 +992,8 @@
 "geo": {
 "latitude": 54.7039,
 "longitude": 18.66315
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23024681-Reviews-Wczasy_Royal-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23026353",
@@ -649,7 +1006,8 @@
 "geo": {
 "latitude": 54.69957,
 "longitude": 18.683214
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23026353-Reviews-Blueapart_Dom_Zdrojowy_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23151632",
@@ -662,7 +1020,8 @@
 "geo": {
 "latitude": 54.704563,
 "longitude": 18.668695
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23151632-Reviews-Komex-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23257145",
@@ -675,7 +1034,8 @@
 "geo": {
 "latitude": 54.69814,
 "longitude": 18.672417
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23257145-Reviews-Miedzywodami_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23266067",
@@ -688,7 +1048,8 @@
 "geo": {
 "latitude": 54.69496,
 "longitude": 18.678879
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23266067-Reviews-Surf_Przyczepy_na_Sonacie-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23269304",
@@ -701,7 +1062,8 @@
 "geo": {
 "latitude": 54.696762,
 "longitude": 18.6733
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23269304-Reviews-Apartamenty_Zatoka-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23277399",
@@ -714,7 +1076,36 @@
 "geo": {
 "latitude": 54.70207,
 "longitude": 18.666693
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23277399-Reviews-Let_s_Camp_Jastarnia_pole_kempingowe-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23277798",
+"name": "Na zoloju",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.699596,
+"longitude": 18.672476
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23277798-Reviews-Na_zoloju-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23278456",
+"name": "Windhouse",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.700302,
+"longitude": 18.674677
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23278456-Reviews-Windhouse-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23284300",
@@ -727,7 +1118,22 @@
 "geo": {
 "latitude": 54.700264,
 "longitude": 18.66918
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23284300-Reviews-Apartamenty_Biale_Piaski-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23285312",
+"name": "Willa Dominik",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70409,
+"longitude": 18.661125
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23285312-Reviews-Willa_Dominik-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23285316",
@@ -740,7 +1146,50 @@
 "geo": {
 "latitude": 54.701317,
 "longitude": 18.674576
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23285316-Reviews-Pokoje_Goscinne_Nad_Cukiernia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23289318",
+"name": "Pod Kasztanem",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69908,
+"longitude": 18.673267
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23289318-Reviews-Pod_Kasztanem-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23295693",
+"name": "Cosy Campers",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.694824,
+"longitude": 18.678577
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23295693-Reviews-Cosy_Campers-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23305064",
+"name": "Willa Marand",
+"accommodation_type": "Villa",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6976,
+"longitude": 18.681055
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23305064-Reviews-Willa_Marand-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23313660",
@@ -753,7 +1202,22 @@
 "geo": {
 "latitude": 54.6976,
 "longitude": 18.681055
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23313660-Reviews-Willa_Marand-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23332090",
+"name": "Domek Przy Mewie",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70008,
+"longitude": 18.673897
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23332090-Reviews-Domek_Przy_Mewie-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23391234",
@@ -766,7 +1230,8 @@
 "geo": {
 "latitude": 54.704926,
 "longitude": 18.657919
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23391234-Reviews-Mario_JASTARNA-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23401453",
@@ -779,7 +1244,22 @@
 "geo": {
 "latitude": 54.70702,
 "longitude": 18.656897
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23401453-Reviews-EMeN_Apartamenty_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23415296",
+"name": "Wera",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70351,
+"longitude": 18.671759
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23415296-Reviews-Wera-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23415342",
@@ -792,7 +1272,8 @@
 "geo": {
 "latitude": 54.69453,
 "longitude": 18.679329
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23415342-Reviews-Przyczepa_Kempingowa_Jenny-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23415556",
@@ -805,7 +1286,8 @@
 "geo": {
 "latitude": 54.701008,
 "longitude": 18.669119
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23415556-Reviews-Willa_Michalinka-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23417489",
@@ -818,7 +1300,8 @@
 "geo": {
 "latitude": 54.694824,
 "longitude": 18.678577
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23417489-Reviews-Domek_w_Porcie-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23417662",
@@ -831,7 +1314,22 @@
 "geo": {
 "latitude": 54.701786,
 "longitude": 18.665976
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23417662-Reviews-Kemping_Polna_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23434947",
+"name": "U Motyli",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.7047,
+"longitude": 18.656586
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23434947-Reviews-U_Motyli-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d23439615",
@@ -844,7 +1342,22 @@
 "geo": {
 "latitude": 54.699135,
 "longitude": 18.670004
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23439615-Reviews-Surf_Przyczepy-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d23791593",
+"name": "BlueApart Marina Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69808,
+"longitude": 18.678188
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d23791593-Reviews-BlueApart_Marina_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d25131860",
@@ -857,7 +1370,8 @@
 "geo": {
 "latitude": 54.694283,
 "longitude": 18.678436
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d25131860-Reviews-Przyczepa_Foremka_Kemping_Molo_Surf-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d25163106",
@@ -870,7 +1384,8 @@
 "geo": {
 "latitude": 54.696953,
 "longitude": 18.673115
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d25163106-Reviews-Willa_Hafen_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d25794809",
@@ -883,7 +1398,36 @@
 "geo": {
 "latitude": 54.682743,
 "longitude": 18.711311
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d25794809-Reviews-Willa_Tamara_BlueApart_Jurata-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d26057747",
+"name": "Na Fali Jastarnia",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.695175,
+"longitude": 18.677618
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d26057747-Reviews-Na_Fali_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d26456383",
+"name": "Pokoje Goscinne Batial",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70831,
+"longitude": 18.65353
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d26456383-Reviews-Pokoje_Goscinne_Batial-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d26578160",
@@ -896,7 +1440,8 @@
 "geo": {
 "latitude": 54.69323,
 "longitude": 18.694107
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d26578160-Reviews-Wydma_Las_Apartamenty_Na_Polwyspie_Pl-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d2734144",
@@ -909,7 +1454,8 @@
 "geo": {
 "latitude": 54.70445,
 "longitude": 18.66266
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d2734144-Reviews-Stornia_Villa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d28011453",
@@ -922,7 +1468,8 @@
 "geo": {
 "latitude": 54.694824,
 "longitude": 18.678577
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d28011453-Reviews-Bueno_Campers_Lux_Przyczepy_Na_Wynajem-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d28531331",
@@ -935,7 +1482,22 @@
 "geo": {
 "latitude": 54.70637,
 "longitude": 18.659721
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d28531331-Reviews-Apartamenty_i_Pokoje_Goscinne_Willa_Dawid-Jastarnia_Pomerania_Province_Northern_Polan.html"
+},
+{
+"key": "g815488-d28532044",
+"name": "Piasek i Woda",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.702885,
+"longitude": 18.664686
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d28532044-Reviews-Piasek_i_Woda-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d28564134",
@@ -948,7 +1510,8 @@
 "geo": {
 "latitude": 54.705704,
 "longitude": 18.660528
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d28564134-Reviews-Marina_Marcin_Krol-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d28704453",
@@ -961,7 +1524,8 @@
 "geo": {
 "latitude": 54.69759,
 "longitude": 18.684612
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d28704453-Reviews-Blueapart_Nadmorski_Park_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d3291395",
@@ -974,7 +1538,8 @@
 "geo": {
 "latitude": 54.70342,
 "longitude": 18.65892
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d3291395-Reviews-Pokoje_z_Widokiem_Na_Morze-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d3327852",
@@ -987,7 +1552,36 @@
 "geo": {
 "latitude": 54.70421,
 "longitude": 18.65942
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d3327852-Reviews-Pokoje_z_Widokiem_Na_Morze_2-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d33461062",
+"name": "Mesterki",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70421,
+"longitude": 18.65785
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33461062-Reviews-Mesterki-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d33462347",
+"name": "Fajne Domki",
+"accommodation_type": "Cottage",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69576,
+"longitude": 18.68428
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33462347-Reviews-Fajne_Domki-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d33466488",
@@ -1000,7 +1594,8 @@
 "geo": {
 "latitude": 54.70439,
 "longitude": 18.65859
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33466488-Reviews-Pokoje_Goscinne_Angela-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d33466517",
@@ -1013,7 +1608,8 @@
 "geo": {
 "latitude": 54.69914,
 "longitude": 18.67
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33466517-Reviews-Jastarnia_Hobby_Pod_Papugami-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d33468663",
@@ -1026,7 +1622,36 @@
 "geo": {
 "latitude": 54.70439,
 "longitude": 18.65859
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33468663-Reviews-Willa_Angela-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d33498730",
+"name": "Bosski Wypoczynek",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70263,
+"longitude": 18.67155
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33498730-Reviews-Bosski_Wypoczynek-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d3357142",
+"name": "Hotel Bliza",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 3.3,
+"count": 3
+},
+"geo": {
+"latitude": 54.70181,
+"longitude": 18.67055
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d3357142-Reviews-Hotel_Bliza-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d33982139",
@@ -1039,7 +1664,8 @@
 "geo": {
 "latitude": 54.70646,
 "longitude": 18.65765
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d33982139-Reviews-Blueapart_Apartland_Residence-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34143577",
@@ -1052,7 +1678,22 @@
 "geo": {
 "latitude": 54.701595,
 "longitude": 18.66583
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34143577-Reviews-Pokoje_I_Domki_Draga-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34152535",
+"name": "Pensjonat Liliana",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70469,
+"longitude": 18.65905
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34152535-Reviews-Pensjonat_Liliana-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34157656",
@@ -1065,7 +1706,8 @@
 "geo": {
 "latitude": 54.69935,
 "longitude": 18.669846
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34157656-Reviews-Surfwioska-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34160850",
@@ -1078,7 +1720,8 @@
 "geo": {
 "latitude": 54.733624,
 "longitude": 18.581427
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34160850-Reviews-Pokoje_MASZOP-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34174561",
@@ -1091,7 +1734,50 @@
 "geo": {
 "latitude": 54.68357,
 "longitude": 18.71307
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34174561-Reviews-Wil_Art_Jurata-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34174637",
+"name": "HORN Jastarnia",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.7055,
+"longitude": 18.6572
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34174637-Reviews-HORN_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34177334",
+"name": "Glada",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69685,
+"longitude": 18.68645
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34177334-Reviews-Glada-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34188849",
+"name": "Domki Przystantu",
+"accommodation_type": "Cottage",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70017,
+"longitude": 18.67025
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34188849-Reviews-Domki_Przystantu-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34220882",
@@ -1104,7 +1790,8 @@
 "geo": {
 "latitude": 54.69667,
 "longitude": 18.68425
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34220882-Reviews-Domki_u_Kota_i_Psa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34250217",
@@ -1117,7 +1804,8 @@
 "geo": {
 "latitude": 54.701706,
 "longitude": 18.6632
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34250217-Reviews-Dulczetto_Camp-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34272633",
@@ -1130,7 +1818,22 @@
 "geo": {
 "latitude": 54.70213,
 "longitude": 18.675308
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34272633-Reviews-Pokoje_Goscinne_Roksana_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34276051",
+"name": "Pokoje Goscinne Plazowa",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.702827,
+"longitude": 18.674307
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34276051-Reviews-Pokoje_Goscinne_Plazowa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34328302",
@@ -1143,7 +1846,8 @@
 "geo": {
 "latitude": 54.733227,
 "longitude": 18.585302
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34328302-Reviews-Pokoje_goscinne_Denega-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34353312",
@@ -1156,7 +1860,22 @@
 "geo": {
 "latitude": 54.70339,
 "longitude": 18.670063
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34353312-Reviews-Nadmorski_Zakatek_w_Jastarni-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34382934",
+"name": "Fun Like Hel Kite&Wind",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.71512,
+"longitude": 18.633705
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34382934-Reviews-Fun_Like_Hel_Kite_Wind-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34398814",
@@ -1169,7 +1888,78 @@
 "geo": {
 "latitude": 54.6934,
 "longitude": 18.67691
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34398814-Reviews-Przyczepa_kempingowa_Pomello_Vita-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34404251",
+"name": "Roza Wiatrow Camp",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69431,
+"longitude": 18.67867
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34404251-Reviews-Roza_Wiatrow_Camp-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34404543",
+"name": "Prawdziwa Jurata",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.683838,
+"longitude": 18.712683
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34404543-Reviews-Prawdziwa_Jurata-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34406654",
+"name": "Zoria",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70421,
+"longitude": 18.668009
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34406654-Reviews-Zoria-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34428730",
+"name": "Pokoje Goscinne Karo",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.699764,
+"longitude": 18.678095
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34428730-Reviews-Pokoje_Goscinne_Karo-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34450792",
+"name": "Sztormowa 7",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70229,
+"longitude": 18.664991
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34450792-Reviews-Sztormowa_7-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34459540",
@@ -1182,7 +1972,8 @@
 "geo": {
 "latitude": 54.69627,
 "longitude": 18.684439
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34459540-Reviews-Domki_BLANKA_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34475242",
@@ -1195,7 +1986,8 @@
 "geo": {
 "latitude": 54.703896,
 "longitude": 18.668938
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34475242-Reviews-Willa_Muszelka_Przy_Morzu-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34479775",
@@ -1208,7 +2000,8 @@
 "geo": {
 "latitude": 54.704258,
 "longitude": 18.658707
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34479775-Reviews-Nasz_Bosman-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34481811",
@@ -1221,7 +2014,8 @@
 "geo": {
 "latitude": 54.704796,
 "longitude": 18.662796
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34481811-Reviews-Na_Spokojnie-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34481874",
@@ -1234,7 +2028,64 @@
 "geo": {
 "latitude": 54.698635,
 "longitude": 18.670204
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34481874-Reviews-Kwatery_u_Szymka-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34482329",
+"name": "Willa Faleza",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70539,
+"longitude": 18.657366
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34482329-Reviews-Willa_Faleza-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34484363",
+"name": "Pokoje goscinne u Uli",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69855,
+"longitude": 18.67042
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34484363-Reviews-Pokoje_goscinne_u_Uli-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34491410",
+"name": "Apartament przy plazy",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.729664,
+"longitude": 18.59501
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34491410-Reviews-Apartament_przy_plazy-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d34491819",
+"name": "Pokoje Wioletta",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6974,
+"longitude": 18.676558
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34491819-Reviews-Pokoje_Wioletta-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34584597",
@@ -1247,7 +2098,8 @@
 "geo": {
 "latitude": 54.701775,
 "longitude": 18.665586
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34584597-Reviews-Wiatr_i_Woda_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d34796077",
@@ -1260,7 +2112,8 @@
 "geo": {
 "latitude": 54.69931,
 "longitude": 18.669704
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d34796077-Reviews-Przyczepa_Mila-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d3875985",
@@ -1273,7 +2126,36 @@
 "geo": {
 "latitude": 54.693035,
 "longitude": 18.69203
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d3875985-Reviews-OW_Posejdon_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d4289807",
+"name": "Royal Apartments",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 5,
+"count": 2
+},
+"geo": {
+"latitude": 54.70311,
+"longitude": 18.66341
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d4289807-Reviews-Royal_Apartments-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d4312363",
+"name": "Villa Alicja",
+"accommodation_type": "Bed and Breakfast",
+"review_summary": {
+"rating": 4.7,
+"count": 3
+},
+"geo": {
+"latitude": 54.70525,
+"longitude": 18.66253
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d4312363-Reviews-Villa_Alicja-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d4508810",
@@ -1286,7 +2168,22 @@
 "geo": {
 "latitude": 54.698383,
 "longitude": 18.675468
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d4508810-Reviews-Hotel_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d4606975",
+"name": "House of Adria",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 3,
+"count": 2
+},
+"geo": {
+"latitude": 54.70498,
+"longitude": 18.65795
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d4606975-Reviews-House_of_Adria-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d4739436",
@@ -1299,7 +2196,8 @@
 "geo": {
 "latitude": 54.698017,
 "longitude": 18.678486
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d4739436-Reviews-Marina_Jastarnia_Apartamenty-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d617599",
@@ -1312,7 +2210,8 @@
 "geo": {
 "latitude": 54.699722,
 "longitude": 18.683271
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d617599-Reviews-Hotel_Dom_Zdrojowy_Resort_SPA-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d6380926",
@@ -1325,7 +2224,8 @@
 "geo": {
 "latitude": 54.7087,
 "longitude": 18.65369
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d6380926-Reviews-OW_Polwysep-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d6553187",
@@ -1338,7 +2238,8 @@
 "geo": {
 "latitude": 54.695927,
 "longitude": 18.680025
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d6553187-Reviews-Admiral_Pension-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d6959332",
@@ -1351,7 +2252,36 @@
 "geo": {
 "latitude": 54.7088,
 "longitude": 18.65217
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d6959332-Reviews-Pod_Cyprysami-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d6981866",
+"name": "Hortensja Guest Rooms",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6994,
+"longitude": 18.67372
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d6981866-Reviews-Hortensja_Guest_Rooms-Jastarnia_Pomerania_Province_Northern_Poland.html"
+},
+{
+"key": "g815488-d7057016",
+"name": "Odyseusz Jastarnia",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 2.3,
+"count": 8
+},
+"geo": {
+"latitude": 54.70411,
+"longitude": 18.66204
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d7057016-Reviews-Odyseusz_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d7246305",
@@ -1364,7 +2294,8 @@
 "geo": {
 "latitude": 54.7048,
 "longitude": 18.65873
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d7246305-Reviews-Keja-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d7710758",
@@ -1377,7 +2308,8 @@
 "geo": {
 "latitude": 54.70016,
 "longitude": 18.6702
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d7710758-Reviews-Pokoje_i_Domki_Klaudia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d7806535",
@@ -1390,7 +2322,8 @@
 "geo": {
 "latitude": 54.69562,
 "longitude": 18.68534
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d7806535-Reviews-Sunbaltic_Resort_Spa-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d8154586",
@@ -1403,7 +2336,8 @@
 "geo": {
 "latitude": 54.69834,
 "longitude": 18.67505
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d8154586-Reviews-Dom_Wczasowy_Dorja-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d8669762",
@@ -1416,7 +2350,8 @@
 "geo": {
 "latitude": 54.69737,
 "longitude": 18.6805
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d8669762-Reviews-Willa_Cove-Jastarnia_Pomerania_Province_Northern_Poland.html"
 },
 {
 "key": "g815488-d9794156",
@@ -1429,9 +2364,9 @@
 "geo": {
 "latitude": 54.7021,
 "longitude": 18.67063
-}
+},
+"url": "https://www.tripadvisor.com/Hotel_Review-g815488-d9794156-Reviews-Willa_Klara_Jastarnia-Jastarnia_Pomerania_Province_Northern_Poland.html"
 }
 ],
-"pobrano": "2026-12-05T19:00:00Z",
-"uwaga": "pobrane ręcznie (pilot), 110 ze 169"
+"pobrano": "2026-12-05T21:04:36Z"
 }
