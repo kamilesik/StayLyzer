@@ -66,8 +66,10 @@ trends:
       terms: [noclegi nad morzem, wakacje nad morzem, last minute nad morze, pogoda Hel]
     niemcy:
       geo: DE
+      anchor: polnische Ostsee    # "Jastarnia" w Niemczech: zera w 74% tygodni (pobranie z 5.12.2026)
       terms: [Halbinsel Hela, polnische Ostsee, Ostsee Polen Urlaub, Danzig Urlaub]
     czechy:
       geo: CZ
+      anchor: Polsko moře         # "Jastarnia" w Czechach: prawie same zera
       terms: [Polsko moře, dovolená u moře Polsko, Hel Polsko]
   daily_terms: [Jastarnia noclegi, noclegi Hel, noclegi nad morzem]

@@ -94,9 +94,10 @@ def requests_for(town, proba=False):
     anchor = tr["anchor"]
     out = []
     for g, cfg in tr["groups"].items():
-        terms = [t for t in cfg["terms"] if t != anchor]
+        a = cfg.get("anchor", anchor)   # kraj, w którym kotwica ma za mało wyszukiwań, ma własną
+        terms = [t for t in cfg["terms"] if t != a]
         for i in range(0, len(terms), 4):
-            out.append((f"{g}-{i // 4 + 1}", g, cfg.get("geo", "PL"), WEEKLY, [anchor] + terms[i:i + 4]))
+            out.append((f"{g}-{i // 4 + 1}", g, cfg.get("geo", "PL"), WEEKLY, [a] + terms[i:i + 4]))
     daily = [t for t in tr.get("daily_terms", []) if t != anchor][:4]
     if daily:
         out.append(("dzienne-1", "dzienne", "PL", DAILY, [anchor] + daily))
