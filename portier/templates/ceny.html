@@ -131,6 +131,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   <h2>Analiza początkowa: Ty na tle rynku</h2>
   <p>Mediana ceny za noc dla 2 osób na Booking.com, w złotych, z tego samego skanu. Pobyty przez przełom miesięcy liczone osobno.</p>
   <ul class="facts-list" id="facts"></ul>
+  <div id="poz-sec" hidden>
+   <h3>Twoja pozycja wobec rynku</h3>
+   <p class="why">O ile Twoja cena za noc różni się od mediany bezpośredniej konkurencji: ten sam dzień przyjazdu, Twój minimalny pobyt w danym miesiącu (cena całego pobytu podzielona przez liczbę nocy), Booking.com, bez hoteli, co najmniej 3 obiekty danego dnia. Miesiąc to mediana dni (n). Cennika nie zmieniamy, tylko pokazujemy różnice.</p>
+   <div class="scroll"><table class="mtx"><thead><tr><th>Miesiąc</th><th class="n">Pobyt</th><th class="n">2 osoby</th><th class="n">4 osoby</th></tr></thead><tbody id="poz"></tbody></table></div>
+  </div>
   <div class="scroll"><table class="mtx"><thead id="mtx-h"></thead><tbody id="mtx"></tbody></table></div>
  </section>
  <section id="cennik-sec" hidden>
@@ -308,6 +313,13 @@ function analysis() {
   const A = D.analysis; if (!A) return;
   document.getElementById('analiza').hidden = false;
   document.getElementById('facts').innerHTML = A.facts.map(([h, t]) => `<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');
+  const PZ = A.pozycja;
+  if (PZ && PZ.miesiace.length) {
+    document.getElementById('poz-sec').hidden = false;
+    const c = x => x ? `<b>${pct(x.pozycja)}</b> <span class="why">${zl(x.ty_pln)} vs ${zl(x.rynek_pln)}, n=${x.dni}</span>` : '<span class="why">za mało danych</span>';
+    document.getElementById('poz').innerHTML = PZ.miesiace.map(r => `<tr><td>${MN[r.miesiac - 1]}</td><td class="n">${r.noce} ${r.noce % 10 >= 2 && r.noce % 10 <= 4 && (r.noce % 100 < 12 || r.noce % 100 > 14) ? 'noce' : r.noce === 1 ? 'noc' : 'nocy'}</td><td class="n">${c(r.os2)}</td><td class="n">${c(r.os4)}</td></tr>`).join('')
+      + `<tr><td><b>Cały sezon</b></td><td></td><td class="n">${PZ.sezon[2] != null ? '<b>' + pct(PZ.sezon[2]) + '</b>' : '–'}</td><td class="n">${PZ.sezon[4] != null ? '<b>' + pct(PZ.sezon[4]) + '</b>' : '–'}</td></tr>`;
+  }
   document.getElementById('mtx-h').innerHTML = '<tr><th>Obiekt</th>' + A.months.map(m => `<th class="n">${MN[m - 1].slice(0, 3)}</th>`).join('') + '<th>W sprzedaży</th><th class="n">Min. pobyt</th></tr>';
   document.getElementById('mtx').innerHTML = A.rows.map(r => {
     const own = A.rows.find(x => x.own);

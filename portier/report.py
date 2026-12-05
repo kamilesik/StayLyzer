@@ -18,6 +18,7 @@ from . import warehouse
 import statistics
 
 from .cennik import alerts, digest_md, price_list
+from .pozycja import pozycja
 from .pricing import EVENTS_2027, PROFILES, build, daterange, latest, nightly_from_stays
 
 ROOT = Path(__file__).resolve().parent
@@ -79,44 +80,12 @@ def analysis(con, refs, season, fx, names, own, res):
     others = [r for r in out if not r["own"]]
     facts = []
     if me:
-        # 1. pozycja cenowa dzień po dniu: ten sam dzień przyjazdu, pobyt 7 nocy w jednym miesiącu, Booking.com,
-        #    tylko konkurencja (bez hoteli), co najmniej 3 obiekty danego dnia; miesiąc = mediana dni, ukryty przy n < 3
+        # 1. pozycja wobec rynku (strategia 2026-12-05): długość pobytu właściciela w danym miesiącu,
+        #    2 i 4 osoby, ten sam dzień przyjazdu, mediana ważona podobieństwem z co najmniej 3 konkurentów,
+        #    miesiąc ukryty przy n < 3. Cennika nie zmieniamy, tylko pokazujemy rozbieżności.
         comp_keys = [hk for hk in names if hk != own and hk not in res.get("benchmarks", [])]
-
-        def by_month(adults):
-            st7 = {}
-            for r in rows:
-                if r[2] == 7 and r[3] == adults and r[4] == 1 and r[5] == "ok" \
-                        and (r[1] + timedelta(days=6)).month == r[1].month:
-                    st7[(r[0], r[1])] = r[6]
-            out = {}
-            for (hk, ci), p in st7.items():
-                if hk != own:
-                    continue
-                mk = [st7[(c, ci)] for c in comp_keys if (c, ci) in st7]
-                if len(mk) >= 3:
-                    out.setdefault(ci.month, []).append((p / statistics.median(mk), p, statistics.median(mk)))
-            return out
-
-        def summ(v):
-            return (statistics.median(a for a, _, _ in v) - 1, statistics.median(c for _, _, c in v) * fx,
-                    statistics.median(b for _, b, _ in v) * fx, len(v))
-
-        d2, d4 = by_month(2), by_month(4)
-        for m in months:
-            v = d2.get(m, [])
-            if len(v) < 3:
-                continue
-            x, mk, o, n = summ(v)
-            if abs(x) < 0.1:
-                continue
-            v4 = d4.get(m, [])
-            four = (f" Dla 4 osób: {summ(v4)[0]:+.0%} (n={len(v4)} dni)." if len(v4) >= 3
-                    else " Dla 4 osób za mało wspólnych dni (mniej niż 3).")
-            facts.append((f"{MNF[m - 1]}: dla 2 osób Twoja cena jest o {abs(x):.0%} {'niższa' if x < 0 else 'wyższa'} od rynku",
-                          f"Typowy dzień (mediana z {n} dni przyjazdu, pobyt 7 nocy, Booking.com, bez hoteli): Ty {o:.0f} zł "
-                          f"za noc, mediana konkurencji {mk:.0f} zł.{four} Uwaga: konkurenci przy 2 osobach pokazują "
-                          "swoją najtańszą, często mniejszą jednostkę, a Twoja cena dotyczy apartamentu dla 5 osób."))
+        poz = pozycja(rows, own, comp_keys, res.get("weights"), fx, months)
+        facts.extend(poz["zalecenia"])
         # 2. minimalny pobyt w miesiącach poza szczytem
         long_ms = [m for m in months if me["msm"].get(m, 0) >= 5 and m in (5, 6, 9)]
         if long_ms:
@@ -148,7 +117,8 @@ def analysis(con, refs, season, fx, names, own, res):
     if silent:
         facts.append((f"{len(silent)} mniejszych konkurentów jeszcze nie sprzedaje sezonu 2027",
                       ", ".join(silent) + ". Monitoring codziennie sprawdza, kiedy otworzą sprzedaż."))
-    return {"months": months, "rows": [{k: v for k, v in r.items() if k != "msm"} for r in out], "facts": facts}
+    return {"months": months, "rows": [{k: v for k, v in r.items() if k != "msm"} for r in out], "facts": facts,
+            "pozycja": poz if me else None}
 
 
 def waga_txt(res):
