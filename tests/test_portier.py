@@ -112,3 +112,35 @@ def test_apply_profile_clamps_and_rounds():
     assert total == 0.20 and new == 600 and alert
     new, total, alert = apply_profile({"current_pln": 500, "signals": [{"pct": 0.01}]}, "lagodny")
     assert new == 500 and not alert
+
+
+def _night(d, cur, pct, dow=0, month=6):
+    return {"date": d, "dow": dow, "month": month, "current_pln": cur, "closed": False, "sold": False,
+            "min_stay": 7, "signals": [{"key": "rynek", "label": "Rynek", "pct": pct, "text": ""}]}
+
+
+def test_price_list_scales_types_and_splits_weekend():
+    from portier.cennik import price_list
+    res = {"nights": [_night("2027-06-07", 500, 0.0, dow=0), _night("2027-06-11", 500, 0.1, dow=4)]}
+    client = {"compset": {"own_unit_type": "b"},
+              "unit_types": [{"id": "a", "name": "A", "base_price_pln": 400},
+                             {"id": "b", "name": "B", "base_price_pln": 500}]}
+    rows = price_list(res, client, "zrownowazony")["rows"]
+    assert len(rows) == 1 and rows[0]["min_stay"] == 3
+    a, b = rows[0]["types"]
+    assert (b["weekday"], b["weekend"]) == (500, 550)
+    assert (a["weekday"], a["weekend"]) == (400, 440)
+
+
+def test_alerts_baseline_then_only_real_changes(tmp_path):
+    import json
+    from portier.cennik import alerts
+    st = tmp_path / "stan.json"
+    res = {"scanned": "2026-12-05", "nights": [_night("2027-06-07", 500, 0.1)]}
+    ch, state = alerts(res, "zrownowazony", st)
+    assert ch == [] and state["sent"]["2027-06-07"]["price"] == 550
+    st.write_text(json.dumps(state))
+    assert alerts(res, "zrownowazony", st)[0] == []          # ta sama propozycja: cisza
+    res["nights"][0]["signals"][0]["pct"] = -0.1
+    ch, _ = alerts(res, "zrownowazony", st)
+    assert len(ch) == 1 and ch[0]["new"] == 450

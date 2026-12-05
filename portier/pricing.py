@@ -45,13 +45,15 @@ def daterange(a, b):
         d += timedelta(days=1)
 
 
-def latest(con, refs_like):
-    """Najnowsza obserwacja każdego zapytania ze skanów sezonu (monthscan)."""
+def latest(con, refs_like, daily=True):
+    """Najnowsza obserwacja każdego zapytania: skany sezonu (monthscan, filtr refs_like) oraz,
+    gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie."""
+    extra = " OR origin = 'staylyzer_daily'" if daily else ""
     return con.execute(f"""
         SELECT hotel_key, check_in, nights, adults, rooms, status, price_eur, ref, observed_at
-        FROM rate_obs WHERE origin = 'monthscan' AND ({refs_like})
+        FROM rate_obs WHERE (origin = 'monthscan' AND ({refs_like})){extra}
         QUALIFY row_number() OVER (PARTITION BY hotel_key, check_in, nights, adults, rooms
-                                   ORDER BY observed_at DESC, ref DESC) = 1""").fetchall()
+                                   ORDER BY observed_at DESC, ref DESC NULLS LAST) = 1""").fetchall()
 
 
 def nightly_from_stays(stays, nights_list, lam=0.15, same_month=True):

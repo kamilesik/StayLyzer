@@ -101,6 +101,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 .facts-list li{background:var(--mist);border-radius:14px;padding:14px 16px;line-height:1.45}
 .facts-list li b{display:block;font-size:15px;margin-bottom:3px}
 .mtx th,.mtx td{white-space:nowrap}.mtx td.n,.mtx th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mtx tr.ev td{background:var(--mist)}
 .mtx tr.own td{font-weight:700;background:var(--up-bg)}
 .mtx td.hi{color:var(--amber-ink)}.mtx td.lo{color:var(--blue)}
 </style>
@@ -131,6 +132,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   <p>Mediana ceny za noc dla 2 osób na Booking.com, w złotych, z tego samego skanu. Pobyty przez przełom miesięcy liczone osobno.</p>
   <ul class="facts-list" id="facts"></ul>
   <div class="scroll"><table class="mtx"><thead id="mtx-h"></thead><tbody id="mtx"></tbody></table></div>
+ </section>
+ <section id="cennik-sec" hidden>
+  <div class="bar"><div><h2>Cennik startowy 2027</h2><p style="margin:0;color:var(--muted)">Propozycje nocy uproszczone do okresów: dzień powszedni (nd–czw) i weekend (pt–sob), dla każdego typu apartamentu. Tak wpiszesz je w system rezerwacji.</p></div><button class="btn" id="copy-pl" type="button">Kopiuj cennik</button></div>
+  <div class="scroll"><table class="mtx"><thead id="pl-h"></thead><tbody id="pl"></tbody></table></div>
+  <p class="why" id="pl-note"></p>
  </section>
  <section>
   <h2>Każda noc z ceną i uzasadnieniem</h2>
@@ -312,10 +318,22 @@ function analysis() {
     }).join('') + `<td>${esc(r.open)}</td><td class="n">${esc(r.min_stay)}</td></tr>`;
   }).join('');
 }
-function render() { const rs = R(); header(rs); months(rs); panel(); ranges(rs); chart(); }
+function pricelist() {
+  const L = D.pricelist && D.pricelist[prof]; if (!L) return;
+  document.getElementById('cennik-sec').hidden = false;
+  const T = L.rows[0].types;
+  const rng = r => r.from === r.to ? dlabel(r.from) : (dt(r.from).getMonth() === dt(r.to).getMonth() ? dt(r.from).getDate() + '–' + dlabel(r.to) : dlabel(r.from) + ' – ' + dlabel(r.to));
+  const cell = v => v == null ? '–' : zl(v);
+  document.getElementById('pl-h').innerHTML = '<tr><th>Okres</th><th class="n">Min. pobyt</th>' + T.map(t => `<th class="n" colspan="2">${esc(t.name.split(' (')[0])}</th>`).join('') + '</tr><tr><th></th><th></th>' + T.map(() => '<th class="n">nd–czw</th><th class="n">pt–sob</th>').join('') + '</tr>';
+  document.getElementById('pl').innerHTML = L.rows.map(r => `<tr class="${r.event ? 'ev' : ''}"><td>${r.event ? '★ ' : ''}<b>${esc(r.label)}</b> <span class="why">${rng(r)}${r.closed ? ', jeśli otworzysz' : r.event ? '' : ', pozostałe noce'}</span></td><td class="n">${r.min_stay_now && r.min_stay_now !== r.min_stay ? `<s>${r.min_stay_now}</s> → ` : ''}${r.min_stay ?? '–'}</td>` + r.types.map(t => `<td class="n">${cell(t.weekday)}</td><td class="n">${cell(t.weekend)}</td>`).join('') + '</tr>').join('');
+  document.getElementById('pl-note').textContent = `Profil: ${P[prof].label}. Cenę typu obserwowanego na Booking.com bierzemy z propozycji nocy; pozostałe typy przesuwamy proporcją cen „od” ze strony. Noce już niedostępne pominięte.`;
+  pricelist.text = L.rows.map(r => `${r.label} (${rng(r)}), min. ${r.min_stay ?? '-'} nocy: ` + r.types.map(t => `${t.name.split(' (')[0]} ${t.weekday ?? '-'} / ${t.weekend ?? '-'} zł`).join('; ')).join('\n');
+}
+function render() { const rs = R(); header(rs); pricelist(); months(rs); panel(); ranges(rs); chart(); }
 
 document.getElementById('prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prof = b.dataset.p; try { localStorage.setItem('sp-prof', prof); } catch (x) {} render(); });
 document.getElementById('months').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) pick(b.dataset.d); });
+document.getElementById('copy-pl').addEventListener('click', async e => { try { await navigator.clipboard.writeText(pricelist.text || ''); e.target.textContent = 'Skopiowano'; } catch (x) { e.target.textContent = 'Nie udało się skopiować'; } setTimeout(() => e.target.textContent = 'Kopiuj cennik', 1800); });
 document.getElementById('copy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(ranges.text); e.target.textContent = 'Skopiowano'; } catch (x) { e.target.textContent = 'Nie udało się skopiować'; } setTimeout(() => e.target.textContent = 'Kopiuj listę', 1800); });
 const firstAlert = D.nights.map(n => ({ n, c: calc(n) })).find(r => r.c.alert && !r.n.closed);
 sel = (firstAlert || { n: D.nights[0] }).n.date;
