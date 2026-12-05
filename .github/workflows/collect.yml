@@ -1,10 +1,10 @@
 name: Zbieranie cen
 
 on:
-  # Monitoring w tle włączony ponownie 2026-12-04 na prośbę Kamila: codziennie ok. 6:17 czasu polskiego.
+  # Monitoring w tle włączony ponownie 2026-12-04 na prośbę Kamila: codziennie ok. 6:23 czasu polskiego.
   # Żeby wyłączyć: usuń sekcję schedule.
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "23 5 * * *"
   workflow_dispatch:           # przycisk "Run workflow" do ręcznego uruchomienia
 
 permissions:
