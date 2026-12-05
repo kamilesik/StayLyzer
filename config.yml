@@ -45,6 +45,7 @@ properties:
   - {name: "Apartamenty Białe Piaski",  key: g815488-d23284300, role: competitor}
   - {name: "Apartamenty Zatoka",        key: g815488-d23269304, role: competitor}
   - {name: "Marina Jastarnia Apartamenty", key: g815488-d4739436, role: competitor}   # dodany 2026-12-05: apartamenty 260 m od mikroKlimatu, 48 opinii
+  - {name: "Apart Morze",               key: g815488-d15872572, role: competitor}   # z arkusza (od sierpnia), dodany 2026-12-05 na prośbę Kamila
 
 # Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
 # Sezon mikroKlimat (analiza nowego obiektu, 2026-12-04): 15 kwietnia - 15 października 2027.
