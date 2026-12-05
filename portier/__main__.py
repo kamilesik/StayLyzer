@@ -5,6 +5,7 @@
   python -m portier sql "SELECT ..." [--data DIR]
   python -m portier schema            (odświeża portier/schema_postgres.sql)
   python -m portier sygnaly --miejsce jastarnia [--zrodla kalendarz,pogoda] [--proba] [--data DIR]
+  python -m portier sprawdz --miejsce jastarnia [--data DIR]   (czy Trends wyprzedza noclegi wg GUS)
 
 Folder danych: --data albo zmienna PORTIER_DATA (domyślnie ./portier-data).
 """
@@ -92,6 +93,11 @@ def cmd_sygnaly(a):
             sys.exit(1)
 
 
+def cmd_sprawdz(a):
+    from portier.sygnaly import sprawdz
+    sprawdz.main(a.miejsce, a.data)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="portier")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -108,11 +114,13 @@ def main(argv=None):
     g.add_argument("--zrodla", help="lista źródeł po przecinku (domyślnie wszystkie)")
     g.add_argument("--proba", action="store_true", help="tylko pobierz i pokaż, bez zapisu")
     g.add_argument("--strict", action="store_true", help="kod wyjścia 1, gdy któreś źródło zawiedzie")
-    for x in (b, s, q, g):
+    c = sub.add_parser("sprawdz", help="czy Google Trends wyprzedza noclegi wg GUS")
+    c.add_argument("--miejsce", default="jastarnia")
+    for x in (b, s, q, g, c):
         x.add_argument("--data")
     a = p.parse_args(argv)
     {"build": cmd_build, "stats": cmd_stats, "sql": cmd_sql, "schema": cmd_schema,
-     "sygnaly": cmd_sygnaly}[a.cmd](a)
+     "sygnaly": cmd_sygnaly, "sprawdz": cmd_sprawdz}[a.cmd](a)
 
 
 if __name__ == "__main__":

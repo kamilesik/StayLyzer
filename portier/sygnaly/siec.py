@@ -10,7 +10,7 @@ UA = "SmartPortier/1.0 (+https://github.com/kamilesik/staylyzer)"
 
 def get(url, params=None, headers=None, retries=4, backoff=5.0, timeout=60, opener=None):
     if params:
-        url = f"{url}?{urllib.parse.urlencode(params)}"
+        url = f"{url}?{urllib.parse.urlencode(params, doseq=True)}"
     h = {"User-Agent": UA, "Accept": "application/json"}
     h.update(headers or {})
     last = None
