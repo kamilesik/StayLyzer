@@ -109,7 +109,9 @@ def clamp(x, lo, hi):
     return max(lo, min(hi, x))
 
 
-def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None):
+def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, demand=None):
+    """demand: opcjonalnie {noc ISO: [(klucz, etykieta, pct, uzasadnienie)]} z portier.sygnaly.popyt
+    (kalendarz dni wolnych, wydarzenia, pogoda). Gdy podany, zastępuje listę EVENTS_2027."""
     today = today or date.today()
     a, b = season
     nights = list(daterange(a, b))
@@ -258,10 +260,16 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
                 sig.append(("tempo", "Szybka sprzedaż", 0.06,
                             f"Na Booking.com została {f} wolna jednostka na tydzień od tego dnia, {lead} dni przed przyjazdem"))
 
-        # 5. wydarzenia
-        for s, e, x, name in EVENTS_2027:
-            if date.fromisoformat(s) <= d <= date.fromisoformat(e):
-                sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
+        # 5. wydarzenia i sygnały popytu (kalendarz, pogoda)
+        if demand is None:
+            for s, e, x, name in EVENTS_2027:
+                if date.fromisoformat(s) <= d <= date.fromisoformat(e):
+                    sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
+        else:
+            for k, label, x, txt in demand.get(d.isoformat(), []):
+                if k == "pogoda" and (closed or cur_src == "brak_oferty"):
+                    continue  # pogoda ma sens tylko dla nocy, które jeszcze można sprzedać
+                sig.append((k, label, x, txt))
 
         # 6. weekend poza szczytem
         if d.month in SHOULDER and d.weekday() in (4, 5) and not (PEAK[0] <= d <= PEAK[1]):
