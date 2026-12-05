@@ -17,6 +17,7 @@ import yaml
 from . import warehouse
 import statistics
 
+from .cennik import alerts, digest_md, price_list
 from .pricing import EVENTS_2027, PROFILES, build, daterange, latest, nightly_from_stays
 
 ROOT = Path(__file__).resolve().parent
@@ -155,7 +156,7 @@ def notes(res, n_obs):
     return out
 
 
-def render(res, names, out, n_obs, ana=None):
+def render(res, names, out, n_obs, ana=None, plist=None):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
     data = {
         "profiles": PROFILES,
@@ -168,6 +169,7 @@ def render(res, names, out, n_obs, ana=None):
         "scanned": res["scanned"],
         "fx": res["fx"],
         "analysis": ana,
+        "pricelist": plist,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     Path(out).write_text(tpl.replace("__DATA__", js), encoding="utf-8")
@@ -182,15 +184,32 @@ def main(argv=None):
     ap.add_argument("--fx", type=float, required=True, help="kurs EUR/PLN")
     ap.add_argument("--refs", default="ref LIKE 'nowy-%'")
     ap.add_argument("--json", help="zapisz też surowy wynik silnika")
+    ap.add_argument("--client", help="plik klienta (clients/<id>.yml): typy apartamentów, zestaw konkurencji, profil")
+    ap.add_argument("--alerts-state", help="plik stanu powiadomień (np. alerty/stan.json); włącza Etap 2")
+    ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
+    ap.add_argument("--report-url", help="link do raportu w komunikacie")
     a = ap.parse_args(argv)
     names = names_from_config(a.config)
-    comps = [k for k in names if k != OWN and k not in BENCH]
+    client = yaml.safe_load(Path(a.client).read_text(encoding="utf-8")) if a.client else {}
+    cs = client.get("compset", {})
+    own, bench = cs.get("own", OWN), cs.get("benchmark", BENCH)
+    comps = [k for k in names if k != own and k not in bench]
     con = warehouse.connect(a.data)
     s, e = (date.fromisoformat(x) for x in a.season.split(":"))
-    res = build(con, OWN, comps, BENCH, (s, e), a.fx, refs_like=a.refs)
+    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
-    ana = analysis(con, a.refs, (s, e), a.fx, names, OWN, res)
-    render(res, names, a.out, n_obs, ana)
+    ana = analysis(con, a.refs, (s, e), a.fx, names, own, res)
+    plist = {p: price_list(res, client, p) for p in PROFILES} if client.get("unit_types") else None
+    render(res, names, a.out, n_obs, ana, plist)
+    if a.alerts_state:
+        profile = client.get("pricing", {}).get("profile", "zrownowazony")
+        changes, state = alerts(res, profile, a.alerts_state)
+        Path(a.alerts_state).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.alerts_state).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        md = digest_md(changes, res["scanned"], a.report_url)
+        if a.alerts_out:
+            Path(a.alerts_out).write_text(md, encoding="utf-8")
+        print(f"powiadomienia: {len(changes)} nocy ze zmianą")
     if a.json:
         Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"zapisano {a.out}: {len(res['nights'])} nocy, aktywnych konkurentów {len(res['active'])}")
