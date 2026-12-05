@@ -193,6 +193,8 @@ def notes(res, n_obs):
             "Ceny dotyczą Apartamentu 1 na Booking.com. Ceny innych typów (4, 5, 6 osób) przesuwamy tym samym procentem.",
             "Termin Salt Wave 2027 nie jest jeszcze ogłoszony; to założenie z poprzednich lat.",
             "Pogoda dojdzie w kwietniu (prognozy na sezon z wyprzedzeniem nie mają sensu).",
+            "Najtańsza oferta hotelu może być bez zwrotu albo ze śniadaniem; Booking.com tego nie podaje w danych, "
+            "dlatego hotele są tylko punktem odniesienia (raz na kwartał warto sprawdzić to ręcznie).",
         ]),
     ]
     return out
@@ -222,7 +224,7 @@ def main(argv=None):
     ap.add_argument("--data", required=True, help="folder magazynu (PORTIER_DATA)")
     ap.add_argument("--config", default=str(ROOT.parent / "config.yml"))
     ap.add_argument("--out", required=True)
-    ap.add_argument("--season", default="2027-04-15:2027-10-15")
+    ap.add_argument("--season", help="od:do; domyślnie sezon z pliku klienta, a bez niego 2027-04-15:2027-10-15")
     ap.add_argument("--fx", type=float, required=True, help="kurs EUR/PLN")
     ap.add_argument("--refs", default="ref LIKE 'nowy-%'")
     ap.add_argument("--json", help="zapisz też surowy wynik silnika")
@@ -244,7 +246,12 @@ def main(argv=None):
         bench = list(dict.fromkeys(list(bench) + prof.get("punkty_odniesienia", [])))
     comps = [k for k in names if k != own and k not in bench]
     con = warehouse.connect(a.data)
-    s, e = (date.fromisoformat(x) for x in a.season.split(":"))
+    if a.season:
+        s, e = (date.fromisoformat(x) for x in a.season.split(":"))
+    elif client.get("season"):
+        s, e = (date.fromisoformat(str(client["season"][k])) for k in ("from", "to"))
+    else:
+        s, e = date(2027, 4, 15), date(2027, 10, 15)
     demand, events = None, None
     town_id = a.miejsce or client.get("town")
     if town_id:

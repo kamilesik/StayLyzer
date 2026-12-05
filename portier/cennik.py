@@ -29,7 +29,8 @@ def periods(nights, events=None):
                 ev[n["date"]] = name.split(",")[0].split(" (")[0]
     out = {}
     for n in nights:
-        key = ("ev", ev[n["date"]]) if n["date"] in ev else ("m", n["month"])
+        # miesiąc dzielimy na część przed wakacjami i w wakacjach (np. czerwiec 1-25 i 26-30)
+        key = ("ev", ev[n["date"]]) if n["date"] in ev else ("m", n["month"], bool(n.get("peak")))
         out.setdefault(key, []).append(n)
     return out
 
@@ -39,7 +40,8 @@ def price_list(res, client, profile, events=None):
     ref_id = client.get("compset", {}).get("own_unit_type") or (types[0]["id"] if types else None)
     ref = next((t for t in types if t["id"] == ref_id), None)
     rows = []
-    for (kind, k), ns in periods(res["nights"], events).items():
+    for key, ns in periods(res["nights"], events).items():
+        kind, k = key[0], key[1]
         ns = [n for n in ns if not n.get("sold")]
         if not ns:
             continue
@@ -50,7 +52,7 @@ def price_list(res, client, profile, events=None):
         m = int(a[5:7])
         closed = all(n["closed"] for n in ns)
         own_ms = [n["min_stay"] for n in ns if n.get("min_stay")]
-        peak = PEAK[0] <= date.fromisoformat(a) <= PEAK[1]
+        peak = all(n.get("peak", PEAK[0] <= date.fromisoformat(n["date"]) <= PEAK[1]) for n in ns)
         ms_now = min(own_ms) if own_ms else None
         ms_new = ms_now if peak else (min(ms_now, 3) if ms_now else 3)
         row = {"label": k if kind == "ev" else MNF[k - 1], "event": kind == "ev", "from": a, "to": b,

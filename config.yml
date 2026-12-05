@@ -55,7 +55,7 @@ properties:
 profiles:
   sezon:
     ranges:
-      - {from: 2027-04-15, to: 2027-10-15, step: 1}   # każdy dzień przyjazdu
+      - {from: 2027-04-15, to: 2027-10-31, step: 1}   # każdy dzień przyjazdu (do końca października: sezon klienta)
     # Macierz pobytów (audyt 2026-12-05, zalecenie 8). Krótkie pobyty pokazują weekend, opłatę za pobyt
     # i minimalny pobyt; 7 nocy to główne porównanie w szczycie; 4 osoby porównują apartamenty rodzinne.
     # weekdays: 0 = poniedziałek ... 4 = piątek; every: stały odstęp w dniach (zamiast stref).
@@ -72,6 +72,9 @@ struktura:
   noce: [1, 2, 3, 4, 5, 7, 14]
   lekki_noce: [3, 7]             # wersja lekka: wszystkie liczby osób tylko przy tych długościach
   lekki_osoby: [2, 4]            # i wszystkie długości tylko dla tych liczb osób
+
+# Lipiec i sierpień od stycznia odświeżamy co 3 dni (wtedy rusza rezerwacja lata), zamiast co 7.
+focus: {from: 2027-01-01, months: [7, 8], every: 3}
 
 # Terminy kluczowe: sprawdzane najgęściej i pokazywane na wykresie "Cena terminu w czasie".
 # Popraw według swojego kalendarza.
