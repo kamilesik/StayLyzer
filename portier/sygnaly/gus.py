@@ -21,6 +21,9 @@ API = "https://bdl.stat.gov.pl/api/v1"
 TOURISM = "K18"
 MONTHLY_SUBJECT = "P2882"    # Wykorzystanie turystycznych obiektów noclegowych według miesięcy (regiony)
 KEYWORDS = ("nocleg", "korzystaj", "obiekt", "miejsc", "wykorzyst", "pokoj", "turyś", "turys")
+LEVELS = {"region": 3, "powiat": 5, "gmina": 6}   # poziomy jednostek BDL
+SUBJECT_KEEP = ("obiekty noclegowe", "wykorzystani", "turyści", "hotele")
+SUBJECT_SKIP = ("niepełnospraw", "gastronom", "konferenc", "sportowo")
 MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień",
           "październik", "listopad", "grudzień"]
 
@@ -129,13 +132,14 @@ def collect(town, data, today, proba=False, get=siec.get_json, pause=0.8):
         u = find_unit(bdl, g["powiat"]["name"], 5)
         if u:
             units["powiat"] = u
-    annual = [s for s in tourism_subjects(bdl) if s[0] != MONTHLY_SUBJECT]
+    annual = [s for s in tourism_subjects(bdl) if s[0] != MONTHLY_SUBJECT
+              and any(k in s[1].lower() for k in SUBJECT_KEEP) and not any(k in s[1].lower() for k in SUBJECT_SKIP)]
     if proba:
         print("   gus, podgrupy turystyki: " + "; ".join(f"{i} {n} {lv}" for i, n, lv in annual), flush=True)
-        annual = [s for s in annual if "wykorzyst" in s[1].lower()][:2]
+        annual = [s for s in annual if 6 in s[2]][:2]
     subjects = [(MONTHLY_SUBJECT, "miesięczne", [])] + annual
     rows = []
-    for sid, sname, _ in subjects:
+    for sid, sname, levels in subjects:
         vs = variables(bdl, sid)
         if proba:
             print(f"   gus, {sid} {sname}: {len(vs)} zmiennych, np. " + "; ".join(var_label(v) for v in vs[:3]), flush=True)
@@ -143,7 +147,7 @@ def collect(town, data, today, proba=False, get=siec.get_json, pause=0.8):
         if not vs:
             continue
         meta = {str(v["id"]): v for v in vs}
-        scopes = ["region"] if sid == MONTHLY_SUBJECT else ["region", "powiat", "gmina"]
+        scopes = ["region"] if sid == MONTHLY_SUBJECT else [sc for sc, lv in LEVELS.items() if lv in levels]
         for scope in scopes:
             u = units.get(scope)
             if not u:

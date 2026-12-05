@@ -29,7 +29,8 @@ def fake_get(url, params, headers=None):
         pid = params["parent-id"]
         if pid == "K18":
             return {"results": [{"id": "G1"}]}
-        return {"results": [{"id": "P9", "name": "roczne"}]}
+        return {"results": [{"id": "P9", "name": "Turystyczne obiekty noclegowe wg rodzajów", "levels": [3, 5, 6]},
+                            {"id": "P8", "name": "Placówki gastronomiczne", "levels": [3]}]}
     if path == "/variables":
         if params["subject-id"] == gus.MONTHLY_SUBJECT:
             vs = [{"id": 100 + i, "n1": "noclegi udzielone", "n2": m, "measureUnitName": "-"} for i, m in enumerate(MONTHS)]
