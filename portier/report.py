@@ -9,7 +9,7 @@ profilu przelicza ceny w przeglądarce tą samą formułą co apply_profile().
 """
 import argparse
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -79,20 +79,44 @@ def analysis(con, refs, season, fx, names, own, res):
     others = [r for r in out if not r["own"]]
     facts = []
     if me:
-        # 1. pozycja cenowa: miesiące, w których jesteś wyraźnie tańszy / droższy od mediany rynku
-        cheap, dear = [], []
+        # 1. pozycja cenowa dzień po dniu: ten sam dzień przyjazdu, pobyt 7 nocy w jednym miesiącu, Booking.com,
+        #    tylko konkurencja (bez hoteli), co najmniej 3 obiekty danego dnia; miesiąc = mediana dni, ukryty przy n < 3
+        comp_keys = [hk for hk in names if hk != own and hk not in res.get("benchmarks", [])]
+
+        def by_month(adults):
+            st7 = {}
+            for r in rows:
+                if r[2] == 7 and r[3] == adults and r[4] == 1 and r[5] == "ok" \
+                        and (r[1] + timedelta(days=6)).month == r[1].month:
+                    st7[(r[0], r[1])] = r[6]
+            out = {}
+            for (hk, ci), p in st7.items():
+                if hk != own:
+                    continue
+                mk = [st7[(c, ci)] for c in comp_keys if (c, ci) in st7]
+                if len(mk) >= 3:
+                    out.setdefault(ci.month, []).append((p / statistics.median(mk), p, statistics.median(mk)))
+            return out
+
+        def summ(v):
+            return (statistics.median(a for a, _, _ in v) - 1, statistics.median(c for _, _, c in v) * fx,
+                    statistics.median(b for _, b, _ in v) * fx, len(v))
+
+        d2, d4 = by_month(2), by_month(4)
         for m in months:
-            o = me["prices"].get(m)
-            mk = [r["prices"][m] for r in others if r["prices"].get(m)]
-            if o and len(mk) >= 3:
-                x = o / statistics.median(mk) - 1
-                (cheap if x <= -0.1 else dear if x >= 0.1 else []).append((m, x, statistics.median(mk), o))
-        for m, x, mk, o in cheap:
-            facts.append((f"{MNF[m - 1]}: Twoja cena jest o {abs(x):.0%} niższa od rynku",
-                          f"Twoja typowa noc {o:.0f} zł, mediana konkurencji {mk:.0f} zł. Tu jest najprostszy zysk."))
-        for m, x, mk, o in dear:
-            facts.append((f"{MNF[m - 1]}: Twoja cena jest o {x:.0%} wyższa od rynku",
-                          f"Twoja typowa noc {o:.0f} zł, mediana konkurencji {mk:.0f} zł. Pilnuj obłożenia tych nocy."))
+            v = d2.get(m, [])
+            if len(v) < 3:
+                continue
+            x, mk, o, n = summ(v)
+            if abs(x) < 0.1:
+                continue
+            v4 = d4.get(m, [])
+            four = (f" Dla 4 osób: {summ(v4)[0]:+.0%} (n={len(v4)} dni)." if len(v4) >= 3
+                    else " Dla 4 osób za mało wspólnych dni (mniej niż 3).")
+            facts.append((f"{MNF[m - 1]}: dla 2 osób Twoja cena jest o {abs(x):.0%} {'niższa' if x < 0 else 'wyższa'} od rynku",
+                          f"Typowy dzień (mediana z {n} dni przyjazdu, pobyt 7 nocy, Booking.com, bez hoteli): Ty {o:.0f} zł "
+                          f"za noc, mediana konkurencji {mk:.0f} zł.{four} Uwaga: konkurenci przy 2 osobach pokazują "
+                          "swoją najtańszą, często mniejszą jednostkę, a Twoja cena dotyczy apartamentu dla 5 osób."))
         # 2. minimalny pobyt w miesiącach poza szczytem
         long_ms = [m for m in months if me["msm"].get(m, 0) >= 5 and m in (5, 6, 9)]
         if long_ms:
@@ -112,9 +136,10 @@ def analysis(con, refs, season, fx, names, own, res):
         full = [r["name"] for r in others if all(not r["prices"].get(m) for m in (7, 8))
                 and any(r["prices"].get(m) for m in months)]
         if full:
-            facts.append(("Część rynku na lipiec i sierpień już się zamknęła",
-                          f"{', '.join(full)}: brak wolnych terminów w lipcu i sierpniu, choć inne miesiące są w sprzedaży. "
-                          "Mniejsza podaż w szczycie wspiera wyższe ceny."))
+            facts.append(("Część rynku nie ma ofert na lipiec i sierpień",
+                          f"{', '.join(full)}: na Booking.com brak ofert w lipcu i sierpniu, choć inne miesiące są w sprzedaży. "
+                          "To może być sprzedaż zamknięta na tym portalu albo wyprzedanie; brak oferty nie oznacza rezerwacji, "
+                          "więc nie podnosimy z tego powodu cen."))
     sold = [n for n in res["nights"] if n.get("sold")]
     if sold:
         facts.append((f"{len(sold)} nocy w szczycie już niedostępnych",
@@ -143,21 +168,26 @@ def notes(res, n_obs):
     rel = res.get("own_rel_market")
     out = [
         ("Skąd jest cena obecna",
-         "To cena mikroKlimatu na Booking.com dla 2 osób, za noc, z dnia skanu. Booking podaje cenę całego "
-         "pobytu, więc cenę każdej nocy odtwarzamy z pobytów 7-nocnych. Gdy noc nie jest w sprzedaży, "
-         "podajemy cenę na otwarcie: medianę rynku tej nocy razy typową relację mikroKlimatu do rynku"
-         + (f" ({rel:.2f})." if rel else ".")),
+         "To cena mikroKlimatu na Booking.com dla 2 osób, za noc, z dnia skanu. Wszystkie ceny (Twoje i konkurencji) "
+         "pochodzą tylko z Booking.com; inne portale pomijamy. Booking podaje cenę całego pobytu, więc cenę każdej "
+         "nocy odtwarzamy z pobytów 3-, 7- i 14-nocnych. Gdy noc nie jest w sprzedaży, podajemy cenę na otwarcie: "
+         "medianę rynku tej nocy razy relację mikroKlimatu do rynku z najbliższego miesiąca"
+         + (f" (w całym sezonie {rel:.2f})." if rel else ".")),
         ("Jak liczymy propozycję",
          "Propozycja = cena obecna × (1 + suma sygnałów × siła profilu), z limitem największej zmiany "
          "i zaokrągleniem do 10 zł. Każdy sygnał ma swój procent i zdanie uzasadnienia (kliknij noc)."),
         ("Na czym to stoi", [
             f"{n_obs:,} odczytów cen z tego skanu".replace(",", " "),
-            f"{active} obiektów konkurencji z cenami na co najmniej 20 nocy",
+            f"{active} obiektów konkurencji z cenami na co najmniej 20 nocy (hotele tylko jako punkt odniesienia, "
+            "poza medianą rynku)",
+            f"najstarszy użyty odczyt: {res.get('oldest_obs', '–')} (starsze niż 14 dni pomijamy)",
             (f"mikroKlimat ma dziś w sprzedaży noce {op[0]} – {op[1]}" if op else "mikroKlimat nie ma dziś nocy w sprzedaży"),
             "kurs EUR z NBP z dnia przygotowania raportu",
         ] + ([waga_txt(res)] if res.get("weights") else [])),
         ("Czego jeszcze nie wiemy", [
             "„Brak oferty” u konkurenta nie znaczy „zajęte”: może mieć zamknięty kalendarz albo minimalny pobyt.",
+            "Niektóre obiekty doliczają stałą opłatę za pobyt (np. sprzątanie), więc ich cena za noc przy krótkim pobycie "
+            "jest wyższa; uwzględnimy to w kolejnej wersji modelu.",
             "Nie znamy jeszcze kalendarza wszystkich 9 apartamentów. Po podpięciu iCal sygnał „tempo” przejdzie na prawdziwe obłożenie.",
             "Ceny dotyczą Apartamentu 1 na Booking.com. Ceny innych typów (4, 5, 6 osób) przesuwamy tym samym procentem.",
             "Termin Salt Wave 2027 nie jest jeszcze ogłoszony; to założenie z poprzednich lat.",

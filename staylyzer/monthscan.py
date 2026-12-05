@@ -72,6 +72,8 @@ def run(req_path, cfg):
                     for rm in sp.get("rooms", [1]):
                         # API wymaga: liczba osób >= liczba apartamentów; per_room = tyle osób na apartament
                         a_eff = rm * int(sp["per_room"]) if sp.get("per_room") else ad
+                        if a_eff < rm:
+                            continue   # API odrzuca mniej osób niż jednostek: takie zapytanie to pewny błąd
                         jobs.append((sp["key"], d, n, a_eff, rm))
         d += timedelta(days=1)
     log(f"{rid}: {len(jobs)} zapytań")

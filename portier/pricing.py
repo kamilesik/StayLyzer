@@ -45,15 +45,48 @@ def daterange(a, b):
         d += timedelta(days=1)
 
 
-def latest(con, refs_like, daily=True):
+BOOKING_RE = r"Booking\.com=([0-9.]+)"
+
+
+def latest(con, refs_like, daily=True, max_age_days=14):
     """Najnowsza obserwacja każdego zapytania: skany sezonu (monthscan, filtr refs_like) oraz,
-    gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie."""
+    gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie.
+
+    Zasady (audyt 2026-12-05):
+    - cena = cena z Booking.com (pole offers), inne portale pomijamy; zapytanie z ofertą tylko na innym
+      portalu liczymy jako brak oferty na Booking.com (Agoda podaje np. ceny za osobę);
+    - odczyty z błędem API pomijamy (błąd to nie brak oferty);
+    - odczyty starsze niż max_age_days od najnowszego odczytu w danych pomijamy;
+    - dwa odczyty z tej samej chwili: wygrywa ten z ofertą (deterministycznie).
+    """
     extra = " OR origin = 'staylyzer_daily'" if daily else ""
+    age = "" if max_age_days is None else f"""
+          AND observed_at >= (SELECT max(observed_at) FROM rate_obs
+                              WHERE (origin = 'monthscan' AND ({refs_like})){extra}) - INTERVAL {int(max_age_days)} DAY"""
     return con.execute(f"""
-        SELECT hotel_key, check_in, nights, adults, rooms, status, price_eur, ref, observed_at
-        FROM rate_obs WHERE (origin = 'monthscan' AND ({refs_like})){extra}
+        WITH b AS (
+          SELECT hotel_key, check_in, nights, adults, rooms, status, ref, observed_at,
+                 TRY_CAST(regexp_extract(coalesce(offers, ''), '{BOOKING_RE}', 1) AS DOUBLE) AS bk
+          FROM rate_obs
+          WHERE ((origin = 'monthscan' AND ({refs_like})){extra})
+            AND status IN ('ok', 'empty'){age})
+        SELECT hotel_key, check_in, nights, adults, rooms,
+               CASE WHEN status = 'ok' AND bk IS NOT NULL THEN 'ok' ELSE 'empty' END AS status,
+               CASE WHEN status = 'ok' THEN bk END AS price_eur, ref, observed_at
+        FROM b
         QUALIFY row_number() OVER (PARTITION BY hotel_key, check_in, nights, adults, rooms
-                                   ORDER BY observed_at DESC, ref DESC NULLS LAST) = 1""").fetchall()
+                                   ORDER BY observed_at DESC, (status = 'ok' AND bk IS NOT NULL) DESC,
+                                            ref DESC NULLS LAST) = 1""").fetchall()
+
+
+def ever_offered(con, refs_like, daily=True):
+    """Pary (obiekt, dzień przyjazdu), dla których Booking.com kiedykolwiek miał ofertę (dowolny pobyt).
+    Potrzebne, żeby odróżnić „oferta zniknęła” (możliwa rezerwacja) od „sprzedaż nigdy nie była otwarta”."""
+    extra = " OR origin = 'staylyzer_daily'" if daily else ""
+    return {(hk, ci) for hk, ci in con.execute(f"""
+        SELECT DISTINCT hotel_key, check_in FROM rate_obs
+        WHERE ((origin = 'monthscan' AND ({refs_like})){extra}) AND status = 'ok'
+          AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')""").fetchall()}
 
 
 def nightly_from_stays(stays, nights_list, lam=0.15, same_month=True):
@@ -131,12 +164,13 @@ def wmean(pairs):
 
 
 def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, demand=None,
-          weights=None):
+          weights=None, max_age_days=14):
     """demand: opcjonalnie {noc ISO: [(klucz, etykieta, pct, uzasadnienie)]} z portier.sygnaly.popyt
     (kalendarz dni wolnych, wydarzenia, pogoda). Gdy podany, zastępuje listę EVENTS_2027.
     weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
     w medianie rynku i w podaży. Bez wag każdy obiekt liczy się tak samo (jak przed profilem).
-    Obiekt spoza słownika wag (np. świeżo dodany do monitoringu) dostaje 0,5."""
+    Obiekt spoza słownika wag (np. świeżo dodany do monitoringu) dostaje 0,5.
+    Hotele (benchmarks) są tylko punktem odniesienia: nie liczą się w medianie rynku ani w podaży."""
     today = today or date.today()
 
     def wt(hk):
@@ -144,7 +178,8 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
     a, b = season
     nights = list(daterange(a, b))
-    rows = latest(con, refs_like)
+    rows = latest(con, refs_like, max_age_days=max_age_days)
+    offered = ever_offered(con, refs_like)
     if not rows:
         raise SystemExit("Brak danych skanu sezonu dla wybranych zleceń.")
     by = {}
@@ -158,6 +193,10 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
     def offers_any(hk, ci, adults=2):
         return any(st == "ok" for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == adults and rm == 1)
+
+    def seen(hk, ci):
+        """Czy mamy świeży odczyt (w limicie wieku) dla dnia przyjazdu ci."""
+        return any(c == ci for c, L, ad, rm, st, p in by.get(hk, []))
 
     def min_stay(hk, ci):
         ls = sorted(L for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == 2 and rm == 1 and st == "ok")
@@ -176,13 +215,29 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
     own_n = nightly_from_stays(all_stays(own), nights)
     comp_n = {hk: nightly_from_stays(all_stays(hk), nights) for hk in competitors + benchmarks}
-    active = [hk for hk in competitors + benchmarks if len(comp_n[hk]) >= 20]
+    active = [hk for hk in competitors if len(comp_n[hk]) >= 20]          # rynek: tylko konkurencja
+    bench_active = [hk for hk in benchmarks if len(comp_n[hk]) >= 20]     # hotele: punkt odniesienia
 
     def season_median(series):
         vals = [v for v in series.values() if v]
         return statistics.median(vals) if vals else None
 
-    comp_med = {hk: season_median(comp_n[hk]) for hk in active}
+    # norma konkurenta i Twoja liczona na WSPÓLNYCH nocach (zasada wspólnych dni); min. 20 nocy
+    norm = {}
+    for hk in active:
+        common = [d for d in comp_n[hk] if d in own_n and comp_n[hk][d] and own_n[d]]
+        if len(common) >= 20:
+            norm[hk] = (statistics.median(comp_n[hk][d] for d in common),
+                        statistics.median(own_n[d] for d in common), len(common))
+
+    def month_medians(series):
+        mm = {}
+        for d, v in series.items():
+            if v:
+                mm.setdefault(d.month, []).append(v)
+        return {m: statistics.median(v) for m, v in mm.items()}
+
+    bench_mmed = {hk: month_medians(comp_n[hk]) for hk in bench_active}
     own_month = {}
     for d, v in own_n.items():
         own_month.setdefault(d.month, []).append(v)
@@ -206,10 +261,8 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         mv, ma = wmean(vals), wmean(avail)
         if mv is not None or ma is not None:
             supply[d] = 0.5 * (mv if mv is not None else ma) + 0.5 * (ma if ma is not None else mv)
-    supply_by_month = {}
-    for d, v in supply.items():
-        supply_by_month.setdefault(d.month, []).append(v)
-    supply_season = statistics.median(supply.values()) if supply else None
+    # podaż porównujemy z typową podażą tego samego miesiąca, nie całego sezonu: sezonowość jest już w cenniku
+    supply_month = month_medians(supply)
 
     # okres sprzedaży mikroKlimatu na Booking.com (poza nim: obiekt zamknięty albo sprzedaż nieotwarta)
     open_nights = sorted(own_n)
@@ -227,8 +280,21 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             fallback.add(d)
         return wmedian(vals) if len(vals) >= 3 else None
 
-    rel = [own_n[d] / market_median(d) for d in open_nights if market_median(d)]
-    own_rel = statistics.median(rel) if rel else None
+    # relacja mikroKlimatu do rynku dzień po dniu, osobno dla każdego miesiąca (zmienia się w sezonie)
+    rel_m = {}
+    for d in open_nights:
+        mm = market_median(d)
+        if mm:
+            rel_m.setdefault(d.month, []).append(own_n[d] / mm)
+    own_rel_m = {m: statistics.median(v) for m, v in rel_m.items() if len(v) >= 3}
+    rel_all = [x for v in rel_m.values() for x in v]
+    own_rel = statistics.median(rel_all) if rel_all else None
+
+    def rel_for(d):
+        if not own_rel_m:
+            return None
+        m = min(own_rel_m, key=lambda k: (abs(k - d.month), k))
+        return own_rel_m[m]
 
     out = []
     for d in nights:
@@ -237,56 +303,60 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         cur = own_n.get(d)
         cur_src = "booking"
         if closed:
-            mm = market_median(d)
-            if not (mm and own_rel):
+            mm, rl = market_median(d), rel_for(d)
+            if not (mm and rl):
                 continue
-            cur, cur_src = own_rel * mm, "otwarcie"
+            cur, cur_src = rl * mm, "otwarcie"
         elif cur is None:
             # w okresie sprzedaży, ale żaden pobyt nie obejmuje tej nocy: najpewniej sprzedana albo zablokowana
             cur = own_month.get(d.month) or own_med
             cur_src = "brak_oferty"
 
         # 1. rynek cenowy: kształt cen rynku vs Twój na ten termin
+        # dla każdego konkurenta: (jego cena / jego norma) / (Twoja cena / Twoja norma), normy z tych samych nocy
         idx_vals, comp_detail = [], []
         for hk in active:
             v = comp_n[hk].get(d)
-            if v and comp_med[hk]:
-                idx_vals.append((v / comp_med[hk], wt(hk)))
+            if v:
                 comp_detail.append((hk, v))
+                if hk in norm and not closed:
+                    idx_vals.append(((v / norm[hk][0]) / (cur / norm[hk][1]), wt(hk)))
         if sum(1 for _, w in idx_vals if w > 0) < 3:
             if weights is not None and len(idx_vals) >= 3:
                 fallback.add(d)
             idx_vals = [(v, 1.0) for v, _ in idx_vals]
-        if len(idx_vals) >= 3 and own_med and not closed:
-            M = wmedian(idx_vals)
-            O = cur / own_med
-            x = clamp(0.5 * (M / O - 1), -0.10, 0.10)
+        if len(idx_vals) >= 3 and not closed:
+            R = wmedian(idx_vals)
+            x = clamp(0.5 * (R - 1), -0.10, 0.10)
             if abs(x) >= 0.01:
-                txt = (f"Rynek na tę noc jest {'droższy' if M > O else 'tańszy'} względem swojej normy niż Ty: "
-                       f"konkurencja {M * 100 - 100:+.0f}% od swojej mediany sezonu, Ty {O * 100 - 100:+.0f}% "
-                       f"(n={len(idx_vals)} obiektów)")
+                txt = (f"Względem swojej normy konkurencja jest na tę noc o {abs(R * 100 - 100):.0f}% "
+                       f"{'droższa' if R > 1 else 'tańsza'} niż Ty względem Twojej "
+                       f"(normy z tych samych nocy, n={len(idx_vals)} obiektów)")
                 sig.append(("rynek", "Rynek " + ("drożeje" if x > 0 else "tanieje"), x, txt))
 
         # 2. podaż w okolicy
-        if d in supply and supply_season:
-            ratio = supply[d] / supply_season
+        if d in supply and supply_month.get(d.month):
+            ratio = supply[d] / supply_month[d.month]
             x = clamp(-0.4 * (ratio - 1), -0.08, 0.08)
             if abs(x) >= 0.01:
-                txt = (f"Wolnych miejsc u konkurencji jest {'mniej' if ratio < 1 else 'więcej'} niż zwykle w sezonie "
+                txt = (f"Wolnych miejsc u konkurencji jest {'mniej' if ratio < 1 else 'więcej'} niż zwykle w tym miesiącu "
                        f"({ratio * 100:.0f}% typowego poziomu)")
                 sig.append(("podaz", "Mało wolnych miejsc" if x > 0 else "Dużo wolnych miejsc", x, txt))
 
         # 3. benchmark: duże hotele wyprzedane albo wyraźnie drożej niż zwykle
-        for hk in benchmarks:
-            if hk in active and comp_n[hk].get(d) and comp_med.get(hk):
-                r = comp_n[hk][d] / comp_med[hk]
-                if r >= 1.25:
-                    sig.append(("benchmark", "Hotel podnosi ceny", 0.03,
-                                f"Duży hotel z revenue managementem ma na tę noc cenę {r * 100 - 100:+.0f}% ponad swoją medianę"))
-                    break
-            elif not offers_any(hk, d) and any(offers_any(hk, x) for x in nights):
+        # hotel: cena porównana z jego medianą TEGO miesiąca (nie sezonu); „bez wolnych” tylko gdy oferta na ten
+        # dzień była i zniknęła, a sąsiednie dni są nadal w sprzedaży (brak oferty to nie rezerwacja)
+        for hk in bench_active:
+            if (hk, d) in offered and seen(hk, d) and not offers_any(hk, d) and \
+                    any(offers_any(hk, d + timedelta(days=k)) for k in (-3, -2, -1, 1, 2, 3)):
                 sig.append(("benchmark", "Hotel bez wolnych miejsc", 0.04,
-                            "Duży hotel w okolicy nie ma na ten termin żadnej oferty (prawdopodobnie wyprzedany)"))
+                            "Duży hotel miał ofertę od tego dnia, teraz jej nie ma, a sąsiednie dni nadal sprzedaje "
+                            "(prawdopodobnie rezerwacja)"))
+                break
+            v, mm = comp_n[hk].get(d), bench_mmed[hk].get(d.month)
+            if v and mm and v / mm >= 1.25:
+                sig.append(("benchmark", "Hotel podnosi ceny", 0.03,
+                            f"Duży hotel ma na tę noc cenę {v / mm * 100 - 100:+.0f}% ponad swoją medianę tego miesiąca"))
                 break
 
         # 4. własne tempo (Booking.com); pobyt sondy musi mieścić się w okresie sprzedaży
@@ -335,7 +405,9 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "market": {hk: round(v * fx) for hk, v in comp_detail},
             "supply": round(supply[d], 3) if d in supply else None,
         })
-    return {"scanned": scanned.isoformat(), "fx": fx, "nights": out, "active": active,
+    return {"scanned": scanned.isoformat(), "fx": fx, "nights": out, "active": active, "benchmarks": bench_active,
+            "own_rel_month": {m: round(v, 3) for m, v in own_rel_m.items()},
+            "oldest_obs": min(r[8] for r in rows).date().isoformat(),
             "open": [open_a.isoformat(), open_b.isoformat()] if open_a else None,
             "own_rel_market": round(own_rel, 3) if own_rel else None,
             "probe_comps": probe_comps, "own": own,

@@ -4,6 +4,7 @@
 
 timezone: Europe/Warsaw
 currency: EUR                # Xotelo nie obsługuje PLN. Dashboard przelicza na PLN kursem NBP.
+portal: Booking.com          # cena obiektu tylko z tego portalu (inne zapisujemy w polu offers); "*" = najniższa z wszystkich
 api: https://data.xotelo.com/api
 rate_limit_sec: 0.35         # minimalny odstęp między zapytaniami (uprzejmość wobec API)
 workers: 6                   # liczba równoległych zapytań (przy 3 było ok. 29 zapytań/min)

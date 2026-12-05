@@ -117,11 +117,19 @@ def fetch_rates(cfg, limiter, key, ci, nights, adults, rooms=1):
             continue
         name = str(r.get("name") or r.get("code") or "?").replace("|", "/").replace("=", "-")
         offers[name] = min(v, offers.get(name, v))
-    if not offers:
+    txt = "|".join(f"{k}={round(v)}" for k, v in sorted(offers.items()))
+    # cena = cena z jednego portalu (domyślnie Booking.com); inne portale tylko zapisujemy w polu offers.
+    # Agoda podaje np. ceny za osobę, więc minimum ze wszystkich portali mieszało różne rzeczy (audyt 2026-12-05).
+    portal = cfg.get("portal", "Booking.com")
+    if portal and portal != "*":
+        best = offers.get(portal)
+        if best is None:
+            return dict(status="empty", best_eur=None, n_offers=len(offers), offers=txt, err="")
+    elif not offers:
         return dict(status="empty", best_eur=None, n_offers=0, offers="", err="")
-    best = min(offers.values())
-    return dict(status="ok", best_eur=round(best, 2), n_offers=len(offers),
-                offers="|".join(f"{k}={round(v)}" for k, v in sorted(offers.items())), err="")
+    else:
+        best = min(offers.values())
+    return dict(status="ok", best_eur=round(best, 2), n_offers=len(offers), offers=txt, err="")
 
 
 def resolve_keys(cfg, limiter):
@@ -362,6 +370,16 @@ def append_rows(d, rows):
         w.writerows(rows)
 
 
+def already_done(today):
+    """Zapytania (bez błędu) zapisane już dziś: (klucz, przyjazd, noce, osoby) jako tekst."""
+    path = month_file(today)
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {(r["hotel_key"], r["check_in"], r["nights"], r["adults"]) for r in csv.DictReader(f)
+                if r.get("obs_date") == str(today) and r.get("status") != "error"}
+
+
 def update_fx(today):
     path = os.path.join(DATA, "fx.csv")
     rows = []
@@ -406,6 +424,12 @@ def main():
     log(f"Zasięg: aktywnych {len([p for p in props if p['name'] not in dorm])}, pomijanych (bez ofert) {len(dorm)}"
         + (": " + ", ".join(dorm) if dorm else "") + ".")
     tasks = build_tasks(cfg, today, cov, probed)
+    # drugi przebieg tego samego dnia (cron + zapasowe zadanie) nie powtarza zapytań zrobionych już dziś
+    done_today = already_done(today)
+    if done_today:
+        before = len(tasks)
+        tasks = [t for t in tasks if (t["key"], str(t["ci"]), str(t["nights"]), str(t["adults"])) not in done_today]
+        log(f"Dziś zrobiono już {before - len(tasks)} z tych zapytań, pomijam je.")
     cap = int(cfg.get("max_queries_per_run", 4000))
     if len(tasks) > cap:
         log(f"Zadań {len(tasks)} > limit {cap}, tną nadmiar (najdalsze terminy).")
