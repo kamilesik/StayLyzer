@@ -74,6 +74,17 @@ TABLES = {
     "demand_class": DEMAND_CLASS,
 }
 
+# Tabele sygnałów popytu: każdy moduł w portier/sygnaly/ definiuje własne TABLES.
+SIGNAL_MODULES = ["kalendarz", "pogoda", "trends", "gus"]
+for _m in SIGNAL_MODULES:
+    try:
+        _mod = __import__(f"portier.sygnaly.{_m}", fromlist=["TABLES"])
+    except ModuleNotFoundError as _e:
+        if _e.name != f"portier.sygnaly.{_m}":
+            raise
+        continue
+    TABLES.update(getattr(_mod, "TABLES", {}))
+
 
 def columns(table):
     return [c[0] for c in TABLES[table]]
