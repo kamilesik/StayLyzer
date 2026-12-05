@@ -1,0 +1,37 @@
+{
+ "id": "nowy-c-dom-jastarnia-willa-art-06",
+ "from": "2027-09-17",
+ "to": "2027-10-17",
+ "note": "Skan sezonu przy wdrożeniu (strategia cen 2026-12-05)",
+ "specs": [
+  {
+   "key": "g815488-d15828037",
+   "adults": [
+    2,
+    4
+   ],
+   "nights": [
+    3,
+    7
+   ],
+   "rooms": [
+    1
+   ]
+  },
+  {
+   "key": "g815488-d12535581",
+   "adults": [
+    2,
+    4
+   ],
+   "nights": [
+    3,
+    7
+   ],
+   "rooms": [
+    1
+   ]
+  }
+ ],
+ "names": {}
+}
