@@ -1,0 +1,28 @@
+name: SmartPortier testy
+
+# Testy rdzenia danych i próbna budowa magazynu z publicznych danych StayLyzer.
+# Nie dotyka danych prywatnych (te są w osobnym, prywatnym repozytorium).
+on:
+  push:
+    paths: ["portier/**", "tests/**", "requirements.txt", ".github/workflows/portier.yml"]
+  pull_request:
+    paths: ["portier/**", "tests/**", "requirements.txt", ".github/workflows/portier.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Testy
+        run: python -m unittest discover tests -v
+      - name: Próbna budowa magazynu z publicznych danych
+        run: python -m portier build --staylyzer . --data /tmp/portier-data

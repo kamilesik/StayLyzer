@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# Folder danych SmartPortier (prywatny, nie do publicznego repo)
+portier-data/
