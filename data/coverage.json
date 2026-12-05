@@ -1,55 +1,55 @@
 {
  "g815488-d15661243": {
-  "empty_probes": 1,
+  "empty_probes": 2,
   "last_price": null,
-  "last_probe": "2026-12-03",
+  "last_probe": "2026-12-05",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d15734600": {
-  "empty_probes": 1,
+  "empty_probes": 2,
   "last_price": null,
-  "last_probe": "2026-12-03",
+  "last_probe": "2026-12-05",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d15847702": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-09-28",
   "since": "2026-12-03",
   "status": "active"
  },
  "g815488-d21236696": {
-  "empty_probes": 1,
+  "empty_probes": 2,
   "last_price": null,
-  "last_probe": "2026-12-03",
+  "last_probe": "2026-12-05",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d21387813": {
-  "empty_probes": 1,
+  "empty_probes": 2,
   "last_price": null,
-  "last_probe": "2026-12-03",
+  "last_probe": "2026-12-05",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d23269304": {
-  "empty_probes": 1,
+  "empty_probes": 2,
   "last_price": null,
-  "last_probe": "2026-12-03",
+  "last_probe": "2026-12-05",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d23284300": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -57,7 +57,7 @@
  },
  "g815488-d23791593": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-30",
   "since": "2026-12-03",
@@ -65,7 +65,7 @@
  },
  "g815488-d26578160": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -73,7 +73,7 @@
  },
  "g815488-d4508810": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -81,7 +81,7 @@
  },
  "g815488-d617599": {
   "empty_probes": 0,
-  "last_price": "2026-12-04",
+  "last_price": "2026-12-05",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-30",
   "since": "2026-12-03",
