@@ -121,7 +121,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
    </div>
   </div>
   <div class="chartbox">
-   <div class="legend"><span><i style="background:#a3a8b3"></i>Cena obecna (Booking.com)</span><span><i style="background:var(--amber)"></i>Proponowana</span><span><i style="background:#4b5260;height:10px"></i>Konkurencja: od najtańszej do najdroższej</span><span><i style="background:#7fb0ea;height:2px"></i>Mediana konkurencji</span></div>
+   <div class="legend"><span><i style="background:#a3a8b3"></i>Cena obecna (Booking.com)</span><span><i style="background:var(--amber)"></i>Proponowana</span><span><i style="background:#4b5260;height:10px"></i>Konkurencja: przedział typowy (od 25. do 75. percentyla)</span><span><i style="background:#7fb0ea;height:2px"></i>Mediana konkurencji</span></div>
    <div class="fig"><svg id="chart" role="img" aria-label="Wykres cen za noc w sezonie"></svg></div>
   </div>
  </div>
@@ -229,7 +229,7 @@ function chart() {
   for (let v = lo; v <= hi; v += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2e36"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   rs.forEach((r, i) => { const d = dt(r.n.date); if (d.getDate() === 1 || (i === 0 && d.getDate() < 20)) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H - m.b}" stroke="#2a2e36"/>` + (W > 520 || d.getMonth() % 2 ? `<text x="${x(i) + 4}" y="${H - 8}">${MN[d.getMonth()].slice(0, W > 700 ? 20 : 3)}</text>` : ''); });
   let band = '', med = [];
-  rs.forEach((r, i) => { const v = Object.values(r.n.market); if (v.length >= 2) { band += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(Math.min(...v))}" y2="${y(Math.max(...v))}" stroke="#4b5260" stroke-width="${Math.max(1.5, (W - 66) / N)}"/>`; } if (v.length >= 3) { const so = [...v].sort((a, b) => a - b); med.push([i, so[Math.floor(so.length / 2)]]); } });
+  rs.forEach((r, i) => { const v = Object.values(r.n.market); if (v.length >= 2) { const q = [...v].sort((a, b) => a - b), pq = f => { const h = (q.length - 1) * f, l = Math.floor(h); return q[l] + (q[Math.min(l + 1, q.length - 1)] - q[l]) * (h - l); }; band += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(pq(0.25))}" y2="${y(pq(0.75))}" stroke="#4b5260" stroke-width="${Math.max(1.5, (W - 66) / N)}"/>`; } if (v.length >= 3) { const so = [...v].sort((a, b) => a - b), h = so.length / 2; med.push([i, so.length % 2 ? so[Math.floor(h)] : (so[h - 1] + so[h]) / 2]); } });
   s += band;
   rs.forEach((r, i) => { if (r.n.closed) s += `<rect x="${x(i) - (W - 66) / N / 2}" y="${m.t}" width="${(W - 66) / N}" height="${H - m.t - m.b}" fill="#ffffff" opacity=".04"/>`; });
   const path = pts => pts.map((p, k) => (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
