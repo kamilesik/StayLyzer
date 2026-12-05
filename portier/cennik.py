@@ -20,10 +20,10 @@ def _round(x, r=10):
     return int(round(x / r) * r)
 
 
-def periods(nights):
-    """Okresy cennika: wydarzenia osobno, reszta po miesiącach."""
+def periods(nights, events=None):
+    """Okresy cennika: wydarzenia osobno, reszta po miesiącach. events: [(od, do, pct, nazwa)]."""
     ev = {}
-    for s, e, _, name in EVENTS_2027:
+    for s, e, _, name in (EVENTS_2027 if events is None else events):
         for n in nights:
             if s <= n["date"] <= e:
                 ev[n["date"]] = name.split(",")[0].split(" (")[0]
@@ -34,12 +34,12 @@ def periods(nights):
     return out
 
 
-def price_list(res, client, profile):
+def price_list(res, client, profile, events=None):
     types = client.get("unit_types", [])
     ref_id = client.get("compset", {}).get("own_unit_type") or (types[0]["id"] if types else None)
     ref = next((t for t in types if t["id"] == ref_id), None)
     rows = []
-    for (kind, k), ns in periods(res["nights"]).items():
+    for (kind, k), ns in periods(res["nights"], events).items():
         ns = [n for n in ns if not n.get("sold")]
         if not ns:
             continue

@@ -25,8 +25,8 @@ guests:
 calendar:
   countries: [PL, DE, CZ]
   long_weekend_pct: 0.10        # noce długiego weekendu w Polsce (święto + weekend, z dniem pomostowym)
-  long_weekend_named:           # wyjątki: większa dopłata dla wybranych świąt (nazwa jak w danych źródła, fragment)
-    "Święto Pracy": 0.15
+  long_weekend_named:           # wyjątki dla wybranych świąt (fragment nazwy ze źródła): dopłata i nazwa w cenniku
+    "Święto Pracy": {pct: 0.15, name: Majówka}
   school_holiday_pct: 0.08      # wakacje i ferie: dopłata względem typowego dnia w tym samym miesiącu
   # Zapas, gdy źródło nie poda ferii (sprawdzone ręcznie; MEN, kalendarz roku szkolnego 2026/2027).
   manual_school_holidays:

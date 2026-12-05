@@ -217,7 +217,9 @@ def signals(town, rows, nights):
             nxt = d + timedelta(days=1)
             if nxt in lw:   # noc d należy do długiego weekendu, gdy dzień po niej jest dniem ciągu
                 name = lw[nxt]["name"]
-                pct = next((v for k, v in named.items() if k.lower() in name.lower()), lw_pct)
+                rule = next((v for k, v in named.items() if k.lower() in name.lower()), lw_pct)
+                pct = rule.get("pct", lw_pct) if isinstance(rule, dict) else rule
+                name = rule.get("name", name) if isinstance(rule, dict) else name
                 x = pct * w
                 if abs(x) >= 0.01:
                     who = "" if w >= 0.999 else f" (goście z {c}: {w * 100:.0f}%)"

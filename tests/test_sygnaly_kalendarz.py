@@ -89,8 +89,28 @@ class Calendar(unittest.TestCase):
         sig = k.signals(self.town, self.rows, nights(date(2027, 4, 15), date(2027, 10, 15)))
         ev = k.events_list(self.town, sig)
         self.assertIn(("2027-05-26", "2027-05-29", 0.1, "Boże Ciało"), ev)
+        self.assertIn(("2027-04-30", "2027-05-02", 0.15, "Majówka"), ev)
         self.assertIn(("2027-07-30", "2027-07-31", 0.08, "Salt Wave Festival"), ev)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Engine(unittest.TestCase):
+    def test_demand_replaces_events_list_in_engine(self):
+        import tempfile
+        from portier import warehouse
+        from portier.sygnaly import popyt
+        town = miejsce.load("jastarnia")
+        (t, o, rows, _), = k.collect(town, None, date(2027, 1, 10), get=fake_get)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(popyt.demand(warehouse.connect(d), town, [date(2027, 5, 1)], date(2027, 1, 10)),
+                             (None, None))          # brak kalendarza: silnik zostaje przy EVENTS_2027
+            warehouse.write_origin(t, o, rows, d)
+            con = warehouse.connect(d)
+            dem, ev = popyt.demand(con, town, nights(date(2027, 4, 15), date(2027, 10, 15)), date(2027, 1, 10))
+            self.assertEqual(dem["2027-05-01"][0][1], "Długi weekend: Majówka")
+            off, _ = popyt.demand(con, town, nights(date(2027, 4, 15), date(2027, 10, 15)), date(2027, 1, 10),
+                                  {"events": False})
+            self.assertEqual(off, {})

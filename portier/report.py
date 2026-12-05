@@ -156,13 +156,13 @@ def notes(res, n_obs):
     return out
 
 
-def render(res, names, out, n_obs, ana=None, plist=None):
+def render(res, names, out, n_obs, ana=None, plist=None, events=None):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
     data = {
         "profiles": PROFILES,
         "nights": res["nights"],
         "names": names,
-        "events": [{"from": s, "to": e, "pct": x, "name": n} for s, e, x, n in EVENTS_2027],
+        "events": [{"from": s, "to": e, "pct": x, "name": n} for s, e, x, n in (events or EVENTS_2027)],
         "notes": notes(res, n_obs),
         "footer": f"SmartPortier · Doradca cen, prototyp · przygotowano {date.today().isoformat()}. "
                   "Propozycja jest wskazówką: ostateczną cenę ustala właściciel.",
@@ -188,6 +188,7 @@ def main(argv=None):
     ap.add_argument("--alerts-state", help="plik stanu powiadomień (np. alerty/stan.json); włącza Etap 2")
     ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
     ap.add_argument("--report-url", help="link do raportu w komunikacie")
+    ap.add_argument("--miejsce", help="plik miejscowości dla sygnałów popytu (domyślnie pole town z pliku klienta)")
     a = ap.parse_args(argv)
     names = names_from_config(a.config)
     client = yaml.safe_load(Path(a.client).read_text(encoding="utf-8")) if a.client else {}
@@ -196,11 +197,20 @@ def main(argv=None):
     comps = [k for k in names if k != own and k not in bench]
     con = warehouse.connect(a.data)
     s, e = (date.fromisoformat(x) for x in a.season.split(":"))
-    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs)
+    demand, events = None, None
+    town_id = a.miejsce or client.get("town")
+    if town_id:
+        from .sygnaly import miejsce, popyt
+        town = miejsce.load(town_id)
+        demand, events = popyt.demand(con, town, list(daterange(s, e)), date.today(),
+                                      client.get("pricing", {}).get("signals", {}))
+        print("sygnały popytu: " + ("brak kalendarza w magazynie, zostaje lista EVENTS_2027" if demand is None
+                                    else f"{sum(len(v) for v in demand.values())} sygnałów na {len(demand)} nocy"))
+    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs, demand=demand)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res)
-    plist = {p: price_list(res, client, p) for p in PROFILES} if client.get("unit_types") else None
-    render(res, names, a.out, n_obs, ana, plist)
+    plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
+    render(res, names, a.out, n_obs, ana, plist, events)
     if a.alerts_state:
         profile = client.get("pricing", {}).get("profile", "zrownowazony")
         changes, state = alerts(res, profile, a.alerts_state)
