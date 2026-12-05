@@ -43,6 +43,11 @@ compset:
   own: g815488-d15847702
   own_unit_type: ap5            # typ apartamentu, którego cenę widzimy na Booking.com (Apartament 1)
   benchmark: [g815488-d617599, g815488-d4508810]   # Dom Zdrojowy, Hotel Jastarnia (do weryfikacji)
+  # Profil konkurencji (python -m portier.profil.ocena) sam ocenia, kto jest bezpośrednią konkurencją.
+  # Twoja decyzja wygrywa z wynikiem: przypnij = zawsze bezpośrednia konkurencja, wyklucz = pomijamy w cenach.
+  miejscowosc: jastarnia
+  przypnij: []
+  wyklucz: []
 
 pricing:
   profile: zrownowazony          # lagodny | zrownowazony | agresywny

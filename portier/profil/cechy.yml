@@ -1,0 +1,111 @@
+# Katalog cech profilu konkurencji, wersja 1 (SmartPortier).
+# Ten sam zestaw dla każdego obiektu, każdej miejscowości i każdego klienta.
+# auto: true  = zbierane automatycznie (Xotelo, OpenStreetMap, nasz monitoring cen)
+# auto: false = do uzupełnienia ręcznie w kolejnym etapie (formularz); dziś liczone jako brak danych
+# skala: przy cechach liczbowych różnica, przy której podobieństwo spada do zera
+wersja: 1
+
+grupy:
+  lokalizacja:      {nazwa: Lokalizacja, waga: 30}
+  typ_produkt:      {nazwa: Typ i produkt, waga: 25}
+  jakosc:           {nazwa: Jakość i opinie, waga: 20}
+  udogodnienia:     {nazwa: Udogodnienia, waga: 15}
+  zasady_sprzedazy: {nazwa: Zasady sprzedaży, waga: 10}
+
+progi:
+  bezposrednia: 70      # wynik od 70: bezpośrednia konkurencja
+  posrednia: 50         # 50–69: konkurencja pośrednia
+  max_odleglosc_m: 2000 # dalej niż tyle od obiektu klienta: poza obszarem
+  min_opinii_tripadvisor: 5   # mniej opinii: ocena z Tripadvisora nie wchodzi do wyniku
+  min_pewnosc: 0.2      # mniej danych: klasa „za mało danych”
+
+wagi_silnika:           # waga obiektu w medianie rynku w silniku cen
+  bezposrednia: 1.0
+  posrednia: 0.5
+  punkt_odniesienia: 0.0  # hotele: osobny sygnał w silniku, nie wchodzą do mediany
+  nieporownywalny: 0.0
+  brak_danych: 0.5        # nie wiemy, więc liczymy jak konkurencję pośrednią
+
+cechy:
+  # lokalizacja
+  - {id: odl_od_obiektu, grupa: lokalizacja, nazwa: Odległość od Twojego obiektu, typ: odleglosc_wlasna, skala: 1500, auto: true, zrodlo: Xotelo (współrzędne)}
+  - {id: odl_morze, grupa: lokalizacja, nazwa: Odległość do brzegu morza (w linii prostej), typ: liczba, jednostka: m, skala: 400, auto: true, zrodlo: OpenStreetMap}
+  - {id: odl_zatoka, grupa: lokalizacja, nazwa: Odległość do brzegu zatoki (w linii prostej), typ: liczba, jednostka: m, skala: 400, auto: true, zrodlo: OpenStreetMap}
+  - {id: blizej_do, grupa: lokalizacja, nazwa: Bliżej do, typ: kategoria, auto: true, zrodlo: OpenStreetMap}
+  - {id: odl_tory, grupa: lokalizacja, nazwa: Odległość do torów, typ: liczba, jednostka: m, skala: 300, auto: true, zrodlo: OpenStreetMap}
+  - {id: odl_droga, grupa: lokalizacja, nazwa: Odległość do głównej drogi, typ: liczba, jednostka: m, skala: 300, auto: true, zrodlo: OpenStreetMap}
+  - {id: widok, grupa: lokalizacja, nazwa: Widok, typ: kategoria, auto: false, zrodlo: Booking.com, opis obiektu}
+  - {id: odl_centrum, grupa: lokalizacja, nazwa: Odległość do centrum, typ: liczba, jednostka: m, skala: 800, auto: false, zrodlo: OpenStreetMap (punkt centrum do ustalenia)}
+  # typ i produkt
+  - {id: typ, grupa: typ_produkt, nazwa: Typ obiektu, typ: kategoria, auto: true, zrodlo: Xotelo (typ z Tripadvisora) i nazwa obiektu}
+  - {id: oferta_4_os, grupa: typ_produkt, nazwa: Oferty dla 4 osób, typ: tak_nie, auto: true, zrodlo: monitoring cen}
+  - {id: liczba_jednostek, grupa: typ_produkt, nazwa: Liczba jednostek, typ: liczba, skala: 20, auto: false, zrodlo: opis obiektu}
+  - {id: metraz, grupa: typ_produkt, nazwa: Metraż typowej jednostki, typ: liczba, jednostka: m², skala: 25, auto: false, zrodlo: Booking.com}
+  - {id: kuchnia, grupa: typ_produkt, nazwa: Kuchnia lub aneks, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: balkon, grupa: typ_produkt, nazwa: Balkon lub taras, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  # jakość
+  - {id: ocena_tripadvisor, grupa: jakosc, nazwa: Ocena w serwisie Tripadvisor, typ: liczba, skala: 1.5, auto: true, zrodlo: Xotelo}
+  - {id: ocena_google, grupa: jakosc, nazwa: Ocena w Google, typ: liczba, skala: 1.5, auto: false, zrodlo: Google Places (po podpięciu klucza)}
+  - {id: ocena_booking, grupa: jakosc, nazwa: Ocena na Booking.com, typ: liczba, skala: 2, auto: false, zrodlo: Booking.com (ręcznie)}
+  - {id: rok_remontu, grupa: jakosc, nazwa: Rok budowy lub remontu, typ: liczba, skala: 15, auto: false, zrodlo: opis obiektu}
+  - {id: standard, grupa: jakosc, nazwa: Standard, typ: kategoria, auto: false, zrodlo: ocena ręczna}
+  # udogodnienia
+  - {id: basen, grupa: udogodnienia, nazwa: Basen, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: spa, grupa: udogodnienia, nazwa: Spa, sauna lub jacuzzi, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: parking, grupa: udogodnienia, nazwa: Parking, typ: kategoria, auto: false, zrodlo: Booking.com}
+  - {id: plac_zabaw, grupa: udogodnienia, nazwa: Plac zabaw, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: zwierzeta, grupa: udogodnienia, nazwa: Zwierzęta akceptowane, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: klimatyzacja, grupa: udogodnienia, nazwa: Klimatyzacja, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: sniadanie, grupa: udogodnienia, nazwa: Śniadanie, typ: kategoria, auto: false, zrodlo: Booking.com}
+  # zasady sprzedaży
+  - {id: min_pobyt, grupa: zasady_sprzedazy, nazwa: Minimalny pobyt poza szczytem (noce), typ: liczba, skala: 5, auto: true, zrodlo: monitoring cen}
+  - {id: wspolne_dni, grupa: zasady_sprzedazy, nazwa: Wspólne dni sprzedaży z Tobą, typ: udzial_wlasny, auto: true, zrodlo: monitoring cen}
+  - {id: anulowanie, grupa: zasady_sprzedazy, nazwa: Bezpłatne anulowanie, typ: tak_nie, auto: false, zrodlo: Booking.com}
+  - {id: oplaty_dodatkowe, grupa: zasady_sprzedazy, nazwa: Opłaty dodatkowe poza ceną, typ: tak_nie, auto: false, zrodlo: Booking.com}
+
+# Typy obiektów: kolejność ma znaczenie (pierwsza pasująca reguła wygrywa).
+# Najpierw słowa w nazwie, potem typ z Tripadvisora.
+typy:
+  nazwa:
+    - [przyczep, kemping]
+    - [camp, kemping]
+    - [kemping, kemping]
+    - [pole namiot, kemping]
+    - [surf wiosk, kemping]
+    - [domki, domki]
+    - [domek, domki]
+    - [hostel, hostel]
+    - [apartament, apartamenty]
+    - [apart, apartamenty]
+    - [hotel, hotel]
+    - [resort, hotel]
+    - [pokoje, pensjonat]
+    - [pensjonat, pensjonat]
+    - [dom wczasowy, pensjonat]
+    - [willa, pensjonat]
+    - [villa, pensjonat]
+  tripadvisor:
+    Hotel: hotel
+    Resort: hotel
+    Specialty Hotel: hotel
+    Small Hotel: pensjonat
+    Condominium: apartamenty
+    Limited Service Property: apartamenty
+    Villa: pensjonat
+    Guest house: pensjonat
+    Pension (B&B): pensjonat
+    Bed and Breakfast: pensjonat
+    Specialty B&B: pensjonat
+    Inn: pensjonat
+    Specialty Inn: pensjonat
+    Lodge: pensjonat
+    Cottage: domki
+    Cabin/Campground: kemping
+    Hostel: hostel
+  # typy uznane za sąsiednie (podobieństwo 0,5)
+  sasiednie:
+    - [apartamenty, pensjonat]
+    - [apartamenty, domki]
+    - [hotel, pensjonat]
+  # typy, które nie mogą być bezpośrednią konkurencją dla obiektu z apartamentami
+  inny_segment: [kemping, hostel]

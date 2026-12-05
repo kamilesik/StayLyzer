@@ -1,0 +1,41 @@
+name: Profil konkurencji (dane publiczne)
+
+# Raz w miesiącu odświeża publiczne dane do profilu konkurencji: listę obiektów miejscowości z Xotelo
+# (typ, współrzędne, oceny z Tripadvisora) oraz brzeg, tory i drogi z OpenStreetMap.
+# Zapisuje je w data/profil/<miejscowość>/. Wynik podobieństwa liczy prywatne repozytorium danych.
+on:
+  schedule:
+    - cron: "41 4 3 * *"       # 3. dnia miesiąca, ok. 5:41 czasu polskiego
+  workflow_dispatch:
+    inputs:
+      miejscowosc:
+        description: "Miejscowość z portier/profil/miejscowosci.yml"
+        default: jastarnia
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profil
+  cancel-in-progress: false
+
+jobs:
+  zbierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Pobierz dane
+        run: python -m portier.profil.zbierz --miejscowosc "${{ inputs.miejscowosc || 'jastarnia' }}" --out data/profil
+      - name: Zapisz
+        run: |
+          git config user.name "StayLyzer bot"
+          git config user.email "staylyzer-bot@users.noreply.github.com"
+          git add data/profil
+          git diff --cached --quiet || git commit -m "Profil konkurencji: dane $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push
