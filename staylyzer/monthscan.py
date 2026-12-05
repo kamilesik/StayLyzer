@@ -13,11 +13,40 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
-from staylyzer.collector import ROOT, DATA, Limiter, fetch_rates, load_config, log, to_date
+from staylyzer.collector import ROOT, DATA, Limiter, fetch_rates, load_config, log, probe_dates, to_date
 
 REQ = os.path.join(ROOT, "scans", "requests")
 OUT = os.path.join(DATA, "monthscan")
 NIGHTS = [1, 2, 3, 4, 5, 7, 10, 14]
+PROBE_NIGHTS = [3, 7]          # 7: obiekty z minimalnym pobytem tygodniowym w szczycie
+
+
+def probe(cfg, limiter, keys):
+    """Krótka sonda przed pełnym skanem: czy obiekt ma jakiekolwiek oferty na sezon.
+
+    Obiekt aktywny według codziennego kolektora (data/coverage.json) nie wymaga sondy. Pozostałe:
+    6 terminów rozłożonych na sezon x pobyt 3 i 7 nocy, 2 osoby (12 zapytań na obiekt).
+    Zwraca zbiór kluczy bez żadnej oferty. Własnego obiektu nigdy nie pomijamy.
+    """
+    own = {p["key"] for p in cfg.get("properties", []) if p.get("role") == "own"}
+    try:
+        cov = json.load(open(os.path.join(DATA, "coverage.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        cov = {}
+    todo = [k for k in keys if k not in own and (cov.get(k) or {}).get("status") != "active"]
+    dates = probe_dates(cfg, date.today(), int(cfg.get("probe_samples", 6)))
+    if not todo or not dates:
+        return set()
+    jobs = [(k, d, n) for k in todo for d in dates for n in PROBE_NIGHTS]
+    log(f"Sonda przed skanem: {len(todo)} obiektów x {len(dates)} terminów x {len(PROBE_NIGHTS)} = {len(jobs)} zapytań")
+    with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
+        res = list(ex.map(lambda j: (j[0], fetch_rates(cfg, limiter, j[0], j[1], j[2], 2)["status"]), jobs))
+    dead = set()
+    for k in todo:
+        st = [s for kk, s in res if kk == k]
+        if "ok" not in st and st.count("error") <= len(st) / 2:   # przy błędach API nie pomijamy
+            dead.add(k)
+    return dead
 
 
 def run(req_path, cfg):
@@ -30,6 +59,10 @@ def run(req_path, cfg):
     specs = req.get("specs") or [{"key": k, "adults": req.get("adults", [2]), "nights": req.get("nights", NIGHTS),
                                   "rooms": req.get("rooms", [1])} for k in req["objects"]]
     limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
+    skipped = sorted(probe(cfg, limiter, [sp["key"] for sp in specs])) if req.get("probe", True) else []
+    for k in skipped:
+        log(f"  pomijam {req.get('names', {}).get(k, k)}: brak ofert na sezon w sondzie")
+    specs = [sp for sp in specs if sp["key"] not in skipped]
     jobs = []
     d = a
     while d <= b:
@@ -57,7 +90,7 @@ def run(req_path, cfg):
     os.makedirs(OUT, exist_ok=True)
     json.dump({"id": rid, "from": req["from"], "to": req["to"], "scanned": str(date.today()),
                "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
-               "names": req.get("names", {}), "rows": rows},
+               "names": req.get("names", {}), "skipped": skipped, "rows": rows},
               open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     return errs, len(rows)
