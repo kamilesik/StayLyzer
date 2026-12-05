@@ -1,0 +1,1437 @@
+{
+"total_count": 169,
+"list": [
+{
+"key": "g815488-d10050590",
+"name": "Apartments \"Willa Ada\"",
+"accommodation_type": "Villa",
+"review_summary": {
+"rating": 5,
+"count": 4
+},
+"geo": {
+"latitude": 54.69581,
+"longitude": 18.68307
+}
+},
+{
+"key": "g815488-d12337777",
+"name": "Camping Molo Surf SPOT Jastarnia",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 4.1,
+"count": 16
+},
+"geo": {
+"latitude": 54.693443,
+"longitude": 18.676996
+}
+},
+{
+"key": "g815488-d12450713",
+"name": "Pokoje Goscinne Bemar",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 5,
+"count": 1
+},
+"geo": {
+"latitude": 54.69678,
+"longitude": 18.67949
+}
+},
+{
+"key": "g815488-d12535581",
+"name": "Willa Art",
+"accommodation_type": "Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69821,
+"longitude": 18.675552
+}
+},
+{
+"key": "g815488-d12541431",
+"name": "Alkado Domki Jurata",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6771,
+"longitude": 18.71958
+}
+},
+{
+"key": "g815488-d12988999",
+"name": "Jas",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69834,
+"longitude": 18.67695
+}
+},
+{
+"key": "g815488-d13418598",
+"name": "Surf Wioska w Jastarni",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69917,
+"longitude": 18.67001
+}
+},
+{
+"key": "g815488-d13456858",
+"name": "Willa Przystan",
+"accommodation_type": "Villa",
+"review_summary": {
+"rating": 5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69617,
+"longitude": 18.67935
+}
+},
+{
+"key": "g815488-d13493732",
+"name": "Domki Elrino",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69932,
+"longitude": 18.67409
+}
+},
+{
+"key": "g815488-d13962990",
+"name": "Willa Aura",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 4,
+"count": 1
+},
+"geo": {
+"latitude": 54.69961,
+"longitude": 18.67925
+}
+},
+{
+"key": "g815488-d14590900",
+"name": "Villa Cannes Jastarnia",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69781,
+"longitude": 18.68169
+}
+},
+{
+"key": "g815488-d14929120",
+"name": "Villa Pastelowa",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 4,
+"count": 6
+},
+"geo": {
+"latitude": 54.69645,
+"longitude": 18.67273
+}
+},
+{
+"key": "g815488-d15309056",
+"name": "Domki Kredka",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704533,
+"longitude": 18.663921
+}
+},
+{
+"key": "g815488-d15319221",
+"name": "Niebieska Willa",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70448,
+"longitude": 18.66149
+}
+},
+{
+"key": "g815488-d15324526",
+"name": "Dom na Wzgorzu",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69818,
+"longitude": 18.6836
+}
+},
+{
+"key": "g815488-d15332587",
+"name": "Paradise",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.699055,
+"longitude": 18.66987
+}
+},
+{
+"key": "g815488-d15339351",
+"name": "Apartamenty I Pokoje Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69743,
+"longitude": 18.67269
+}
+},
+{
+"key": "g815488-d15357768",
+"name": "Willa Laura",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.7044,
+"longitude": 18.66458
+}
+},
+{
+"key": "g815488-d15661243",
+"name": "Corka Rybaka Apartments",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6967,
+"longitude": 18.68184
+}
+},
+{
+"key": "g815488-d15689222",
+"name": "Apartamenty I Pokoje Mickiewicz",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70139,
+"longitude": 18.66884
+}
+},
+{
+"key": "g815488-d15734600",
+"name": "Marina Plaza Apartamenty Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 4.5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69849,
+"longitude": 18.67262
+}
+},
+{
+"key": "g815488-d15776461",
+"name": "Apartamenty Draga",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 5,
+"count": 2
+},
+"geo": {
+"latitude": 54.70282,
+"longitude": 18.67079
+}
+},
+{
+"key": "g815488-d15811478",
+"name": "Pod Sosnami",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.68176,
+"longitude": 18.71527
+}
+},
+{
+"key": "g815488-d15828037",
+"name": "Dom Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 5,
+"count": 7
+},
+"geo": {
+"latitude": 54.70321,
+"longitude": 18.66957
+}
+},
+{
+"key": "g815488-d15847702",
+"name": "Mikroklimat II",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69872,
+"longitude": 18.68229
+}
+},
+{
+"key": "g815488-d15872572",
+"name": "ApartMorze Apartamenty na Lesnej",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69771,
+"longitude": 18.68413
+}
+},
+{
+"key": "g815488-d16651750",
+"name": "Willa Mewa",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70006,
+"longitude": 18.67398
+}
+},
+{
+"key": "g815488-d16688039",
+"name": "Enklawa",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69875,
+"longitude": 18.67187
+}
+},
+{
+"key": "g815488-d16956001",
+"name": "Domki Letniskowe Grazyna",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69975,
+"longitude": 18.67353
+}
+},
+{
+"key": "g815488-d17662108",
+"name": "Apartamenty Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70639,
+"longitude": 18.65899
+}
+},
+{
+"key": "g815488-d17665024",
+"name": "Konik Morski",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69783,
+"longitude": 18.67307
+}
+},
+{
+"key": "g815488-d17723272",
+"name": "Pestka",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69825,
+"longitude": 18.68441
+}
+},
+{
+"key": "g815488-d17742246",
+"name": "Willa Haven Blueapart Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70528,
+"longitude": 18.66124
+}
+},
+{
+"key": "g815488-d1822221",
+"name": "Akwatel Guest House",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 3.8,
+"count": 13
+},
+"geo": {
+"latitude": 54.704857,
+"longitude": 18.659838
+}
+},
+{
+"key": "g815488-d19825241",
+"name": "Maszoperia Sun4hel",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 4,
+"count": 2
+},
+"geo": {
+"latitude": 54.715275,
+"longitude": 18.63381
+}
+},
+{
+"key": "g815488-d20044828",
+"name": "Baza Kitefreaks",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70157,
+"longitude": 18.66365
+}
+},
+{
+"key": "g815488-d20162772",
+"name": "Domki Letniskowe Rajd",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70488,
+"longitude": 18.663363
+}
+},
+{
+"key": "g815488-d21197248",
+"name": "Villa Dwa Morza",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.703445,
+"longitude": 18.6581
+}
+},
+{
+"key": "g815488-d21205709",
+"name": "Szyper",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.697426,
+"longitude": 18.672665
+}
+},
+{
+"key": "g815488-d21232198",
+"name": "Willa Rafa",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70154,
+"longitude": 18.664831
+}
+},
+{
+"key": "g815488-d21236696",
+"name": "Apartamenty i Pokoje Goscinne Relax",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701195,
+"longitude": 18.67165
+}
+},
+{
+"key": "g815488-d21260887",
+"name": "Sonata Camp Jastarnia",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.695087,
+"longitude": 18.67928
+}
+},
+{
+"key": "g815488-d21260899",
+"name": "Horyzont Pokoje Goscinne",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.698868,
+"longitude": 18.67468
+}
+},
+{
+"key": "g815488-d21262427",
+"name": "Apartamenty Dune",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.698215,
+"longitude": 18.679955
+}
+},
+{
+"key": "g815488-d21340906",
+"name": "Zatoka Komfortu",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6934,
+"longitude": 18.69116
+}
+},
+{
+"key": "g815488-d21377735",
+"name": "Pokoje Goscinne Dominika",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.82517,
+"longitude": 18.244904
+}
+},
+{
+"key": "g815488-d21388447",
+"name": "Willa Zatoka",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.697174,
+"longitude": 18.673433
+}
+},
+{
+"key": "g815488-d21392774",
+"name": "BlueApart Apartamenty Na Plazy Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69991,
+"longitude": 18.66858
+}
+},
+{
+"key": "g815488-d23024681",
+"name": "Wczasy Royal",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.7039,
+"longitude": 18.66315
+}
+},
+{
+"key": "g815488-d23026353",
+"name": "Blueapart Dom Zdrojowy Jastarnia",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69957,
+"longitude": 18.683214
+}
+},
+{
+"key": "g815488-d23151632",
+"name": "Komex",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704563,
+"longitude": 18.668695
+}
+},
+{
+"key": "g815488-d23257145",
+"name": "Miedzywodami Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69814,
+"longitude": 18.672417
+}
+},
+{
+"key": "g815488-d23266067",
+"name": "Surf Przyczepy na Sonacie",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69496,
+"longitude": 18.678879
+}
+},
+{
+"key": "g815488-d23269304",
+"name": "Apartamenty Zatoka",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 5,
+"count": 1
+},
+"geo": {
+"latitude": 54.696762,
+"longitude": 18.6733
+}
+},
+{
+"key": "g815488-d23277399",
+"name": "Let's Camp Jastarnia - pole kempingowe",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70207,
+"longitude": 18.666693
+}
+},
+{
+"key": "g815488-d23284300",
+"name": "Apartamenty Biale Piaski",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.700264,
+"longitude": 18.66918
+}
+},
+{
+"key": "g815488-d23285316",
+"name": "Pokoje Goscinne Nad Cukiernia",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701317,
+"longitude": 18.674576
+}
+},
+{
+"key": "g815488-d23313660",
+"name": "Willa Marand",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6976,
+"longitude": 18.681055
+}
+},
+{
+"key": "g815488-d23391234",
+"name": "Mario JASTARNA",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704926,
+"longitude": 18.657919
+}
+},
+{
+"key": "g815488-d23401453",
+"name": "eMeN Apartamenty Jastarnia",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70702,
+"longitude": 18.656897
+}
+},
+{
+"key": "g815488-d23415342",
+"name": "Przyczepa Kempingowa Jenny",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69453,
+"longitude": 18.679329
+}
+},
+{
+"key": "g815488-d23415556",
+"name": "Willa Michalinka",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701008,
+"longitude": 18.669119
+}
+},
+{
+"key": "g815488-d23417489",
+"name": "Domek w Porcie",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.694824,
+"longitude": 18.678577
+}
+},
+{
+"key": "g815488-d23417662",
+"name": "Kemping Polna Jastarnia",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701786,
+"longitude": 18.665976
+}
+},
+{
+"key": "g815488-d23439615",
+"name": "Surf Przyczepy",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.699135,
+"longitude": 18.670004
+}
+},
+{
+"key": "g815488-d25131860",
+"name": "Przyczepa Foremka - Kemping Molo Surf",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.694283,
+"longitude": 18.678436
+}
+},
+{
+"key": "g815488-d25163106",
+"name": "Willa Hafen Jastarnia",
+"accommodation_type": "Specialty Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.696953,
+"longitude": 18.673115
+}
+},
+{
+"key": "g815488-d25794809",
+"name": "Willa Tamara BlueApart Jurata",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.682743,
+"longitude": 18.711311
+}
+},
+{
+"key": "g815488-d26578160",
+"name": "Wydma & Las Apartamenty Na Polwyspie Pl",
+"accommodation_type": "Specialty B&B",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69323,
+"longitude": 18.694107
+}
+},
+{
+"key": "g815488-d2734144",
+"name": "Stornia Villa",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 5,
+"count": 3
+},
+"geo": {
+"latitude": 54.70445,
+"longitude": 18.66266
+}
+},
+{
+"key": "g815488-d28011453",
+"name": "Bueno Campers - Lux Przyczepy Na Wynajem",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.694824,
+"longitude": 18.678577
+}
+},
+{
+"key": "g815488-d28531331",
+"name": "Apartamenty i Pokoje Goscinne Willa Dawid",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70637,
+"longitude": 18.659721
+}
+},
+{
+"key": "g815488-d28564134",
+"name": "Marina Marcin Krol",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.705704,
+"longitude": 18.660528
+}
+},
+{
+"key": "g815488-d28704453",
+"name": "Blueapart Nadmorski Park Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69759,
+"longitude": 18.684612
+}
+},
+{
+"key": "g815488-d3291395",
+"name": "Pokoje z Widokiem Na Morze",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 3.8,
+"count": 5
+},
+"geo": {
+"latitude": 54.70342,
+"longitude": 18.65892
+}
+},
+{
+"key": "g815488-d3327852",
+"name": "Pokoje z Widokiem Na Morze 2",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 1.8,
+"count": 5
+},
+"geo": {
+"latitude": 54.70421,
+"longitude": 18.65942
+}
+},
+{
+"key": "g815488-d33466488",
+"name": "Pokoje Goscinne Angela",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70439,
+"longitude": 18.65859
+}
+},
+{
+"key": "g815488-d33466517",
+"name": "Jastarnia '' Hobby Pod Papugami ''",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69914,
+"longitude": 18.67
+}
+},
+{
+"key": "g815488-d33468663",
+"name": "Willa Angela",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70439,
+"longitude": 18.65859
+}
+},
+{
+"key": "g815488-d33982139",
+"name": "Blueapart Apartland Residence",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70646,
+"longitude": 18.65765
+}
+},
+{
+"key": "g815488-d34143577",
+"name": "Pokoje I Domki Draga",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701595,
+"longitude": 18.66583
+}
+},
+{
+"key": "g815488-d34157656",
+"name": "Surfwioska",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69935,
+"longitude": 18.669846
+}
+},
+{
+"key": "g815488-d34160850",
+"name": "Pokoje MASZOP",
+"accommodation_type": "Hostel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.733624,
+"longitude": 18.581427
+}
+},
+{
+"key": "g815488-d34174561",
+"name": "Wil-Art Jurata",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.68357,
+"longitude": 18.71307
+}
+},
+{
+"key": "g815488-d34220882",
+"name": "Domki u Kota i Psa",
+"accommodation_type": "Cottage",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69667,
+"longitude": 18.68425
+}
+},
+{
+"key": "g815488-d34250217",
+"name": "Dulczetto Camp",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701706,
+"longitude": 18.6632
+}
+},
+{
+"key": "g815488-d34272633",
+"name": "Pokoje Goscinne Roksana Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70213,
+"longitude": 18.675308
+}
+},
+{
+"key": "g815488-d34328302",
+"name": "Pokoje goscinne Denega",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.733227,
+"longitude": 18.585302
+}
+},
+{
+"key": "g815488-d34353312",
+"name": "Nadmorski Zakatek w Jastarni",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.70339,
+"longitude": 18.670063
+}
+},
+{
+"key": "g815488-d34398814",
+"name": "Przyczepa kempingowa Pomello Vita",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.6934,
+"longitude": 18.67691
+}
+},
+{
+"key": "g815488-d34459540",
+"name": "Domki BLANKA Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69627,
+"longitude": 18.684439
+}
+},
+{
+"key": "g815488-d34475242",
+"name": "Willa Muszelka Przy Morzu",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.703896,
+"longitude": 18.668938
+}
+},
+{
+"key": "g815488-d34479775",
+"name": "Nasz Bosman",
+"accommodation_type": "Guest house",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704258,
+"longitude": 18.658707
+}
+},
+{
+"key": "g815488-d34481811",
+"name": "Na Spokojnie",
+"accommodation_type": "Small Hotel",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.704796,
+"longitude": 18.662796
+}
+},
+{
+"key": "g815488-d34481874",
+"name": "Kwatery u Szymka",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.698635,
+"longitude": 18.670204
+}
+},
+{
+"key": "g815488-d34584597",
+"name": "Wiatr i Woda Jastarnia",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.701775,
+"longitude": 18.665586
+}
+},
+{
+"key": "g815488-d34796077",
+"name": "Przyczepa Mila",
+"accommodation_type": "Limited Service Property",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.69931,
+"longitude": 18.669704
+}
+},
+{
+"key": "g815488-d3875985",
+"name": "OW Posejdon Jastarnia",
+"accommodation_type": "Resort",
+"review_summary": {
+"rating": 3.7,
+"count": 10
+},
+"geo": {
+"latitude": 54.693035,
+"longitude": 18.69203
+}
+},
+{
+"key": "g815488-d4508810",
+"name": "Hotel Jastarnia",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 4.3,
+"count": 112
+},
+"geo": {
+"latitude": 54.698383,
+"longitude": 18.675468
+}
+},
+{
+"key": "g815488-d4739436",
+"name": "Marina Jastarnia Apartamenty",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 4,
+"count": 48
+},
+"geo": {
+"latitude": 54.698017,
+"longitude": 18.678486
+}
+},
+{
+"key": "g815488-d617599",
+"name": "Hotel Dom Zdrojowy Resort & SPA",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 4.3,
+"count": 293
+},
+"geo": {
+"latitude": 54.699722,
+"longitude": 18.683271
+}
+},
+{
+"key": "g815488-d6380926",
+"name": "OW Polwysep",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 2.9,
+"count": 7
+},
+"geo": {
+"latitude": 54.7087,
+"longitude": 18.65369
+}
+},
+{
+"key": "g815488-d6553187",
+"name": "Admiral Pension",
+"accommodation_type": "Pension (B&B)",
+"review_summary": {
+"rating": 4.6,
+"count": 19
+},
+"geo": {
+"latitude": 54.695927,
+"longitude": 18.680025
+}
+},
+{
+"key": "g815488-d6959332",
+"name": "Pod Cyprysami",
+"accommodation_type": "Cabin/Campground",
+"review_summary": {
+"rating": 4.5,
+"count": 26
+},
+"geo": {
+"latitude": 54.7088,
+"longitude": 18.65217
+}
+},
+{
+"key": "g815488-d7246305",
+"name": "Keja",
+"accommodation_type": "Specialty Inn",
+"review_summary": {
+"rating": 0,
+"count": 0
+},
+"geo": {
+"latitude": 54.7048,
+"longitude": 18.65873
+}
+},
+{
+"key": "g815488-d7710758",
+"name": "Pokoje i Domki Klaudia",
+"accommodation_type": "Condominium",
+"review_summary": {
+"rating": 2.4,
+"count": 8
+},
+"geo": {
+"latitude": 54.70016,
+"longitude": 18.6702
+}
+},
+{
+"key": "g815488-d7806535",
+"name": "Sunbaltic Resort & Spa",
+"accommodation_type": "Hotel",
+"review_summary": {
+"rating": 2.6,
+"count": 25
+},
+"geo": {
+"latitude": 54.69562,
+"longitude": 18.68534
+}
+},
+{
+"key": "g815488-d8154586",
+"name": "Dom Wczasowy Dorja",
+"accommodation_type": "Bed and Breakfast",
+"review_summary": {
+"rating": 4.5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69834,
+"longitude": 18.67505
+}
+},
+{
+"key": "g815488-d8669762",
+"name": "Willa Cove",
+"accommodation_type": "Villa",
+"review_summary": {
+"rating": 3.5,
+"count": 2
+},
+"geo": {
+"latitude": 54.69737,
+"longitude": 18.6805
+}
+},
+{
+"key": "g815488-d9794156",
+"name": "Willa Klara Jastarnia",
+"accommodation_type": "Lodge",
+"review_summary": {
+"rating": 4.4,
+"count": 7
+},
+"geo": {
+"latitude": 54.7021,
+"longitude": 18.67063
+}
+}
+],
+"pobrano": "2026-12-05T19:00:00Z",
+"uwaga": "pobrane ręcznie (pilot), 110 ze 169"
+}

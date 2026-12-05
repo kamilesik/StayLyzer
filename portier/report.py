@@ -126,6 +126,17 @@ def analysis(con, refs, season, fx, names, own, res):
     return {"months": months, "rows": [{k: v for k, v in r.items() if k != "msm"} for r in out], "facts": facts}
 
 
+def waga_txt(res):
+    w = res["weights"]
+    full = sum(1 for v in w.values() if v >= 1)
+    half = sum(1 for v in w.values() if 0 < v < 1)
+    zero = sum(1 for v in w.values() if v == 0)
+    return (f"cena rynku ważona profilem konkurencji: {full} obiektów z pełną wagą, {half} z połową, "
+            f"{zero} poza medianą (hotele jako punkt odniesienia i obiekty nieporównywalne)"
+            + (f"; w {res['weights_fallback_nights']} nocach sprzedawało mniej niż 3 obiekty z wagą, więc tam "
+               "liczymy wszystkich po równo" if res.get("weights_fallback_nights") else ""))
+
+
 def notes(res, n_obs):
     active = len(res["active"])
     op = res.get("open")
@@ -144,7 +155,7 @@ def notes(res, n_obs):
             f"{active} obiektów konkurencji z cenami na co najmniej 20 nocy",
             (f"mikroKlimat ma dziś w sprzedaży noce {op[0]} – {op[1]}" if op else "mikroKlimat nie ma dziś nocy w sprzedaży"),
             "kurs EUR z NBP z dnia przygotowania raportu",
-        ]),
+        ] + ([waga_txt(res)] if res.get("weights") else [])),
         ("Czego jeszcze nie wiemy", [
             "„Brak oferty” u konkurenta nie znaczy „zajęte”: może mieć zamknięty kalendarz albo minimalny pobyt.",
             "Nie znamy jeszcze kalendarza wszystkich 9 apartamentów. Po podpięciu iCal sygnał „tempo” przejdzie na prawdziwe obłożenie.",
@@ -188,12 +199,18 @@ def main(argv=None):
     ap.add_argument("--alerts-state", help="plik stanu powiadomień (np. alerty/stan.json); włącza Etap 2")
     ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
     ap.add_argument("--report-url", help="link do raportu w komunikacie")
+    ap.add_argument("--profil", help="wynik profilu konkurencji (portier.profil.ocena --out): wagi obiektów w cenie rynku")
     ap.add_argument("--miejsce", help="plik miejscowości dla sygnałów popytu (domyślnie pole town z pliku klienta)")
     a = ap.parse_args(argv)
     names = names_from_config(a.config)
     client = yaml.safe_load(Path(a.client).read_text(encoding="utf-8")) if a.client else {}
     cs = client.get("compset", {})
     own, bench = cs.get("own", OWN), cs.get("benchmark", BENCH)
+    weights = None
+    if a.profil and Path(a.profil).exists():
+        prof = json.loads(Path(a.profil).read_text(encoding="utf-8"))
+        weights = prof["wagi"]
+        bench = list(dict.fromkeys(list(bench) + prof.get("punkty_odniesienia", [])))
     comps = [k for k in names if k != own and k not in bench]
     con = warehouse.connect(a.data)
     s, e = (date.fromisoformat(x) for x in a.season.split(":"))
@@ -206,7 +223,7 @@ def main(argv=None):
                                       client.get("pricing", {}).get("signals", {}))
         print("sygnały popytu: " + ("brak kalendarza w magazynie, zostaje lista EVENTS_2027" if demand is None
                                     else f"{sum(len(v) for v in demand.values())} sygnałów na {len(demand)} nocy"))
-    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs, demand=demand)
+    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs, demand=demand, weights=weights)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res)
     plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
