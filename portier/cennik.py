@@ -89,21 +89,26 @@ def alerts(res, profile, state_path, min_pln=None):
     sent = state.get("sent", {})
     first = not sent
     out = []
+    fx = float(res.get("fx") or 1.0)
     for n in res["nights"]:
         if n.get("sold") or n["closed"]:
             continue
         new, total, alert = apply_profile(n, profile)
-        base = sent.get(n["date"], {}).get("price", n["current_pln"])
-        diff = new - base
-        if abs(diff) >= (min_pln or pr["alert_pln"]) and abs(diff) / base >= pr["alert_pct"]:
-            out.append({"date": n["date"], "now": n["current_pln"], "last": sent.get(n["date"], {}).get("price"),
+        last = sent.get(n["date"], {})
+        # zmianę liczymy w EUR (w tej walucie są dane), żeby sama zmiana kursu EUR/PLN nie wywoływała powiadomień
+        base_eur = last.get("eur") or (last["price"] / fx if "price" in last else n["current_pln"] / fx)
+        diff_eur = new / fx - base_eur
+        diff = round(diff_eur * fx)
+        if abs(diff) >= (min_pln or pr["alert_pln"]) and abs(diff_eur) / base_eur >= max(pr["alert_pct"], 0.03):
+            out.append({"date": n["date"], "now": n["current_pln"], "last": last.get("price"),
                         "new": new, "diff": diff, "why": [s["label"] for s in sorted(n["signals"], key=lambda s: -abs(s["pct"]))][:3]})
-            sent[n["date"]] = {"price": new, "on": res["scanned"]}
+            sent[n["date"]] = {"price": new, "eur": round(new / fx, 2), "on": res["scanned"]}
     if first:
         # pierwszy przebieg: punkt odniesienia = cała propozycja (to jest cennik startowy), bez listy zmian
         for n in res["nights"]:
             if not (n.get("sold") or n["closed"]):
-                sent[n["date"]] = {"price": apply_profile(n, profile)[0], "on": res["scanned"]}
+                pv = apply_profile(n, profile)[0]
+                sent[n["date"]] = {"price": pv, "eur": round(pv / fx, 2), "on": res["scanned"]}
         out = []
     return out, {"profile": profile, "sent": sent, "updated": res["scanned"]}
 

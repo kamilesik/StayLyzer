@@ -232,11 +232,14 @@ def probe_round(cfg, limiter, cov, props, today, workers):
     """Pierwszy krok przebiegu: sprawdza, czy obiekt ma w ogóle jakieś oferty na sezon.
     Obiekt bez ofert dostaje status 'dormant' i jest omijany przy pełnym skanowaniu."""
     dates = probe_dates(cfg, today, int(cfg.get("probe_samples", 6)))
-    ads, nights = [], min([n for pr in cfg["profiles"].values() for n in pr.get("nights", [2])] or [2])
+    # sonda pyta o pobyt kilkunocny (domyślnie 3): 1 noc często nie spełnia minimalnego pobytu
+    nights = int(cfg.get("probe_stay_nights", 3))
+    ads = []
     for pr in cfg["profiles"].values():
-        for g in pr["guests"]:
-            if g["adults"] not in ads:
-                ads.append(g["adults"])
+        for st in profile_stays(pr):
+            for a in st["adults"]:
+                if a not in ads:
+                    ads.append(a)
     due = [p for p in props if due_for_probe(cfg, cov.get(p["key"]), today)]
     if not due or not dates:
         return [], set()
@@ -280,6 +283,43 @@ def probe_round(cfg, limiter, cov, props, today, workers):
 
 
 # ---------------------------------------------------------------- plan
+def profile_stays(prof):
+    """Lista pobytów profilu: [{nights, adults: [..], weekdays: [..] | None, every: int | None, probe: bool}].
+    Nowy format: `stays`. Stary format (`nights` x `guests` + `probe_nights`) zamieniamy na ten sam kształt."""
+    if prof.get("stays"):
+        return [dict(nights=int(s["nights"]), adults=list(s.get("adults", [2])), weekdays=s.get("weekdays"),
+                     every=s.get("every"), probe=bool(s.get("probe"))) for s in prof["stays"]]
+    ads = [g["adults"] for g in prof.get("guests", [{"adults": 2}])]
+    out = [dict(nights=n, adults=ads, weekdays=None, every=None, probe=False) for n in prof.get("nights", [])]
+    out += [dict(nights=n, adults=ads[:1], weekdays=None, every=None, probe=True) for n in prof.get("probe_nights", [])]
+    return out
+
+
+def own_short_stays(cfg, today, days=21):
+    """Pobyty własnego obiektu krótsze niż jego minimalny pobyt: (przyjazd, noce), dla których w ostatnich
+    `days` dniach był brak oferty, a dłuższy pobyt od tego samego dnia miał ofertę. Pytamy o nie tylko raz
+    w tygodniu (żeby zauważyć skrócenie minimalnego pobytu), zamiast przy każdym odświeżeniu."""
+    own = {p["key"] for p in cfg.get("properties", []) if p.get("role") == "own" and p.get("key")}
+    if not own:
+        return set()
+    since = str(today - timedelta(days=days))
+    empty, ok = set(), {}
+    for d in {today, today.replace(day=1) - timedelta(days=1)}:
+        path = month_file(d)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["hotel_key"] not in own or r["obs_date"] < since or r["adults"] != "2":
+                    continue
+                k = (r["check_in"], int(r["nights"]))
+                if r["status"] == "empty":
+                    empty.add(k)
+                elif r["status"] == "ok":
+                    ok[r["check_in"]] = max(ok.get(r["check_in"], 0), int(r["nights"]))
+    return {(ci, n) for ci, n in empty if ok.get(ci, 0) > n}
+
+
 def checkin_dates(profile, today):
     out = set()
     for r in profile["ranges"]:
@@ -327,26 +367,36 @@ def build_tasks(cfg, today, cov=None, probed=None):
         # poza znanym zasięgiem skanujemy tylko terminy kluczowe (brak oferty na szczycie to informacja)
         return ci <= to_date(ou) + margin or ci in key_dates
 
+    own_keys = {p["key"] for p in props if p.get("role") == "own"}
+    short = own_short_stays(cfg, today) if cfg.get("own_skip_below_min_stay", True) else set()
     for pname, prof in cfg["profiles"].items():
         dates = checkin_dates(prof, today)
         for ci in dates:
             if ci > horizon:
                 continue
-            for n, probe in [(n, False) for n in prof.get("nights", [])] + \
-                            [(n, True) for n in prof.get("probe_nights", [])]:
-                guests = prof["guests"][:1] if probe else prof["guests"]
-                for g in guests:
+            for st in profile_stays(prof):
+                if st["weekdays"] is not None and ci.weekday() not in st["weekdays"]:
+                    continue
+                n = st["nights"]
+                for a in st["adults"]:
                     for p in props:
-                        k = (p["key"], str(ci), n, g["adults"])
+                        k = (p["key"], str(ci), n, a)
                         if k in seen:
                             continue
                         seen.add(k)
-                        if not allowed(p, ci) or (p["key"], str(ci), n, g["adults"]) in probed:
+                        if not allowed(p, ci) or k in probed:
                             continue
-                        every = int(cfg.get("probe_every", 7)) if probe else interval_for(cfg, ci, today, key_dates)
+                        if st["probe"]:
+                            every = int(cfg.get("probe_every", 7))
+                        elif st["every"]:
+                            every = int(st["every"])
+                        else:
+                            every = interval_for(cfg, ci, today, key_dates)
+                        if p["key"] in own_keys and (str(ci), n) in short:
+                            every = max(every, 7)   # własny pobyt poniżej minimalnego: raz w tygodniu
                         phase = zlib.crc32("|".join(map(str, k)).encode()) % every
                         if today.toordinal() % every == phase:
-                            tasks.append(dict(key=p["key"], ci=ci, nights=n, adults=g["adults"], every=every))
+                            tasks.append(dict(key=p["key"], ci=ci, nights=n, adults=a, every=every))
     # kolejność: najbliższe terminy najpierw
     tasks.sort(key=lambda t: (t["ci"], t["key"], t["nights"], t["adults"]))
     return tasks
