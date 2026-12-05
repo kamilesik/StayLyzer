@@ -4,6 +4,7 @@
   python -m portier stats  [--data DIR]
   python -m portier sql "SELECT ..." [--data DIR]
   python -m portier schema            (odświeża portier/schema_postgres.sql)
+  python -m portier sygnaly --miejsce jastarnia [--zrodla kalendarz,pogoda] [--proba] [--data DIR]
 
 Folder danych: --data albo zmienna PORTIER_DATA (domyślnie ./portier-data).
 """
@@ -81,6 +82,16 @@ def cmd_schema(a):
     print(path)
 
 
+def cmd_sygnaly(a):
+    from portier.sygnaly import zbierz
+    srcs = [x.strip() for x in a.zrodla.split(",")] if a.zrodla else None
+    failed = zbierz.run(a.miejsce, srcs, a.data, proba=a.proba)
+    if failed:
+        print("Źródła z błędem: " + ", ".join(failed))
+        if a.strict:
+            sys.exit(1)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="portier")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -92,10 +103,16 @@ def main(argv=None):
     q = sub.add_parser("sql")
     q.add_argument("query")
     sub.add_parser("schema")
-    for x in (b, s, q):
+    g = sub.add_parser("sygnaly", help="pobierz sygnały popytu (kalendarz, pogoda, Trends, GUS)")
+    g.add_argument("--miejsce", default="jastarnia", help="id z portier/miejsca/ albo ścieżka do pliku .yml")
+    g.add_argument("--zrodla", help="lista źródeł po przecinku (domyślnie wszystkie)")
+    g.add_argument("--proba", action="store_true", help="tylko pobierz i pokaż, bez zapisu")
+    g.add_argument("--strict", action="store_true", help="kod wyjścia 1, gdy któreś źródło zawiedzie")
+    for x in (b, s, q, g):
         x.add_argument("--data")
     a = p.parse_args(argv)
-    {"build": cmd_build, "stats": cmd_stats, "sql": cmd_sql, "schema": cmd_schema}[a.cmd](a)
+    {"build": cmd_build, "stats": cmd_stats, "sql": cmd_sql, "schema": cmd_schema,
+     "sygnaly": cmd_sygnaly}[a.cmd](a)
 
 
 if __name__ == "__main__":
