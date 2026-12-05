@@ -26,6 +26,16 @@ OUT = os.path.join(DATA, "monthscan")
 TERMINY = [(5, 1), (5, 4), (6, 1), (7, 1), (7, 5), (8, 1), (9, 1), (9, 4)]
 
 
+def unique_id(base, folder=None):
+    """Drugi test tego samego dnia (np. tylko nowe obiekty) nie może nadpisać pierwszego: dopisujemy -2, -3..."""
+    folder = folder or OUT
+    rid, i = base, 1
+    while os.path.exists(os.path.join(folder, rid + ".json")):
+        i += 1
+        rid = f"{base}-{i}"
+    return rid
+
+
 def dates_for(year, terminy=TERMINY, day=12, last_june=24):
     """Pierwszy wskazany dzień tygodnia od `day` dnia miesiąca; czerwiec zawsze przed wakacjami."""
     out = []
@@ -87,7 +97,7 @@ def main(argv=None):
 
     with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
         rows = list(ex.map(one, jobs))
-    rid = f"struktura-{today.isoformat()}-{a.tryb}"
+    rid = unique_id(f"struktura-{today.isoformat()}-{a.tryb}")
     os.makedirs(OUT, exist_ok=True)
     json.dump({"id": rid, "from": str(min(dates)) if dates else None, "to": str(max(dates)) if dates else None,
                "scanned": str(today), "fields": ["key", "check_in", "nights", "adults", "status", "best_eur",
