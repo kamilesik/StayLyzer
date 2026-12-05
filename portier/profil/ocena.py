@@ -256,8 +256,28 @@ def klasyfikuj(obj, own, score, pewnosc, kat, cs):
     return "nieporownywalny", "niski wynik podobieństwa"
 
 
-def profil(m, zrodla, client, kat, config_props, ceny=None):
+def wczytaj_karty(folder):
+    """Karty konkurentów wypełnione ręcznie z Booking.com (strategia cen 2026-12-05): <klucz>.yml z polami
+    o identyfikatorach cech z cechy.yml (auto: false), np. metraz: 38, kuchnia: true, ocena_booking: 9.1.
+    Karta własnego obiektu ma nazwę klucza obiektu klienta. Brak folderu = brak kart."""
+    out = {}
+    if folder and Path(folder).is_dir():
+        for f in sorted(Path(folder).glob("*.yml")):
+            d = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+            out[f.stem] = {k: v for k, v in d.items() if v is not None and v != ""}
+    return out
+
+
+def kompletnosc(o, kat):
+    """Jaka część cech ręcznych (auto: false) jest wypełniona w karcie obiektu."""
+    reczne = [c["id"] for c in kat["cechy"] if not c["auto"]]
+    return round(sum(1 for k in reczne if o.get(k) is not None) / len(reczne), 2) if reczne else 1.0
+
+
+def profil(m, zrodla, client, kat, config_props, ceny=None, karty=None):
     """Zwraca słownik z obiektami (monitorowanymi i kandydatami), wynikami i wagami dla silnika."""
+    karty = karty or {}
+    reczne = {c["id"] for c in kat["cechy"] if not c["auto"]}
     xo = json.loads((zrodla / "xotelo.json").read_text(encoding="utf-8"))
     osm = json.loads((zrodla / "osm.json").read_text(encoding="utf-8"))
     lista = {h["key"]: h for h in xo["list"]}
@@ -301,6 +321,11 @@ def profil(m, zrodla, client, kat, config_props, ceny=None):
                 o["min_pobyt"] = c["min_pobyt"]
             o["mediana_pln"] = c["mediana_pln"]
             o["dni_sprzedazy"] = len(c["dni_sprzedazy"])
+        for k, v in karty.get(key, {}).items():
+            if k in reczne:
+                o[k] = v
+                o["zrodla"][k] = "karta (Booking.com, ręcznie)"
+        o["karta"] = kompletnosc(o, kat)
         return o
 
     own = cechy(own_key)
@@ -333,6 +358,7 @@ def profil(m, zrodla, client, kat, config_props, ceny=None):
         podobne = [opis_cechy(k, o, own) for k, s in sorted(szcz.items(), key=lambda x: -x[1]) if s >= 0.8][:4]
         rozne = [opis_cechy(k, o, own) for k, s in sorted(szcz.items(), key=lambda x: x[1]) if s <= 0.4][:3]
         o.update({"wynik": score, "grupy": grupy, "pewnosc": pewnosc, "klasa": klasa, "powod": powod,
+                  "wstepna": o["karta"] < 0.8 or own["karta"] < 0.8,
                   "podobne": podobne, "rozne": rozne,
                   "waga_silnika": kat["wagi_silnika"][klasa] if o["monitorowany"] else None})
         objs.append(o)
@@ -346,6 +372,7 @@ def profil(m, zrodla, client, kat, config_props, ceny=None):
         "cechy_auto": [c["nazwa"] for c in kat["cechy"] if c["auto"]],
         "cechy_reczne": [c["nazwa"] for c in kat["cechy"] if not c["auto"]],
         "obiekty": objs,
+        "karta_wlasna": own.get("karta"),
         "wagi": {o["key"]: o["waga_silnika"] for o in objs if o["monitorowany"]},
         "punkty_odniesienia": [o["key"] for o in objs if o["monitorowany"] and o["klasa"] == "punkt_odniesienia"],
     }
@@ -363,6 +390,8 @@ def main(argv=None):
     ap.add_argument("--fx", type=float, default=4.25)
     ap.add_argument("--out", required=True)
     ap.add_argument("--html")
+    ap.add_argument("--karty", help="folder z kartami konkurentów (<klucz>.yml); domyślnie profil/karty obok "
+                                    "folderu clients/ w repozytorium danych")
     a = ap.parse_args(argv)
     client = yaml.safe_load(Path(a.client).read_text(encoding="utf-8"))
     m = miejscowosc(a.miejscowosc or client.get("compset", {}).get("miejscowosc") or "jastarnia")
@@ -374,7 +403,9 @@ def main(argv=None):
         from portier import warehouse
         s, e = (date.fromisoformat(x) for x in a.season.split(":"))
         ceny = cechy_cen(warehouse.connect(a.data), [p["key"] for p in props if p.get("key")], (s, e), a.refs, a.fx)
-    res = profil(m, zr, client, kat, props, ceny)
+    karty_dir = a.karty or Path(a.client).resolve().parent.parent / "profil" / "karty"
+    karty = wczytaj_karty(karty_dir)
+    res = profil(m, zr, client, kat, props, ceny, karty)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     if a.html:

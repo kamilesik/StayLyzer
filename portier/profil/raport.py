@@ -47,6 +47,8 @@ def wiersz(o):
         dlaczego += "<b>Różni się:</b> " + e("; ".join(o["rozne"])) + ". "
     if o.get("brak_sprzedazy"):
         dlaczego += "Nie sprzedaje jeszcze sezonu. "
+    if o.get("wstepna"):
+        dlaczego += f"Ocena wstępna: karta wypełniona w {round(100 * (o.get('karta') or 0))}%. "
     if o.get("powod"):
         dlaczego += f"<i>{e(o['powod'])}</i>"
     wyn = "–" if o.get("wynik") is None else f"{o['wynik']}"
@@ -114,7 +116,8 @@ a obiekty bez wystarczających danych 0,5. Hotele i obiekty nieporównywalne nie
 Gdy w danym terminie sprzedają mniej niż 3 obiekty z wagą, silnik liczy wszystkich po równo, tak jak przed profilem.</div>
 <h2>Na czym opiera się ocena</h2>
 <div class="card"><b>Zbierane automatycznie:</b><ul>{lista(res['cechy_auto'])}</ul></div>
-<div class="card"><b>Do uzupełnienia w kolejnym kroku (formularz):</b><ul>{lista(res['cechy_reczne'])}</ul></div>
+<div class="card"><b>Z karty obiektu (wypełniana ręcznie z Booking.com, ok. 10 minut na obiekt):</b><ul>{lista(res['cechy_reczne'])}</ul>
+Dopóki karta Twojego obiektu i konkurenta nie jest wypełniona co najmniej w 80%, wynik jest wstępny. Karta Twojego obiektu: {round(100 * (res.get('karta_wlasna') or 0))}%.</div>
 <p class="sub">Źródła: lista obiektów z Xotelo (dane z serwisu Tripadvisor), pobrana {dpl(res['dane']['xotelo'] or res['przygotowano'])};
 brzeg, tory i drogi z OpenStreetMap (© autorzy OpenStreetMap, licencja ODbL), pobrane {dpl(res['dane']['osm'] or res['przygotowano'])};
 ceny z monitoringu SmartPortier. Katalog cech w wersji {res['katalog_wersja']}.</p>
