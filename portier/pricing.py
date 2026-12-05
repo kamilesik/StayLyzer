@@ -109,8 +109,36 @@ def clamp(x, lo, hi):
     return max(lo, min(hi, x))
 
 
-def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None):
+def wmedian(pairs):
+    """Mediana ważona z par (wartość, waga); pary z wagą 0 pomijamy."""
+    pairs = sorted((v, w) for v, w in pairs if w > 0)
+    if not pairs:
+        return None
+    half, acc = sum(w for _, w in pairs) / 2, 0.0
+    for i, (v, w) in enumerate(pairs):
+        acc += w
+        if acc > half:
+            return v
+        if acc == half:
+            return (v + pairs[i + 1][0]) / 2
+    return pairs[-1][0]
+
+
+def wmean(pairs):
+    pairs = [(v, w) for v, w in pairs if w > 0]
+    sw = sum(w for _, w in pairs)
+    return sum(v * w for v, w in pairs) / sw if sw else None
+
+
+def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, weights=None):
+    """weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
+    w medianie rynku i w podaży. Bez wag każdy obiekt liczy się tak samo (jak przed profilem).
+    Obiekt spoza słownika wag (np. świeżo dodany do monitoringu) dostaje 0,5."""
     today = today or date.today()
+
+    def wt(hk):
+        return 1.0 if weights is None else float(weights.get(hk, 0.5))
+
     a, b = season
     nights = list(daterange(a, b))
     rows = latest(con, refs_like)
@@ -167,11 +195,14 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         for hk in probe_comps:
             f = free_units(hk, d)
             if f is not None:
-                vals.append(min(f, 8) / 8)
-        avail = [1.0 if offers_any(hk, d) else 0.0 for hk in active]
-        if vals or avail:
-            supply[d] = 0.5 * (statistics.mean(vals) if vals else statistics.mean(avail)) + \
-                0.5 * (statistics.mean(avail) if avail else statistics.mean(vals))
+                vals.append((min(f, 8) / 8, wt(hk)))
+        avail = [(1.0 if offers_any(hk, d) else 0.0, wt(hk)) for hk in active]
+        if sum(1 for _, w in avail if w > 0) < 3:   # za mało obiektów z wagą: wszyscy po równo
+            vals = [(v, 1.0) for v, _ in vals]
+            avail = [(v, 1.0) for v, _ in avail]
+        mv, ma = wmean(vals), wmean(avail)
+        if mv is not None or ma is not None:
+            supply[d] = 0.5 * (mv if mv is not None else ma) + 0.5 * (ma if ma is not None else mv)
     supply_by_month = {}
     for d, v in supply.items():
         supply_by_month.setdefault(d.month, []).append(v)
@@ -181,9 +212,17 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     open_nights = sorted(own_n)
     open_a, open_b = (open_nights[0], open_nights[-1]) if open_nights else (None, None)
 
+    fallback = set()
+
     def market_median(d):
-        vals = [comp_n[hk][d] for hk in active if comp_n[hk].get(d)]
-        return statistics.median(vals) if len(vals) >= 3 else None
+        # z wagami profilu; gdy sprzedaje mniej niż 3 obiekty z wagą > 0, wracamy do wszystkich po równo
+        vals = [(comp_n[hk][d], wt(hk)) for hk in active if comp_n[hk].get(d) and wt(hk) > 0]
+        if len(vals) >= 3:
+            return wmedian(vals)
+        vals = [(comp_n[hk][d], 1.0) for hk in active if comp_n[hk].get(d)]
+        if len(vals) >= 3 and weights is not None:
+            fallback.add(d)
+        return wmedian(vals) if len(vals) >= 3 else None
 
     rel = [own_n[d] / market_median(d) for d in open_nights if market_median(d)]
     own_rel = statistics.median(rel) if rel else None
@@ -209,10 +248,14 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         for hk in active:
             v = comp_n[hk].get(d)
             if v and comp_med[hk]:
-                idx_vals.append(v / comp_med[hk])
+                idx_vals.append((v / comp_med[hk], wt(hk)))
                 comp_detail.append((hk, v))
+        if sum(1 for _, w in idx_vals if w > 0) < 3:
+            if weights is not None and len(idx_vals) >= 3:
+                fallback.add(d)
+            idx_vals = [(v, 1.0) for v, _ in idx_vals]
         if len(idx_vals) >= 3 and own_med and not closed:
-            M = statistics.median(idx_vals)
+            M = wmedian(idx_vals)
             O = cur / own_med
             x = clamp(0.5 * (M / O - 1), -0.10, 0.10)
             if abs(x) >= 0.01:
@@ -286,7 +329,9 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     return {"scanned": scanned.isoformat(), "fx": fx, "nights": out, "active": active,
             "open": [open_a.isoformat(), open_b.isoformat()] if open_a else None,
             "own_rel_market": round(own_rel, 3) if own_rel else None,
-            "probe_comps": probe_comps, "own": own}
+            "probe_comps": probe_comps, "own": own,
+            "weights": {hk: wt(hk) for hk in active} if weights is not None else None,
+            "weights_fallback_nights": len(fallback)}
 
 
 def apply_profile(night, profile, rounding=10):

@@ -1,0 +1,10 @@
+# Miejscowości: skąd brać listę obiektów i jak rozpoznać akweny.
+# akweny: punkt leżący na wodzie po danej stronie lądu. Brzeg z OpenStreetMap przypisujemy do akwenu,
+# w stronę którego patrzy woda przy tym fragmencie brzegu.
+jastarnia:
+  nazwa: Jastarnia
+  xotelo_location: g815488
+  bbox: [54.66, 18.55, 54.75, 18.76]      # płd, zach, płn, wsch
+  akweny:
+    - {id: morze, nazwa: Morze Bałtyckie, punkt: [54.735, 18.70]}
+    - {id: zatoka, nazwa: Zatoka Pucka, punkt: [54.665, 18.63]}
