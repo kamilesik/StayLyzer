@@ -97,6 +97,16 @@ def collect(town, data, today, proba=False, get=siec.get_json):
     return out
 
 
+def summary(rows):
+    if not rows:
+        return ["brak danych"]
+    days = sorted(rows, key=lambda r: r.get("forecast_date") or r.get("day"))
+    a, b = days[0], days[-1]
+    k = "forecast_date" if "forecast_date" in a else "day"
+    return [f"{len(rows)} dni, {a[k]} .. {b[k]}; pierwszy: maks. {a['temp_max_c']}°C, opady {a['precip_mm']} mm, "
+            f"słońce {a['sunshine_h']} h, wiatr {a['wind_max_kmh']} km/h"]
+
+
 # --- sygnał dla silnika -------------------------------------------------------------------------
 
 def classify(r, cfg):
