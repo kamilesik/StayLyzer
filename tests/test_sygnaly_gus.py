@@ -19,7 +19,11 @@ def fake_get(url, params, headers=None):
     path = url.split("/api/v1")[1]
     if path == "/units/search":
         lvl = params["level"]
-        name = {3: "Region POMORSKIE", 6: "Jastarnia", 5: "Powiat pucki"}.get(lvl)
+        if lvl == 3:   # wyszukiwanie po fragmencie zwraca też ZACHODNIOPOMORSKIE i KUJAWSKO-POMORSKIE
+            res = [{"id": "Z", "name": "REGION ZACHODNIOPOMORSKIE"}, {"id": "U3", "name": "REGION POMORSKIE"},
+                   {"id": "K", "name": "REGION KUJAWSKO-POMORSKIE"}]
+            return {"results": res, "totalRecords": 3}
+        name = {6: "Jastarnia", 5: "Powiat pucki"}.get(lvl)
         return {"results": [{"id": f"U{lvl}", "name": name, "level": lvl}] if name else [], "totalRecords": 1}
     if path == "/subjects":
         pid = params["parent-id"]
@@ -53,6 +57,7 @@ class Gus(unittest.TestCase):
     def test_monthly_region_and_annual_gmina(self):
         reg = [r for r in self.rows if r["scope"] == "region" and r["month_no"]]
         self.assertEqual(len(reg), 12 * 6)
+        self.assertEqual({r["unit_id"] for r in reg}, {"U3"})
         self.assertEqual({r["scope"] for r in self.rows if r["var_id"] == "500"}, {"region", "powiat", "gmina"})
         self.assertFalse([r for r in self.rows if r["var_id"] == "999"])
         self.assertEqual(gus.monthly_nights(self.rows)[(2024, 7)], nights_value(2024, 7))

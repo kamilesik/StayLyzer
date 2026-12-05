@@ -80,11 +80,11 @@ def var_label(v):
     return " / ".join(str(v.get(k)) for k in ("n1", "n2", "n3", "n4", "n5") if v.get(k))
 
 
-def find_unit(bdl, name, level, contains=None):
+def find_unit(bdl, name, level):
+    """Jednostka, której ostatnie słowo nazwy to dokładnie `name` (POMORSKIE, a nie ZACHODNIOPOMORSKIE)."""
     res = bdl("/units/search", name=name, level=level)
-    if contains:
-        res = [u for u in res if contains.lower() in u["name"].lower()] or res
-    return res[0] if res else None
+    exact = [u for u in res if u["name"].split()[-1].lower() == name.split()[-1].lower()]
+    return (exact or res or [None])[0]
 
 
 def tourism_subjects(bdl):
@@ -129,8 +129,8 @@ def collect(town, data, today, proba=False, get=siec.get_json, pause=0.8):
         u = find_unit(bdl, g["powiat"]["name"], 5)
         if u:
             units["powiat"] = u
-    subjects = [(MONTHLY_SUBJECT, "miesięczne", [])] if proba else \
-        [(MONTHLY_SUBJECT, "miesięczne", [])] + [s for s in tourism_subjects(bdl) if s[0] != MONTHLY_SUBJECT]
+    annual = [s for s in tourism_subjects(bdl) if s[0] != MONTHLY_SUBJECT]
+    subjects = [(MONTHLY_SUBJECT, "miesięczne", [])] + (annual[:3] if proba else annual)
     rows = []
     for sid, sname, _ in subjects:
         vs = variables(bdl, sid)
