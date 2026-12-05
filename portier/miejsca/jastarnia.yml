@@ -1,0 +1,73 @@
+# Plik miejscowości: wszystko, czego sygnały popytu potrzebują o miejscu.
+# Dane publiczne (bez danych klienta). Nowa miejscowość = kopia tego pliku z innymi wartościami.
+
+id: jastarnia
+name: Jastarnia
+country: PL
+timezone: Europe/Warsaw
+lat: 54.6966
+lon: 18.6787
+
+# GUS: kody TERYT (identyfikatory jednostek w BDL wyszukujemy po nazwie i poziomie przy pierwszym pobraniu).
+gus:
+  gmina: {name: Jastarnia, teryt: "2211011"}
+  powiat: {name: pucki, teryt: "2211"}
+  region: {name: pomorskie, nuts2: PL63}
+
+# Skąd są goście (udział 0..1). Na start 100% Polska; po zebraniu danych historycznych obiektu
+# ustawimy prawdziwy podział. Kalendarze DE i CZ są zbierane mimo wagi 0.
+guests:
+  PL: 1.0
+  DE: 0.0
+  CZ: 0.0
+
+# Kalendarz dni wolnych.
+calendar:
+  countries: [PL, DE, CZ]
+  long_weekend_pct: 0.10        # noce długiego weekendu w Polsce (święto + weekend, z dniem pomostowym)
+  long_weekend_named:           # wyjątki dla wybranych świąt (fragment nazwy ze źródła): dopłata i nazwa w cenniku
+    "Święto Pracy": {pct: 0.15, name: Majówka}
+  school_holiday_pct: 0.08      # wakacje i ferie: dopłata względem typowego dnia w tym samym miesiącu
+  # Zapas, gdy źródło nie poda ferii (sprawdzone ręcznie; MEN, kalendarz roku szkolnego 2026/2027).
+  manual_school_holidays:
+    - {country: PL, from: 2027-06-26, to: 2027-08-31, name: Wakacje letnie}
+
+# Wydarzenia lokalne (nie ma ich w żadnym API). Noce, których dotyczy dopłata.
+events:
+  - {from: 2027-07-30, to: 2027-07-31, pct: 0.08, name: "Salt Wave Festival", note: "termin 2027 do potwierdzenia", trends: "Salt Wave Festival"}
+
+# Pogoda: dzień plażowy i dzień brzydki; sygnał tylko dla wolnych nocy za 1..max_lead_days dni.
+weather:
+  source: open_meteo
+  max_lead_days: 7
+  beach: {temp_max_min_c: 22, precip_max_mm: 2, sunshine_min_h: 6, pct: 0.04}
+  bad: {temp_max_below_c: 16, precip_min_mm: 5, pct: -0.04}
+  kite_wind_kmh: [15, 35]
+  history_from: 2021-01-01
+
+# Google Trends: kotwica jest w każdym zapytaniu (do 4 innych fraz na zapytanie).
+trends:
+  anchor: Jastarnia
+  groups:
+    miejsce:
+      geo: PL
+      terms: [Jurata, Hel, Półwysep Helski, Kuźnica, Chałupy]
+    nocleg:
+      geo: PL
+      terms: [Jastarnia noclegi, noclegi Hel, Jurata noclegi, apartamenty Jastarnia, kwatery Jastarnia, noclegi Półwysep Helski]
+    aktywnosci:
+      geo: PL
+      terms: [kitesurfing Jastarnia, kite Jastarnia, kitesurfing Chałupy, kurs kitesurfingu, windsurfing Hel]
+    konkurencja:
+      geo: PL
+      terms: [Władysławowo, Łeba, Międzyzdroje, Kołobrzeg, Sopot, Ustka]
+    morze:
+      geo: PL
+      terms: [noclegi nad morzem, wakacje nad morzem, last minute nad morze, pogoda Hel]
+    niemcy:
+      geo: DE
+      terms: [Halbinsel Hela, polnische Ostsee, Ostsee Polen Urlaub, Danzig Urlaub]
+    czechy:
+      geo: CZ
+      terms: [Polsko moře, dovolená u moře Polsko, Hel Polsko]
+  daily_terms: [Jastarnia noclegi, noclegi Hel, noclegi nad morzem]

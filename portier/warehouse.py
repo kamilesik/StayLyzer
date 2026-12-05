@@ -86,3 +86,32 @@ def connect(data=None):
             body = ", ".join(f"CAST(NULL AS {t}) AS {c}" for c, t, _ in cols)
             con.execute(f"CREATE VIEW {table} AS SELECT {body} WHERE false")
     return con
+
+
+def read_origin(table, origin, data=None):
+    """Wszystkie wiersze jednego źródła jako lista słowników (pusta, jeśli brak plików)."""
+    data = data_dir(data)
+    pattern = os.path.join(data, "warehouse", table, f"origin={origin}", "**", "*.parquet")
+    con = duckdb.connect()
+    if not con.execute("SELECT count(*) FROM glob(?)", [pattern]).fetchone()[0]:
+        return []
+    cols = schema.columns(table)
+    cur = con.execute(f"SELECT {', '.join(cols)} FROM read_parquet('{pattern}', hive_partitioning=false, "
+                      "union_by_name=true)")
+    out = [dict(zip(cols, r)) for r in cur.fetchall()]
+    con.close()
+    return out
+
+
+def upsert_origin(table, origin, rows, key, data=None):
+    """Dopisuje wiersze do źródła; wiersz o tym samym kluczu (krotka kolumn `key`) zastępuje stary.
+
+    Dla danych, które przyrastają (prognozy pogody, kolejne pobrania Trends), zamiast przebudowy
+    całego źródła z plików surowych. Zwraca liczbę wierszy po scaleniu.
+    """
+    def k(r):
+        return tuple(str(r.get(c)) for c in key)
+    merged = {k(r): r for r in read_origin(table, origin, data)}
+    for r in rows:
+        merged[k(r)] = r
+    return write_origin(table, origin, list(merged.values()), data)

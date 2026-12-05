@@ -130,8 +130,11 @@ def wmean(pairs):
     return sum(v * w for v, w in pairs) / sw if sw else None
 
 
-def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, weights=None):
-    """weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
+def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, demand=None,
+          weights=None):
+    """demand: opcjonalnie {noc ISO: [(klucz, etykieta, pct, uzasadnienie)]} z portier.sygnaly.popyt
+    (kalendarz dni wolnych, wydarzenia, pogoda). Gdy podany, zastępuje listę EVENTS_2027.
+    weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
     w medianie rynku i w podaży. Bez wag każdy obiekt liczy się tak samo (jak przed profilem).
     Obiekt spoza słownika wag (np. świeżo dodany do monitoringu) dostaje 0,5."""
     today = today or date.today()
@@ -301,10 +304,16 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
                 sig.append(("tempo", "Szybka sprzedaż", 0.06,
                             f"Na Booking.com została {f} wolna jednostka na tydzień od tego dnia, {lead} dni przed przyjazdem"))
 
-        # 5. wydarzenia
-        for s, e, x, name in EVENTS_2027:
-            if date.fromisoformat(s) <= d <= date.fromisoformat(e):
-                sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
+        # 5. wydarzenia i sygnały popytu (kalendarz, pogoda)
+        if demand is None:
+            for s, e, x, name in EVENTS_2027:
+                if date.fromisoformat(s) <= d <= date.fromisoformat(e):
+                    sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
+        else:
+            for k, label, x, txt in demand.get(d.isoformat(), []):
+                if k == "pogoda" and (closed or cur_src == "brak_oferty"):
+                    continue  # pogoda ma sens tylko dla nocy, które jeszcze można sprzedać
+                sig.append((k, label, x, txt))
 
         # 6. weekend poza szczytem
         if d.month in SHOULDER and d.weekday() in (4, 5) and not (PEAK[0] <= d <= PEAK[1]):

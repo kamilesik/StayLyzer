@@ -26,3 +26,18 @@ jobs:
         run: python -m unittest discover tests -v
       - name: Próbna budowa magazynu z publicznych danych
         run: python -m portier build --staylyzer . --data /tmp/portier-data
+
+  sygnaly:
+    # Próba pobrania sygnałów popytu z prawdziwych źródeł (sieć). Nic nie zapisuje.
+    # Nie blokuje scalania: źródła zewnętrzne bywają chwilowo niedostępne.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Próba źródeł sygnałów
+        run: python -m portier sygnaly --miejsce jastarnia --proba --strict
