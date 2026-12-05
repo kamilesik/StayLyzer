@@ -94,3 +94,21 @@ class Warehouse(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_nightly_from_stays_recovers_flat_price():
+    from datetime import date, timedelta
+    from portier.pricing import nightly_from_stays
+    nights = [date(2027, 5, 1) + timedelta(days=i) for i in range(20)]
+    stays = {"L": 7, "p": {d: 100.0 for d in nights[:14]}}
+    got = nightly_from_stays(stays, nights)
+    assert got and all(abs(v - 100) < 1 for d, v in got.items() if v is not None)
+
+
+def test_apply_profile_clamps_and_rounds():
+    from portier.pricing import apply_profile
+    n = {"current_pln": 500, "signals": [{"pct": 0.5}]}
+    new, total, alert = apply_profile(n, "zrownowazony")
+    assert total == 0.20 and new == 600 and alert
+    new, total, alert = apply_profile({"current_pln": 500, "signals": [{"pct": 0.01}]}, "lagodny")
+    assert new == 500 and not alert
