@@ -89,53 +89,127 @@ def ever_offered(con, refs_like, daily=True):
           AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')""").fetchall()}
 
 
-def nightly_from_stays(stays, nights_list, lam=0.15, same_month=True):
-    """Ceny poszczególnych nocy z cen pobytów.
-
-    stays = {"L": długość, "p": {dzień_przyjazdu: cena_za_noc}} albo lista takich słowników
-    (różne długości pobytu razem lepiej wyznaczają cenę każdej nocy).
-    Rozwiązuje min ||A n - L p||^2 + lam ||D n||^2, gdzie wiersz A sumuje L kolejnych nocy.
-    Pobyty przez przełom miesięcy pomijamy (same_month), bo ich cena nie jest sumą cen nocy.
-    Zwraca {noc: cena} tylko dla nocy pokrytych co najmniej jednym pobytem.
-    """
-    if not stays:
-        return {}
-    if isinstance(stays, dict):
-        stays = [stays]
-    idx = {d: i for i, d in enumerate(nights_list)}
-    rows, rhs, covered = [], [], set()
-    Ls = []
+def _stay_rows(stays, idx, same_month):
+    rows, rhs, cross, Ls = [], [], [], []
     for st in stays:
         L = st["L"]
         for d, p in st["p"].items():
             if p is None:
                 continue
-            last = d + timedelta(days=L - 1)
-            if same_month and last.month != d.month:
-                continue  # pobyt przez przełom miesięcy: Booking liczy go inaczej niż sumę nocy (zasady analizy, pkt 3)
+            c = (d + timedelta(days=L - 1)).month != d.month
+            if same_month and c:
+                continue  # pobyt przez przełom miesięcy: liczony osobno (zasady analizy, pkt 3)
             cols = [idx[d + timedelta(days=k)] for k in range(L) if d + timedelta(days=k) in idx]
             if len(cols) < L:
                 continue
-            r = np.zeros(len(nights_list))
-            r[cols] = 1.0
-            rows.append(r)
+            rows.append(cols)
             rhs.append(L * p)
-            covered.update(cols)
+            cross.append(c)
             Ls.append(L)
-    if not rows:
-        return {}
-    L = statistics.median(Ls)
-    A = np.array(rows)
+    return rows, rhs, cross, Ls
+
+
+def _solve(rows, rhs, nights_list, lam, Lmed):
+    """Najmniejsze kwadraty: suma cen nocy = cena pobytu, z wygładzeniem, które zachowuje rytm tygodnia:
+    silniej łączy tę samą noc tygodnia (d i d+7), słabo sąsiednie noce; nigdy przez przełom miesiąca."""
     n = len(nights_list)
-    D = np.zeros((n - 1, n))
-    for i in range(n - 1):
-        if same_month and nights_list[i].month != nights_list[i + 1].month:
-            continue  # cennik zmienia się z miesiącem: nie wygładzamy przez przełom
-        D[i, i], D[i, i + 1] = -1.0, 1.0
-    M = np.vstack([A, np.sqrt(lam) * L * D])
-    b = np.concatenate([np.array(rhs), np.zeros(n - 1)])
+    A = np.zeros((len(rows), n))
+    for i, cols in enumerate(rows):
+        A[i, cols] = 1.0
+    pen = []
+    for gap, w in ((7, 1.0), (1, 0.2)):
+        for i in range(n - gap):
+            if nights_list[i].month != nights_list[i + gap].month:
+                continue
+            r = np.zeros(n)
+            r[i], r[i + gap] = -w, w
+            pen.append(r)
+    P = np.array(pen) if pen else np.zeros((0, n))
+    M = np.vstack([A, np.sqrt(lam) * Lmed * P])
+    b = np.concatenate([np.array(rhs, dtype=float), np.zeros(len(P))])
     sol, *_ = np.linalg.lstsq(M, b, rcond=None)
-    return {nights_list[i]: float(sol[i]) for i in sorted(covered)}
+    return sol
+
+
+def los_factors(stays, ref=7, min_n=5):
+    """Cena za noc przy pobycie L nocy względem pobytu referencyjnego (domyślnie 7 nocy), ten sam dzień
+    przyjazdu, pobyty w jednym miesiącu. Zwraca (ref, {L: {miesiąc: r, 0: r_sezonu}}).
+    Opłata za pobyt (np. sprzątanie) daje r rosnące przy krótkich pobytach (ok. 1 + opłata/L),
+    rabat za długi pobyt daje schodek (np. Białe Piaski: od 5 nocy taniej)."""
+    by = {st["L"]: {d: p for d, p in st["p"].items() if p and (d + timedelta(days=st["L"] - 1)).month == d.month}
+          for st in stays}
+    if ref not in by or len(by[ref]) < min_n:
+        cand = [L for L in by if len(by[L]) >= min_n]
+        if not cand:
+            return None, {}
+        ref = max(cand, key=lambda L: (len(by[L]), L))
+    out = {}
+    for L, ps in by.items():
+        if L == ref:
+            continue
+        pairs = [(d, p / by[ref][d]) for d, p in ps.items() if d in by[ref]]
+        if len(pairs) < min_n:
+            continue
+        f = {0: statistics.median(r for _, r in pairs)}
+        mon = {}
+        for d, r in pairs:
+            mon.setdefault(d.month, []).append(r)
+        f.update({m: statistics.median(v) for m, v in mon.items() if len(v) >= min_n})
+        out[L] = f
+    return ref, out
+
+
+def nightly_model(stays, nights_list, lam=0.15, same_month=True, test_cross=True):
+    """Ceny poszczególnych nocy z cen pobytów (audyt 2026-12-05, zalecenia 1, 2 i 14).
+
+    stays = {"L": długość, "p": {dzień_przyjazdu: cena_za_noc}} albo lista takich słowników.
+    1. Dla każdej długości L liczymy współczynnik r(L) = cena za noc przy L nocach / przy 7 nocach (ten sam
+       przyjazd, osobno dla miesiąca). To łapie opłatę za pobyt i rabaty za długość.
+    2. Każdy pobyt sprowadzamy do ceny „jak przy pobycie tygodniowym” (p / r(L)) i rozkładamy na noce:
+       suma cen nocy = cena pobytu (najmniejsze kwadraty, wygładzenie zachowujące rytm tygodnia).
+       Pobyty 1-2-nocne pokazują wtedy różnicę weekend/tydzień, której pobyty 7-nocne nie widzą.
+    3. Pobyty przez przełom miesięcy dołączamy tylko, gdy model bez nich przewiduje je z błędem (mediana)
+       poniżej 3% (u mikroKlimatu nie, bo Booking liczy je inaczej).
+    Zwraca {"nights": {noc: cena}, "ref": L, "los": {L: {miesiąc: r}}, "cross_month": bool}.
+    """
+    out = {"nights": {}, "ref": None, "los": {}, "cross_month": False}
+    if not stays:
+        return out
+    if isinstance(stays, dict):
+        stays = [stays]
+    ref, los = los_factors(stays)
+    out["ref"], out["los"] = ref, los
+
+    def adj(st):
+        f = los.get(st["L"])
+        if st["L"] == ref or not f:
+            return st if (st["L"] == ref or not los) else None   # długość bez współczynnika pomijamy
+        return {"L": st["L"], "p": {d: (p / f.get(d.month, f[0]) if p else p) for d, p in st["p"].items()}}
+
+    stays = [x for x in (adj(st) for st in stays) if x]
+    idx = {d: i for i, d in enumerate(nights_list)}
+    rows, rhs, _, Ls = _stay_rows(stays, idx, same_month)
+    if not rows:
+        return out
+    Lmed = statistics.median(Ls)
+    sol = _solve(rows, rhs, nights_list, lam, Lmed)
+    covered = {c for cols in rows for c in cols}
+    if same_month and test_cross:
+        xr, xb, xc, xL = _stay_rows(stays, idx, False)
+        cross = [(cols, b) for cols, b, c in zip(xr, xb, xc) if c]
+        err = [abs(sum(sol[i] for i in cols) / b - 1) for cols, b in cross if all(i in covered for i in cols)]
+        if len(err) >= 5 and statistics.median(err) < 0.03:
+            rows, rhs = xr, xb
+            covered = {c for cols in rows for c in cols}
+            sol = _solve(rows, rhs, nights_list, lam, statistics.median(xL))
+            out["cross_month"] = True
+    out["nights"] = {nights_list[i]: float(sol[i]) for i in sorted(covered)}
+    return out
+
+
+def nightly_from_stays(stays, nights_list, lam=0.15, same_month=True):
+    """Ceny nocy „jak przy pobycie tygodniowym”, zgodnie z nightly_model. Zwraca {noc: cena}."""
+    return nightly_model(stays, nights_list, lam, same_month)["nights"]
 
 
 def clamp(x, lo, hi):
@@ -210,11 +284,26 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
     # ceny nocy
     def all_stays(hk, adults=2):
-        Ls = sorted({L for ci, L, ad, rm, st, p in by.get(hk, []) if ad == adults and rm == 1 and L >= 3})
+        Ls = sorted({L for ci, L, ad, rm, st, p in by.get(hk, []) if ad == adults and rm == 1})
         return [stays(hk, L, adults) for L in Ls]
 
-    own_n = nightly_from_stays(all_stays(own), nights)
-    comp_n = {hk: nightly_from_stays(all_stays(hk), nights) for hk in competitors + benchmarks}
+    # wszystkie długości pobytu (także 1-2 noce), sprowadzone do ceny „jak przy tygodniu” (nightly_model)
+    models = {hk: nightly_model(all_stays(hk), nights) for hk in [own] + competitors + benchmarks}
+    own_n = models[own]["nights"]
+    comp_n = {hk: models[hk]["nights"] for hk in competitors + benchmarks}
+
+    def weekend_premium(series):
+        """Mediana piątku i soboty / mediana pozostałych nocy, osobno dla miesiąca (min. 3 + 3 noce)."""
+        out = {}
+        for m in {d.month for d in series}:
+            wk = [v for d, v in series.items() if d.month == m and d.weekday() in (4, 5) and v]
+            wd = [v for d, v in series.items() if d.month == m and d.weekday() not in (4, 5) and v]
+            if len(wk) >= 3 and len(wd) >= 3:
+                out[m] = statistics.median(wk) / statistics.median(wd)
+        return out
+
+    wkp = {hk: weekend_premium(comp_n[hk]) for hk in competitors}
+    own_wkp = weekend_premium(own_n)
     active = [hk for hk in competitors if len(comp_n[hk]) >= 20]          # rynek: tylko konkurencja
     bench_active = [hk for hk in benchmarks if len(comp_n[hk]) >= 20]     # hotele: punkt odniesienia
 
@@ -385,10 +474,17 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
                     continue  # pogoda ma sens tylko dla nocy, które jeszcze można sprzedać
                 sig.append((k, label, x, txt))
 
-        # 6. weekend poza szczytem
-        if d.month in SHOULDER and d.weekday() in (4, 5) and not (PEAK[0] <= d <= PEAK[1]):
-            sig.append(("weekend", "Weekend", 0.05,
-                        "Piątek i sobota poza szczytem: duże hotele w Jastarni liczą za nie o 15–35% więcej"))
+        # 6. weekend: tylko gdy sygnał rynku nie powstał (za mało cen na tę noc); dopłata zmierzona w danych
+        #    konkurencji w tym miesiącu (pobyty 1-2-nocne), a nie stała wartość
+        if d.weekday() in (4, 5) and not closed and not any(k == "rynek" for k, *_ in sig):
+            prem = [wkp[hk][d.month] for hk in active if d.month in wkp.get(hk, {})]
+            if len(prem) >= 3:
+                mp, op = statistics.median(prem), own_wkp.get(d.month, 1.0)
+                x = clamp(0.5 * (mp / op - 1), 0.0, 0.10)
+                if x >= 0.01:
+                    sig.append(("weekend", "Weekend", x,
+                                f"Konkurencja liczy w tym miesiącu za piątek i sobotę {mp * 100 - 100:+.0f}% "
+                                f"względem innych nocy, Ty {op * 100 - 100:+.0f}% (n={len(prem)} obiektów)"))
 
         ms = min_stay(own, d)
         tip = None
@@ -411,6 +507,9 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "open": [open_a.isoformat(), open_b.isoformat()] if open_a else None,
             "own_rel_market": round(own_rel, 3) if own_rel else None,
             "probe_comps": probe_comps, "own": own,
+            "los": {hk: {"ref": m["ref"], "factors": {L: round(f[0], 3) for L, f in m["los"].items()},
+                         "cross_month": m["cross_month"]} for hk, m in models.items() if m["nights"]},
+            "weekend": {hk: {mm: round(v, 3) for mm, v in w.items()} for hk, w in list(wkp.items()) + [(own, own_wkp)]},
             "weights": {hk: wt(hk) for hk in active} if weights is not None else None,
             "weights_fallback_nights": len(fallback)}
 

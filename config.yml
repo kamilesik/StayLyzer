@@ -19,7 +19,9 @@ zones:
   - {max_days: 90,   every: 4}   # do 3 miesięcy: co 4 dni
   - {max_days: 9999, every: 7}   # dalej: raz w tygodniu
 # Terminy kluczowe (lista na dole): codziennie do 60 dni przed przyjazdem, dalej co 2 dni.
-probe_every: 7                   # pobyt 1-nocny (wykrywanie minimalnego pobytu) raz w tygodniu
+probe_every: 7                   # pobyty oznaczone probe: true: raz w tygodniu
+probe_stay_nights: 3             # sonda zasięgu pyta o pobyt 3-nocny
+own_skip_below_min_stay: true    # własny obiekt: pobyty krótsze niż minimalny pobyt tylko raz w tygodniu
 
 # Sonda zasięgu (pierwszy krok każdego przebiegu): sprawdza na kilku terminach sezonu, czy obiekt ma
 # w ogóle jakieś oferty. Obiekt bez ofert jest omijany przy pełnym skanowaniu, a sonda sprawdza go
@@ -54,9 +56,22 @@ profiles:
   sezon:
     ranges:
       - {from: 2027-04-15, to: 2027-10-15, step: 1}   # każdy dzień przyjazdu
-    nights: [2, 3, 7, 14]        # weekend, 3 noce, tydzień, dwa tygodnie
-    probe_nights: [1]            # 1 noc raz w tygodniu: wykrywa minimalny pobyt konkurenta
-    guests: [{adults: 2}, {adults: 4}]
+    # Macierz pobytów (audyt 2026-12-05, zalecenie 8). Krótkie pobyty pokazują weekend, opłatę za pobyt
+    # i minimalny pobyt; 7 nocy to główne porównanie w szczycie; 4 osoby porównują apartamenty rodzinne.
+    # weekdays: 0 = poniedziałek ... 4 = piątek; every: stały odstęp w dniach (zamiast stref).
+    stays:
+      - {nights: 1,  adults: [2]}
+      - {nights: 2,  adults: [2], weekdays: [4]}      # weekend: tylko przyjazd w piątek
+      - {nights: 3,  adults: [2, 4]}
+      - {nights: 7,  adults: [2, 4]}
+      - {nights: 14, adults: [2], every: 7}           # rabat za długi pobyt: raz w tygodniu wystarczy
+
+# Test struktury cen (python -m staylyzer.struktura, workflow struktura.yml): 8 terminów sezonu.
+struktura:
+  osoby: [1, 2, 3, 4, 5, 6]
+  noce: [1, 2, 3, 4, 5, 7, 14]
+  lekki_noce: [3, 7]             # wersja lekka: wszystkie liczby osób tylko przy tych długościach
+  lekki_osoby: [2, 4]            # i wszystkie długości tylko dla tych liczb osób
 
 # Terminy kluczowe: sprawdzane najgęściej i pokazywane na wykresie "Cena terminu w czasie".
 # Popraw według swojego kalendarza.

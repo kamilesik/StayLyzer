@@ -52,7 +52,7 @@ def analysis(con, refs, season, fx, names, own, res):
         rr = [r for r in rows if r[0] == hk and r[3] == 2 and r[4] == 1]
         if not rr:
             continue
-        Ls = sorted({r[2] for r in rr if r[2] >= 3})
+        Ls = sorted({r[2] for r in rr})
         n = nightly_from_stays([{"L": L, "p": {r[1]: (r[6] if r[5] == "ok" else None) for r in rr if r[2] == L}}
                                 for L in Ls], nights)
         ms = {}
@@ -170,7 +170,8 @@ def notes(res, n_obs):
         ("Skąd jest cena obecna",
          "To cena mikroKlimatu na Booking.com dla 2 osób, za noc, z dnia skanu. Wszystkie ceny (Twoje i konkurencji) "
          "pochodzą tylko z Booking.com; inne portale pomijamy. Booking podaje cenę całego pobytu, więc cenę każdej "
-         "nocy odtwarzamy z pobytów 3-, 7- i 14-nocnych. Gdy noc nie jest w sprzedaży, podajemy cenę na otwarcie: "
+         "nocy odtwarzamy z pobytów od 1 do 14 nocy, sprowadzonych do ceny przy pobycie tygodniowym (opłata za pobyt "
+         "i rabaty za długość są liczone osobno dla każdego obiektu). Gdy noc nie jest w sprzedaży, podajemy cenę na otwarcie: "
          "medianę rynku tej nocy razy relację mikroKlimatu do rynku z najbliższego miesiąca"
          + (f" (w całym sezonie {rel:.2f})." if rel else ".")),
         ("Jak liczymy propozycję",
@@ -186,8 +187,8 @@ def notes(res, n_obs):
         ] + ([waga_txt(res)] if res.get("weights") else [])),
         ("Czego jeszcze nie wiemy", [
             "„Brak oferty” u konkurenta nie znaczy „zajęte”: może mieć zamknięty kalendarz albo minimalny pobyt.",
-            "Niektóre obiekty doliczają stałą opłatę za pobyt (np. sprzątanie), więc ich cena za noc przy krótkim pobycie "
-            "jest wyższa; uwzględnimy to w kolejnej wersji modelu.",
+            "Ceny rynku są „jak przy pobycie tygodniowym”: obiekt z opłatą za sprzątanie albo rabatem za długi pobyt "
+            "jest przeliczony na tę samą miarę.",
             "Nie znamy jeszcze kalendarza wszystkich 9 apartamentów. Po podpięciu iCal sygnał „tempo” przejdzie na prawdziwe obłożenie.",
             "Ceny dotyczą Apartamentu 1 na Booking.com. Ceny innych typów (4, 5, 6 osób) przesuwamy tym samym procentem.",
             "Termin Salt Wave 2027 nie jest jeszcze ogłoszony; to założenie z poprzednich lat.",

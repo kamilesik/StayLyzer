@@ -29,6 +29,14 @@ def read_fx(root):
         return {r["date"]: _num(r.get("eur_pln")) for r in csv.DictReader(f)}
 
 
+def fx_on(fx, day):
+    """Kurs NBP z tego dnia albo ostatni wcześniejszy (weekendy i święta nie mają kursu)."""
+    if day in fx:
+        return fx[day]
+    prev = [d for d in fx if d <= day]
+    return fx[max(prev)] if prev else None
+
+
 def daily_rows(root, client_id):
     fx = read_fx(root)
     rows = []
@@ -41,12 +49,13 @@ def daily_rows(root, client_id):
                     hotel_key=r["hotel_key"], check_in=r["check_in"], nights=int(r["nights"]),
                     adults=int(r["adults"]), rooms=1, status=r["status"],
                     price_eur=_num(r.get("best_eur")), n_offers=_num(r.get("n_offers"), int),
-                    offers=r.get("offers") or None, fx_eur_pln=fx.get(r["obs_date"]),
+                    offers=r.get("offers") or None, fx_eur_pln=fx_on(fx, r["obs_date"]),
                     err=r.get("err") or None, ref=None))
     return rows
 
 
 def monthscan_rows(root, client_id):
+    fx = read_fx(root)
     rows = []
     for path in sorted(glob.glob(os.path.join(root, "data", "monthscan", "*.json"))):
         with open(path, encoding="utf-8") as f:
@@ -60,7 +69,7 @@ def monthscan_rows(root, client_id):
                 hotel_key=r["key"], check_in=r["check_in"], nights=int(r["nights"]),
                 adults=int(r["adults"]), rooms=int(r.get("rooms") or 1), status=r["status"],
                 price_eur=_num(r.get("best_eur")), n_offers=_n_offers(r.get("offers")),
-                offers=r.get("offers") or None, fx_eur_pln=None, err=r.get("err") or None,
+                offers=r.get("offers") or None, fx_eur_pln=fx_on(fx, d["scanned"]), err=r.get("err") or None,
                 ref=d["id"]))
     return rows
 
