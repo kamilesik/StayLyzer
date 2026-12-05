@@ -1,5 +1,7 @@
 name: Skan miesiąca
 
+# Wykonuje każde zlecenie z scans/requests/*.json, które nie ma jeszcze wyniku w data/monthscan/.
+# Kolejność alfabetyczna (np. nowy-a-... przed nowy-b-...), po 2 zlecenia naraz.
 on:
   push:
     paths:
@@ -10,14 +12,28 @@ permissions:
   contents: write
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          ids=$(python3 -c "import glob,os,json; print(json.dumps(sorted(os.path.basename(p)[:-5] for p in glob.glob('scans/requests/*.json') if not os.path.exists('data/monthscan/'+os.path.basename(p)))))")
+          echo "Zlecenia bez wyniku: $ids"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+
   scan:
+    needs: plan
+    if: needs.plan.outputs.ids != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        id: [sezon2027-04, sezon2027-05, sezon2027-06, sezon2027-07, sezon2027-08, sezon2027-09, sezon2027-10]
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,12 +41,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Skan zakresu dat
-        run: |
-          if [ -f "scans/requests/${{ matrix.id }}.json" ] && [ ! -f "data/monthscan/${{ matrix.id }}.json" ]; then
-            python -m staylyzer.monthscan "${{ matrix.id }}"
-          else
-            echo "brak zlecenia albo wynik już istnieje"
-          fi
+        run: python -m staylyzer.monthscan "${{ matrix.id }}"
       - name: Zapisz wynik
         if: always()
         run: |
