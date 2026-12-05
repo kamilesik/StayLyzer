@@ -39,7 +39,9 @@ class Trends(unittest.TestCase):
 
     def test_every_request_has_anchor_and_max_five_terms(self):
         reqs = trends.requests_for(self.town)
-        self.assertTrue(all(r[4][0] == "Jastarnia" and len(r[4]) <= 5 for r in reqs))
+        self.assertTrue(all(len(r[4]) <= 5 and len(set(r[4])) == len(r[4]) for r in reqs))
+        anchors = {r[2]: r[4][0] for r in reqs}
+        self.assertEqual(anchors, {"PL": "Jastarnia", "DE": "polnische Ostsee", "CZ": "Polsko moře"})
         self.assertEqual({r[2] for r in reqs}, {"PL", "DE", "CZ"})
         self.assertEqual(len(trends.requests_for(self.town, proba=True)), 2)
 

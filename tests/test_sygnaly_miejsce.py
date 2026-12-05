@@ -38,3 +38,12 @@ class Upsert(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetryAfter(unittest.TestCase):
+    def test_gus_header_with_unit(self):
+        from portier.sygnaly import siec
+        self.assertEqual(siec.retry_after("21996 sek", 5), 21996.0)
+        self.assertEqual(siec.retry_after("30", 5), 30.0)
+        self.assertEqual(siec.retry_after(None, 5), 5)
+        self.assertEqual(siec.retry_after("Wed, 21 Oct 2026 07:28:00 GMT", 5), 5)
