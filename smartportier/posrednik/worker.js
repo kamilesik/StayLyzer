@@ -1,11 +1,13 @@
 // SmartPortier: pośrednik strony „Analiza obiektu” (Cloudflare Worker, bezpłatny plan wystarcza).
 //
 // Strona jest statyczna, a analiza działa w GitHub Actions w prywatnym repozytorium. Pośrednik trzyma token
-// GitHub (sekret GH_TOKEN) i robi tylko cztery rzeczy:
+// GitHub (sekret GH_TOKEN) i robi tylko te rzeczy:
 //   POST /analiza            {obiekt, konkurenci[], od, do}  → uruchamia workflow „Analiza na żądanie”, zwraca id
 //   GET  /status/<id>        postęp (ile obiektów zeskanowano) albo gotowe podsumowanie
 //   GET  /raport/<id>        pełny raport HTML
-//   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen
+//   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen ({usun: true} = wyłącza)
+//   POST /proba              {obiekt, kandydaci[], od, do} → szybka próba: kto już sprzedaje ten termin i za ile
+//   GET  /proba/<id>         wynik próby albo {stan: "w_toku"}
 // Ochrona: kod dostępu (sekret KOD, nagłówek X-Kod), dzienny limit analiz (zmienna LIMIT_DZIENNY),
 // dozwolone pochodzenie strony (zmienna ORIGINS, po przecinku; puste = każde).
 
@@ -141,6 +143,29 @@ async function monitoring(env, req, id) {
   return json(env, req, {ok: true, obiektow: all.length});
 }
 
+async function proba(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const keys = [String(b.obiekt || ""), ...(Array.isArray(b.kandydaci) ? b.kandydaci : []).map(String)]
+    .filter(k => KEY_RE.test(k)).filter((k, i, a) => a.indexOf(k) === i).slice(0, 25);
+  const od = DATE_RE.test(b.od || "") ? b.od : null, doo = DATE_RE.test(b.do || "") ? b.do : null;
+  if (keys.length < 2 || !od || !doo) return json(env, req, {blad: "Brak obiektów albo dat do sprawdzenia."}, 400);
+  const dzis = new Date().toISOString().slice(0, 10);
+  const l = await gh(env, `repos/${DANE}/actions/workflows/proba.yml/runs?created=>=${dzis}&per_page=1`);
+  if (l.ok && (await l.json()).total_count >= parseInt(env.LIMIT_PROB || "40", 10))
+    return json(env, req, {blad: "Na dziś wykorzystano limit sprawdzeń. Spróbuj jutro."}, 429);
+  const id = noweId();
+  const r = await gh(env, `repos/${DANE}/actions/workflows/proba.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ref: "main", inputs: {id, klucze: keys.join(" "), od, do: doo}})});
+  if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się uruchomić sprawdzenia.", kod: r.status}, 502);
+  return json(env, req, {id});
+}
+
+async function probaWynik(env, req, id) {
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(id)) return json(env, req, {blad: "Złe id"}, 400);
+  const t = await plik(env, `proby/${id}.json`);
+  return t ? json(env, req, {stan: "gotowe", wynik: JSON.parse(t)}) : json(env, req, {stan: "w_toku"});
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
@@ -159,6 +184,8 @@ export default {
       if (req.method === "GET" && p[0] === "status" && p[1]) return await status(env, req, p[1], url.searchParams.get("run"));
       if (req.method === "POST" && p[0] === "monitoring" && p[1]) return await monitoring(env, req, p[1]);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+      if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
+      if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);
     } catch (e) {
       return json(env, req, {blad: "Błąd pośrednika: " + e.message}, 500);
     }

@@ -143,3 +143,18 @@ def test_wylacz_monitoring(tmp_path):
     assert known in keys and "g1-d99" in keys and "g1-d97" not in keys    # obiekty spoza grupy zostają
     assert len(keys) == len(before["properties"]) + 1
     assert remove(str(p), "analiza-x") == []
+
+
+def test_proba_kto_sprzedaje(tmp_path):
+    from datetime import date
+    from staylyzer.analiza import terminy_proby
+    assert terminy_proby(date(2027, 7, 1), date(2027, 7, 31)) == [date(2027, 7, 1), date(2027, 7, 11),
+                                                                  date(2027, 7, 21), date(2027, 7, 31)]
+    assert terminy_proby(date(2027, 5, 1), date(2027, 5, 2)) == [date(2027, 5, 1), date(2027, 5, 2)]
+    out = str(tmp_path / "p.json")
+    run("staylyzer.analiza", "proba", "--klucze", "g815488-d1 g815488-d2 g815488-d6", "--od", "2027-07-01",
+        "--do", "2027-07-31", "--out", out)
+    p = json.load(open(out, encoding="utf-8"))
+    assert list(p["obiekty"]) == ["g815488-d1", "g815488-d2", "g815488-d6"]
+    assert all(v["terminy"] == 4 for v in p["obiekty"].values())
+    assert p["obiekty"]["g815488-d2"]["cena"] > 0

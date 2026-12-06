@@ -234,6 +234,57 @@ def cmd_skan(a):
         raise SystemExit(f"{a.klucz}: wszystkie zapytania nieudane")
 
 
+PROBA_TERMINY = 4            # ile dni przyjazdu sprawdzamy w szybkiej próbie (rozłożone w okresie)
+PROBA_NOCE = 3
+PROBA_MAX = 25               # najwięcej obiektów w jednej próbie
+
+
+def terminy_proby(od, do, n=PROBA_TERMINY):
+    """n dni przyjazdu rozłożonych równo w okresie (przy krótkim okresie mniej)."""
+    dni = (do - od).days + 1
+    n = max(1, min(n, dni))
+    return sorted({od + timedelta(days=round(i * (dni - 1) / max(1, n - 1))) for i in range(n)})
+
+
+def cmd_proba(a):
+    """Szybka próba przed analizą: którzy kandydaci mają już oferty na Booking.com w tym okresie i za ile.
+
+    Wynik (JSON): {obiekty: {klucz: {terminy, ofert, cena}}}; cena = mediana ceny za noc (zł, 2 osoby, PROBA_NOCE nocy).
+    Zapytań: liczba obiektów × PROBA_TERMINY (25 × 4 = 100)."""
+    cfg = load_config()
+    od, do = date.fromisoformat(a.od), date.fromisoformat(a.do)
+    keys = list(dict.fromkeys(keys_from_text(a.klucze)))[:PROBA_MAX]
+    if not keys:
+        raise SystemExit("Brak obiektów do próby.")
+    dates = terminy_proby(od, do)
+    fx = a.fx
+    if not fx:
+        last = open(os.path.join(ROOT, "data", "fx.csv"), encoding="utf-8").read().strip().splitlines()[-1]
+        fx = float(last.split(",")[1])
+    limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
+    jobs = [(k, d) for k in keys for d in dates]
+    log(f"próba: {len(keys)} obiektów × {len(dates)} terminów = {len(jobs)} zapytań")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(j):
+        r = fetch_rates(cfg, limiter, j[0], j[1], PROBA_NOCE, 2, 1)
+        ok = r["status"] == "ok" and r["best_eur"] and "Booking.com=" in (r["offers"] or "")
+        return j[0], r["status"], (float(r["best_eur"]) * fx / PROBA_NOCE) if ok else None
+
+    with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
+        rows = list(ex.map(one, jobs))
+    out = {}
+    for k in keys:
+        rr = [r for r in rows if r[0] == k]
+        ceny = [r[2] for r in rr if r[2]]
+        out[k] = {"terminy": sum(1 for r in rr if r[1] != "error"), "ofert": len(ceny),
+                  "cena": round(_med(ceny)) if ceny else None}
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    json.dump({"od": a.od, "do": a.do, "noce": PROBA_NOCE, "osoby": 2, "dni": [str(d) for d in dates],
+               "obiekty": out}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    log(f"próba: z ofertami {sum(1 for v in out.values() if v['ofert'])} z {len(out)} obiektów")
+
+
 def szczegoly(skany, ob, od, do, fx):
     """Ceny za noc (zł, Booking.com) dzień po dniu dla szczegółowego raportu na stronie.
 
@@ -472,8 +523,14 @@ def main(argv=None):
     s.add_argument("--noce", default="3,7")
     s.add_argument("--osoby", default="2,4")
     s.add_argument("--out", required=True)
+    pr = sub.add_parser("proba")
+    pr.add_argument("--klucze", required=True, help="klucze albo linki (pierwszy = własny obiekt)")
+    pr.add_argument("--od", required=True)
+    pr.add_argument("--do", required=True)
+    pr.add_argument("--fx", type=float)
+    pr.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport}[a.cmd](a)
+    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport, "proba": cmd_proba}[a.cmd](a)
 
 
 if __name__ == "__main__":

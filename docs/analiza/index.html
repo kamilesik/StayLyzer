@@ -40,6 +40,8 @@
 .comp b{font-weight:600;font-size:15.5px;display:block;line-height:1.3}
 .comp small{color:var(--muted);font-size:13px}
 .comp .sim{color:var(--amber-ink);font-weight:700}
+.comp .sprz{display:block;margin-top:3px;color:var(--muted)}.comp .sprz.ok{color:var(--green);font-weight:600}
+.proba{margin:4px 0 14px;font-size:15px}.proba .spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;animation:pulse 1.2s infinite}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--mist);border-radius:18px;padding:4px;gap:2px}
 .seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -131,15 +133,8 @@ ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
         <p class="sub">Wpisz nazwę obiektu i miejscowość, np. „Willa Art Jastarnia”, albo wklej link do obiektu z Booking.com, Tripadvisora lub Map Google.</p>
         <div id="ownBox"></div>
       </div>
-      <div class="card" id="compCard" hidden>
-        <h2><span class="num">2</span>Konkurencja</h2>
-        <p class="sub">Zaznaczyliśmy obiekty najbardziej podobne do Twojego: położenie, rodzaj obiektu, popularność i ocena gości. Odznacz te, które nie są dla Ciebie konkurencją, albo dodaj inne.</p>
-        <div class="comps" id="comps"></div>
-        <div class="search"><input id="addInput" placeholder="Dodaj inny obiekt: wpisz nazwę" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
-        <p class="hint" id="compHint"></p>
-      </div>
-      <div class="card" id="goCard" hidden>
-        <h2><span class="num">3</span>Okres</h2>
+      <div class="card" id="okresCard" hidden>
+        <h2><span class="num">2</span>Okres</h2>
         <p class="sub">Dla jakich dni przyjazdu sprawdzić ceny? Wybierz gotowy termin albo wpisz własne daty. Krótszy okres to szybsza analiza.</p>
         <div class="seg" id="period"></div>
         <div class="daty">
@@ -159,7 +154,18 @@ ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
               <span class="mies"><select id="aOd"></select><span>do</span><select id="aDo"></select></span></label>
           </div>
         </details>
-        <div id="kodBox" class="kod" style="margin-top:26px">
+      </div>
+      <div class="card" id="compCard" hidden>
+        <h2><span class="num">3</span>Konkurencja</h2>
+        <p class="sub">Zaznaczyliśmy obiekty najbardziej podobne do Twojego: położenie, rodzaj obiektu, popularność i ocena gości. Odznacz te, które nie są dla Ciebie konkurencją, albo dodaj inne.</p>
+        <div id="probaBox" class="proba"></div>
+        <div class="comps" id="comps"></div>
+        <div class="search"><input id="addInput" placeholder="Dodaj inny obiekt: wpisz nazwę" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
+        <p class="hint" id="compHint"></p>
+      </div>
+      <div class="card" id="goCard" hidden>
+        <h2><span class="num">4</span>Uruchom analizę</h2>
+        <div id="kodBox" class="kod" style="margin-top:12px">
           <label for="kod" style="display:block;font-weight:600;margin-bottom:8px">Kod dostępu do wersji demonstracyjnej</label>
           <input id="kod" inputmode="numeric" autocomplete="off" enterkeyhint="go">
         </div>
@@ -318,7 +324,9 @@ function pickOwn(o){
   S.on = new Set(near.filter(x => x.wynik >= 60).slice(0, 6).map(x => x.key));
   if (S.on.size < 3) near.slice(0, 6).forEach(x => S.on.add(x.key));
   renderOwn(); renderComps();
-  $("compCard").hidden = $("goCard").hidden = false;
+  $("okresCard").hidden = $("compCard").hidden = $("goCard").hidden = false;
+  S.proba = null; renderProba();
+  if (kod() && !okresBlad() && POSREDNIK && !POSREDNIK.startsWith("__")) startProba();
 }
 
 // Wklejony link: Tripadvisor (numer obiektu), Booking.com (nazwa w adresie), Google Maps (nazwa i położenie)
@@ -355,7 +363,9 @@ function zLinku(text){
 
 function renderComps(){
   $("comps").innerHTML = S.comps.map(c => `<label class="comp ${S.on.has(c.key)?"on":""}"><input type="checkbox" data-k="${c.key}" ${S.on.has(c.key)?"checked":""}>
-    <span><b>${esc(c.name)}</b><small>${c.wynik!=null?`<b class="sim">${c.wynik}% podobieństwa</b>`:""}${esc(c.why && c.why.length ? c.why.join(", ") : typ(c.typ) + (c.d!=null?` · ${km(c.d)} od Ciebie`:""))}</small></span></label>`).join("")
+    <span><b>${esc(c.name)}</b><small>${c.wynik!=null?`<b class="sim">${c.wynikC ?? c.wynik}% podobieństwa</b>`:""}${esc(c.why && c.why.length ? c.why.join(", ") : typ(c.typ) + (c.d!=null?` · ${km(c.d)} od Ciebie`:""))}</small>${c.sprz ? (c.sprz.ofert
+      ? `<small class="sprz ok">✓ sprzedaje ten termin · ok. ${zl(c.sprz.cena)} za noc</small>`
+      : `<small class="sprz">jeszcze nie sprzedaje tego terminu</small>`) : ""}</span></label>`).join("")
     || `<p class="hint">Nie znaleźliśmy obiektów w pobliżu. Dodaj konkurencję, wpisując nazwy poniżej.</p>`;
   $("comps").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? S.on.add(i.dataset.k) : S.on.delete(i.dataset.k); renderComps(); });
   const n = S.on.size;
@@ -390,7 +400,7 @@ function renderPeriod(){
   if (bl) { $("okresInfo").innerHTML = `<span class="warn">${bl}</span>`; $("czasInfo").textContent = ""; }
   else {
     const n = dniMiedzy(S.od, S.do);
-    $("okresInfo").textContent = `${dataPL(S.od)} – ${dataPL(S.do)}: ${n} ${n === 1 ? "dzień" : "dni"} przyjazdu. ` + (n <= KROTKI
+    $("okresInfo").textContent = `${dataPL(S.od)} – ${dataPL(S.do)}, czyli ${n} ${n === 1 ? "dzień" : "dni"} przyjazdu. ` + (n <= KROTKI
       ? "Sprawdzimy każdy dzień (pobyty na 2, 3 i 7 nocy) i pokażemy kalendarz cen dzień po dniu."
       : "Przy tak długim okresie sprawdzamy co drugi dzień (pobyty na 3 i 7 nocy), bez kalendarza dzień po dniu.");
     $("czasInfo").textContent = `Analiza potrwa około ${czasMin()} minut. Strona pokaże postęp; można ją zamknąć i wrócić później.`;
@@ -529,6 +539,61 @@ function showResult(job, s){
   };
   monStan();
   window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+// ---------------------------------------------------------------- szybka próba: kto już sprzedaje ten termin
+// Przed analizą sprawdzamy 4 dni przyjazdu (3 noce, 2 osoby) u własnego obiektu i kandydatów. Obiekty bez ofert
+// odznaczamy (najczęściej nie otworzyły jeszcze sprzedaży), a podobieństwo uzupełniamy o podobieństwo ceny.
+function renderProba(){
+  const b = $("probaBox"); if (!b) return;
+  const P = S.proba;
+  const btn = `<button type="button" class="btn btn-ghost-dark" id="probaBtn" style="font-size:15px;padding:10px 18px">${P && P.stan === "gotowe" ? "Sprawdź ponownie dla wybranego terminu" : "Sprawdź, kto już sprzedaje ten termin"}</button>`;
+  if (!P) b.innerHTML = `<p class="hint" style="margin:0 0 10px">Sprawdzimy w około 2 minuty, które z tych obiektów mają już oferty na Booking.com w wybranym terminie i w jakiej cenie. Obiekty, które jeszcze nie sprzedają, odznaczymy.</p>${btn}`;
+  else if (P.stan === "w_toku") b.innerHTML = `<p style="margin:0"><span class="spin"></span>Sprawdzamy, które obiekty już sprzedają ten termin. To potrwa około 2 minut; można w tym czasie przejrzeć listę.</p>`;
+  else if (P.stan === "blad") b.innerHTML = `<p class="warn" style="margin:0 0 10px">${esc(P.blad)}</p>${btn}`;
+  else {
+    const n = S.comps.filter(c => c.sprz && c.sprz.ofert).length;
+    const own = P.wynik.obiekty[S.own.key];
+    b.innerHTML = `<div class="done-box" style="margin:0 0 10px;font-weight:500">${n} z ${S.comps.length} obiektów ma już oferty w wybranym terminie. `
+      + (own && own.ofert ? `Twój obiekt: ok. ${zl(own.cena)} za noc (3 noce, 2 osoby). ` : "Twojego obiektu nie widać jeszcze w sprzedaży w tym terminie. ")
+      + (n >= 3 ? "Zaznaczyliśmy najbardziej podobne obiekty, które już sprzedają." : "To za mało do porównania: dodaj inne obiekty albo wybierz bliższy termin.") + `</div>${btn}`;
+  }
+  const x = $("probaBtn"); if (x) x.onclick = startProba;
+}
+async function startProba(){
+  const bl = okresBlad();
+  if (bl) { S.proba = {stan: "blad", blad: bl}; return renderProba(); }
+  if (!kod()) { S.proba = {stan: "blad", blad: "Najpierw wpisz kod dostępu w kroku 4."}; renderProba(); $("kod").focus(); return; }
+  if (!POSREDNIK || POSREDNIK.startsWith("__")) { S.proba = {stan: "blad", blad: "W tej wersji podglądu sprawdzenie nie jest podłączone do serwera."}; return renderProba(); }
+  const own = S.own.key, od = S.od, doo = S.do;
+  S.proba = {stan: "w_toku"}; renderProba();
+  try {
+    const j = await api("/proba", {obiekt: own, kandydaci: S.comps.map(c => c.key), od, do: doo});
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, i < 5 ? 15000 : 6000));
+      if (!S.own || S.own.key !== own) return;                     // użytkownik zmienił obiekt
+      const st = await api(`/proba/${j.id}`);
+      if (st.stan === "gotowe") return zastosujProbe(st.wynik);
+    }
+    throw new Error("Sprawdzenie trwa dłużej niż zwykle. Można od razu uruchomić analizę.");
+  } catch (e) { S.proba = {stan: "blad", blad: e.message}; renderProba(); }
+}
+function zastosujProbe(w){
+  const own = w.obiekty[S.own.key], oc = own && own.ofert ? own.cena : null;
+  S.comps.forEach(c => {
+    const p = w.obiekty[c.key]; c.sprz = p || null; if (!p) return;
+    const pc = oc && p.cena ? Math.max(0, 1 - Math.abs(Math.log(p.cena / oc)) / Math.log(2)) : .5;
+    c.wynikC = Math.round(.75 * (c.wynik ?? 50) + 25 * pc);
+    c.why = (c.why || []).filter(x => x !== "podobna cena");
+    if (oc && p.cena && pc >= .7) c.why.push("podobna cena");
+  });
+  const sc = c => (c.sprz && c.sprz.ofert ? 1000 : 0) + (c.wynikC ?? c.wynik ?? 0);
+  S.comps.sort((a, b) => sc(b) - sc(a));
+  const sell = S.comps.filter(c => c.sprz && c.sprz.ofert);
+  S.on = new Set(sell.filter(c => c.wynikC >= 50).slice(0, 6).map(c => c.key));
+  if (S.on.size < 3) sell.slice(0, 6).forEach(c => S.on.add(c.key));
+  S.proba = {stan: "gotowe", wynik: w};
+  renderComps(); renderProba();
 }
 
 // ---------------------------------------------------------------- szczegóły dzień po dniu
