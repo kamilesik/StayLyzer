@@ -22,6 +22,13 @@ stronie, więc trzyma go ten mały pośrednik. Bezpłatny plan Cloudflare (100 0
 
 Albo z wiersza poleceń: `npx wrangler deploy`, potem `npx wrangler secret put GH_TOKEN` i `... KOD`.
 
+## Przeniesienie na własny serwer
+
+Strona zna tylko adres pośrednika i cztery adresy (`POST /analiza`, `GET /status/<id>`, `GET /raport/<id>`,
+`POST /monitoring/<id>`, nagłówek `X-Kod`). Serwer, który odpowiada tak samo, zastępuje Workera bez zmian
+w stronie: wystarczy zbudować ją z nowym adresem (`tools/build_analiza.py --posrednik https://...`).
+Na serwerze analiza może działać bez GitHub Actions (te same polecenia `python -m staylyzer.analiza`).
+
 ## Koszty i limity
 
 - Jedna analiza: obiekt + 6 konkurentów, czerwiec–wrzesień co 2 dni, 3 i 7 nocy, 2 i 4 osoby ≈ 7 × 244 ≈ 1700
