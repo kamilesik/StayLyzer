@@ -152,3 +152,38 @@ def sprawdz(spec, res, rynek):
         for b in _sprawdz_jeden(typ, w, res, rynek, fx)[:8]:
             bledy.append(f"[{spec['id']} warunek {i}: {typ}] {b}")
     return bledy
+
+
+def uruchom_katalog(katalog, md=None):
+    """Uruchamia wszystkie scenariusze z folderu (np. prywatne scenariusze klienta). Zwraca kod wyjścia:
+    0 = wszystkie zgodne z oczekiwaniem (także znane błędy, które nadal występują), 1 = niezgodność."""
+    import tempfile
+    L, kod = ["## Scenariusze", "", "| Nr | Nazwa | Wynik |", "| --- | --- | --- |"], 0
+    szczegoly = []
+    for p in sorted(Path(katalog).glob("*.yml")):
+        spec = wczytaj(p)
+        res, r = uruchom(spec, tempfile.mkdtemp(prefix="scen-"))
+        bl = sprawdz(spec, res, r)
+        if spec.get("znany_blad"):
+            wynik = "znany błąd (nadal występuje)" if bl else "**przechodzi mimo znanego błędu: usuń znany_blad**"
+            kod = max(kod, 0 if bl else 1)
+        else:
+            wynik = "zgodny" if not bl else f"**NIEZGODNY** ({len(bl)})"
+            kod = max(kod, 1 if bl else 0)
+            szczegoly += bl[:10]
+        L.append(f"| {spec['id']} | {spec.get('nazwa', '')} | {wynik} |")
+    txt = "\n".join(L + [""] + [f"- {b}" for b in szczegoly]) + "\n"
+    if md:
+        Path(md).write_text(txt, encoding="utf-8")
+    print(txt)
+    return kod
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+    ap = argparse.ArgumentParser(prog="python -m portier.testy.scenariusze")
+    ap.add_argument("katalog", help="folder z plikami scenariuszy *.yml")
+    ap.add_argument("--md", help="zapisz raport (Markdown)")
+    a = ap.parse_args()
+    sys.exit(uruchom_katalog(a.katalog, a.md))

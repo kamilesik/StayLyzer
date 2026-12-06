@@ -71,6 +71,32 @@ Własności prawdziwe dla każdego rynku, sprawdzane na losowych rynkach ze sta�
 limit zmiany profilu, skala cen (waluta), kolejność obiektów, droższy rynek i mniej wolnych miejsc nie
 obniżają rekomendacji, inne portale i błędy API bez wpływu, sygnał rynku z co najmniej 3 obiektów.
 
+## Kontrola danych (`portier/testy/kontrakt.py`)
+
+Każde źródło danych przechodzi kontrolę przed użyciem: wymagane pola, statusy, zakresy (noce, osoby,
+lokale, cena Booking.com 10–3000 EUR), format ofert, odczyty dla minionych przyjazdów (błędy, blokują)
+oraz duplikaty, luki w dniach odczytów, skoki cen, dni z dużą liczbą błędów API, obiekty bez opisu
+(ostrzeżenia). Nowy import sprawdza się w pustym, tymczasowym folderze danych przed zapisem do magazynu.
+
+```
+python -m portier.testy.kontrakt --data FOLDER_DANYCH --md kontrakt.md
+```
+
+## Test wsteczny (`portier/testy/wstecz.py`)
+
+Silnik liczony „na dzień X” na danych arkusza (od 12.08.2026), porównany z tym, co rynek zrobił później.
+Miary M1–M7 z planu testów; każdy obiekt z dużą liczbą ofert po kolei gra właściciela. Dane są prywatne,
+więc test biegnie tylko w prywatnym repozytorium (workflow „Testy silnika”). Tutaj jest test narzędzia
+na zmyślonym arkuszu.
+
+## Pakiet klienta (prywatne repozytorium)
+
+- `testy/wzorce.yml` + `testy/wzorce/`: wzorce wyniku silnika na prawdziwych danych klienta. Nowy klient:
+  `python -m portier.testy.wzorzec dodaj --manifest testy/wzorce.yml --data . --nazwa <id>-<data>
+  --klient clients/<id>.yml --as-of <data> --fx <kurs>`.
+- `testy/scenariusze/`: scenariusze z ustawieniami klienta (te same pola co publiczne),
+  `python -m portier.testy.scenariusze testy/scenariusze`.
+
 ## Jak dodać test
 
 - Nowa sytuacja rynkowa: nowy plik w `tests/scenariusze/` (skopiuj podobny scenariusz i zmień).
