@@ -1,9 +1,14 @@
-name = "smartportier-posrednik"
+# Wdrożenie: workflow .github/workflows/worker.yml (przy zmianie smartportier/posrednik/** na main)
+# albo ręcznie: npx wrangler deploy (z tego katalogu).
+name = "smartportier"
 main = "worker.js"
+account_id = "ad1c670c740fcf702ea2070ad7a0d883"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
-[vars]
-LIMIT_DZIENNY = "10"
-ORIGINS = ""          # np. "https://kamilesik.github.io,https://claude.ai"; puste = każda strona
+# Zmienne (LIMIT_DZIENNY, LIMIT_PROB, ORIGINS) ustawiamy w panelu Cloudflare: Settings → Variables and Secrets.
+# keep_vars = true: wdrożenie ich nie nadpisuje ani nie usuwa. Domyślne wartości są w kodzie (10, 40, puste).
+keep_vars = true
 
-# Sekrety (nie wpisywać tutaj): npx wrangler secret put GH_TOKEN ; npx wrangler secret put KOD
+# Sekrety (nie wpisywać tutaj; wdrożenie ich nie rusza): GH_TOKEN, KOD.
+# Ręcznie: npx wrangler secret put GH_TOKEN ; npx wrangler secret put KOD

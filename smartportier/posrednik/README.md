@@ -23,6 +23,8 @@ stronie, więc trzyma go ten mały pośrednik. Bezpłatny plan Cloudflare (100 0
 
 Albo z wiersza poleceń: `npx wrangler deploy`, potem `npx wrangler secret put GH_TOKEN` i `... KOD`.
 
+**Aktualizacje kodu wdrażają się same**: workflow `.github/workflows/worker.yml` wdraża `worker.js` po każdej zmianie w `smartportier/posrednik/` na main (sekret repozytorium `CLOUDFLARE_API_TOKEN`, token z szablonu „Edit Cloudflare Workers”). Sekrety i zmienne ustawione w panelu Cloudflare zostają bez zmian (`keep_vars = true`).
+
 ## Przeniesienie na własny serwer
 
 Strona zna tylko adres pośrednika i cztery adresy (`POST /analiza`, `GET /status/<id>`, `GET /raport/<id>`,
