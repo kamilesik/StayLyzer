@@ -19,7 +19,7 @@ import statistics
 
 from .cennik import alerts, digest_md, price_list
 from .pozycja import pozycja
-from .pricing import EVENTS_2027, PROFILES, build, daterange, latest, nightly_from_stays
+from .pricing import EVENTS_2027, PROFILES, build, daterange, latest, limits, nightly_from_stays
 
 ROOT = Path(__file__).resolve().parent
 OWN = "g815488-d15847702"
@@ -190,6 +190,7 @@ def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None
         "fx": res["fx"],
         "analysis": ana,
         "pricelist": plist,
+        "limits": res.get("limits") or {},
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     from html import escape
@@ -248,13 +249,14 @@ def main(argv=None):
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res, as_of=as_of)
     plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
+    res["limits"] = dict(zip(("min_pln", "max_pln"), limits(client)))
     own_name = client.get("name_short") or names.get(own) or "mikroKlimat"
     title = client.get("name") if client.get("name_short") else "mikroKlimat, Jastarnia"
     render(res, names, a.out, n_obs, ana, plist, events, today, own_name=own_name, title=title,
            generic=bool(client.get("demo")))
     if a.alerts_state:
         profile = client.get("pricing", {}).get("profile", "zrownowazony")
-        changes, state = alerts(res, profile, a.alerts_state)
+        changes, state = alerts(res, profile, a.alerts_state, limity=limits(client))
         Path(a.alerts_state).parent.mkdir(parents=True, exist_ok=True)
         Path(a.alerts_state).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
         md = digest_md(changes, res["scanned"], a.report_url)
