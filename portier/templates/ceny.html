@@ -101,6 +101,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 .facts-list li{background:var(--mist);border-radius:14px;padding:14px 16px;line-height:1.45}
 .facts-list li b{display:block;font-size:15px;margin-bottom:3px}
 .sk{margin:8px 0 0;font-size:13px;opacity:.8}
+.rozb{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px}
+.rozb caption{text-align:left;font-weight:600;padding-bottom:4px}
+.rozb td{padding:3px 0;border-bottom:1px solid var(--line,#e5e7eb)}.rozb td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rozb td small{display:block;opacity:.7}.rozb tr.propozycja td{font-weight:700;border-bottom:0}
 .mtx th,.mtx td{white-space:nowrap}.mtx td.n,.mtx th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mtx tr.ev td{background:var(--mist)}
 .mtx tr.own td{font-weight:700;background:var(--up-bg)}
@@ -188,7 +192,7 @@ function calc(n) {
   if (n.sold) return { nw: n.current_pln, t: 0, diff: 0, alert: false, dir: 'sold', wklad: [] };
   if (n.w && n.w[prof]) {
     const w = n.w[prof], diff = w.nw - n.current_pln;
-    return { nw: w.nw, t: w.t, diff, alert: w.alert, wklad: w.wklad, granica: w.granica, limit: w.limit,
+    return { nw: w.nw, t: w.t, diff, alert: w.alert, wklad: w.wklad, granica: w.granica, limit: w.limit, rozbicie: w.rozbicie,
              dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };
   }
   const p = P[prof];
@@ -289,6 +293,7 @@ function panel() {
     <div class="when">${DW[(d.getDay() + 6) % 7]}, ${dlabel(n.date)} 2027 · noc</div>
     <div class="big">${n.sold ? '<b>Zajęte?</b>' : `${n.closed ? '' : `<s>${zl(n.current_pln)}</s>`}<b>${zl(c.nw)}</b>${n.closed ? '' : `<span class="chg ${c.dir}">${pct(c.diff / n.current_pln)}</span>`}`}</div>
     <div class="when">${n.sold ? 'Booking.com nie ma dziś żadnego pobytu z tą nocą, choć sezon jest otwarty. Najpewniej noc jest już sprzedana albo zablokowana; sprawdź w kalendarzu. Sygnały poniżej pokazują, jak wygląda rynek.' : n.closed ? 'Dziś bez sprzedaży na Booking.com. Cena na otwarcie z Twojej typowej pozycji wobec rynku.' : n.current_src === 'booking' ? 'Teraz: cena na Booking.com dla 2 osób, za noc' : 'Brak oferty na Booking.com; „teraz” to mediana Twoich cen w tym miesiącu'}${c.alert && !n.closed ? ' · <span class="flag ' + c.dir + '">powiadomienie</span>' : ''}</div>
+    ${!n.sold && c.rozbicie ? `<table class="rozb" aria-label="Skąd ta cena"><caption>Skąd ta cena</caption>${c.rozbicie.map(k => `<tr class="${k.krok}"><td>${esc(k.label)}${k.opis ? `<small>${esc(k.opis)}</small>` : ''}</td><td>${k.krok === 'obecna' || k.krok === 'propozycja' ? zl(k.zl) : k.krok === 'limit' ? '' : (k.zl > 0 ? '+' : '−') + zl(Math.abs(k.zl))}</td></tr>`).join('')}</table>` : ''}
     <div class="chips">${sig}</div>
     <dl class="facts">
       ${n.min_stay ? `<dt>Minimalny pobyt</dt><dd>${n.min_stay} ${n.min_stay < 5 ? 'noce' : 'nocy'}</dd>` : ''}

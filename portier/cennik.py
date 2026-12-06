@@ -10,6 +10,7 @@ import statistics
 from datetime import date
 from pathlib import Path
 
+from . import ustawienia as ust
 from .pricing import EVENTS_2027, PEAK, SHOULDER, apply_profile, limits
 
 MNF = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień",
@@ -96,7 +97,8 @@ def alerts(res, profile, state_path, min_pln=None, limity=(None, None), ustawien
     for n in res["nights"]:
         if n.get("sold") or n["closed"]:
             continue
-        new, total, alert = apply_profile(n, profile, min_pln=limity[0], max_pln=limity[1], ustawienia=ustawienia)
+        w = ust.wycena(n, ustawienia, profile, min_pln=limity[0], max_pln=limity[1])
+        new = w["cena"]
         last = sent.get(n["date"], {})
         # zmianę liczymy w EUR (w tej walucie są dane), żeby sama zmiana kursu EUR/PLN nie wywoływała powiadomień
         base_eur = last.get("eur") or (last["price"] / fx if "price" in last else n["current_pln"] / fx)
@@ -104,7 +106,7 @@ def alerts(res, profile, state_path, min_pln=None, limity=(None, None), ustawien
         diff = round(diff_eur * fx)
         if abs(diff) >= (min_pln or pr["alert_pln"]) and abs(diff_eur) / base_eur >= max(pr["alert_pct"], 0.03):
             out.append({"date": n["date"], "now": n["current_pln"], "last": last.get("price"),
-                        "new": new, "diff": diff, "why": [s["label"] for s in sorted(n["signals"], key=lambda s: -abs(s["pct"]))][:3]})
+                        "new": new, "diff": diff, "why": ust.rozbicie_tekst(w)})
             sent[n["date"]] = {"price": new, "eur": round(new / fx, 2), "on": res["scanned"]}
     if first:
         # pierwszy przebieg: punkt odniesienia = cała propozycja (to jest cennik startowy), bez listy zmian
@@ -132,7 +134,7 @@ def digest_md(changes, scanned, report_url=None):
     for g in groups:
         rng = g["from"] if g["from"] == g["to"] else f"{g['from']} – {g['to']}"
         lines.append(f"- {rng}: **{g['new']} zł** (teraz {g['now']} zł, {(g['new'] / g['now'] - 1) * 100:+.0f}%); "
-                     f"powody: {', '.join(g['why']) or 'rynek'}")
+                     f"skąd zmiana: {', '.join(g['why']) or 'rynek'}")
     if report_url:
         lines += ["", f"Szczegóły i uzasadnienie każdej nocy: {report_url}"]
     return "\n".join(lines)
