@@ -186,7 +186,10 @@ function calc(n) {
   const p = P[prof];
   let t = n.signals.reduce((a, s) => a + s.pct, 0) * p.strength;
   t = Math.max(-p.max_change, Math.min(p.max_change, t));
-  const nw = Math.round(n.current_pln * (1 + t) / 10) * 10;
+  let nw = Math.round(n.current_pln * (1 + t) / 10) * 10;
+  const L = D.limits || {};
+  if (L.min_pln) nw = Math.max(nw, L.min_pln);
+  if (L.max_pln) nw = Math.min(nw, L.max_pln);
   const diff = nw - n.current_pln;
   const alert = Math.abs(diff) >= p.alert_pln && Math.abs(diff) / n.current_pln >= p.alert_pct;
   return { nw, t, diff, alert, dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };

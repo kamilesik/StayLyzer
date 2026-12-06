@@ -10,6 +10,7 @@ poza opisem rynku:
     szczyt: [2027-06-26, 2027-08-29]       # domyślnie PEAK z silnika
     wydarzenia: [[2027-06-10, 2027-06-11, 0.15, Długi weekend]]   # domyślnie brak (izolacja)
     popyt: {2027-06-10: [[pogoda, Ładna pogoda, 0.03, tekst]]}    # zamiast wydarzeń, jak sygnały popytu
+    ograniczenia: {min_pln: 600, max_pln: 900}   # granice ceny właściciela (min/max_price_pln klienta)
     znany_blad: "opis"                     # scenariusz wykazuje znany błąd: test oczekuje porażki (xfail)
     oczekiwane:
       - sygnal: {klucz: rynek, noce: [od, do], jest: true, kierunek: "+", pct: [0.09, 0.10], tekst: "n=3"}
@@ -51,6 +52,9 @@ def uruchom(spec, data, **kw):
     peak = tuple(_d(x) for x in spec["szczyt"]) if spec.get("szczyt") else None
     res = build(con, r.wlasciciel, r.konkurenci(), r.hotele(), (r.od, r.do), spec.get("fx", FX),
                 today=r.stan_na, as_of=r.stan_na, events=ev, demand=demand, peak_range=peak, **kw)
+    # granice ceny właściciela (jak min_price_pln / max_price_pln w pliku klienta)
+    g = spec.get("ograniczenia") or {}
+    res["limits"] = {"min_pln": g.get("min_pln"), "max_pln": g.get("max_pln")}
     return res, r
 
 
@@ -104,7 +108,8 @@ def _sprawdz_jeden(typ, w, res, rynek, fx):
                 bl.append(f"{d}: nieoczekiwane sygnały {[(s['key'], s['label'], s['pct']) for s in ss]}")
         elif typ in ("rekomendacja", "alert"):
             prof = w.get("profil", "zrownowazony")
-            new, total, alert = apply_profile(n, prof)
+            lim = res.get("limits") or {}
+            new, total, alert = apply_profile(n, prof, min_pln=lim.get("min_pln"), max_pln=lim.get("max_pln"))
             if typ == "alert":
                 if alert != w.get("jest", False):
                     bl.append(f"{d}: alert={alert}, oczekiwano {w.get('jest', False)} ({n['current_pln']} → {new})")

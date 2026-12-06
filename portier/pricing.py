@@ -616,11 +616,29 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "weights_fallback_nights": len(fallback)}
 
 
-def apply_profile(night, profile, rounding=10):
+def apply_profile(night, profile, rounding=10, min_pln=None, max_pln=None):
+    """Propozycja ceny nocy dla profilu: suma sygnałów × siła, limit zmiany profilu, zaokrąglenie.
+
+    min_pln / max_pln to granice właściciela (plik klienta, typ obserwowany na Booking.com).
+    Propozycja nigdy nie wychodzi poza nie: obniżka zatrzymuje się na minimum, podwyżka na maksimum.
+    Gdy cena obecna już leży poza granicami, propozycja wraca do najbliższej granicy.
+    """
     pr = PROFILES[profile]
     total = sum(s["pct"] for s in night["signals"]) * pr["strength"]
     total = clamp(total, -pr["max_change"], pr["max_change"])
     new = round(night["current_pln"] * (1 + total) / rounding) * rounding
+    if min_pln:
+        new = max(new, int(min_pln))
+    if max_pln:
+        new = min(new, int(max_pln))
     diff = new - night["current_pln"]
     alert = abs(diff) >= pr["alert_pln"] and abs(diff) / night["current_pln"] >= pr["alert_pct"]
     return new, total, alert
+
+
+def limits(client):
+    """(min_pln, max_pln) typu apartamentu obserwowanego na Booking.com (compset.own_unit_type)."""
+    types = (client or {}).get("unit_types") or []
+    ref_id = (client or {}).get("compset", {}).get("own_unit_type") or (types[0]["id"] if types else None)
+    t = next((t for t in types if t["id"] == ref_id), {})
+    return t.get("min_price_pln"), t.get("max_price_pln")

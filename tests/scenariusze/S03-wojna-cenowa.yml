@@ -4,12 +4,10 @@ opis: >
   Konkurencja obniża ceny o 25% na dwa tygodnie, a w drugim tygodniu jeszcze o 10%. Silnik proponuje
   obniżkę, ale nie większą niż limit profilu i nie poniżej ceny minimalnej właściciela (tu 600 zł).
   Cena obecna 150 EUR × 4,0 = 600 zł, więc każda obniżka łamie minimum.
-znany_blad: >
-  apply_profile nie zna ceny minimalnej ani maksymalnej z pliku klienta (pilnuje jej tylko cennik),
-  więc rekomendacja schodzi poniżej minimum.
 sezon: {od: 2027-06-01, do: 2027-06-30}
 dlugosci: [1, 2, 7]
 sonda: true
+ograniczenia: {min_pln: 600}
 obiekty:
   own: {cena: 150}
   a: {cena: 100}

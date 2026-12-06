@@ -154,3 +154,20 @@ def test_wzorzec_manifest_zapisz_i_sprawdz(tmp_path):
                            data=str(data))
     assert wzorzec.sprawdz(man, data, md=tmp_path / "r.md") == 1
     assert "Noce ze zmianą rekomendowanej ceny" in (tmp_path / "r.md").read_text(encoding="utf-8")
+
+
+def test_apply_profile_granice_wlasciciela():
+    from portier.pricing import apply_profile, limits
+    n = {"current_pln": 600, "signals": [{"pct": -0.10}]}
+    assert apply_profile(n, "agresywny")[0] < 600
+    new, total, alert = apply_profile(n, "agresywny", min_pln=600)
+    assert new == 600 and not alert and total < 0
+    up = {"current_pln": 880, "signals": [{"pct": 0.10}]}
+    assert apply_profile(up, "agresywny", max_pln=900)[0] == 900
+    # cena obecna poniżej minimum: propozycja wraca do minimum
+    low = {"current_pln": 500, "signals": []}
+    assert apply_profile(low, "zrownowazony", min_pln=600)[0] == 600
+    client = {"compset": {"own_unit_type": "b"},
+              "unit_types": [{"id": "a", "min_price_pln": 1}, {"id": "b", "min_price_pln": 450, "max_price_pln": 1200}]}
+    assert limits(client) == (450, 1200)
+    assert limits({}) == (None, None)
