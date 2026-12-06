@@ -119,6 +119,13 @@ async function raport(env, req, id) {
 
 async function monitoring(env, req, id) {
   if (!/^[A-Za-z0-9-]{6,40}$/.test(id)) return json(env, req, {blad: "Złe id"}, 400);
+  const b = await req.json().catch(() => ({}));
+  if (b.usun) {     // wyłączenie: usuwa obiekty dodane z tej analizy (obiekty z innych analiz zostają)
+    const r = await gh(env, `repos/${KOD_REPO}/actions/workflows/monitoring.yml/dispatches`, {
+      method: "POST", body: JSON.stringify({ref: "main", inputs: {usun_grupe: "analiza-" + id}})});
+    if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się wyłączyć monitoringu.", kod: r.status}, 502);
+    return json(env, req, {ok: true, usuniete: true});
+  }
   const ob = await plik(env, `analizy/${id}/obiekty.json`);
   if (!ob) return json(env, req, {blad: "Nie ma takiej analizy."}, 404);
   const o = JSON.parse(ob);

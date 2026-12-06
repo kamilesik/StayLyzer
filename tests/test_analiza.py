@@ -126,3 +126,20 @@ def test_dodaj_do_monitoringu(tmp_path):
     assert add(str(p), ["g1-d99"]) == []                       # drugi raz nic nie dodaje
     with pytest.raises(SystemExit):
         add(str(p), [f"g1-d{i}" for i in range(100, 130)])     # limit obiektów chroni budżet zapytań
+
+def test_wylacz_monitoring(tmp_path):
+    import shutil
+    import yaml
+    from staylyzer.monitoring import add, remove
+    p = tmp_path / "config.yml"
+    shutil.copy(os.path.join(ROOT, "config.yml"), p)
+    before = yaml.safe_load(p.read_text(encoding="utf-8"))
+    known = before["properties"][0]["key"]
+    add(str(p), [known, "g1-d97", "g1-d98"], grupa="analiza-x")
+    add(str(p), ["g1-d99"], grupa="analiza-y")
+    assert sorted(remove(str(p), "analiza-x")) == ["g1-d97", "g1-d98"]
+    after = yaml.safe_load(p.read_text(encoding="utf-8"))
+    keys = [x["key"] for x in after["properties"]]
+    assert known in keys and "g1-d99" in keys and "g1-d97" not in keys    # obiekty spoza grupy zostają
+    assert len(keys) == len(before["properties"]) + 1
+    assert remove(str(p), "analiza-x") == []

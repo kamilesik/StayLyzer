@@ -2,6 +2,7 @@
 """Dodanie obiektów do stałego, codziennego zbierania cen (config.yml, lista properties).
 
   python -m staylyzer.monitoring --klucze g1-d2,g1-d3 [--nazwy "g1-d2=Nazwa"] [--grupa demo-abc]
+  python -m staylyzer.monitoring --usun-grupe demo-abc      # wyłączenie: usuwa obiekty dodane z tej analizy
 
 Obiekty dopisujemy na końcu listy properties z zachowaniem komentarzy w pliku. Obiekt, który już jest na
 liście, pomijamy. Ochrona budżetu zapytań: łączna liczba obiektów nie może przekroczyć `max_properties`
@@ -57,14 +58,38 @@ def add(path, keys, names=None, grupa=None, today=None):
     return new
 
 
+def remove(path, grupa):
+    """Usuwa z listy properties obiekty dodane z danej grupy (analizy). Obiektów bez tej grupy nie rusza."""
+    text = open(path, encoding="utf-8").read()
+    cfg = yaml.safe_load(text)
+    keys = [p["key"] for p in cfg.get("properties", []) if p.get("grupa") == grupa and p.get("role") != "own"]
+    if not keys:
+        return []
+    lines = [l for l in text.splitlines(keepends=True)
+             if not (re.match(r"^\s+- \{", l) and any(re.search(rf"\bkey: {re.escape(k)}\b", l) for k in keys)
+                     and json.dumps(grupa) in l)]
+    out = "".join(lines)
+    left = {p.get("key") for p in yaml.safe_load(out).get("properties", [])}
+    assert not left & set(keys), "nie udało się usunąć wszystkich obiektów grupy"
+    open(path, "w", encoding="utf-8").write(out)
+    return keys
+
+
 def main(argv=None):
     from datetime import date
     ap = argparse.ArgumentParser(prog="python -m staylyzer.monitoring")
-    ap.add_argument("--klucze", required=True, help="klucze albo linki z Tripadvisora")
+    ap.add_argument("--klucze", default="", help="klucze albo linki z Tripadvisora")
+    ap.add_argument("--usun-grupe", default="", help="usuń obiekty dodane z tej grupy (wyłączenie monitoringu)")
     ap.add_argument("--nazwy", default="", help="linie albo pary rozdzielone ; w postaci klucz=Nazwa")
     ap.add_argument("--grupa", default="")
     ap.add_argument("--config", default=os.path.join(ROOT, "config.yml"))
     a = ap.parse_args(argv)
+    if a.usun_grupe:
+        gone = remove(a.config, a.usun_grupe)
+        print(f"usunięto {len(gone)} obiektów: {', '.join(gone) if gone else 'brak obiektów tej grupy'}")
+        return
+    if not a.klucze:
+        ap.error("podaj --klucze albo --usun-grupe")
     names = {}
     for part in re.split(r"[;\n]", a.nazwy or ""):
         if "=" in part:

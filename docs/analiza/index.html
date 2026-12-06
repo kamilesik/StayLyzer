@@ -487,6 +487,8 @@ function showResult(job, s){
   const z = s.zdania || [];
   $("res").innerHTML = `
     <div class="headline">${esc(z[0] || "Analiza gotowa.")}</div>
+    ${s.aktywni.length < 3 ? `<div class="card" style="border-color:var(--amber)"><h2>Za mało konkurencji z cenami</h2>
+      <p class="sub" style="margin:0">Tylko ${s.aktywni.length} z ${s.konkurenci} wybranych obiektów ma w tym okresie oferty na Booking.com, a do porównania potrzebujemy co najmniej trzech. Najczęściej obiekty nie otworzyły jeszcze sprzedaży na ten sezon. Uruchom nową analizę i dodaj obiekty, które już sprzedają, albo wybierz bliższy termin.</p></div>` : ""}
     <div class="tiles">
       <div class="tile"><div class="big">${s.aktywni.length}</div><small>obiektów konkurencji z cenami na Booking.com (z ${s.konkurenci} wybranych)</small></div>
       <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.nocy, 0)}</div><small>nocy z Twoją ceną na Booking.com</small></div>
@@ -508,11 +510,24 @@ function showResult(job, s){
   $("res").hidden = false;
   if ($("szcz")) szczegoly(s.szczegoly, job.ankieta || {});
   $("newBtn").onclick = () => { localStorage.removeItem("sp_analiza"); location.hash = ""; location.reload(); };
-  $("monBtn").onclick = async () => {
-    $("monBtn").disabled = true;
-    try { const j = await api(`/monitoring/${job.id}`, {}); $("monMsg").innerHTML = `<div class="done-box">Gotowe. Od jutra codziennie zbieramy ceny ${j.obiektow} obiektów.</div>`; }
-    catch (e) { $("monMsg").innerHTML = `<p class="warn">${esc(e.message)}</p>`; $("monBtn").disabled = false; }
+  const monKey = `sp_mon_${job.id}`;
+  const monStan = () => {
+    const on = localStorage.getItem(monKey) === "1";
+    $("monBtn").textContent = on ? "Wyłącz stały monitoring" : "Dodaj do stałego monitoringu";
+    $("monBtn").disabled = false;
+    if (on && !$("monMsg").innerHTML) $("monMsg").innerHTML = `<div class="done-box">Codziennie zbieramy ceny tych obiektów. Możesz to wyłączyć tym samym przyciskiem.</div>`;
   };
+  $("monBtn").onclick = async () => {
+    const on = localStorage.getItem(monKey) === "1";
+    $("monBtn").disabled = true;
+    try {
+      const j = await api(`/monitoring/${job.id}`, on ? {usun: true} : {});
+      if (on) { localStorage.removeItem(monKey); $("monMsg").innerHTML = `<div class="done-box">Wyłączone. Od jutra nie zbieramy już cen obiektów dodanych z tej analizy.</div>`; }
+      else { localStorage.setItem(monKey, "1"); $("monMsg").innerHTML = `<div class="done-box">Gotowe. Od jutra codziennie zbieramy ceny ${j.obiektow} obiektów. Obiekty, które już są w monitoringu, nie są dodawane drugi raz.</div>`; }
+    } catch (e) { $("monMsg").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+    monStan();
+  };
+  monStan();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 

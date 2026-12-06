@@ -1,18 +1,22 @@
 name: Dodaj do monitoringu
 
-# Dopisuje obiekty do config.yml (codzienne zbieranie cen). Uruchamia go przycisk „Dodaj do stałego
-# monitoringu” na stronie analizy albo ręcznie: Actions → Dodaj do monitoringu → Run workflow.
+# Dopisuje obiekty do config.yml (codzienne zbieranie cen) albo je usuwa (pole usun_grupe). Uruchamiają go
+# przyciski „Dodaj do stałego monitoringu” i „Wyłącz monitoring” na stronie analizy albo ręcznie:
+# Actions → Dodaj do monitoringu → Run workflow.
 on:
   workflow_dispatch:
     inputs:
       klucze:
         description: "Klucze obiektów albo linki z Tripadvisora (dowolny separator)"
-        required: true
+        default: ""
       nazwy:
         description: "Nazwy: klucz=Nazwa; klucz=Nazwa (opcjonalnie)"
         default: ""
       grupa:
         description: "Grupa (np. identyfikator analizy), bez danych klienta"
+        default: ""
+      usun_grupe:
+        description: "Wyłączenie: usuń obiekty dodane z tej grupy (np. analiza-20261206-abc)"
         default: ""
 
 permissions:
@@ -36,13 +40,16 @@ jobs:
           KLUCZE: ${{ inputs.klucze }}
           NAZWY: ${{ inputs.nazwy }}
           GRUPA: ${{ inputs.grupa }}
-        run: python -m staylyzer.monitoring --klucze "$KLUCZE" --nazwy "$NAZWY" --grupa "$GRUPA"
+          USUN: ${{ inputs.usun_grupe }}
+        run: |
+          if [ -n "$USUN" ]; then python -m staylyzer.monitoring --usun-grupe "$USUN"
+          else python -m staylyzer.monitoring --klucze "$KLUCZE" --nazwy "$NAZWY" --grupa "$GRUPA"; fi
       - name: Zapisz
         run: |
           git config user.name "StayLyzer bot"
           git config user.email "staylyzer-bot@users.noreply.github.com"
           git add config.yml
           git diff --cached --quiet && { echo "Bez zmian"; exit 0; }
-          git commit -m "Monitoring: nowe obiekty (${{ inputs.grupa || 'ręcznie' }})"
+          git commit -m "Monitoring: ${{ inputs.usun_grupe && 'usunięte obiekty' || 'nowe obiekty' }} (${{ inputs.usun_grupe || inputs.grupa || 'ręcznie' }})"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 10; done
           exit 1
