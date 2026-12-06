@@ -4,9 +4,8 @@ name: SmartPortier testy
 # Nie dotyka danych prywatnych (te są w osobnym, prywatnym repozytorium).
 on:
   push:
-    paths: ["portier/**", "tests/**", "requirements.txt", ".github/workflows/portier.yml"]
-  pull_request:
-    paths: ["portier/**", "tests/**", "requirements.txt", ".github/workflows/portier.yml"]
+    paths: ["portier/**", "tests/**", "staylyzer/**", "requirements.txt", "requirements-test.txt", ".github/workflows/portier.yml"]
+  pull_request:   # zawsze (bez filtra ścieżek), żeby mógł być wymaganym testem przed scaleniem
   workflow_dispatch:
 
 permissions:
@@ -21,9 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - name: Testy
-        run: python -m unittest discover tests -v
+      - run: pip install -r requirements.txt -r requirements-test.txt
+      - name: Testy (szybki przebieg stałego zestawu)
+        # pytest uruchamia też testy w stylu unittest; „unittest discover” pomijał testy pisane jako funkcje
+        run: python -m pytest tests -v
       - name: Próbna budowa magazynu z publicznych danych
         run: python -m portier build --staylyzer . --data /tmp/portier-data
 
