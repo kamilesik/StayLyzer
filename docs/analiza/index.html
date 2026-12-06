@@ -39,6 +39,7 @@
 .comp.on{border-color:var(--ink);background:#FAF9F6}
 .comp b{font-weight:600;font-size:15.5px;display:block;line-height:1.3}
 .comp small{color:var(--muted);font-size:13px}
+.comp .sim{color:var(--amber-ink);font-weight:700}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--mist);border-radius:18px;padding:4px;gap:2px}
 .seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -102,12 +103,12 @@ ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
     <div id="form">
       <div class="card">
         <h2><span class="num">1</span>Twój obiekt</h2>
-        <p class="sub">Wpisz nazwę obiektu i miejscowość, np. „Willa Art Jastarnia”.</p>
+        <p class="sub">Wpisz nazwę obiektu i miejscowość, np. „Willa Art Jastarnia”, albo wklej link do obiektu z Booking.com, Tripadvisora lub Map Google.</p>
         <div id="ownBox"></div>
       </div>
       <div class="card" id="compCard" hidden>
         <h2><span class="num">2</span>Konkurencja</h2>
-        <p class="sub">Zaznaczyliśmy najbliższe obiekty tego samego rodzaju. Odznacz te, które nie są dla Ciebie konkurencją, albo dodaj inne.</p>
+        <p class="sub">Zaznaczyliśmy obiekty najbardziej podobne do Twojego: położenie, rodzaj obiektu, popularność i ocena gości. Odznacz te, które nie są dla Ciebie konkurencją, albo dodaj inne.</p>
         <div class="comps" id="comps"></div>
         <div class="search"><input id="addInput" placeholder="Dodaj inny obiekt: wpisz nazwę" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
         <p class="hint" id="compHint"></p>
@@ -185,6 +186,8 @@ async function loadIdx(){
 }
 
 function search(q, exclude){
+  const fromLink = S.idx ? zLinku(q) : null;
+  if (fromLink) return fromLink.filter(o => !exclude.has(o.key));
   const w = norm(q).split(/\s+/).filter(Boolean);
   if (!w.length || !S.idx) return [];
   const out = [], seen = new Set();
@@ -205,11 +208,15 @@ function autocomplete(input, box, exclude, onPick){
   const show = () => {
     box.innerHTML = items.map((o,i) => `<button type="button" data-i="${i}" class="${i===act?"act":""}"><b>${esc(o.name)}</b>
       <small>${esc(o.town)} · ${esc(typ(o.typ))}${o.ocena ? ` · ocena ${String(o.ocena).replace(".",",")}/5 (${o.opinie} opinii)` : ""}</small></button>`).join("")
-      || (input.value.trim().length > 2 ? `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu. Spróbuj wpisać samą nazwę albo nazwę miejscowości.</small></button>` : "");
+      || (input.value.trim().length > 2 ? `<button type="button" disabled><small>${/^https?:/i.test(input.value.trim()) ? "Nie rozpoznaliśmy obiektu z tego linku. Wpisz jego nazwę i miejscowość." : "Nie znaleźliśmy takiego obiektu. Spróbuj wpisać samą nazwę albo nazwę miejscowości."}</small></button>` : "");
     box.classList.toggle("on", !!box.innerHTML);
   };
   input.addEventListener("focus", async () => { if (!S.idx) { box.innerHTML = `<button type="button" disabled><small>Wczytujemy listę obiektów…</small></button>`; box.classList.add("on"); await loadIdx(); } items = search(input.value, exclude()); show(); });
-  input.addEventListener("input", () => { items = search(input.value, exclude()); act = -1; show(); });
+  input.addEventListener("input", () => {
+    items = search(input.value, exclude()); act = -1;
+    // wklejony link, który wskazuje jeden obiekt: wybieramy od razu
+    if (items.length === 1 && /^https?:/i.test(input.value.trim())) { onPick(items[0]); box.classList.remove("on"); return; }
+    show(); });
   input.addEventListener("keydown", e => {
     if (e.key === "ArrowDown") { act = Math.min(items.length-1, act+1); show(); e.preventDefault(); }
     else if (e.key === "ArrowUp") { act = Math.max(0, act-1); show(); e.preventDefault(); }
@@ -222,7 +229,7 @@ function autocomplete(input, box, exclude, onPick){
 function renderOwn(){
   const box = $("ownBox");
   if (!S.own) {
-    box.innerHTML = `<div class="search"><input id="ownInput" placeholder="Nazwa obiektu i miejscowość" autocomplete="off"><div class="sugg" id="ownSugg"></div></div>`;
+    box.innerHTML = `<div class="search"><input id="ownInput" placeholder="Nazwa obiektu albo link" autocomplete="off"><div class="sugg" id="ownSugg"></div></div>`;
     autocomplete($("ownInput"), $("ownSugg"), () => new Set(), pickOwn);
     $("compCard").hidden = $("goCard").hidden = true;
     return;
@@ -232,23 +239,75 @@ function renderOwn(){
   $("chg").onclick = () => { S.own = null; renderOwn(); };
 }
 
+// Ocena podobieństwa v1 (0–100) z danych indeksu: odległość 40, rodzaj obiektu 25, popularność (liczba opinii) 20,
+// ocena gości 15. Brak danych (np. 0 opinii) = połowa punktów, żeby nie karać małych obiektów bez opinii.
+function podobienstwo(o, x, d){
+  const pkt = [], why = [];
+  const pd = Math.exp(-d / 0.8);                                      // 100 m → 0,88; 500 m → 0,54; 1 km → 0,29
+  pkt.push(40 * pd);
+  if (d <= 0.5) why.push(`${km(d)} od Ciebie`); else if (d <= 1.5) why.push(`blisko (${km(d)})`);
+  const same = grupa(o.typ) === grupa(x.typ);
+  pkt.push(same ? 25 : 0);
+  if (same) why.push(o.typ === x.typ ? "ten sam rodzaj obiektu" : "podobny rodzaj obiektu");
+  const la = Math.log10(1 + (o.opinie || 0)), lb = Math.log10(1 + (x.opinie || 0));
+  const pp = (!o.opinie && !x.opinie) ? 1 : (!o.opinie || !x.opinie) ? 0.5 : Math.max(0, 1 - Math.abs(la - lb) / 2);
+  pkt.push(20 * pp);
+  if (pp >= 0.8 && (o.opinie || 0) > 0) why.push("podobnie znany");
+  const pr = (o.ocena && x.ocena) ? Math.max(0, 1 - Math.abs(o.ocena - x.ocena) / 1.5) : 0.5;
+  pkt.push(15 * pr);
+  if (o.ocena && x.ocena && pr >= 0.8) why.push("podobna ocena gości");
+  return {wynik: Math.round(pkt.reduce((a, b) => a + b, 0)), why};
+}
+
 function pickOwn(o){
   S.own = o;
-  // propozycja konkurencji: obiekty do 3 km, najpierw tego samego rodzaju, najbliższe
+  // propozycja konkurencji: obiekty do 3 km, posortowane po ocenie podobieństwa
   const near = S.idx.filter(x => x.key !== o.key).map(x => ({...x, d: hav(o, x)}))
-    .filter(x => x.d != null && x.d <= 3);
-  const g = grupa(o.typ);
-  near.sort((a,b) => (grupa(a.typ) !== g) - (grupa(b.typ) !== g) || a.d - b.d);
+    .filter(x => x.d != null && x.d <= 3)
+    .map(x => ({...x, ...podobienstwo(o, x, x.d)}))
+    .sort((a, b) => b.wynik - a.wynik || a.d - b.d);
   S.comps = near.slice(0, 14);
-  S.on = new Set(near.filter(x => grupa(x.typ) === g).slice(0, 6).map(x => x.key));
-  if (S.on.size < 4) near.slice(0, 6).forEach(x => S.on.add(x.key));
+  S.on = new Set(near.filter(x => x.wynik >= 60).slice(0, 6).map(x => x.key));
+  if (S.on.size < 3) near.slice(0, 6).forEach(x => S.on.add(x.key));
   renderOwn(); renderComps();
   $("compCard").hidden = $("goCard").hidden = false;
 }
 
+// Wklejony link: Tripadvisor (numer obiektu), Booking.com (nazwa w adresie), Google Maps (nazwa i położenie)
+function zLinku(text){
+  const t = String(text || "").trim();
+  if (!/^https?:\/\//i.test(t) && !/(tripadvisor|booking\.com|google\.|goo\.gl)/i.test(t)) return null;
+  const ta = t.match(/-d(\d+)/);
+  if (/tripadvisor/i.test(t) && ta) {
+    const o = S.idx.find(x => x.key.endsWith("-d" + ta[1]));
+    return o ? [o] : [];
+  }
+  let name = null, pos = null;
+  const bk = t.match(/booking\.com\/hotel\/[a-z]{2}\/([^.?#/]+)/i);
+  if (bk) name = bk[1].replace(/-/g, " ");
+  const gm = t.match(/\/maps\/place\/([^/@?]+)/i);
+  if (gm) name = decodeURIComponent(gm[1].replace(/\+/g, " "));
+  const at = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (at) pos = {lat: +at[1], lon: +at[2]};
+  if (!name) return [];
+  const STOP = ["apartamenty","apartament","apartments","hotel","willa","villa","pokoje","dom","pensjonat","resort","spa","pl","com"];
+  const words = norm(name).split(/[^a-z0-9]+/).filter(x => x.length > 1);
+  const cand = S.idx.map(o => {
+    const nt = new Set(norm(o.name).split(/[^a-z0-9]+/)), tt = new Set(norm(o.town).split(/[^a-z0-9]+/));
+    const q = words.filter(x => !tt.has(x));                    // słowa nazwy obiektu (bez miejscowości)
+    const key = q.filter(x => !STOP.includes(x));
+    const hit = q.filter(x => nt.has(x)).length, keyHit = key.filter(x => nt.has(x)).length;
+    if (!keyHit && key.length) return null;                      // musi pasować choć jedno słowo poza „willa”, „hotel”…
+    const d = pos ? hav(pos, o) : null;
+    const town = words.some(x => tt.has(x));
+    return [o, hit / Math.max(1, q.length) + (town ? 0.3 : 0) + (d != null && d < 1 ? 0.5 : 0) - Math.max(0, nt.size - q.length) * 0.02, d];
+  }).filter(c => c && c[1] >= 0.5 && (c[2] == null || c[2] < 5));
+  return cand.sort((a, b) => b[1] - a[1] || (b[0].opinie - a[0].opinie)).slice(0, 5).map(c => c[0]);
+}
+
 function renderComps(){
   $("comps").innerHTML = S.comps.map(c => `<label class="comp ${S.on.has(c.key)?"on":""}"><input type="checkbox" data-k="${c.key}" ${S.on.has(c.key)?"checked":""}>
-    <span><b>${esc(c.name)}</b><small>${esc(typ(c.typ))}${c.d!=null?` · ${km(c.d)} od Ciebie`:""}</small></span></label>`).join("")
+    <span><b>${esc(c.name)}</b><small>${c.wynik!=null?`<b class="sim">${c.wynik}% podobieństwa</b>`:""}${esc(c.why && c.why.length ? c.why.join(", ") : typ(c.typ) + (c.d!=null?` · ${km(c.d)} od Ciebie`:""))}</small></span></label>`).join("")
     || `<p class="hint">Nie znaleźliśmy obiektów w pobliżu. Dodaj konkurencję, wpisując nazwy poniżej.</p>`;
   $("comps").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? S.on.add(i.dataset.k) : S.on.delete(i.dataset.k); renderComps(); });
   const n = S.on.size;
