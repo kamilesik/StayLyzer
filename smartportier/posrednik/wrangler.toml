@@ -1,0 +1,9 @@
+name = "smartportier-posrednik"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+LIMIT_DZIENNY = "10"
+ORIGINS = ""          # np. "https://kamilesik.github.io,https://claude.ai"; puste = każda strona
+
+# Sekrety (nie wpisywać tutaj): npx wrangler secret put GH_TOKEN ; npx wrangler secret put KOD

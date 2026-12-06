@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Analiza na żądanie: dowolny obiekt + wskazana konkurencja → skan sezonu → raport i propozycja cen.
+
+Trzy kroki, każdy osobnym poleceniem (workflow „Analiza na żądanie” w prywatnym repozytorium danych
+uruchamia skan każdego obiektu w osobnym zadaniu, żeby całość trwała kilka minut, a nie kilkanaście):
+
+  python -m staylyzer.analiza obiekty --wlasny LINK_LUB_KLUCZ --konkurenci "LINK, LINK, ..." --out DIR
+      Rozpoznaje klucze z linków Tripadvisora (g123-d456), pobiera listę obiektów miejscowości z Xotelo
+      (nazwa, typ, ocena, położenie) i zapisuje DIR/obiekty.json z odległością od Twojego obiektu.
+
+  python -m staylyzer.analiza skan --klucz KLUCZ --od 2027-06-01 --do 2027-09-30 --out DIR/skany
+      Skan jednego obiektu: co `--co` dni przyjazdu, pobyty `--noce` i osoby `--osoby` (Booking.com).
+
+  python -m staylyzer.analiza raport --dir DIR --od ... --do ...
+      Buduje tymczasowy magazyn tylko z tych skanów i uruchamia ten sam silnik cen co codzienna propozycja
+      (portier.report): DIR/raport.html, DIR/wynik.json, DIR/podsumowanie.json, DIR/klient.yml.
+
+Lista obiektów okolicy do wyboru konkurencji: `obiekty --lista` zapisuje też wszystkie obiekty miejscowości.
+Test bez internetu: STAYLYZER_MOCK=1.
+"""
+import argparse
+import glob
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+from datetime import date, timedelta
+from urllib import parse
+
+import yaml
+
+from staylyzer.collector import MOCK, ROOT, Limiter, fetch_rates, http_json, load_config, log
+
+KEY_RE = re.compile(r"g(\d+)-d(\d+)")
+MAX_QUERIES = 2500          # twardy limit zapytań na jeden obiekt w analizie
+
+
+def keys_from_text(text):
+    """Klucze Xotelo z linków Tripadvisora albo wpisanych kluczy, w kolejności, bez powtórzeń."""
+    out = []
+    for g, d in KEY_RE.findall(text or ""):
+        k = f"g{g}-d{d}"
+        if k not in out:
+            out.append(k)
+    return out
+
+
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", (s or "").replace("ł", "l").replace("Ł", "L"))
+    return " ".join("".join(c for c in s if not unicodedata.combining(c)).lower().split())
+
+
+def find_by_name(text, index_path=None):
+    """Klucz obiektu po nazwie (z opcjonalną miejscowością) w indeksie docs/indeks/obiekty.json."""
+    p = index_path or os.path.join(ROOT, "docs", "indeks", "obiekty.json")
+    if not os.path.exists(p) or not (text or "").strip():
+        return None
+    idx = json.load(open(p, encoding="utf-8"))
+    towns = idx["miejscowosci"]
+    q = _norm(text).split()
+    best = None
+    for o in idx["obiekty"]:
+        hay = _norm(o[0] + " " + towns[o[2]][1])
+        if all(w in hay for w in q):
+            score = (_norm(o[0]) == _norm(text), o[5] or 0)
+            if best is None or score > best[0]:
+                best = (score, o[1])
+    return best[1] if best else None
+
+
+def resolve(text, index_path=None):
+    """Klucze z tekstu: linki i klucze, a pozostałe pozycje (oddzielone ; albo nową linią) jako nazwy."""
+    keys = []
+    for part in re.split(r"[;\n]", text or ""):
+        ks = keys_from_text(part)
+        if not ks and part.strip():
+            k = find_by_name(part, index_path)
+            ks = [k] if k else []
+            if not k:
+                log(f"nie znaleziono obiektu: {part.strip()}")
+        keys += [k for k in ks if k not in keys]
+    return keys
+
+
+def haversine_km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def town_list(cfg, location, limiter=None, page=100, max_items=3000):
+    """Wszystkie obiekty miejscowości z Xotelo /list (bezpłatne; wyszukiwarka po nazwie jest tylko w RapidAPI)."""
+    if MOCK:
+        return [{"key": f"{location}-d{i}", "name": f"Obiekt testowy {i}", "accommodation_type": "Hotel",
+                 "review_summary": {"rating": 4.5, "count": 10 * i},
+                 "geo": {"latitude": 54.70 + i / 1000, "longitude": 18.68}} for i in range(1, 9)]
+    out, off = [], 0
+    while off < max_items:
+        q = parse.urlencode({"location_key": location, "limit": page, "offset": off, "sort": "best_value"})
+        j = http_json(f"{cfg['api']}/list?{q}", limiter)
+        res = j.get("result") or {}
+        lst = res.get("list") or []
+        out += lst
+        off += page
+        if not lst or off >= int(res.get("total_count") or 0):
+            break
+    return out
+
+
+def _item(o, own_geo=None):
+    geo = o.get("geo") or {}
+    pos = (geo.get("latitude"), geo.get("longitude"))
+    rs = o.get("review_summary") or {}
+    it = {"key": o["key"], "name": o.get("name") or o["key"], "typ": o.get("accommodation_type"),
+          "ocena": rs.get("rating"), "opinie": rs.get("count"), "lat": pos[0], "lon": pos[1],
+          "url": o.get("url")}
+    if own_geo and None not in pos and None not in own_geo:
+        it["km"] = round(haversine_km(own_geo, pos), 2)
+    return it
+
+
+def cmd_obiekty(a):
+    cfg = load_config()
+    own = resolve(a.wlasny)
+    if not own:
+        raise SystemExit("Nie rozpoznano obiektu: wpisz nazwę z miejscowością albo link z Tripadvisora.")
+    own = own[0]
+    comps = [k for k in resolve(a.konkurenci) if k != own]
+    location = own.split("-")[0]
+    limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
+    lst = town_list(cfg, location, limiter)
+    by = {o["key"]: o for o in lst}
+    og = by.get(own, {}).get("geo") or {}
+    own_geo = (og.get("latitude"), og.get("longitude"))
+    names = {}
+    for line in (a.nazwy or "").splitlines():          # ręczne nazwy: "klucz=Nazwa"
+        if "=" in line:
+            k, v = line.split("=", 1)
+            names[k.strip()] = v.strip()
+
+    def item(k, role):
+        it = _item(by[k], own_geo) if k in by else {"key": k, "name": k}
+        it["name"] = names.get(k) or it["name"]
+        it["rola"] = role
+        it["na_liscie"] = k in by
+        return it
+
+    out = {"miejscowosc": location, "wlasny": item(own, "own"),
+           "konkurenci": [item(k, "competitor") for k in comps],
+           "pobrano": date.today().isoformat()}
+    if not comps and a.auto:
+        # bez wskazanej konkurencji: najbliższe obiekty tego samego typu z opiniami (propozycja do potwierdzenia)
+        typ = out["wlasny"].get("typ")
+        cand = [_item(o, own_geo) for o in lst if o["key"] != own]
+        cand = [c for c in cand if c.get("km") is not None and (not typ or c.get("typ") == typ)]
+        cand.sort(key=lambda c: c["km"])
+        out["konkurenci"] = [dict(c, rola="competitor", na_liscie=True, auto=True) for c in cand[:a.auto]]
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(out, open(os.path.join(a.out, "obiekty.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if a.lista:
+        near = sorted((_item(o, own_geo) for o in lst), key=lambda c: (c.get("km") is None, c.get("km") or 0))
+        json.dump(near, open(os.path.join(a.out, "okolica.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    log(f"{out['wlasny']['name']} ({own}), konkurenci: {len(out['konkurenci'])}, obiektów w miejscowości: {len(lst)}")
+    if a.github_output:
+        keys = [own] + [c["key"] for c in out["konkurenci"]]
+        with open(a.github_output, "a", encoding="utf-8") as f:
+            f.write(f"klucze={json.dumps(keys)}\n")
+    if len(out["konkurenci"]) < 3:
+        log("UWAGA: silnik cen potrzebuje co najmniej 3 konkurentów z ofertami; dodaj więcej obiektów.")
+
+
+def plan(od, do, co, noce, osoby):
+    d, out = od, []
+    while d <= do:
+        out += [(d, n, ad) for n in noce for ad in osoby]
+        d += timedelta(days=co)
+    return out
+
+
+def cmd_skan(a):
+    cfg = load_config()
+    od, do = date.fromisoformat(a.od), date.fromisoformat(a.do)
+    noce = sorted({int(x) for x in a.noce.split(",")})
+    osoby = sorted({int(x) for x in a.osoby.split(",")})
+    jobs = plan(od, do, a.co, noce, osoby)
+    if len(jobs) > MAX_QUERIES:
+        raise SystemExit(f"{len(jobs)} zapytań dla jednego obiektu to za dużo (limit {MAX_QUERIES}): skróć zakres "
+                         "albo zwiększ odstęp dni")
+    limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
+    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {a.co} dni, noce {noce}, osoby {osoby})")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(j):
+        r = fetch_rates(cfg, limiter, a.klucz, j[0], j[1], j[2], 1)
+        return [a.klucz, str(j[0]), j[1], j[2], r["status"], r["best_eur"], r["offers"], r["err"], 1]
+
+    with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
+        rows = list(ex.map(one, jobs))
+    ok = sum(1 for r in rows if r[4] == "ok")
+    err = sum(1 for r in rows if r[4] == "error")
+    log(f"{a.klucz}: z ofertą {ok}, bez oferty {len(rows) - ok - err}, błędów {err}")
+    os.makedirs(a.out, exist_ok=True)
+    rid = f"demo-{a.id}-{a.klucz}" if a.id else f"demo-{a.klucz}"
+    json.dump({"id": rid, "from": a.od, "to": a.do, "scanned": str(date.today()),
+               "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
+               "names": {}, "skipped": [], "rows": rows},
+              open(os.path.join(a.out, a.klucz + ".json"), "w", encoding="utf-8"), ensure_ascii=False,
+              separators=(",", ":"))
+    if rows and err == len(rows):
+        raise SystemExit(f"{a.klucz}: wszystkie zapytania nieudane")
+
+
+def town_file(ob, path, kalendarz=True):
+    """Plik miejscowości dla sygnałów popytu: gotowy z portier/miejsca, gdy jest, inaczej ogólny dla Polski."""
+    from portier.sygnaly import miejsce
+    loc = ob["miejscowosc"]
+    for p in glob.glob(os.path.join(ROOT, "portier", "miejsca", "*.yml")):
+        t = yaml.safe_load(open(p, encoding="utf-8"))
+        if loc in (t.get("xotelo_location"), ) or t.get("id") == "jastarnia" and loc == "g815488":
+            return p
+    w = ob["wlasny"]
+    if w.get("lat") is None or not kalendarz:
+        return None
+    base = miejsce.load("jastarnia")
+    town = {"id": f"demo-{loc}", "name": w.get("name"), "country": "PL", "timezone": "Europe/Warsaw",
+            "lat": w["lat"], "lon": w["lon"], "guests": {"PL": 1.0},
+            "calendar": {k: v for k, v in base.get("calendar", {}).items()}, "events": []}
+    yaml.safe_dump(town, open(path, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+    return path
+
+
+MLOC = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu",
+        "październiku", "listopadzie", "grudniu"]
+MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień",
+        "październik", "listopad", "grudzień"]
+
+
+def _med(v):
+    v = sorted(x for x in v if x is not None)
+    if not v:
+        return None
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+
+
+def summary(res, ob, od, do, profile="zrownowazony"):
+    """Najważniejsze liczby i zdania do strony wyniku (bez otwierania pełnego raportu).
+
+    Na miesiąc: typowa (mediana) cena obiektu, typowa cena rynku tej samej nocy (mediana konkurencji),
+    typowa propozycja i liczba nocy do podniesienia / obniżenia ceny. Tylko noce w sprzedaży (n podane)."""
+    from portier.pricing import apply_profile
+    names = {c["key"]: c["name"] for c in ob["konkurenci"]}
+    out = {"obiekt": ob["wlasny"]["name"], "od": od, "do": do, "skan": res.get("scanned"), "profil": profile,
+           "konkurenci": len(ob["konkurenci"]), "aktywni": [names.get(k, k) for k in res.get("active", [])],
+           "sprzedaz": res.get("open"), "miesiace": [], "zdania": []}
+    by = {}
+    for n in res.get("nights", []):
+        if n.get("closed") or not n.get("current_pln") or n.get("current_src") != "booking":
+            continue
+        new, total, _ = apply_profile(n, profile)
+        mk = _med(list((n.get("market") or {}).values()))
+        by.setdefault(n["date"][:7], []).append((n["current_pln"], new, mk))   # rynek już w zł
+    for m, rows in sorted(by.items()):
+        cur, rec, mk = _med([r[0] for r in rows]), _med([r[1] for r in rows]), _med([r[2] for r in rows])
+        up = sum(1 for r in rows if r[1] > r[0])
+        dn = sum(1 for r in rows if r[1] < r[0])
+        poz = round(100 * (cur / mk - 1)) if cur and mk else None
+        out["miesiace"].append({"miesiac": m, "nazwa": MIES[int(m[5:]) - 1], "w_miesiacu": MLOC[int(m[5:]) - 1], "nocy": len(rows),
+                                "cena": round(cur) if cur else None, "rynek": round(mk) if mk else None,
+                                "propozycja": round(rec) if rec else None, "pozycja_proc": poz,
+                                "w_gore": up, "w_dol": dn})
+    for x in out["miesiace"]:
+        if x["nocy"] < 3 or x["pozycja_proc"] is None:
+            continue
+        p = x["pozycja_proc"]
+        if abs(p) < 5:
+            t = f"W {x['w_miesiacu']} Twoja cena jest na poziomie rynku"
+        else:
+            t = f"W {x['w_miesiacu']} masz o {abs(p)}% {'drożej' if p > 0 else 'taniej'} niż typowa konkurencja"
+        t += f" ({x['cena']} zł wobec {x['rynek']} zł za noc, {x['nocy']} nocy)."
+        if x["w_gore"] or x["w_dol"]:
+            t += f" Proponujemy podnieść cenę w {x['w_gore']} nocach i obniżyć w {x['w_dol']}."
+        out["zdania"].append(t)
+    if len(res.get("active", [])) < 3:
+        out["zdania"].append("Za mało konkurencji z cenami na ten okres (potrzebne są co najmniej 3 obiekty), "
+                             "dlatego propozycja cen jest niepełna. Warto dodać więcej obiektów z okolicy.")
+    return out
+
+
+def cmd_raport(a):
+    d = os.path.abspath(a.dir)
+    ob = json.load(open(os.path.join(d, "obiekty.json"), encoding="utf-8"))
+    tmp = os.path.join(d, "_tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    root, data = os.path.join(tmp, "root"), os.path.join(tmp, "dane")
+    os.makedirs(os.path.join(root, "data", "monthscan"))
+    skany = sorted(glob.glob(os.path.join(a.skany or os.path.join(d, "skany"), "*.json")))
+    if not skany:
+        raise SystemExit("Brak plików skanu.")
+    for p in skany:
+        shutil.copy(p, os.path.join(root, "data", "monthscan", os.path.basename(p)))
+    shutil.copy(os.path.join(ROOT, "data", "fx.csv"), os.path.join(root, "data", "fx.csv"))
+    props = [{"name": ob["wlasny"]["name"], "key": ob["wlasny"]["key"], "role": "own"}] + \
+            [{"name": c["name"], "key": c["key"], "role": "competitor"} for c in ob["konkurenci"]]
+    cfg_path = os.path.join(root, "config.yml")
+    yaml.safe_dump({"properties": props}, open(cfg_path, "w", encoding="utf-8"), allow_unicode=True)
+    cid = a.id or "demo"
+    py = sys.executable
+    env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    subprocess.run([py, "-m", "portier", "build", "--staylyzer", root, "--data", data, "--client", cid],
+                   check=True, cwd=ROOT, env=env)
+    # kalendarz dni wolnych (wspólny dla Polski) z magazynu danych, jeśli jest
+    kal = os.path.join(a.magazyn, "warehouse", "kalendarz") if a.magazyn else None
+    if kal and os.path.isdir(kal):
+        shutil.copytree(kal, os.path.join(data, "warehouse", "kalendarz"))
+    town = town_file(ob, os.path.join(tmp, "miejsce.yml"), kalendarz=bool(kal and os.path.isdir(kal)))
+    w = ob["wlasny"]
+    client = {"client_id": cid, "demo": True, "name": w["name"], "name_short": w["name"],
+              "season": {"from": a.od, "to": a.do},
+              "compset": {"own": w["key"], "benchmark": keys_from_text(a.odniesienie or ""),
+                          "konkurencja_wlasciciela": [c["key"] for c in ob["konkurenci"]]},
+              "pricing": {"profile": a.profil}}
+    if town:
+        client["town"] = town
+    kpath = os.path.join(d, "klient.yml")
+    yaml.safe_dump(client, open(kpath, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+    fx = a.fx
+    if not fx:
+        last = open(os.path.join(ROOT, "data", "fx.csv"), encoding="utf-8").read().strip().splitlines()[-1]
+        fx = float(last.split(",")[1])
+    cmd = [py, "-m", "portier.report", "--data", data, "--config", cfg_path, "--client", kpath,
+           "--refs", "ref LIKE 'demo-%'", "--fx", str(fx), "--out", os.path.join(d, "raport.html"),
+           "--json", os.path.join(d, "wynik.json")]
+    subprocess.run(cmd, check=True, cwd=ROOT, env=env)
+    res = json.load(open(os.path.join(d, "wynik.json"), encoding="utf-8"))
+    if town and town.startswith(tmp):
+        client.pop("town", None)          # tymczasowy plik miejscowości nie zostaje w wyniku
+        yaml.safe_dump(client, open(kpath, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+    json.dump(summary(res, ob, a.od, a.do, a.profil), open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    if not a.zostaw:
+        shutil.rmtree(tmp, ignore_errors=True)
+    log(f"gotowe: {os.path.join(d, 'raport.html')}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m staylyzer.analiza")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    o = sub.add_parser("obiekty")
+    o.add_argument("--wlasny", required=True, help="nazwa z miejscowością, link z Tripadvisora albo klucz g…-d…")
+    o.add_argument("--konkurenci", default="", help="linki, klucze albo nazwy (nazwy oddzielone ; lub nową linią)")
+    o.add_argument("--nazwy", default="", help="opcjonalnie linie klucz=Nazwa")
+    o.add_argument("--auto", type=int, default=0, help="bez konkurencji: weź N najbliższych obiektów tego typu")
+    o.add_argument("--lista", action="store_true", help="zapisz też okolica.json (wszystkie obiekty miejscowości)")
+    o.add_argument("--out", required=True)
+    o.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
+    s = sub.add_parser("skan")
+    s.add_argument("--klucz", required=True)
+    s.add_argument("--id", default="")
+    r = sub.add_parser("raport")
+    r.add_argument("--dir", required=True)
+    r.add_argument("--skany", help="folder plików skanu (domyślnie DIR/skany)")
+    r.add_argument("--id", default="")
+    r.add_argument("--magazyn", help="folder danych z tabelą kalendarz (np. ../dane)")
+    r.add_argument("--odniesienie", default="", help="klucze hoteli: tylko punkt odniesienia, poza medianą rynku")
+    r.add_argument("--profil", default="zrownowazony", choices=["lagodny", "zrownowazony", "agresywny"])
+    r.add_argument("--fx", type=float)
+    r.add_argument("--zostaw", action="store_true", help="nie usuwaj folderu tymczasowego (diagnostyka)")
+    for x in (s, r):
+        x.add_argument("--od", required=True)
+        x.add_argument("--do", required=True)
+    s.add_argument("--co", type=int, default=2, help="co ile dni przyjazdu (1 = każdy dzień)")
+    s.add_argument("--noce", default="3,7")
+    s.add_argument("--osoby", default="2,4")
+    s.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
