@@ -4,11 +4,6 @@ opis: >
   Dwa odczyty. W pierwszym konkurent sprzedaje cały sezon, w drugim zdejmuje wszystkie oferty od 12 lipca
   naraz (zamknięcie sprzedaży albo przejście na inny kanał). Zniknięcie 20 nocy naraz to nie 20
   rezerwacji: brak sygnałów podaży i tempa, brak zmiany ceny.
-znany_blad: >
-  Konkurent bez oferty liczy się w podaży jak obiekt bez wolnych miejsc (oferty od 12.07 zdjęto w drugim odczycie). Część miesiąca
-  wygląda na wyprzedaną, mediana miesiąca spada, a pozostałe noce dostają „Dużo wolnych miejsc” −8%.
-  Do poprawy: w podaży pomijać obiekt, który nie sprzedaje danego terminu na żadną długość pobytu,
-  a zniknięcie wielu nocy naraz traktować jak zamknięcie sprzedaży, nie rezerwacje.
 sezon: {od: 2027-06-01, do: 2027-07-31}
 szczyt: [2027-08-01, 2027-08-29]
 odczyty: [2026-12-01, 2026-12-05]
