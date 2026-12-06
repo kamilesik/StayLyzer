@@ -48,7 +48,27 @@ def daterange(a, b):
 BOOKING_RE = r"Booking\.com=([0-9.]+)"
 
 
-def latest(con, refs_like, daily=True, max_age_days=14):
+def _as_of_end(as_of):
+    """Koniec dnia „stan na” (włącznie) jako tekst znacznika czasu dla DuckDB albo None."""
+    if as_of is None:
+        return None
+    d = as_of.date() if hasattr(as_of, "date") and callable(as_of.date) else as_of
+    return (d + timedelta(days=1)).isoformat()
+
+
+def source_sql(refs_like, daily=True, origins=None, as_of=None):
+    """Warunek SQL wyboru odczytów: skąd (skany sezonu z filtrem refs_like i kolektor dzienny albo podana lista
+    źródeł origins, np. dane arkusza w teście wstecznym) i do kiedy (as_of = stan na dzień, włącznie).
+    Z as_of silnik widzi tylko to, co było znane tego dnia, więc nie podgląda przyszłości."""
+    if origins:
+        src = "origin IN (" + ", ".join("'" + o.replace("'", "''") + "'" for o in origins) + ")"
+    else:
+        src = f"(origin = 'monthscan' AND ({refs_like}))" + (" OR origin = 'staylyzer_daily'" if daily else "")
+    end = _as_of_end(as_of)
+    return f"({src})" + (f" AND observed_at < TIMESTAMP '{end}'" if end else "")
+
+
+def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None):
     """Najnowsza obserwacja każdego zapytania: skany sezonu (monthscan, filtr refs_like) oraz,
     gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie.
 
@@ -58,17 +78,18 @@ def latest(con, refs_like, daily=True, max_age_days=14):
     - odczyty z błędem API pomijamy (błąd to nie brak oferty);
     - odczyty starsze niż max_age_days od najnowszego odczytu w danych pomijamy;
     - dwa odczyty z tej samej chwili: wygrywa ten z ofertą (deterministycznie).
+    as_of (data): stan na dzień, odczyty późniejsze są niewidoczne (test wsteczny).
+    origins: lista źródeł zamiast skanów sezonu i kolektora (np. ['sheet_ceny_dzienne']).
     """
-    extra = " OR origin = 'staylyzer_daily'" if daily else ""
+    src = source_sql(refs_like, daily, origins, as_of)
     age = "" if max_age_days is None else f"""
-          AND observed_at >= (SELECT max(observed_at) FROM rate_obs
-                              WHERE (origin = 'monthscan' AND ({refs_like})){extra}) - INTERVAL {int(max_age_days)} DAY"""
+          AND observed_at >= (SELECT max(observed_at) FROM rate_obs WHERE {src}) - INTERVAL {int(max_age_days)} DAY"""
     return con.execute(f"""
         WITH b AS (
           SELECT hotel_key, check_in, nights, adults, rooms, status, ref, observed_at,
                  TRY_CAST(regexp_extract(coalesce(offers, ''), '{BOOKING_RE}', 1) AS DOUBLE) AS bk
           FROM rate_obs
-          WHERE ((origin = 'monthscan' AND ({refs_like})){extra})
+          WHERE {src}
             AND status IN ('ok', 'empty'){age})
         SELECT hotel_key, check_in, nights, adults, rooms,
                CASE WHEN status = 'ok' AND bk IS NOT NULL THEN 'ok' ELSE 'empty' END AS status,
@@ -79,13 +100,13 @@ def latest(con, refs_like, daily=True, max_age_days=14):
                                             ref DESC NULLS LAST) = 1""").fetchall()
 
 
-def ever_offered(con, refs_like, daily=True):
+def ever_offered(con, refs_like, daily=True, as_of=None, origins=None):
     """Pary (obiekt, dzień przyjazdu), dla których Booking.com kiedykolwiek miał ofertę (dowolny pobyt).
     Potrzebne, żeby odróżnić „oferta zniknęła” (możliwa rezerwacja) od „sprzedaż nigdy nie była otwarta”."""
-    extra = " OR origin = 'staylyzer_daily'" if daily else ""
+    src = source_sql(refs_like, daily, origins, as_of)
     return {(hk, ci) for hk, ci in con.execute(f"""
         SELECT DISTINCT hotel_key, check_in FROM rate_obs
-        WHERE ((origin = 'monthscan' AND ({refs_like})){extra}) AND status = 'ok'
+        WHERE {src} AND status = 'ok'
           AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')""").fetchall()}
 
 
@@ -160,21 +181,24 @@ def los_factors(stays, ref=7, min_n=5):
     return ref, out
 
 
-def market_pace(con, keys, refs_like, daily=True):
+def market_pace(con, keys, refs_like, daily=True, as_of=None, origins=None):
     """Tempo sprzedaży rynku z historii odczytów (zalecenie 15): pobyt, który miał ofertę na Booking.com,
     a w następnym odczycie jej nie ma, przy czym sąsiedni dzień przyjazdu nadal jest w sprzedaży = prawdopodobna
     rezerwacja. To sygnał obserwowany (nie zmienia ceny), dopóki nie zbierzemy kilku tygodni historii.
     Zwraca {miesiąc przyjazdu: {"znikniete": n, "pary": m}}."""
     if not keys:
         return {}
-    extra = " OR origin = 'staylyzer_daily'" if daily else ""
+    src = source_sql(refs_like, daily, origins, as_of)
     ks = ", ".join(f"'{k}'" for k in keys)
     rows = con.execute(f"""
         WITH b AS (
+          -- dwa odczyty z tej samej chwili (np. dwa przebiegi kolektora) łączymy w jeden: wygrywa oferta,
+          -- tak jak w latest(); inaczej kolejność remisów w lead() zmieniała wynik między uruchomieniami
           SELECT hotel_key, check_in, nights, adults, observed_at,
-                 status = 'ok' AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}') AS ok
-          FROM rate_obs WHERE ((origin = 'monthscan' AND ({refs_like})){extra}) AND rooms = 1
-            AND status IN ('ok', 'empty') AND hotel_key IN ({ks})),
+                 bool_or(status = 'ok' AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')) AS ok
+          FROM rate_obs WHERE {src} AND rooms = 1
+            AND status IN ('ok', 'empty') AND hotel_key IN ({ks})
+          GROUP BY hotel_key, check_in, nights, adults, observed_at),
         s AS (SELECT *, lead(ok) OVER (PARTITION BY hotel_key, check_in, nights, adults ORDER BY observed_at) AS nxt,
                         lead(observed_at) OVER (PARTITION BY hotel_key, check_in, nights, adults ORDER BY observed_at) AS t2
               FROM b),
@@ -266,22 +290,28 @@ def wmean(pairs):
 
 
 def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, demand=None,
-          weights=None, max_age_days=14):
+          weights=None, max_age_days=14, as_of=None, origins=None, peak_range=None, events=None):
     """demand: opcjonalnie {noc ISO: [(klucz, etykieta, pct, uzasadnienie)]} z portier.sygnaly.popyt
     (kalendarz dni wolnych, wydarzenia, pogoda). Gdy podany, zastępuje listę EVENTS_2027.
     weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
     w medianie rynku i w podaży. Bez wag każdy obiekt liczy się tak samo (jak przed profilem).
     Obiekt spoza słownika wag (np. świeżo dodany do monitoringu) dostaje 0,5.
-    Hotele (benchmarks) są tylko punktem odniesienia: nie liczą się w medianie rynku ani w podaży."""
-    today = today or date.today()
+    Hotele (benchmarks) są tylko punktem odniesienia: nie liczą się w medianie rynku ani w podaży.
+    as_of: stan na dzień (test wsteczny): silnik widzi tylko odczyty do tego dnia, a „dziś” = as_of.
+    origins: źródła odczytów zamiast skanów sezonu i kolektora (np. dane arkusza).
+    peak_range: (od, do) szczytu, gdy kalendarz sygnałów go nie podaje (domyślnie PEAK 2027).
+    events: lista wydarzeń [(od, do, pct, nazwa)] zamiast EVENTS_2027, gdy demand nie jest podany."""
+    today = today or as_of or date.today()
+    peak_range = peak_range or PEAK
+    events = EVENTS_2027 if events is None else events
 
     def wt(hk):
         return 1.0 if weights is None else float(weights.get(hk, 0.5))
 
     a, b = season
     nights = list(daterange(a, b))
-    rows = latest(con, refs_like, max_age_days=max_age_days)
-    offered = ever_offered(con, refs_like)
+    rows = latest(con, refs_like, max_age_days=max_age_days, as_of=as_of, origins=origins)
+    offered = ever_offered(con, refs_like, as_of=as_of, origins=origins)
     if not rows:
         raise SystemExit("Brak danych skanu sezonu dla wybranych zleceń.")
     by = {}
@@ -318,7 +348,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     # szczyt = wakacje szkolne z kalendarza sygnałów (gdy jest), inaczej stały zakres PEAK
     peak = {d for d in nights if any("Wakacje letnie" in x[1] for x in (demand or {}).get(d.isoformat(), []))}
     if not peak:
-        peak = {d for d in nights if PEAK[0] <= d <= PEAK[1]}
+        peak = {d for d in nights if peak_range[0] <= d <= peak_range[1]}
     breaks = set()
     if peak:
         breaks = {min(peak), max(peak) + timedelta(days=1)}
@@ -533,7 +563,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
         # 5. wydarzenia i sygnały popytu (kalendarz, pogoda)
         if demand is None:
-            for s, e, x, name in EVENTS_2027:
+            for s, e, x, name in events:
                 if date.fromisoformat(s) <= d <= date.fromisoformat(e):
                     sig.append(("wydarzenie", name, x, f"{name}: wyższy popyt na noclegi"))
         else:
@@ -577,7 +607,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "probe_comps": probe_comps, "own": own,
             "los": {hk: {"ref": m["ref"], "factors": {L: round(f[0], 3) for L, f in m["los"].items()},
                          "cross_month": m["cross_month"]} for hk, m in models.items() if m["nights"]},
-            "tempo_rynku": market_pace(con, active, refs_like),
+            "tempo_rynku": market_pace(con, active, refs_like, as_of=as_of, origins=origins),
             "porownanie_4_osoby": sorted(norm4),
             "weekend": {hk: {mm: round(v, 3) for mm, v in w.items()} for hk, w in list(wkp.items()) + [(own, own_wkp)]},
             "weights": {hk: wt(hk) for hk in active} if weights is not None else None,

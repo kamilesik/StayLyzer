@@ -43,9 +43,9 @@ def dl(d):
     return f"{d.day} {MG[d.month - 1]}"
 
 
-def analysis(con, refs, season, fx, names, own, res):
+def analysis(con, refs, season, fx, names, own, res, as_of=None):
     """Tabela „Ty na tle rynku” i najważniejsze fakty z tego samego skanu (2 osoby, Booking.com)."""
-    rows = latest(con, refs)
+    rows = latest(con, refs, as_of=as_of)
     nights = list(daterange(*season))
     months = sorted({d.month for d in nights})
     out, silent = [], []
@@ -170,7 +170,7 @@ def notes(res, n_obs):
     return out
 
 
-def render(res, names, out, n_obs, ana=None, plist=None, events=None):
+def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
     data = {
         "profiles": PROFILES,
@@ -178,7 +178,7 @@ def render(res, names, out, n_obs, ana=None, plist=None, events=None):
         "names": names,
         "events": [{"from": s, "to": e, "pct": x, "name": n} for s, e, x, n in (events or EVENTS_2027)],
         "notes": notes(res, n_obs),
-        "footer": f"SmartPortier · Doradca cen, prototyp · przygotowano {date.today().isoformat()}. "
+        "footer": f"SmartPortier · Doradca cen, prototyp · przygotowano {(today or date.today()).isoformat()}. "
                   "Propozycja jest wskazówką: ostateczną cenę ustala właściciel.",
         "scanned": res["scanned"],
         "fx": res["fx"],
@@ -203,8 +203,12 @@ def main(argv=None):
     ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
     ap.add_argument("--report-url", help="link do raportu w komunikacie")
     ap.add_argument("--profil", help="wynik profilu konkurencji (portier.profil.ocena --out): wagi obiektów w cenie rynku")
+    ap.add_argument("--as-of", help="stan na dzień RRRR-MM-DD: silnik widzi tylko odczyty do tego dnia "
+                                     "(test wsteczny, pliki wzorcowe); domyślnie dziś i wszystkie odczyty")
     ap.add_argument("--miejsce", help="plik miejscowości dla sygnałów popytu (domyślnie pole town z pliku klienta)")
     a = ap.parse_args(argv)
+    as_of = date.fromisoformat(a.as_of) if a.as_of else None
+    today = as_of or date.today()
     names = names_from_config(a.config)
     client = yaml.safe_load(Path(a.client).read_text(encoding="utf-8")) if a.client else {}
     cs = client.get("compset", {})
@@ -227,15 +231,16 @@ def main(argv=None):
     if town_id:
         from .sygnaly import miejsce, popyt
         town = miejsce.load(town_id)
-        demand, events = popyt.demand(con, town, list(daterange(s, e)), date.today(),
+        demand, events = popyt.demand(con, town, list(daterange(s, e)), today,
                                       client.get("pricing", {}).get("signals", {}))
         print("sygnały popytu: " + ("brak kalendarza w magazynie, zostaje lista EVENTS_2027" if demand is None
                                     else f"{sum(len(v) for v in demand.values())} sygnałów na {len(demand)} nocy"))
-    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs, demand=demand, weights=weights)
+    res = build(con, own, comps, bench, (s, e), a.fx, refs_like=a.refs, today=today, demand=demand, weights=weights,
+                as_of=as_of)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
-    ana = analysis(con, a.refs, (s, e), a.fx, names, own, res)
+    ana = analysis(con, a.refs, (s, e), a.fx, names, own, res, as_of=as_of)
     plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
-    render(res, names, a.out, n_obs, ana, plist, events)
+    render(res, names, a.out, n_obs, ana, plist, events, today)
     if a.alerts_state:
         profile = client.get("pricing", {}).get("profile", "zrownowazony")
         changes, state = alerts(res, profile, a.alerts_state)
