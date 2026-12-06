@@ -1,15 +1,15 @@
 id: S22
 nazwa: Wyprzedaż większości miesiąca
 opis: >
-  U konkurencji od 8.06 do końca czerwca zostaje po jednym wolnym lokalu (zwykle cztery). Silnik porównuje
-  podaż z typową podażą tego samego miesiąca, więc gdy wyprzedana jest ponad połowa miesiąca, wyprzedaż
-  staje się „typowa”: nie ma sygnału „mało wolnych”, a pierwszy tydzień wygląda na „dużo wolnych” i dostaje
-  obniżkę, choć niczego tam nie zmieniono.
-znany_blad: >
-  Podaż jest odnoszona do mediany tego samego miesiąca (zalecenie audytu przeciw podwójnemu liczeniu
-  sezonowości). Przy wyprzedaży ponad połowy miesiąca sygnał odwraca się. Do decyzji: odniesienie do
-  podaży z tego samego okresu poprzedniego roku albo z wcześniejszych odczytów tego samego terminu.
+  Dwa odczyty. W pierwszym konkurencja ma cały czerwiec wolny (po cztery lokale), w drugim od 8.06 do końca
+  czerwca zostaje po jednym wolnym lokalu. Podaż jest porównywana z typową podażą tego samego miesiąca
+  z PIERWSZEGO odczytu, więc wyprzedaż ponad połowy miesiąca daje „Mało wolnych miejsc”. 1.06 zostaje bez
+  sygnału (2–7.06 też dostają „mało wolnych”, bo 7-nocny pobyt sondy sięga już wyprzedanych nocy).
+  Ograniczenie: przy jednym odczycie (nowy klient, brak historii) punktem odniesienia jest ten sam odczyt,
+  więc wyprzedaż ponad połowy miesiąca nadal wygląda na typową. Lepszym odniesieniem będzie podaż z tego
+  samego okresu poprzedniego roku, gdy zbierzemy rok danych.
 sezon: {od: 2027-06-01, do: 2027-06-30}
+odczyty: [2026-12-01, 2026-12-05]
 dlugosci: [1, 2, 7]
 sonda: true
 obiekty:
@@ -20,7 +20,7 @@ obiekty:
   d: {cena: 130}
   h: {cena: 300, rola: hotel}
 zmiany:
-  - {typ: wolne, obiekty: [a, b, c, d], noce: [2027-06-08, 2027-06-30], lokale: 1}
+  - {typ: wolne, obiekty: [a, b, c, d], noce: [2027-06-08, 2027-06-30], lokale: 1, od_odczytu: 2026-12-03}
 oczekiwane:
   - sygnal: {klucz: podaz, noce: [2027-06-08, 2027-06-20], kierunek: "+"}
-  - brak_sygnalow: {noce: [2027-06-01, 2027-06-06], klucze: [podaz]}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-01], klucze: [podaz]}
