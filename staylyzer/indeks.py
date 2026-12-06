@@ -59,8 +59,9 @@ NAZWY = {
 }
 # Link: Hotel_Review-g123-d456-Reviews-Nazwa_obiektu-Miejscowosc_Wojewodztwo_Province_Region_Poland.html
 # (koniec bywa ucięty, np. „..._Western_Pomerania_Prov.html”, albo bez województwa: „..._Southern_Poland.html”)
-_TAIL = re.compile(r"(?:_(?P<prov>" + "|".join(PROVINCES) + r")(?:_P[a-z]*)?)?(?:_(?:Southern|Northern|Central|Western|"
-                   r"Eastern)_Poland)?(?:_P[a-z]*)?$")
+_TAIL = re.compile(r"(?:_(?P<prov>" + "|".join(PROVINCES) + r")(?:_P[a-z]*)?(?:_[SNCWE][a-z]*)?(?:_P[a-z]*)?$)"
+                   r"|(?:_(?:Southern|Northern|Central|Western|Eastern)_Poland)?(?:_P[a-z]*)?$")
+# Uwaga: linki bywają ucięte („…_Lower_Silesia_Province_Sou”), stąd dowolny przedrostek nazwy regionu.
 
 
 def _slug(url):

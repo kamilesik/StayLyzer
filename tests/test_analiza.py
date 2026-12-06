@@ -35,6 +35,10 @@ def test_nazwa_miejscowosci_z_linkow():
     assert town_name([v.format(1, "A-Mikolajki_Warmia_Masuria_Province_Northern_Poland"),
                       v.format(2, "B-Mikolajki_Southern_Poland")]) == "Mikołajki"
     assert town_name([v.format(1, "A-Polanica_Zdroj_Lower_Silesia_Province_Southern_Poland")]) == "Polanica-Zdrój"
+    # koniec ucięty w nazwie regionu, nazwa miejscowości z członem województwa
+    assert town_name([v.format(1, "A-Koszarawa_Silesia_Province_Sou")]) == "Koszarawa"
+    assert town_name([v.format(1, "A-Pestkownica_Greater_Poland_Province_Central")]) == "Pestkownica"
+    assert town_name([v.format(1, "A-Opole_Lubelskie_Lublin_Province_Eastern_Poland")]) == "Opole Lubelskie"
 
 
 def test_analiza_od_poczatku_do_konca(tmp_path):
