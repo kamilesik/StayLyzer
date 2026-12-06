@@ -22,6 +22,9 @@ NORM_MIN_NOCY = 7   # min. wspólnych nocy w miesiącu do normy konkurenta w syg
 # Próg sygnału rynku. Ceny nocy odtwarzane z pobytów (nightly model) mają szum do ok. 5% przy brzegach
 # miesiąca i obok weekendów, co daje fałszywe sygnały do ±2,6% (scenariusz S23). Próg 3% leży nad szumem.
 PROG_RYNKU = 0.03
+# Zamknięcie sprzedaży: tyle kolejnych dni przyjazdu znika u jednego obiektu w tym samym odczycie
+# (rezerwacje znikają pojedynczo; dwa tygodnie naraz to zamknięcie albo zmiana kanału, scenariusz S10).
+ZAMKNIECIE_NOCY = 14
 
 PROFILES = {
     "lagodny": {"label": "Łagodny", "strength": 0.5, "max_change": 0.10, "alert_pct": 0.10, "alert_pln": 50},
@@ -113,6 +116,49 @@ def ever_offered(con, refs_like, daily=True, as_of=None, origins=None):
         SELECT DISTINCT hotel_key, check_in FROM rate_obs
         WHERE {src} AND status = 'ok'
           AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')""").fetchall()}
+
+
+def disappearances(con, refs_like, daily=True, as_of=None, origins=None):
+    """{(obiekt, dzień przyjazdu): dzień odczytu, w którym oferta Booking.com zniknęła} dla dni, które miały
+    ofertę (2 osoby, 1 jednostka, dowolny pobyt), a w późniejszym odczycie już jej nie mają.
+    Służy do odróżnienia rezerwacji (noce znikają pojedynczo, w różne dni) od zamknięcia sprzedaży
+    (wiele kolejnych dni przyjazdu znika w jednym odczycie)."""
+    src = source_sql(refs_like, daily, origins, as_of)
+    return {(hk, ci): gone for hk, ci, gone in con.execute(f"""
+        WITH b AS (
+          SELECT hotel_key, check_in, observed_at,
+                 status = 'ok' AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}') AS ok
+          FROM rate_obs
+          WHERE {src} AND status IN ('ok', 'empty') AND adults = 2 AND rooms = 1),
+        t AS (
+          SELECT hotel_key, check_in, max(observed_at) FILTER (WHERE ok) AS last_ok,
+                 max(observed_at) AS last_seen
+          FROM b GROUP BY 1, 2)
+        SELECT t.hotel_key, t.check_in, min(b.observed_at)::DATE
+        FROM t JOIN b USING (hotel_key, check_in)
+        WHERE t.last_ok IS NOT NULL AND b.observed_at > t.last_ok
+        GROUP BY 1, 2""").fetchall()}
+
+
+def closures(gone, min_days=None):
+    """Dni przyjazdu uznane za zamknięcie sprzedaży: co najmniej min_days kolejnych dni przyjazdu jednego
+    obiektu, których oferta zniknęła w tym samym dniu odczytu. Zwraca zbiór (obiekt, dzień przyjazdu)."""
+    min_days = min_days or ZAMKNIECIE_NOCY
+    groups = {}
+    for (hk, ci), day in gone.items():
+        groups.setdefault((hk, day), []).append(ci)
+    out = set()
+    for (hk, _), cis in groups.items():
+        cis.sort()
+        run = [cis[0]]
+        for c in cis[1:] + [None]:
+            if c is not None and (c - run[-1]).days == 1:
+                run.append(c)
+                continue
+            if len(run) >= min_days:
+                out.update((hk, x) for x in run)
+            run = [c] if c is not None else []
+    return out
 
 
 def _stay_rows(stays, idx, same_month):
@@ -319,6 +365,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     nights = list(daterange(a, b))
     rows = latest(con, refs_like, max_age_days=max_age_days, as_of=as_of, origins=origins)
     offered = ever_offered(con, refs_like, as_of=as_of, origins=origins)
+    closed_sales = closures(disappearances(con, refs_like, as_of=as_of, origins=origins))
     if not rows:
         raise SystemExit("Brak danych skanu sezonu dla wybranych zleceń.")
     by = {}
@@ -438,14 +485,23 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     # podaż: wolne jednostki u konkurentów z sondą (bez dużych, gdzie sonda kończy się na 8+)
     # tylko obiekty, które mają jakiekolwiek oferty (obiekt bez sprzedaży zaniżałby podaż)
     probe_comps = [hk for hk in competitors if hk in active and any(free_units(hk, d) is not None for d in nights[:40])]
+
+    def known(hk, d):
+        """Czy brak oferty obiektu na dzień d może znaczyć rezerwację. Nie, gdy: obiekt nigdy nie sprzedawał
+        tego dnia (sprzedaż nieotwarta, S09), zdjął wiele dni naraz (zamknięcie, S10) albo nie ma świeżego
+        odczytu tego dnia. Taki obiekt pomijamy w podaży na ten dzień: nie wiemy, czy ma wolne."""
+        return (hk, d) in offered and (hk, d) not in closed_sales and seen(hk, d)
+
     supply = {}
     for d in nights:
         vals = []
         for hk in probe_comps:
             f = free_units(hk, d)
-            if f is not None:
+            # zero wolnych w pobycie sondy liczy się tylko, gdy każda noc tego pobytu jest „znana”
+            if f is not None and (f > 0 or all(known(hk, d + timedelta(days=k)) for k in range(probe_nights))):
                 vals.append((min(f, 8) / 8, wt(hk)))
-        avail = [(1.0 if offers_any(hk, d) else 0.0, wt(hk)) for hk in active]
+        avail = [(1.0 if offers_any(hk, d) else 0.0, wt(hk)) for hk in active
+                 if offers_any(hk, d) or known(hk, d)]
         if sum(1 for _, w in avail if w > 0) < 3:   # za mało obiektów z wagą: wszyscy po równo
             vals = [(v, 1.0) for v, _ in vals]
             avail = [(v, 1.0) for v, _ in avail]
