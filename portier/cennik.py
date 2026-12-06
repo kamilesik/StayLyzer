@@ -134,7 +134,7 @@ def digest_md(changes, scanned, report_url=None):
     for g in groups:
         rng = g["from"] if g["from"] == g["to"] else f"{g['from']} – {g['to']}"
         lines.append(f"- {rng}: **{g['new']} zł** (teraz {g['now']} zł, {(g['new'] / g['now'] - 1) * 100:+.0f}%); "
-                     f"skąd zmiana: {', '.join(g['why']) or 'rynek'}")
+                     f"skąd zmiana: {', '.join(g['why']) or 'zaokrąglenie do pełnych 10 zł'}")
     if report_url:
         lines += ["", f"Szczegóły i uzasadnienie każdej nocy: {report_url}"]
     return "\n".join(lines)

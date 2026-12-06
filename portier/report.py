@@ -232,6 +232,7 @@ def main(argv=None):
     ap.add_argument("--alerts-state", help="plik stanu powiadomień (np. alerty/stan.json); włącza Etap 2")
     ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
     ap.add_argument("--report-url", help="link do raportu w komunikacie")
+    ap.add_argument("--dziennik", help="dziennik zmian (JSON Lines, np. dziennik/mikroklimat.jsonl); obok stan i .md")
     ap.add_argument("--profil", help="wynik profilu konkurencji (portier.profil.ocena --out): wagi obiektów w cenie rynku")
     ap.add_argument("--as-of", help="stan na dzień RRRR-MM-DD: silnik widzi tylko odczyty do tego dnia "
                                      "(test wsteczny, pliki wzorcowe); domyślnie dziś i wszystkie odczyty")
@@ -286,6 +287,11 @@ def main(argv=None):
         if a.alerts_out:
             Path(a.alerts_out).write_text(md, encoding="utf-8")
         print(f"powiadomienia: {len(changes)} nocy ze zmianą")
+    if a.dziennik:
+        from . import dziennik
+        n = dziennik.zapisz(a.dziennik, res, client, changes if a.alerts_state else [], today)
+        Path(a.dziennik).with_suffix(".md").write_text(dziennik.md(a.dziennik), encoding="utf-8")
+        print(f"dziennik zmian: {n} nowych wpisów")
     if a.json:
         Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"zapisano {a.out}: {len(res['nights'])} nocy, aktywnych konkurentów {len(res['active'])}")
