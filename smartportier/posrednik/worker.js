@@ -1,0 +1,155 @@
+// SmartPortier: pośrednik strony „Analiza obiektu” (Cloudflare Worker, bezpłatny plan wystarcza).
+//
+// Strona jest statyczna, a analiza działa w GitHub Actions w prywatnym repozytorium. Pośrednik trzyma token
+// GitHub (sekret GH_TOKEN) i robi tylko cztery rzeczy:
+//   POST /analiza            {obiekt, konkurenci[], od, do}  → uruchamia workflow „Analiza na żądanie”, zwraca id
+//   GET  /status/<id>        postęp (ile obiektów zeskanowano) albo gotowe podsumowanie
+//   GET  /raport/<id>        pełny raport HTML
+//   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen
+// Ochrona: kod dostępu (sekret KOD, nagłówek X-Kod), dzienny limit analiz (zmienna LIMIT_DZIENNY),
+// dozwolone pochodzenie strony (zmienna ORIGINS, po przecinku; puste = każde).
+
+const DANE = "kamilesik/smartportier-dane";
+const KOD_REPO = "kamilesik/staylyzer";
+const KEY_RE = /^g\d+-d\d+$/;
+const DATE_RE = /^20\d\d-\d\d-\d\d$/;
+
+function cors(env, req) {
+  const origin = req.headers.get("Origin") || "";
+  const allowed = (env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+  const ok = !allowed.length || allowed.includes(origin);
+  return {
+    "Access-Control-Allow-Origin": ok ? (origin || "*") : allowed[0],
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Kod",
+    "Vary": "Origin",
+  };
+}
+
+function json(env, req, body, status = 200) {
+  return new Response(JSON.stringify(body), {status, headers: {...cors(env, req), "Content-Type": "application/json; charset=utf-8"}});
+}
+
+async function gh(env, path, init = {}) {
+  const r = await fetch("https://api.github.com/" + path, {
+    ...init,
+    headers: {
+      "Authorization": "Bearer " + env.GH_TOKEN,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "smartportier-posrednik",
+      ...(init.body ? {"Content-Type": "application/json"} : {}),
+      ...(init.headers || {}),
+    },
+  });
+  return r;
+}
+
+async function plik(env, path) {
+  const r = await gh(env, `repos/${DANE}/contents/${path}`, {headers: {"Accept": "application/vnd.github.raw"}});
+  return r.ok ? await r.text() : null;
+}
+
+function noweId() {
+  const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const r = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(16).padStart(2, "0")).join("");
+  return `${d}-${r}`;
+}
+
+async function analizyDzis(env) {
+  const dzis = new Date().toISOString().slice(0, 10);
+  const r = await gh(env, `repos/${DANE}/actions/workflows/analiza.yml/runs?created=>=${dzis}&per_page=100`);
+  return r.ok ? (await r.json()).total_count : 0;
+}
+
+async function start(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const obiekt = String(b.obiekt || "");
+  const konk = (Array.isArray(b.konkurenci) ? b.konkurenci : []).map(String).filter(k => KEY_RE.test(k)).slice(0, 12);
+  const od = DATE_RE.test(b.od || "") ? b.od : "2027-06-01";
+  const doo = DATE_RE.test(b.do || "") ? b.do : "2027-09-30";
+  if (!KEY_RE.test(obiekt)) return json(env, req, {blad: "Wybierz obiekt z listy podpowiedzi."}, 400);
+  if (konk.length < 3) return json(env, req, {blad: "Wybierz co najmniej 3 obiekty konkurencji."}, 400);
+  const limit = parseInt(env.LIMIT_DZIENNY || "10", 10);
+  if (await analizyDzis(env) >= limit)
+    return json(env, req, {blad: "Na dziś wykorzystano limit analiz. Spróbuj jutro."}, 429);
+  const id = noweId();
+  const r = await gh(env, `repos/${DANE}/actions/workflows/analiza.yml/dispatches`, {
+    method: "POST",
+    body: JSON.stringify({ref: "main", inputs: {id, obiekt, konkurenci: konk.join(" "), od, do: doo},
+                          return_run_details: true}),
+  });
+  if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się uruchomić analizy.", kod: r.status}, 502);
+  let run = null;
+  try { run = (await r.json()).workflow_run_id || null; } catch (e) { /* starsze API: 204 bez treści */ }
+  return json(env, req, {id, run, obiektow: konk.length + 1});
+}
+
+
+async function status(env, req, id, runId) {
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(id)) return json(env, req, {blad: "Złe id"}, 400);
+  const pods = await plik(env, `analizy/${id}/podsumowanie.json`);
+  if (pods) return json(env, req, {stan: "gotowe", podsumowanie: JSON.parse(pods)});
+  if (!runId) {   // starsze API nie zwraca numeru uruchomienia: szukamy po nazwie „Analiza <id>” (run-name)
+    const l = await gh(env, `repos/${DANE}/actions/workflows/analiza.yml/runs?per_page=20`);
+    const hit = l.ok ? ((await l.json()).workflow_runs || []).find(x => x.display_title === `Analiza ${id}`) : null;
+    if (!hit) return json(env, req, {stan: "w_toku", etap: "kolejka"});
+    runId = hit.id;
+  }
+  const r = await gh(env, `repos/${DANE}/actions/runs/${runId}/jobs?per_page=50`);
+  if (!r.ok) return json(env, req, {stan: "w_toku"});
+  const jobs = (await r.json()).jobs || [];
+  const skan = jobs.filter(j => j.name.startsWith("skan"));
+  const done = skan.filter(j => j.status === "completed").length;
+  const failed = jobs.some(j => j.name === "obiekty" && j.conclusion === "failure")
+    || jobs.some(j => j.name === "raport" && j.conclusion === "failure");
+  const run = await (await gh(env, `repos/${DANE}/actions/runs/${runId}`)).json();
+  if (failed || (run.status === "completed" && run.conclusion !== "success"))
+    return json(env, req, {stan: "blad", blad: "Analiza nie powiodła się. Spróbuj ponownie albo napisz do nas."});
+  const etap = !skan.length ? "obiekty" : done < skan.length ? "skan" : "raport";
+  return json(env, req, {stan: "w_toku", etap, zeskanowano: done, obiektow: skan.length});
+}
+
+async function raport(env, req, id) {
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(id)) return new Response("Złe id", {status: 400});
+  const html = await plik(env, `analizy/${id}/raport.html`);
+  if (!html) return new Response("Raport jeszcze nie jest gotowy.", {status: 404, headers: cors(env, req)});
+  return new Response(html, {headers: {...cors(env, req), "Content-Type": "text/html; charset=utf-8"}});
+}
+
+async function monitoring(env, req, id) {
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(id)) return json(env, req, {blad: "Złe id"}, 400);
+  const ob = await plik(env, `analizy/${id}/obiekty.json`);
+  if (!ob) return json(env, req, {blad: "Nie ma takiej analizy."}, 404);
+  const o = JSON.parse(ob);
+  const all = [o.wlasny, ...o.konkurenci];
+  const r = await gh(env, `repos/${KOD_REPO}/actions/workflows/monitoring.yml/dispatches`, {
+    method: "POST",
+    body: JSON.stringify({ref: "main", inputs: {
+      klucze: all.map(x => x.key).join(" "),
+      nazwy: all.map(x => `${x.key}=${String(x.name).replace(/[;=\n]/g, " ")}`).join("; "),
+      grupa: "analiza-" + id}}),
+  });
+  if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się dodać do monitoringu.", kod: r.status}, 502);
+  return json(env, req, {ok: true, obiektow: all.length});
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
+    const url = new URL(req.url);
+    const p = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+    if (p[0] === "raport" && p[1]) return raport(env, req, p[1]);   // link otwierany w nowej karcie
+    if (env.KOD && req.headers.get("X-Kod") !== env.KOD)
+      return json(env, req, {blad: "Podaj kod dostępu.", kod_wymagany: true}, 401);
+    try {
+      if (req.method === "POST" && p[0] === "analiza") return await start(env, req);
+      if (req.method === "GET" && p[0] === "status" && p[1]) return await status(env, req, p[1], url.searchParams.get("run"));
+      if (req.method === "POST" && p[0] === "monitoring" && p[1]) return await monitoring(env, req, p[1]);
+      if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+    } catch (e) {
+      return json(env, req, {blad: "Błąd pośrednika: " + e.message}, 500);
+    }
+    return json(env, req, {blad: "Nieznany adres"}, 404);
+  },
+};
