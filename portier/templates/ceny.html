@@ -150,6 +150,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   <div class="scroll"><table class="mtx"><thead id="pl-h"></thead><tbody id="pl"></tbody></table></div>
   <p class="why" id="pl-note"></p>
  </section>
+ <section id="osoby-sec" hidden>
+  <h2>Cena dla 3 i 4 osób</h2>
+  <p id="osoby-txt"></p>
+  <div class="scroll"><table class="mtx"><thead id="osoby-h"></thead><tbody id="osoby"></tbody></table></div>
+  <p class="why" id="osoby-note"></p>
+ </section>
  <section>
   <h2>Każda noc z ceną i uzasadnieniem</h2>
   <p>Kliknij dzień, żeby zobaczyć, skąd wzięła się propozycja. Ramka oznacza zmianę na tyle dużą, że wyślemy ją w powiadomieniu.</p>
@@ -364,7 +370,22 @@ function pricelist() {
   document.getElementById('pl-note').textContent = `Poziom: ${P[prof].label}. Cenę typu obserwowanego na Booking.com bierzemy z propozycji nocy; pozostałe typy przesuwamy proporcją cen „od” ze strony. Noce już niedostępne pominięte.`;
   pricelist.text = L.rows.map(r => `${r.label} (${rng(r)}), min. ${r.min_stay ?? '-'} nocy: ` + r.types.map(t => `${t.name.split(' (')[0]} ${t.weekday ?? '-'} / ${t.weekend ?? '-'} zł`).join('; ')).join('\n');
 }
-function render() { const rs = R(); header(rs); pricelist(); months(rs); panel(); ranges(rs); chart(); }
+function osoby() {
+  const O = D.osoby; if (!O) return;
+  document.getElementById('osoby-sec').hidden = false;
+  document.getElementById('osoby-txt').textContent = O.tekst;
+  const G = O.wiersze.filter(w => w.rynek).map(w => w.osoby);
+  const nm = k => D.names[k] || k;
+  document.getElementById('osoby-h').innerHTML = '<tr><th>Liczba gości</th><th class="n">Rynek względem 2 osób</th><th class="n">Ty</th><th class="n">Obiekty (n)</th></tr>';
+  let rows = O.wiersze.map(w => `<tr><td>${w.osoby} ${w.osoby < 5 ? 'osoby' : 'osób'}</td><td class="n">${w.rynek ? pct(w.rynek - 1) : 'za mało danych'}</td><td class="n">${w.ty ? pct(w.ty - 1) : '–'}</td><td class="n">${w.n}</td></tr>`).join('');
+  if (G.length && O.zmiana && O.ceny.length) {
+    rows += `<tr><th>Miesiąc</th><th class="n">2 osoby</th>${G.map(g => `<th class="n">${g} ${g < 5 ? 'osoby' : 'osób'}</th>`).join('')}<th></th></tr>`;
+    rows += O.ceny.map(r => `<tr><td>${MN[r.miesiac - 1]}</td><td class="n">${zl(r['2'])}</td>${G.map(g => `<td class="n"><b>${r[g] ? zl(r[g]) : '–'}</b></td>`).join('')}<td></td></tr>`).join('');
+  }
+  document.getElementById('osoby').innerHTML = rows;
+  document.getElementById('osoby-note').textContent = 'Porównanie z testu struktury cen na Booking.com: ten sam dzień przyjazdu i ta sama długość pobytu. Ceny za noc w miesiącu to mediana Twoich obecnych cen dla 2 osób. Obiekty brane pod uwagę: ' + O.obiekty.map(nm).join(', ') + '. Pominięte: hotele' + (O.pominiete.length ? ', ' + O.pominiete.map(p => nm(p.obiekt) + ' (' + p.powod + ')').join(', ') : '') + '.';
+}
+function render() { const rs = R(); header(rs); pricelist(); osoby(); months(rs); panel(); ranges(rs); chart(); }
 
 document.getElementById('prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prof = b.dataset.p; try { localStorage.setItem('sp-prof', prof); } catch (x) {} render(); });
 document.getElementById('months').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) pick(b.dataset.d); });
