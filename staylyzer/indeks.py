@@ -24,14 +24,14 @@ from staylyzer.analiza import town_list
 
 POLSKA = "g274723"
 PROVINCES = ["Lesser_Poland", "Greater_Poland", "Lower_Silesia", "Western_Pomerania", "Pomerania", "Mazovia",
-             "Silesia", "Lodz", "Lublin", "Podlaskie", "Subcarpathian", "Warmian-Masuria", "Kuyavian-Pomeranian",
-             "Opole", "Lubusz", "Holy_Cross"]
+             "Silesia", "Lodz", "Lublin", "Podlaskie", "Subcarpathian", "Warmia_Masuria", "Kuyavia_Pomerania",
+             "Opole", "Lubusz", "Swietokrzyskie"]
 PROV_PL = {"Lesser_Poland": "małopolskie", "Greater_Poland": "wielkopolskie", "Lower_Silesia": "dolnośląskie",
            "Western_Pomerania": "zachodniopomorskie", "Pomerania": "pomorskie", "Mazovia": "mazowieckie",
            "Silesia": "śląskie", "Lodz": "łódzkie", "Lublin": "lubelskie", "Podlaskie": "podlaskie",
-           "Subcarpathian": "podkarpackie", "Warmian-Masuria": "warmińsko-mazurskie",
-           "Kuyavian-Pomeranian": "kujawsko-pomorskie", "Opole": "opolskie", "Lubusz": "lubuskie",
-           "Holy_Cross": "świętokrzyskie"}
+           "Subcarpathian": "podkarpackie", "Warmia_Masuria": "warmińsko-mazurskie",
+           "Kuyavia_Pomerania": "kujawsko-pomorskie", "Opole": "opolskie", "Lubusz": "lubuskie",
+           "Swietokrzyskie": "świętokrzyskie"}
 # Tripadvisor podaje nazwy miejscowości bez polskich znaków; najczęstsze poprawiamy (wyszukiwarka i tak
 # ignoruje polskie znaki, to tylko ładniejsze wyświetlanie).
 NAZWY = {
@@ -40,11 +40,15 @@ NAZWY = {
     "Leba": "Łeba", "Wladyslawowo": "Władysławowo", "Jastrzebia Gora": "Jastrzębia Góra", "Chalupy": "Chałupy",
     "Kuznica": "Kuźnica", "Darlowo": "Darłowo", "Darlowko": "Darłówko", "Dziwnow": "Dziwnów",
     "Dziwnowek": "Dziwnówek", "Rewal": "Rewal", "Niechorze": "Niechorze", "Pobierowo": "Pobierowo",
-    "Ustronie Morskie": "Ustronie Morskie", "Szklarska Poreba": "Szklarska Poręba", "Swieradow-Zdroj": "Świeradów-Zdrój",
+    "Ustronie Morskie": "Ustronie Morskie", "Szklarska Poreba": "Szklarska Poręba", "Swieradow Zdroj": "Świeradów-Zdrój",
     "Bialka Tatrzanska": "Białka Tatrzańska", "Bukowina Tatrzanska": "Bukowina Tatrzańska", "Wisla": "Wisła",
     "Szczyrk": "Szczyrk", "Mikolajki": "Mikołajki", "Gizycko": "Giżycko", "Augustow": "Augustów",
-    "Krynica-Zdroj": "Krynica-Zdrój", "Szczawnica": "Szczawnica", "Polanica-Zdroj": "Polanica-Zdrój",
-    "Ladek-Zdroj": "Lądek-Zdrój", "Kudowa-Zdroj": "Kudowa-Zdrój", "Torun": "Toruń", "Bialystok": "Białystok",
+    "Krynica Zdroj": "Krynica-Zdrój", "Torun": "Toruń", "Oswiecim": "Oświęcim",
+    "Jozefow": "Józefów", "Arlamow": "Arłamów", "Dzwirzyno": "Dźwirzyno", "Bielsko Biala": "Bielsko-Biała",
+    "Jelenia Gora": "Jelenia Góra", "Katy Rybackie": "Kąty Rybackie", "Grudziadz": "Grudziądz",
+    "Dabrowa Gornicza": "Dąbrowa Górnicza", "Gorzow Wielkopolski": "Gorzów Wielkopolski", "Swinoujscie": "Świnoujście",
+    "Wladyslawowo": "Władysławowo", "Jastarnia": "Jastarnia", "Kuznica": "Kuźnica", "Mikolajki": "Mikołajki", "Szczawnica": "Szczawnica", "Polanica Zdroj": "Polanica-Zdrój",
+    "Ladek Zdroj": "Lądek-Zdrój", "Kudowa Zdroj": "Kudowa-Zdrój", "Duszniki Zdroj": "Duszniki-Zdrój", "Torun": "Toruń", "Bialystok": "Białystok",
     "Gdynia": "Gdynia", "Krynica Morska": "Krynica Morska", "Sarbinowo": "Sarbinowo", "Mielno": "Mielno",
     "Rowy": "Rowy", "Debki": "Dębki", "Karwia": "Karwia", "Puck": "Puck", "Hel": "Hel", "Jurata": "Jurata",
     "Katowice": "Katowice", "Lublin": "Lublin", "Szczecin": "Szczecin", "Rzeszow": "Rzeszów", "Olsztyn": "Olsztyn",
@@ -53,19 +57,27 @@ NAZWY = {
     "Kazimierz Dolny": "Kazimierz Dolny", "Zakopane": "Zakopane", "Karpacz": "Karpacz", "Sopot": "Sopot",
     "Ustka": "Ustka", "Jastarnia": "Jastarnia",
 }
-SLUG_RE = re.compile(r"Hotel_Review-(g\d+)-d(\d+)-Reviews-.*?-([^-]*?)_(" + "|".join(PROVINCES) + r")_Province")
+# Link: Hotel_Review-g123-d456-Reviews-Nazwa_obiektu-Miejscowosc_Wojewodztwo_Province_Region_Poland.html
+# (koniec bywa ucięty, np. „..._Western_Pomerania_Prov.html”, albo bez województwa: „..._Southern_Poland.html”)
+_TAIL = re.compile(r"(?:_(?P<prov>" + "|".join(PROVINCES) + r")(?:_P[a-z]*)?)?(?:_(?:Southern|Northern|Central|Western|"
+                   r"Eastern)_Poland)?(?:_P[a-z]*)?$")
+
+
+def _slug(url):
+    """(fragment „Nazwa_obiektu-Miejscowosc”, województwo) z linku obiektu."""
+    m = re.search(r"-Reviews-(.*?)\.html", url or "")
+    if not m:
+        return None, None
+    s = m.group(1)
+    t = _TAIL.search(s)
+    prov = t.group("prov") if t else None
+    return (s[:t.start()] if t else s), PROV_PL.get(prov)
 
 
 def town_of(url):
-    """(kod miejscowości, nazwa, województwo) z linku obiektu w serwisie Tripadvisor."""
-    m = SLUG_RE.search(url or "")
-    if not m:
-        g = re.search(r"Hotel_Review-(g\d+)", url or "")
-        return (g.group(1), None, None) if g else (None, None, None)
-    slug = m.group(3)
-    # nazwa obiektu i miejscowość są w jednym fragmencie: bierzemy końcówkę po ostatnim słowie nazwy obiektu
-    name = slug.replace("_", " ")
-    return m.group(1), name, PROV_PL.get(m.group(4))
+    """(kod miejscowości, None, województwo) z linku obiektu."""
+    g = re.search(r"Hotel_Review-(g\d+)", url or "")
+    return (g.group(1) if g else None), None, _slug(url)[1]
 
 
 def norm(s):
@@ -98,15 +110,22 @@ def discover(cfg, limiter):
     return towns
 
 
+WORDS = {"Zdroj": "Zdrój", "Gora": "Góra", "Gory": "Góry", "Slaski": "Śląski", "Slaska": "Śląska",
+         "Slaskie": "Śląskie", "Wies": "Wieś", "Wielka": "Wielka", "Zrodla": "Źródła", "Jezioro": "Jezioro"}
+
+
+def pretty(name):
+    if name in NAZWY:
+        return NAZWY[name]
+    w = [WORDS.get(x, x) for x in name.split(" ")]
+    out = " ".join(w)
+    out = re.sub(r" (Zdrój)$", r"-\1", out)          # Polanica Zdroj → Polanica-Zdrój
+    return NAZWY.get(out.replace("-Zdrój", "-Zdroj"), out)
+
+
 def town_name(urls, names=None):
-    """Nazwa miejscowości: najdłuższa końcówka „-Miejscowosc” wspólna dla większości linków obiektów
-    (link ma postać Reviews-Nazwa_obiektu-Miejscowosc_Wojewodztwo_Province; nazwy z łącznikiem, np.
-    Krynica-Zdroj, też działają)."""
-    segs = []
-    for u in urls:
-        m = re.search(r"-Reviews-(.*?)_(" + "|".join(PROVINCES) + r")_Province", u or "")
-        if m:
-            segs.append(m.group(1))
+    """Nazwa miejscowości: najdłuższa końcówka „-Miejscowosc” wspólna dla większości linków obiektów."""
+    segs = [s for s in (_slug(u)[0] for u in urls) if s]
     if not segs:
         return None
     from collections import Counter
@@ -117,7 +136,7 @@ def town_name(urls, names=None):
     need = max(1, math.ceil(0.6 * len(segs)))
     ok = [x for x, n in c.items() if n >= need] or [c.most_common(1)[0][0]]
     best = max(ok, key=len).replace("_", " ")
-    return NAZWY.get(best, best)
+    return pretty(best)
 
 
 def build(out, max_towns=None, only=None):
