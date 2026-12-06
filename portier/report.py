@@ -212,6 +212,7 @@ def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None
         "analysis": ana,
         "pricelist": plist,
         "limits": res.get("limits") or {},
+        "osoby": res.get("osoby"),
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     from html import escape
@@ -232,6 +233,7 @@ def main(argv=None):
     ap.add_argument("--alerts-state", help="plik stanu powiadomień (np. alerty/stan.json); włącza Etap 2")
     ap.add_argument("--alerts-out", help="gdzie zapisać komunikat Markdown ze zmianami (pusty = brak zmian)")
     ap.add_argument("--report-url", help="link do raportu w komunikacie")
+    ap.add_argument("--struktura", help="wynik testu struktury cen (profil/struktura.json): cena dla 3 i 4 osób")
     ap.add_argument("--dziennik", help="dziennik zmian (JSON Lines, np. dziennik/mikroklimat.jsonl); obok stan i .md")
     ap.add_argument("--profil", help="wynik profilu konkurencji (portier.profil.ocena --out): wagi obiektów w cenie rynku")
     ap.add_argument("--as-of", help="stan na dzień RRRR-MM-DD: silnik widzi tylko odczyty do tego dnia "
@@ -274,6 +276,12 @@ def main(argv=None):
     plist = {p: price_list(res, client, p, events, ust) for p in PROFILES} if client.get("unit_types") else None
     res["limits"] = dict(zip(("min_pln", "max_pln"), limits(client)))
     res["ustawienia"] = ust_mod.opis(ust)
+    if a.struktura and Path(a.struktura).exists():
+        from . import osoby
+        ref = next((t for t in client.get("unit_types") or []
+                    if t["id"] == (client.get("compset") or {}).get("own_unit_type")), {})
+        res["osoby"] = osoby.zalecenie(json.loads(Path(a.struktura).read_text(encoding="utf-8")), own, pomin=bench,
+                                       ceny_miesiecy=osoby.ceny_2_osob(res), max_gosci=ref.get("max_guests"))
     own_name = client.get("name_short") or names.get(own) or "mikroKlimat"
     title = client.get("name") if client.get("name_short") else "mikroKlimat, Jastarnia"
     render(res, names, a.out, n_obs, ana, plist, events, today, own_name=own_name, title=title,
