@@ -34,3 +34,11 @@ def test_market_pace_counts_disappeared_offer(tmp_path):
             _row("a", date(2027, 7, 11), 7, "ok", "Booking.com=100", t2)]
     got = market_pace(_con(tmp_path, rows), ["a"], "ref LIKE 'nowy-%'", daily=False)
     assert got[7] == {"znikniete": 1, "pary": 2}
+
+
+def test_struktura_unique_id_does_not_overwrite(tmp_path):
+    from staylyzer.struktura import unique_id
+    assert unique_id("struktura-x", tmp_path) == "struktura-x"
+    (tmp_path / "struktura-x.json").write_text("{}")
+    (tmp_path / "struktura-x-2.json").write_text("{}")
+    assert unique_id("struktura-x", tmp_path) == "struktura-x-3"
