@@ -1,0 +1,15 @@
+id: S18
+nazwa: Za mało danych
+opis: >
+  Tylko dwóch konkurentów ma ceny. Sygnał rynku i dopłata weekendowa wymagają co najmniej 3 obiektów,
+  więc mimo że obaj drożeją o 20%, silnik nic nie proponuje.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, weekend: 1.4}
+  b: {cena: 120, weekend: 1.4}
+zmiany:
+  - {typ: cena, obiekty: [a, b], noce: [2027-06-14, 2027-06-20], x: 1.2}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-30], klucze: [rynek, weekend, podaz]}

@@ -1,0 +1,20 @@
+id: S17
+nazwa: Cztery osoby w szczycie
+opis: >
+  W szczycie silnik porównuje apartamenty rodzinne (4 osoby). Konkurencja liczy za 4 osoby ×1,2, a w jednym
+  tygodniu lipca podnosi cenę tylko dla 4 osób o 15%. Sygnał rynku powstaje z porównania przy 4 osobach
+  i uzasadnienie to mówi.
+sezon: {od: 2027-06-28, do: 2027-08-01}
+szczyt: [2027-06-26, 2027-08-29]
+dlugosci: [1, 2, 7]
+osoby: [2, 4]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, osoby4: 1.2}
+  b: {cena: 120, osoby4: 1.2}
+  c: {cena: 140, osoby4: 1.2}
+zmiany:
+  - {typ: osoby, obiekty: [a, b, c], noce: [2027-07-12, 2027-07-18], osoby: 4, x: 1.15}
+oczekiwane:
+  - sygnal: {klucz: rynek, noce: [2027-07-12, 2027-07-18], kierunek: "+", tekst: "4 osoby"}
+  - brak_sygnalow: {noce: [2027-07-01, 2027-07-08], klucze: [rynek]}

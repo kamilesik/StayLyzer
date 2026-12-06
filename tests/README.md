@@ -49,8 +49,31 @@ Kod wyjścia `sprawdz`: 0 = zgodne, 1 = są różnice (raport mówi, które noce
 3. Pełny przebieg na gałęzi (`code_ref` = nazwa gałęzi): raport różnic.
 4. Akceptacja raportu przez właściciela, scalenie, zapis nowych wzorców.
 
+## Scenariusze rynkowe (`tests/scenariusze/`)
+
+Scenariusz to plik YAML: sztuczny rynek o znanej prawdzie (generator `portier/testy/rynek.py`) i oczekiwany
+wynik silnika (`portier/testy/scenariusze.py`, opis wszystkich pól na początku pliku). Numer scenariusza
+jest stały, a nazwa pliku zaczyna się od numeru (`S24-nazwa.yml`).
+
+Pole `znany_blad` oznacza, że scenariusz wykazuje błąd, którego jeszcze nie poprawiono. Test oczekuje
+wtedy porażki (xfail). Gdy błąd zostanie poprawiony, test zgłosi błąd „scenariusz przechodzi”: trzeba
+usunąć pole `znany_blad` w tym samym PR, więc poprawka zawsze zostawia ślad.
+
+Szybkie sprawdzenie jednego scenariusza:
+
+```
+python -m pytest tests/test_scenariusze.py -k S02 -v
+```
+
+## Niezmienniki (`tests/test_niezmienniki.py`)
+
+Własności prawdziwe dla każdego rynku, sprawdzane na losowych rynkach ze stałymi ziarnami (powtarzalnie):
+limit zmiany profilu, skala cen (waluta), kolejność obiektów, droższy rynek i mniej wolnych miejsc nie
+obniżają rekomendacji, inne portale i błędy API bez wpływu, sygnał rynku z co najmniej 3 obiektów.
+
 ## Jak dodać test
 
-Test to funkcja `test_...` w pliku `tests/test_*.py` (pytest). Dane buduje się w pamięci pomocnikami
-z `tests/test_audyt.py` (`_row`, `_season_rows`) i zapisuje do tymczasowego magazynu (`tmp_path`).
-W kroku 2 dojdzie generator rynku, w którym scenariusz to plik z danymi i oczekiwanym wynikiem.
+- Nowa sytuacja rynkowa: nowy plik w `tests/scenariusze/` (skopiuj podobny scenariusz i zmień).
+- Nowa własność ogólna: funkcja w `tests/test_niezmienniki.py`.
+- Test jednostkowy: funkcja `test_...` w `tests/test_*.py` (pytest); dane w pamięci pomocnikami
+  z `tests/test_audyt.py` (`_row`, `_season_rows`) i tymczasowy magazyn (`tmp_path`).

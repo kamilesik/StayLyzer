@@ -1,0 +1,19 @@
+id: S14
+nazwa: Własny minimalny pobyt 7 nocy poza szczytem
+opis: >
+  Właściciel sprzedaje w czerwcu tylko pobyty 7-nocne, rynek od 1 nocy. Silnik podpowiada skrócenie
+  minimalnego pobytu („rozważ 3 noce”) i nie traktuje braku krótkich ofert właściciela jako sprzedaży.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150, min_pobyt: 7}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+oczekiwane:
+  - pole: {noce: [2027-06-01, 2027-06-24], nazwa: min_stay, wartosc: 7}
+  - pole: {noce: [2027-06-01, 2027-06-24], nazwa: tip, zawiera: "rozważ 3 noce"}
+  - pole: {noce: [2027-06-01, 2027-06-24], nazwa: sold, wartosc: false}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-24], klucze: [rynek, tempo]}

@@ -1,0 +1,24 @@
+id: S15
+nazwa: Własna noc bez oferty w środku sprzedaży
+opis: >
+  Właściciel nie ma oferty na 3 noce w środku sezonu (sprzedane albo zablokowane). Noce oznaczone jako
+  sprzedane, cena obecna z mediany miesiąca, bez sygnału pogody (tych nocy nie da się już sprzedać).
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+zmiany:
+  - {typ: brak_oferty, obiekty: [own], noce: [2027-06-15, 2027-06-17]}
+popyt:
+  "2027-06-16": [[pogoda, Ładna pogoda, 0.03, Prognoza słoneczna]]
+  "2027-06-09": [[pogoda, Ładna pogoda, 0.03, Prognoza słoneczna]]
+oczekiwane:
+  - pole: {noce: [2027-06-15, 2027-06-17], nazwa: current_src, wartosc: brak_oferty}
+  - pole: {noce: [2027-06-15, 2027-06-17], nazwa: sold, wartosc: true}
+  - pole: {noce: [2027-06-15, 2027-06-17], nazwa: current_pln, wartosc: 600}
+  - brak_sygnalow: {daty: [2027-06-16], klucze: [pogoda]}
+  - sygnal: {klucz: pogoda, daty: [2027-06-09], kierunek: "+"}

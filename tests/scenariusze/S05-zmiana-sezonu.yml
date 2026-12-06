@@ -1,0 +1,20 @@
+id: S05
+nazwa: Zmiana sezonu w środku miesiąca
+opis: >
+  Koniec wakacji szkolnych: od nocy 30.08 wszyscy (także właściciel) obniżają ceny o 35%. Ceny nocy po obu
+  stronach granicy muszą być odtworzone z błędem poniżej 3%: silnik nie może wygładzać przez granicę szczytu.
+  Szczyt z kalendarza: 26.06–29.08.
+sezon: {od: 2027-08-02, do: 2027-09-26}
+szczyt: [2027-06-26, 2027-08-29]
+dlugosci: [1, 2, 3, 7]
+obiekty:
+  own: {cena: 200}
+  a: {cena: 140}
+  b: {cena: 160}
+  c: {cena: 180}
+zmiany:
+  - {typ: cena, obiekty: [own, a, b, c], noce: [2027-08-30, 2027-09-30], x: 0.65}
+oczekiwane:
+  - cena_wlasna: {noce: [2027-08-22, 2027-09-08], tolerancja: 0.03}
+  - cena_konkurenta: {obiekt: a, noce: [2027-08-22, 2027-09-08], tolerancja: 0.03}
+  - brak_sygnalow: {noce: [2027-08-22, 2027-09-08], klucze: [rynek]}

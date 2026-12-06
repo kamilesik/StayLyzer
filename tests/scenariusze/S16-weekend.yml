@@ -1,0 +1,17 @@
+id: S16
+nazwa: Weekend droższy u konkurencji
+opis: >
+  Konkurencja liczy za piątek i sobotę 40% więcej, właściciel ma płaską cenę. Silnik mierzy dopłatę
+  weekendową z danych (pobyty 1- i 2-nocne) i proponuje podwyżkę tylko na piątki i soboty.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, weekend: 1.4}
+  b: {cena: 120, weekend: 1.4}
+  c: {cena: 140, weekend: 1.4}
+  d: {cena: 130, weekend: 1.4}
+oczekiwane:
+  - sygnal: {klucze: [rynek, weekend], noce: [2027-06-01, 2027-06-24], dni_tygodnia: [4, 5], kierunek: "+"}
+  - brak_sygnalow: {noce: [2027-06-08, 2027-06-23], dni_tygodnia: [1, 2, 3], klucze: [weekend]}
+  - rekomendacja: {noce: [2027-06-01, 2027-06-24], dni_tygodnia: [4, 5], kierunek: "+"}

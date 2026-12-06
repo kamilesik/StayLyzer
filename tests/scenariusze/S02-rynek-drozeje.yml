@@ -1,0 +1,23 @@
+id: S02
+nazwa: Rynek drożeje
+opis: >
+  Cała konkurencja podnosi ceny o 20% na jeden tydzień, właściciel stoi. Silnik proponuje podwyżkę tylko
+  w tym tygodniu, sygnał rynku mieści się w limicie +10%, uzasadnienie mówi „droższa” i podaje n obiektów.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: cena, obiekty: [a, b, c, d], noce: [2027-06-14, 2027-06-20], x: 1.2}
+oczekiwane:
+  - sygnal: {klucz: rynek, noce: [2027-06-14, 2027-06-20], kierunek: "+", pct: [0.05, 0.10], tekst: "droższa"}
+  - sygnal: {klucz: rynek, noce: [2027-06-14, 2027-06-20], tekst: "n=4"}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-10], klucze: [rynek]}
+  - brak_sygnalow: {noce: [2027-06-24, 2027-06-30], klucze: [rynek]}
+  - rekomendacja: {noce: [2027-06-14, 2027-06-20], kierunek: "+", zmiana_max: 0.20}

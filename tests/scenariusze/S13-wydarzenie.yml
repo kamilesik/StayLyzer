@@ -1,0 +1,23 @@
+id: S13
+nazwa: Wydarzenie i rynek naraz
+opis: >
+  Długi weekend (dopłata z kalendarza +15%), a konkurencja podnosi na te noce ceny o 20%. Sygnały się
+  sumują, ale łączna zmiana nie może przekroczyć limitu profilu (zrównoważony 20%, łagodny 10%).
+sezon: {od: 2027-06-01, do: 2027-06-30}
+wydarzenia: [[2027-06-11, 2027-06-13, 0.15, Długi weekend]]
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: cena, obiekty: [a, b, c, d], noce: [2027-06-11, 2027-06-13], x: 1.2}
+oczekiwane:
+  - sygnal: {klucz: wydarzenie, noce: [2027-06-11, 2027-06-13], pct: [0.15, 0.15]}
+  - sygnal: {klucz: rynek, noce: [2027-06-11, 2027-06-13], kierunek: "+"}
+  - rekomendacja: {noce: [2027-06-11, 2027-06-13], kierunek: "+", zmiana_max: 0.20}
+  - rekomendacja: {noce: [2027-06-11, 2027-06-13], profil: lagodny, zmiana_max: 0.10}

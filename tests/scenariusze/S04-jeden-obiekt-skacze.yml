@@ -1,0 +1,20 @@
+id: S04
+nazwa: Jeden obiekt skacze
+opis: >
+  Jeden konkurent podnosi cenę o 50% na 3 noce, reszta rynku stoi (najpewniej zmiana typu wolnego pokoju,
+  nie zmiana ceny). Obiekt zostaje pominięty jako odstający i nie powstaje sygnał rynku.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: cena, obiekty: [a], noce: [2027-06-15, 2027-06-17], x: 1.5}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-10, 2027-06-22], klucze: [rynek]}
+  - rekomendacja: {noce: [2027-06-10, 2027-06-22], kierunek: "0"}
