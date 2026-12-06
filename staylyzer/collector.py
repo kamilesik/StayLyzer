@@ -90,7 +90,7 @@ def mock_rates(key, ci, nights, adults):
     base = 60 + (h % 70) + 8 * adults
     los = {1: 1.25, 2: 1.1, 3: 1.0, 7: 0.9, 14: 0.82}.get(nights, 0.8)
     p = round(base * season * wk * los)
-    return "ok", p, 2, f"BookingCom={p}|Agoda={p + 3}"
+    return "ok", p, 2, f"Booking.com={p}|Agoda={p + 3}"
 
 
 def fetch_rates(cfg, limiter, key, ci, nights, adults, rooms=1):
