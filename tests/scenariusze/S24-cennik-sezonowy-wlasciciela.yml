@@ -4,10 +4,6 @@ opis: >
   Właściciel ma w lipcu ceny o 27% wyższe niż w czerwcu, konkurencja ma w obu miesiącach te same ceny,
   nikt niczego nie zmienia. Strategia: cena startowa = cena właściciela, a sygnał rynku reaguje na zmiany
   na rynku, nie na stałą pozycję właściciela. Brak sygnału rynku w obu miesiącach.
-znany_blad: >
-  Normy w sygnale rynku liczone są z całego sezonu, a nie z miesiąca. Gdy cennik właściciela zmienia się
-  między miesiącami inaczej niż rynek, w tańszym miesiącu powstaje stały „Rynek drożeje” +10% (a w droższym
-  „tanieje”), choć rynek stoi. Do poprawy: normy z tego samego miesiąca (jak pozostałe porównania).
 sezon: {od: 2027-06-01, do: 2027-07-31}
 szczyt: [2027-08-01, 2027-08-29]
 dlugosci: [1, 2, 7]

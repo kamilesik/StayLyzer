@@ -18,6 +18,8 @@ from datetime import date, timedelta
 
 import numpy as np
 
+NORM_MIN_NOCY = 7   # min. wspólnych nocy w miesiącu do normy konkurenta w sygnale rynku
+
 PROFILES = {
     "lagodny": {"label": "Łagodny", "strength": 0.5, "max_change": 0.10, "alert_pct": 0.10, "alert_pln": 50},
     "zrownowazony": {"label": "Zrównoważony", "strength": 1.0, "max_change": 0.20, "alert_pct": 0.08, "alert_pln": 40},
@@ -381,13 +383,26 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         vals = [v for v in series.values() if v]
         return statistics.median(vals) if vals else None
 
-    # norma konkurenta i Twoja liczona na WSPÓLNYCH nocach (zasada wspólnych dni); min. 20 nocy
-    norm = {}
-    for hk in active:
-        common = [d for d in comp_n[hk] if d in own_n and comp_n[hk][d] and own_n[d]]
-        if len(common) >= 20:
-            norm[hk] = (statistics.median(comp_n[hk][d] for d in common),
-                        statistics.median(own_n[d] for d in common), len(common))
+    # norma konkurenta i Twoja liczona na WSPÓLNYCH nocach TEGO SAMEGO MIESIĄCA (zasada wspólnych dni,
+    # przełom miesięcy osobno). Norma z całego sezonu dawała stały sygnał w miesiącu, w którym cennik
+    # właściciela zmienia się inaczej niż rynek (scenariusz S24). Konkurent potrzebuje min. 20 wspólnych
+    # nocy w sezonie i NORM_MIN_NOCY w danym miesiącu, inaczej w tym miesiącu nie bierze udziału.
+    def month_norms(series_map, keys):
+        out = {}
+        for hk in keys:
+            common = [d for d in series_map[hk] if d in own_n and series_map[hk][d] and own_n[d]]
+            if len(common) < 20:
+                continue
+            by_m = {}
+            for d in common:
+                by_m.setdefault(d.month, []).append(d)
+            for m, ds in by_m.items():
+                if len(ds) >= NORM_MIN_NOCY:
+                    out[(hk, m)] = (statistics.median(series_map[hk][d] for d in ds),
+                                    statistics.median(own_n[d] for d in ds), len(ds))
+        return out
+
+    norm = month_norms(comp_n, active)
 
     def month_medians(series):
         mm = {}
@@ -398,12 +413,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
     bench_mmed = {hk: month_medians(comp_n[hk]) for hk in bench_active}
 
-    norm4 = {}
-    for hk in competitors:
-        common = [d for d in comp_n4[hk] if d in own_n and comp_n4[hk][d] and own_n[d]]
-        if len(common) >= 20:
-            norm4[hk] = (statistics.median(comp_n4[hk][d] for d in common),
-                         statistics.median(own_n[d] for d in common), len(common))
+    norm4 = month_norms(comp_n4, competitors)
 
     def jump_outlier(series, others, d):
         """Skok ceny jednego obiektu o ponad 30% względem jego sąsiednich nocy, gdy reszta rynku stoi:
@@ -497,15 +507,16 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             v = comp_n[hk].get(d)
             if v:
                 comp_detail.append((hk, v))
-                if hk in norm and not closed:
+                nk = (hk, d.month)
+                if nk in norm and not closed:
                     if jump_outlier(comp_n[hk], [comp_n[o] for o in active if o != hk], d):
                         skipped += 1
                         continue
-                    idx_vals.append(((v / norm[hk][0]) / (cur / norm[hk][1]), wt(hk)))
+                    idx_vals.append(((v / norm[nk][0]) / (cur / norm[nk][1]), wt(hk)))
         who = "2 osoby"
         if d in peak and not closed:
-            idx4 = [((comp_n4[hk][d] / norm4[hk][0]) / (cur / norm4[hk][1]), wt(hk))
-                    for hk in active if hk in norm4 and comp_n4[hk].get(d)]
+            idx4 = [((comp_n4[hk][d] / norm4[(hk, d.month)][0]) / (cur / norm4[(hk, d.month)][1]), wt(hk))
+                    for hk in active if (hk, d.month) in norm4 and comp_n4[hk].get(d)]
             if len(idx4) >= 3:
                 idx_vals, who = idx4, "4 osoby"   # w szczycie porównujemy apartamenty rodzinne
         if sum(1 for _, w in idx_vals if w > 0) < 3:
@@ -518,7 +529,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             if abs(x) >= 0.01:
                 txt = (f"Względem swojej normy konkurencja jest na tę noc o {abs(R * 100 - 100):.0f}% "
                        f"{'droższa' if R > 1 else 'tańsza'} niż Ty względem Twojej "
-                       f"(normy z tych samych nocy, {who}, n={len(idx_vals)} obiektów"
+                       f"(normy z tych samych nocy miesiąca, {who}, n={len(idx_vals)} obiektów"
                        + (f"; {skipped} pominięty: skok ceny przy stałym rynku, najpewniej inny typ pokoju" if skipped else "")
                        + ")")
                 sig.append(("rynek", "Rynek " + ("drożeje" if x > 0 else "tanieje"), x, txt))
@@ -610,7 +621,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "los": {hk: {"ref": m["ref"], "factors": {L: round(f[0], 3) for L, f in m["los"].items()},
                          "cross_month": m["cross_month"]} for hk, m in models.items() if m["nights"]},
             "tempo_rynku": market_pace(con, active, refs_like, as_of=as_of, origins=origins),
-            "porownanie_4_osoby": sorted(norm4),
+            "porownanie_4_osoby": sorted({hk for hk, _ in norm4}),
             "weekend": {hk: {mm: round(v, 3) for mm, v in w.items()} for hk, w in list(wkp.items()) + [(own, own_wkp)]},
             "weights": {hk: wt(hk) for hk in active} if weights is not None else None,
             "weights_fallback_nights": len(fallback)}
