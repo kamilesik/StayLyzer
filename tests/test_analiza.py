@@ -65,6 +65,30 @@ def test_analiza_od_poczatku_do_konca(tmp_path):
     assert s["zdania"] and all(z.startswith(("W ", "We ")) for z in s["zdania"])
 
 
+def test_krotki_okres_kazdy_dzien_i_szczegoly(tmp_path):
+    from datetime import date
+    from staylyzer.analiza import zestaw
+    assert zestaw(date(2027, 7, 1), date(2027, 7, 31), "auto", [3, 7], [2, 4]) == (1, {2: [2, 3, 7], 4: [3, 7]})
+    assert zestaw(date(2027, 6, 1), date(2027, 9, 30), "auto", [3, 7], [2, 4]) == (2, {2: [3, 7], 4: [3, 7]})
+    d = str(tmp_path)
+    run("staylyzer.analiza", "obiekty", "--wlasny", "g815488-d1", "--konkurenci", "g815488-d2 g815488-d3 g815488-d5",
+        "--out", d, "--github-output", os.path.join(d, "gho"))
+    for k in ["d1", "d2", "d3", "d5"]:
+        run("staylyzer.analiza", "skan", "--klucz", f"g815488-{k}", "--id", "t", "--od", "2027-07-05",
+            "--do", "2027-07-18", "--co", "auto", "--out", os.path.join(d, "skany"))
+    sk = json.load(open(os.path.join(d, "skany", "g815488-d1.json"), encoding="utf-8"))
+    assert len(sk["rows"]) == 14 * 5 and len({r[1] for r in sk["rows"]}) == 14
+    run("staylyzer.analiza", "raport", "--dir", d, "--id", "t", "--od", "2027-07-05", "--do", "2027-07-18")
+    s = json.load(open(os.path.join(d, "podsumowanie.json"), encoding="utf-8"))
+    sz = s["szczegoly"]
+    assert sz["dni"] == 14 and sz["noce"] == [2, 3, 7] and sz["osoby"] == [2, 4]
+    assert [o["klucz"] for o in sz["obiekty"]][0] == "g815488-d1" and sz["obiekty"][0]["wlasny"]
+    c = sz["obiekty"][0]["ceny"]
+    assert len(c["2"]["2"]) == 14 and set(c["4"]) == {"3", "7"}
+    assert any(v for v in c["2"]["3"]) and all(v is None or v >= 0 for v in c["2"]["3"])
+    assert s["miesiace"] and s["zdania"]
+
+
 def test_zdania_podsumowania():
     from staylyzer.analiza import summary
     ob = {"wlasny": {"name": "X"}, "konkurenci": [{"key": "a", "name": "A"}]}
@@ -75,7 +99,7 @@ def test_zdania_podsumowania():
                                                            "dni": 5, "obiekty": 3}}]}
     s = summary(res, ob, "2027-09-01", "2027-09-30", poz=poz)
     z = s["zdania"][0]
-    assert z.startswith("We wrześniu przy pobycie 3-nocnym dla 2 osób masz o 21% drożej")
+    assert z.startswith("We wrześniu przy pobycie trzynocnym dla 2 osób masz o 21% drożej")
     assert "Proponujemy podnieść cenę w 1 nocy." in z           # 0,4% to tylko zaokrąglenie, nie zmiana
 
 
@@ -102,3 +126,35 @@ def test_dodaj_do_monitoringu(tmp_path):
     assert add(str(p), ["g1-d99"]) == []                       # drugi raz nic nie dodaje
     with pytest.raises(SystemExit):
         add(str(p), [f"g1-d{i}" for i in range(100, 130)])     # limit obiektów chroni budżet zapytań
+
+def test_wylacz_monitoring(tmp_path):
+    import shutil
+    import yaml
+    from staylyzer.monitoring import add, remove
+    p = tmp_path / "config.yml"
+    shutil.copy(os.path.join(ROOT, "config.yml"), p)
+    before = yaml.safe_load(p.read_text(encoding="utf-8"))
+    known = before["properties"][0]["key"]
+    add(str(p), [known, "g1-d97", "g1-d98"], grupa="analiza-x")
+    add(str(p), ["g1-d99"], grupa="analiza-y")
+    assert sorted(remove(str(p), "analiza-x")) == ["g1-d97", "g1-d98"]
+    after = yaml.safe_load(p.read_text(encoding="utf-8"))
+    keys = [x["key"] for x in after["properties"]]
+    assert known in keys and "g1-d99" in keys and "g1-d97" not in keys    # obiekty spoza grupy zostają
+    assert len(keys) == len(before["properties"]) + 1
+    assert remove(str(p), "analiza-x") == []
+
+
+def test_proba_kto_sprzedaje(tmp_path):
+    from datetime import date
+    from staylyzer.analiza import terminy_proby
+    assert terminy_proby(date(2027, 7, 1), date(2027, 7, 31)) == [date(2027, 7, 1), date(2027, 7, 11),
+                                                                  date(2027, 7, 21), date(2027, 7, 31)]
+    assert terminy_proby(date(2027, 5, 1), date(2027, 5, 2)) == [date(2027, 5, 1), date(2027, 5, 2)]
+    out = str(tmp_path / "p.json")
+    run("staylyzer.analiza", "proba", "--klucze", "g815488-d1 g815488-d2 g815488-d6", "--od", "2027-07-01",
+        "--do", "2027-07-31", "--out", out)
+    p = json.load(open(out, encoding="utf-8"))
+    assert list(p["obiekty"]) == ["g815488-d1", "g815488-d2", "g815488-d6"]
+    assert all(v["terminy"] == 4 for v in p["obiekty"].values())
+    assert p["obiekty"]["g815488-d2"]["cena"] > 0

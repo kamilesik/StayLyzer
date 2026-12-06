@@ -183,17 +183,35 @@ def plan(od, do, co, noce, osoby):
     return out
 
 
+KROTKI_OKRES = 62           # do tylu dni przyjazdu skanujemy każdy dzień i więcej długości pobytu
+ZESTAW_KROTKI = {2: [2, 3, 7], 4: [3, 7]}   # osoby: długości pobytu (szczegółowy raport dzień po dniu)
+
+
+def zestaw(od, do, co, noce, osoby):
+    """(co ile dni, {osoby: [noce]}). co="auto": krótki okres = każdy dzień i ZESTAW_KROTKI,
+    długi (sezon) = co 2 dni, noce × osoby z parametrów."""
+    if str(co) == "auto":
+        if (do - od).days + 1 <= KROTKI_OKRES:
+            return 1, {k: list(v) for k, v in ZESTAW_KROTKI.items()}
+        co = 2
+    return int(co), {ad: list(noce) for ad in osoby}
+
+
 def cmd_skan(a):
     cfg = load_config()
     od, do = date.fromisoformat(a.od), date.fromisoformat(a.do)
+    if do < od:
+        raise SystemExit("Koniec okresu jest przed początkiem.")
     noce = sorted({int(x) for x in a.noce.split(",")})
     osoby = sorted({int(x) for x in a.osoby.split(",")})
-    jobs = plan(od, do, a.co, noce, osoby)
+    co, zs = zestaw(od, do, a.co, noce, osoby)
+    jobs = [j for ad, nn in sorted(zs.items()) for j in plan(od, do, co, nn, [ad])]
+    jobs.sort()
     if len(jobs) > MAX_QUERIES:
         raise SystemExit(f"{len(jobs)} zapytań dla jednego obiektu to za dużo (limit {MAX_QUERIES}): skróć zakres "
                          "albo zwiększ odstęp dni")
     limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
-    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {a.co} dni, noce {noce}, osoby {osoby})")
+    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {co} dni, osoby: noce {zs})")
     from concurrent.futures import ThreadPoolExecutor
 
     def one(j):
@@ -214,6 +232,89 @@ def cmd_skan(a):
               separators=(",", ":"))
     if rows and err == len(rows):
         raise SystemExit(f"{a.klucz}: wszystkie zapytania nieudane")
+
+
+PROBA_TERMINY = 4            # ile dni przyjazdu sprawdzamy w szybkiej próbie (rozłożone w okresie)
+PROBA_NOCE = 3
+PROBA_MAX = 25               # najwięcej obiektów w jednej próbie
+
+
+def terminy_proby(od, do, n=PROBA_TERMINY):
+    """n dni przyjazdu rozłożonych równo w okresie (przy krótkim okresie mniej)."""
+    dni = (do - od).days + 1
+    n = max(1, min(n, dni))
+    return sorted({od + timedelta(days=round(i * (dni - 1) / max(1, n - 1))) for i in range(n)})
+
+
+def cmd_proba(a):
+    """Szybka próba przed analizą: którzy kandydaci mają już oferty na Booking.com w tym okresie i za ile.
+
+    Wynik (JSON): {obiekty: {klucz: {terminy, ofert, cena}}}; cena = mediana ceny za noc (zł, 2 osoby, PROBA_NOCE nocy).
+    Zapytań: liczba obiektów × PROBA_TERMINY (25 × 4 = 100)."""
+    cfg = load_config()
+    od, do = date.fromisoformat(a.od), date.fromisoformat(a.do)
+    keys = list(dict.fromkeys(keys_from_text(a.klucze)))[:PROBA_MAX]
+    if not keys:
+        raise SystemExit("Brak obiektów do próby.")
+    dates = terminy_proby(od, do)
+    fx = a.fx
+    if not fx:
+        last = open(os.path.join(ROOT, "data", "fx.csv"), encoding="utf-8").read().strip().splitlines()[-1]
+        fx = float(last.split(",")[1])
+    limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
+    jobs = [(k, d) for k in keys for d in dates]
+    log(f"próba: {len(keys)} obiektów × {len(dates)} terminów = {len(jobs)} zapytań")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(j):
+        r = fetch_rates(cfg, limiter, j[0], j[1], PROBA_NOCE, 2, 1)
+        ok = r["status"] == "ok" and r["best_eur"] and "Booking.com=" in (r["offers"] or "")
+        return j[0], r["status"], (float(r["best_eur"]) * fx / PROBA_NOCE) if ok else None
+
+    with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
+        rows = list(ex.map(one, jobs))
+    out = {}
+    for k in keys:
+        rr = [r for r in rows if r[0] == k]
+        ceny = [r[2] for r in rr if r[2]]
+        out[k] = {"terminy": sum(1 for r in rr if r[1] != "error"), "ofert": len(ceny),
+                  "cena": round(_med(ceny)) if ceny else None}
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    json.dump({"od": a.od, "do": a.do, "noce": PROBA_NOCE, "osoby": 2, "dni": [str(d) for d in dates],
+               "obiekty": out}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    log(f"próba: z ofertami {sum(1 for v in out.values() if v['ofert'])} z {len(out)} obiektów")
+
+
+def szczegoly(skany, ob, od, do, fx):
+    """Ceny za noc (zł, Booking.com) dzień po dniu dla szczegółowego raportu na stronie.
+
+    ceny[osoby][noce] = lista po dniach przyjazdu od `od`: liczba = cena za noc, 0 = zapytano i brak oferty,
+    None = nie pytano. Cena za noc = cena całego pobytu / liczba nocy."""
+    od_d, do_d = date.fromisoformat(od), date.fromisoformat(do)
+    n = (do_d - od_d).days + 1
+    names = {ob["wlasny"]["key"]: ob["wlasny"]["name"], **{c["key"]: c["name"] for c in ob["konkurenci"]}}
+    order = [ob["wlasny"]["key"]] + [c["key"] for c in ob["konkurenci"]]
+    by = {}
+    noce, osoby = set(), set()
+    for p in skany:
+        j = json.load(open(p, encoding="utf-8"))
+        f = {k: i for i, k in enumerate(j["fields"])}
+        for r in j["rows"]:
+            k, ci, nn, ad = r[f["key"]], date.fromisoformat(r[f["check_in"]]), int(r[f["nights"]]), int(r[f["adults"]])
+            i = (ci - od_d).days
+            if not 0 <= i < n or r[f["status"]] == "error":
+                continue
+            noce.add(nn)
+            osoby.add(ad)
+            v = 0
+            if r[f["status"]] == "ok" and r[f["best_eur"]] and "Booking.com=" in (r[f["offers"]] or ""):
+                v = round(float(r[f["best_eur"]]) * fx / nn)
+            by.setdefault(k, {}).setdefault(str(ad), {}).setdefault(str(nn), [None] * n)[i] = v
+    obiekty = []
+    for k in order:
+        if k in by:
+            obiekty.append({"klucz": k, "nazwa": names.get(k, k), "wlasny": k == order[0], "ceny": by[k]})
+    return {"od": od, "do": do, "dni": n, "noce": sorted(noce), "osoby": sorted(osoby), "obiekty": obiekty}
 
 
 def town_file(ob, path, kalendarz=True):
@@ -239,6 +340,9 @@ MLOC = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "s
         "październiku", "listopadzie", "grudniu"]
 MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień",
         "październik", "listopad", "grudzień"]
+
+
+POBYT = {1: "jednonocnym", 2: "dwunocnym", 3: "trzynocnym", 7: "tygodniowym", 14: "dwutygodniowym"}
 
 
 def _med(v):
@@ -296,7 +400,8 @@ def summary(res, ob, od, do, profile="zrownowazony", poz=None):
         parts = []
         if q:
             pp = q["pozycja_proc"]
-            kto = f"przy pobycie {x['noce_pobytu']}-nocnym dla {ad} osób"
+            nn = x["noce_pobytu"]
+            kto = f"przy pobycie {POBYT.get(nn, f'{nn}-nocnym')} dla {ad} osób"
             if abs(pp) < 5:
                 parts.append(f"{_w(x['w_miesiacu'])} {kto} Twoja cena jest na poziomie konkurencji")
             else:
@@ -378,8 +483,10 @@ def cmd_raport(a):
     comp_keys = [c["key"] for c in ob["konkurenci"] if c["key"] not in client["compset"]["benchmark"]]
     poz = pozycja(rows, w["key"], comp_keys, None, fx)
     con.close()
-    json.dump(summary(res, ob, a.od, a.do, a.profil, poz), open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
+    out = summary(res, ob, a.od, a.do, a.profil, poz)
+    out["szczegoly"] = szczegoly(skany, ob, a.od, a.do, fx)
+    json.dump(out, open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"), ensure_ascii=False,
+              separators=(",", ":"))
     if not a.zostaw:
         shutil.rmtree(tmp, ignore_errors=True)
     log(f"gotowe: {os.path.join(d, 'raport.html')}")
@@ -411,12 +518,19 @@ def main(argv=None):
     for x in (s, r):
         x.add_argument("--od", required=True)
         x.add_argument("--do", required=True)
-    s.add_argument("--co", type=int, default=2, help="co ile dni przyjazdu (1 = każdy dzień)")
+    s.add_argument("--co", default="2", help="co ile dni przyjazdu (1 = każdy dzień); auto = każdy dzień "
+                   f"i więcej długości pobytu do {KROTKI_OKRES} dni, dłużej co 2 dni")
     s.add_argument("--noce", default="3,7")
     s.add_argument("--osoby", default="2,4")
     s.add_argument("--out", required=True)
+    pr = sub.add_parser("proba")
+    pr.add_argument("--klucze", required=True, help="klucze albo linki (pierwszy = własny obiekt)")
+    pr.add_argument("--od", required=True)
+    pr.add_argument("--do", required=True)
+    pr.add_argument("--fx", type=float)
+    pr.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport}[a.cmd](a)
+    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport, "proba": cmd_proba}[a.cmd](a)
 
 
 if __name__ == "__main__":
