@@ -36,6 +36,11 @@ def to_date(v):
     return v if isinstance(v, date) else datetime.strptime(str(v), "%Y-%m-%d").date()
 
 
+def aktywne(cfg):
+    """Obiekty, dla których zbieramy ceny: z kluczem i bez `aktywny: false` (wyłączone na stronie Monitoring)."""
+    return [p for p in cfg["properties"] if p.get("key") and p.get("aktywny", True) is not False]
+
+
 def load_config(path=None):
     with open(path or os.path.join(ROOT, "config.yml"), encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -356,7 +361,7 @@ def build_tasks(cfg, today, cov=None, probed=None):
     key_dates = {to_date(d) for d in cfg.get("key_dates", [])}
     horizon = today + timedelta(days=355)
     seen, tasks = set(), []
-    props = [p for p in cfg["properties"] if p.get("key")]
+    props = aktywne(cfg)
     cov = cov or {}
     probed = probed or set()
     margin = timedelta(days=int(cfg.get("open_margin_days", 21)))
@@ -471,7 +476,7 @@ def main():
     update_fx(today)
     resolve_keys(cfg, limiter)
     workers = int(cfg.get("workers", 2))
-    props = [p for p in cfg["properties"] if p.get("key")]
+    props = aktywne(cfg)
     cov = load_cov()
     prows, probed = probe_round(cfg, limiter, cov, props, today, workers)
     append_rows(today, prows)

@@ -18,6 +18,12 @@ on:
       usun_grupe:
         description: "Wyłączenie: usuń obiekty dodane z tej grupy (np. analiza-20261206-abc)"
         default: ""
+      wlacz:
+        description: "Klucze obiektów do włączenia (strona Monitoring)"
+        default: ""
+      wylacz:
+        description: "Klucze obiektów do wyłączenia; zostają na liście (strona Monitoring)"
+        default: ""
 
 permissions:
   contents: write
@@ -41,8 +47,11 @@ jobs:
           NAZWY: ${{ inputs.nazwy }}
           GRUPA: ${{ inputs.grupa }}
           USUN: ${{ inputs.usun_grupe }}
+          WLACZ: ${{ inputs.wlacz }}
+          WYLACZ: ${{ inputs.wylacz }}
         run: |
           if [ -n "$USUN" ]; then python -m staylyzer.monitoring --usun-grupe "$USUN"
+          elif [ -n "$WLACZ$WYLACZ" ]; then python -m staylyzer.monitoring --wlacz "$WLACZ" --wylacz "$WYLACZ" --klucze "$KLUCZE" --nazwy "$NAZWY" --grupa "$GRUPA"
           else python -m staylyzer.monitoring --klucze "$KLUCZE" --nazwy "$NAZWY" --grupa "$GRUPA"; fi
       - name: Zapisz
         run: |
@@ -50,6 +59,6 @@ jobs:
           git config user.email "staylyzer-bot@users.noreply.github.com"
           git add config.yml
           git diff --cached --quiet && { echo "Bez zmian"; exit 0; }
-          git commit -m "Monitoring: ${{ inputs.usun_grupe && 'usunięte obiekty' || 'nowe obiekty' }} (${{ inputs.usun_grupe || inputs.grupa || 'ręcznie' }})"
+          git commit -m "Monitoring: ${{ inputs.usun_grupe && 'usunięte obiekty' || (inputs.wlacz || inputs.wylacz) && 'włączenie/wyłączenie obiektów' || 'nowe obiekty' }} (${{ inputs.usun_grupe || inputs.grupa || 'strona Monitoring' }})"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 10; done
           exit 1

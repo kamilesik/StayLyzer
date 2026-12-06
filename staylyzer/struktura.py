@@ -18,7 +18,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
-from staylyzer.collector import DATA, Limiter, fetch_rates, load_config, log, to_date
+from staylyzer.collector import DATA, Limiter, aktywne, fetch_rates, load_config, log, to_date
 
 OUT = os.path.join(DATA, "monthscan")
 
@@ -75,7 +75,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     cfg = load_config()
     today = date.today()
-    props = [p for p in cfg["properties"] if p.get("key")]
+    props = aktywne(cfg)
     if a.klucze:
         want = set(a.klucze.split(","))
         props = [p for p in props if p["key"] in want]

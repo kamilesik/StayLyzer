@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring cen: obiekty zbierane codziennie · SmartPortier</title>
+<meta name="description" content="Lista obiektów, których ceny zbieramy codziennie. Włączaj, wyłączaj i dodawaj obiekty jednym kliknięciem.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%23F2A33A%22/%3E%3Cpath%20d%3D%22M10%2033a14%2014%200%200%201%2028%200z%22%20fill%3D%22%230F1115%22/%3E%3Crect%20x%3D%228%22%20y%3D%2234.5%22%20width%3D%2232%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%230F1115%22/%3E%3Cpath%20d%3D%22M15%2028l6-5%204%203%207-7%22%20fill%3D%22none%22%20stroke%3D%22%23F2A33A%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2215%22%20r%3D%222.2%22%20fill%3D%22%230F1115%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.nav.solid{position:relative;background:var(--ink)}
+.tool-hero{background:var(--ink);color:#fff;padding:36px 0 64px}
+.tool-hero .lead{color:var(--muted-dark)}
+.an-main{background:var(--mist);padding:48px 0 96px}
+.an-main .wrap{max-width:980px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.card .sub{margin:0 0 18px;color:var(--muted);font-size:15.5px}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:10px;vertical-align:2px}
+.search{position:relative;max-width:620px}
+.search input{width:100%;font:inherit;font-size:18px;padding:15px 18px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--ink)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:30;overflow:hidden;display:none}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:left;font:inherit;border:0;background:#fff;padding:11px 16px;cursor:pointer;border-bottom:1px solid #F2F0EB}
+.sugg button:hover,.sugg button.act{background:#FAF6EE}
+.sugg b{font-weight:600;font-size:16px}
+.sugg small{display:block;color:var(--muted);font-size:13.5px}
+.picked{display:flex;align-items:center;gap:14px;border:1.5px solid var(--ink);border-radius:14px;padding:14px 18px;max-width:620px;background:#FAF9F6}
+.picked b{font-size:17px}
+.picked small{display:block;color:var(--muted);font-size:14px}
+.picked button{margin-left:auto;font:inherit;font-size:14px;border:0;background:none;color:var(--amber-ink);font-weight:600;cursor:pointer}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:14px}
+.comp{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;user-select:none;background:#fff}
+.comp input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.comp.on{border-color:var(--ink);background:#FAF9F6}
+.comp b{font-weight:600;font-size:15.5px;display:block;line-height:1.3}
+.comp small{color:var(--muted);font-size:13px}
+.comp .sim{color:var(--amber-ink);font-weight:700}
+.comp .sprz{display:block;margin-top:3px;color:var(--muted)}.comp .sprz.ok{color:var(--green);font-weight:600}
+.proba{margin:4px 0 14px;font-size:15px}.proba .spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;animation:pulse 1.2s infinite}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--mist);border-radius:18px;padding:4px;gap:2px}
+.seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.warn{color:var(--red);font-size:15px;margin-top:12px}
+.go{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.go .btn{font-size:18px;padding:16px 36px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.progress{text-align:center;padding:48px 28px}
+.bar{height:10px;background:var(--mist);border-radius:999px;overflow:hidden;max-width:460px;margin:22px auto 0}
+.bar i{display:block;height:100%;background:var(--amber);width:5%;transition:width .8s ease}
+.progress ol{list-style:none;padding:0;margin:22px auto 0;max-width:460px;text-align:left}
+.progress li{padding:7px 0;color:var(--muted);font-size:16px}
+.progress li.done{color:var(--ink)}
+.progress li.done:before{content:"✓  ";color:var(--green);font-weight:700}
+.progress li.now{color:var(--ink);font-weight:600}
+.progress li.now:before{content:"●  ";color:var(--amber);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.headline{border-left:5px solid var(--amber);background:#fff;border-radius:var(--r-md);padding:20px 24px;margin-bottom:16px;font-size:20px;font-weight:600;line-height:1.45}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.tile .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile small{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+table.pr{width:100%;border-collapse:collapse;font-size:15.5px}
+table.pr th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.pr td{padding:12px 10px;border-bottom:1px solid #F0EEE9}
+table.pr td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{font-weight:700}.pos.lo,.pos.hi{color:var(--amber-ink)}
+ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
+.done-box{background:var(--green-bg);color:#17603F;border-radius:var(--r-md);padding:14px 18px;font-weight:600;margin-top:14px}
+.daty{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.daty label,.ank-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.daty input,.ank select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ank{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#FCFBF8}
+.ank summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.ank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.ank-grid .mies{display:flex;gap:8px;align-items:center;font-weight:400}.ank-grid .mies select{flex:1;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.ctl > span{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ctl select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.seg.sm button{font-size:14px;padding:7px 14px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:720px}
+.kal .wd{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.kal .d{border-radius:10px;padding:6px 4px;min-height:54px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid transparent;background:var(--mist)}
+.kal .d small{display:block;font-size:11.5px;color:var(--muted)}
+.kal .d b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.kal .d.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 5px,#ECEAE4 5px,#ECEAE4 10px)}
+.kal .d.off{background:#fff;border:2px dashed var(--line)}
+.kal .d.mn{border-color:var(--green)}.kal .d.mx{border-color:var(--amber-ink)}
+.kal .d.e{background:transparent}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid transparent}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font:12px var(--font);fill:var(--muted)}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.kod input{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;width:180px;letter-spacing:.2em}
+@media(max-width:720px){.tiles{grid-template-columns:1fr}.kal .d{min-height:44px;padding:4px 2px}.kal .d b{font-size:12px}.card{padding:20px}table.pr th:nth-child(6),table.pr td:nth-child(6){display:none}}
+.mon{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff}
+.mrow.off{background:#FAF9F6;color:var(--muted)}
+.mrow b{font-weight:600;font-size:15.5px;display:block}
+.mrow small{color:var(--muted);font-size:13px}
+.mrow .tg{margin-left:auto;flex:none}
+.tg{position:relative;width:52px;height:30px;border:0;border-radius:999px;background:#D9D6CF;cursor:pointer;transition:background .2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.tg[aria-checked=true]{background:var(--green)}.tg[aria-checked=true]:after{left:25px}
+.tg[disabled]{opacity:.45;cursor:not-allowed}
+.licz{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.licz .big{font-size:34px;font-weight:800}
+.pend{font-size:12.5px;color:var(--amber-ink);font-weight:600}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="SmartPortier, strona główna">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#F2A33A"/><path d="M10 33a14 14 0 0 1 28 0z" fill="#0F1115"/><rect x="8" y="34.5" width="32" height="4" rx="2" fill="#0F1115"/><path d="M15 28l6-5 4 3 7-7" fill="none" stroke="#F2A33A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="2.2" fill="#0F1115"/></svg>
+      <span><span>Smart</span><b>Portier</b></span>
+    </a>
+    <nav class="menu" aria-label="Menu główne">
+      <a href="./#narzedzia">Narzędzia</a>
+      <a href="./#ceny-dynamiczne">Dynamiczne ceny</a>
+      <a href="./#pytania">Pytania</a>
+      <a class="btn btn-light" href="./">Strona główna</a>
+    </nav>
+    <button class="burger" aria-label="Otwórz menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<section class="tool-hero">
+  <div class="wrap">
+    <span class="eyebrow">Monitoring cen</span>
+    <h1 class="h2">Obiekty, których ceny zbieramy codziennie.<span class="lt">Włącz, wyłącz albo dodaj obiekt jednym kliknięciem.</span></h1>
+    <p class="lead">Codziennie rano sprawdzamy ceny tych obiektów na Booking.com. Wyłączony obiekt zostaje na liście razem z zebranymi danymi, tylko przestajemy go sprawdzać.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div class="card" id="kodCard" hidden>
+      <h2>Kod dostępu</h2>
+      <p class="sub">Wpisz kod dostępu otrzymany od nas. Zapamiętamy go w tej przeglądarce.</p>
+      <div class="go"><span class="kod"><input id="kod" inputmode="numeric" autocomplete="off" enterkeyhint="go"></span>
+        <button class="btn btn-dark" id="kodBtn">Pokaż listę</button></div>
+      <p class="warn" id="kodErr" hidden></p>
+    </div>
+    <div id="lista" hidden>
+      <div class="card">
+        <div class="licz"><span class="big" id="ile"></span><span id="ileTxt" class="sub" style="margin:0"></span></div>
+        <div class="mon" id="mon"></div>
+        <p class="hint" id="monHint"></p>
+      </div>
+      <div class="card">
+        <h2>Dodaj obiekt</h2>
+        <p class="sub">Wpisz nazwę obiektu i miejscowość albo wklej link. Od jutra zaczniemy zbierać jego ceny.</p>
+        <div class="search"><input id="addInput" placeholder="np. Willa Art Jastarnia" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
+        <p class="hint">Nowe analizy obiektu robisz na stronie <a href="../analiza/">Analiza obiektu</a>.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="logo" href="./"><span><span>Smart</span><b>Portier</b></span></a>
+    <span>Technologia dla hotelarstwa wspierana przez AI · © 2026</span>
+    <nav><a href="./">Polityka prywatności</a><a href="./">Regulamin</a><a href="./#newsletter">Kontakt</a></nav>
+  </div>
+</footer>
+<script>
+const INDEKS = "https://kamilesik.github.io/StayLyzer/indeks/obiekty.json";
+const POSREDNIK = "https://smartportier.kamilesik.workers.dev";
+const S = {idx:null, lista:null, oczekuje:{}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s||"").replace(/ł/g,"l").replace(/Ł/g,"L").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const zLinku = () => null;
+const TYP = {"Hotel":"hotel","Small Hotel":"mały hotel","Specialty Hotel":"hotel butikowy","Resort":"ośrodek wypoczynkowy",
+  "Condominium":"apartament","Villa":"willa","Cottage":"domek","Cabin/Campground":"domki i kemping","Lodge":"domki",
+  "Bed and Breakfast":"pensjonat","Pension (B&B)":"pensjonat","Specialty B&B":"pensjonat","Guest house":"pokoje gościnne",
+  "Inn":"zajazd","Specialty Inn":"zajazd","Limited Service Property":"obiekt noclegowy","Hostel":"hostel"};
+// grupy rodzajów do automatycznej propozycji konkurencji. Rodzaje z Tripadvisora są niedokładne dla małych obiektów
+// (apartamenty bywają opisane jako pensjonat albo „obiekt noclegowy”), więc rozróżniamy tylko: hotele, hostele, reszta.
+const GRUPA = {"Hotel":"h","Small Hotel":"h","Specialty Hotel":"h","Resort":"h","Hostel":"s"};
+const grupa = t => GRUPA[t] || "m";
+const typ = t => TYP[t] || (t ? t.toLowerCase() : "obiekt");
+async function loadIdx(){
+  if (S.idx) return S.idx;
+  const r = await fetch(INDEKS); const d = await r.json();
+  const T = d.miejscowosci;
+  S.idx = d.obiekty.map(o => ({name:o[0], key:o[1], town:T[o[2]][1], ti:o[2], typ:o[3], ocena:o[4], opinie:o[5]||0, lat:o[6], lon:o[7],
+                               h:norm(o[0]+" "+T[o[2]][1])}));
+  return S.idx;
+}
+
+function search(q, exclude){
+  const fromLink = S.idx ? zLinku(q) : null;
+  if (fromLink) return fromLink.filter(o => !exclude.has(o.key));
+  const w = norm(q).split(/\s+/).filter(Boolean);
+  if (!w.length || !S.idx) return [];
+  const out = [], seen = new Set();
+  for (const o of S.idx) {
+    if (exclude.has(o.key) || seen.has(o.key) || !w.every(x => o.h.includes(x))) continue;
+    seen.add(o.key);
+    // słowa spoza nazwy miejscowości mają pasować do początku nazwy obiektu („willa art jastarnia” → Willa Art)
+    const t = norm(o.town), n = norm(o.name);
+    const rest = w.filter(x => !t.includes(x)).join(" ");
+    const sc = (rest && n === rest ? 4 : rest && n.startsWith(rest) ? 3 : n.startsWith(w[0]) ? 1 : 0) + (rest.length < w.join(" ").length ? 1 : 0);
+    out.push([o, sc, o.opinie]);
+  }
+  return out.sort((a,b) => b[1]-a[1] || b[2]-a[2]).slice(0, 8).map(x => x[0]);
+}
+
+function autocomplete(input, box, exclude, onPick){
+  let items = [], act = -1;
+  const show = () => {
+    box.innerHTML = items.map((o,i) => `<button type="button" data-i="${i}" class="${i===act?"act":""}"><b>${esc(o.name)}</b>
+      <small>${esc(o.town)} · ${esc(typ(o.typ))}${o.ocena ? ` · ocena ${String(o.ocena).replace(".",",")}/5 (${o.opinie} opinii)` : ""}</small></button>`).join("")
+      || (input.value.trim().length > 2 ? `<button type="button" disabled><small>${/^https?:/i.test(input.value.trim()) ? "Nie rozpoznaliśmy obiektu z tego linku. Wpisz jego nazwę i miejscowość." : "Nie znaleźliśmy takiego obiektu. Spróbuj wpisać samą nazwę albo nazwę miejscowości."}</small></button>` : "");
+    box.classList.toggle("on", !!box.innerHTML);
+  };
+  input.addEventListener("focus", async () => { if (!S.idx) { box.innerHTML = `<button type="button" disabled><small>Wczytujemy listę obiektów…</small></button>`; box.classList.add("on"); await loadIdx(); } items = search(input.value, exclude()); show(); });
+  input.addEventListener("input", () => {
+    items = search(input.value, exclude()); act = -1;
+    // wklejony link, który wskazuje jeden obiekt: wybieramy od razu
+    if (items.length === 1 && /^https?:/i.test(input.value.trim())) { onPick(items[0]); box.classList.remove("on"); return; }
+    show(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { act = Math.min(items.length-1, act+1); show(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { act = Math.max(0, act-1); show(); e.preventDefault(); }
+    else if (e.key === "Enter" && items.length) { onPick(items[Math.max(0,act)]); box.classList.remove("on"); e.preventDefault(); }
+  });
+  box.addEventListener("mousedown", e => { const b = e.target.closest("button[data-i]"); if (b) { e.preventDefault(); onPick(items[+b.dataset.i]); box.classList.remove("on"); } });
+  input.addEventListener("blur", () => setTimeout(() => box.classList.remove("on"), 150));
+}
+
+
+const czystyKod = v => String(v || "").replace(/\s+/g, "");
+const kod = () => localStorage.getItem("sp_kod") || "";
+async function api(path, body){
+  const r = await fetch(POSREDNIK + path, {method: body ? "POST" : "GET", headers: {"Content-Type":"application/json", "X-Kod": kod()},
+                                          body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({blad: "Brak odpowiedzi serwera."}));
+  if (j.kod_wymagany) { localStorage.removeItem("sp_kod"); pokazKod(j.blad); throw new Error(j.blad); }
+  if (!r.ok) throw new Error(j.blad || "Błąd serwera.");
+  return j;
+}
+function pokazKod(msg){ $("kodCard").hidden = false; $("lista").hidden = true;
+  if (msg && kod() === "" && $("kod").value) { $("kodErr").textContent = msg; $("kodErr").hidden = false; } $("kod").focus(); }
+$("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodErr").hidden = true; wczytaj(); };
+$("kod").addEventListener("keydown", e => { if (e.key === "Enter") $("kodBtn").click(); });
+
+const stan = o => o.klucz in S.oczekuje ? S.oczekuje[o.klucz] : o.aktywny;
+function render(){
+  const L = S.lista, ob = L.obiekty;
+  const on = ob.filter(stan).length;
+  $("ile").textContent = `${on} / ${L.limit}`;
+  $("ileTxt").textContent = `obiektów włączonych (limit ${L.limit}, żeby wystarczyło dziennego budżetu zapytań)`;
+  $("mon").innerHTML = ob.map(o => {
+    const a = stan(o), own = o.rola === "own", pend = o.klucz in S.oczekuje;
+    const skad = own ? "Twój obiekt" : o.grupa === "strona-monitoring" ? "dodany na tej stronie" : o.grupa ? "dodany z analizy obiektu" : "konkurent";
+    return `<div class="mrow ${a ? "" : "off"}"><div><b>${esc(o.nazwa)}</b><small>${skad}${a ? "" : " · wyłączony"}</small>${pend ? `<div class="pend">Zapisujemy zmianę…</div>` : ""}</div>
+      <button class="tg" role="switch" aria-checked="${a}" aria-label="Zbieranie cen: ${esc(o.nazwa)}" data-k="${o.klucz}" ${own ? 'disabled title="Własnego obiektu nie wyłączamy"' : ""}></button></div>`; }).join("");
+  $("mon").querySelectorAll(".tg").forEach(b => b.onclick = () => przelacz(b.dataset.k));
+  $("monHint").textContent = Object.keys(S.oczekuje).length ? "Zmiany zapisują się w około minutę i obowiązują od najbliższego porannego zbierania cen." : "";
+}
+async function przelacz(k){
+  const o = S.lista.obiekty.find(x => x.klucz === k), nowy = !stan(o);
+  if (nowy && S.lista.obiekty.filter(stan).length >= S.lista.limit) { $("monHint").textContent = `Limit ${S.lista.limit} obiektów: najpierw wyłącz inny obiekt.`; return; }
+  S.oczekuje[k] = nowy; render();
+  try { await api("/monitoring", nowy ? {wlacz: [k]} : {wylacz: [k]}); odswiez(); }
+  catch (e) { delete S.oczekuje[k]; render(); $("monHint").textContent = e.message; }
+}
+let tOdsw = null;
+function odswiez(){ clearTimeout(tOdsw); tOdsw = setTimeout(async () => {
+  try { const L = await api("/monitoring"); S.lista = L;
+    for (const k of Object.keys(S.oczekuje)) { const o = L.obiekty.find(x => x.klucz === k); if (o && o.aktywny === S.oczekuje[k]) delete S.oczekuje[k]; }
+  } catch (e) {}
+  render(); if (Object.keys(S.oczekuje).length) odswiez(); }, 20000); }
+async function wczytaj(){
+  if (!POSREDNIK || POSREDNIK.startsWith("__")) { $("lista").hidden = false; $("mon").innerHTML = `<p class="hint">W tej wersji podglądu lista nie jest podłączona do serwera.</p>`; return; }
+  if (!kod()) return pokazKod();
+  try { S.lista = await api("/monitoring"); $("kodCard").hidden = true; $("lista").hidden = false; render(); }
+  catch (e) { if (kod()) { $("lista").hidden = false; $("monHint").textContent = e.message; } }
+}
+autocomplete($("addInput"), $("addSugg"), () => new Set((S.lista ? S.lista.obiekty.filter(stan) : []).map(o => o.klucz)), async o => {
+  $("addInput").value = "";
+  const jest = S.lista.obiekty.find(x => x.klucz === o.key);
+  if (jest) return przelacz(o.key);
+  if (S.lista.obiekty.filter(stan).length >= S.lista.limit) { $("monHint").textContent = `Limit ${S.lista.limit} obiektów: najpierw wyłącz inny obiekt.`; return; }
+  S.lista.obiekty.push({nazwa: o.name, klucz: o.key, rola: "competitor", grupa: "strona-monitoring", aktywny: false});
+  S.oczekuje[o.key] = true; render();
+  try { await api("/monitoring", {dodaj: [{klucz: o.key, nazwa: o.name}]}); odswiez(); }
+  catch (e) { S.lista.obiekty.pop(); delete S.oczekuje[o.key]; render(); $("monHint").textContent = e.message; }
+});
+wczytaj();
+</script>
+</body>
+</html>
