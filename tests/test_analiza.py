@@ -1,0 +1,78 @@
+"""Analiza na żądanie (staylyzer.analiza) i indeks obiektów (staylyzer.indeks): bez internetu (tryb MOCK)."""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def run(*args):
+    env = dict(os.environ, STAYLYZER_MOCK="1")
+    return subprocess.run([sys.executable, "-m", *args], cwd=ROOT, env=env, check=True,
+                          capture_output=True, text=True)
+
+
+def test_klucze_z_linkow():
+    from staylyzer.analiza import keys_from_text
+    t = ("https://www.tripadvisor.com/Hotel_Review-g815488-d15847702-Reviews-Mikroklimat.html, g815488-d617599\n"
+         "g815488-d617599 https://pl.tripadvisor.com/Hotel_Review-g274812-d277626-Reviews-x.html")
+    assert keys_from_text(t) == ["g815488-d15847702", "g815488-d617599", "g274812-d277626"]
+
+
+def test_nazwa_miejscowosci_z_linkow():
+    from staylyzer.indeks import town_name
+    u = "https://www.tripadvisor.com/Hotel_Review-g1-d{}-Reviews-{}-{}_Lesser_Poland_Province_Southern_Poland.html"
+    assert town_name([u.format(1, "Willa_Art", "Jastarnia"), u.format(2, "Dom-Zdrojowy", "Jastarnia")]) == "Jastarnia"
+    assert town_name([u.format(1, "Hotel_Lipa", "Krynica-Zdroj"), u.format(2, "Pod-Debem", "Krynica-Zdroj"),
+                      u.format(3, "Willa", "Krynica-Zdroj")]) == "Krynica-Zdrój"
+
+
+def test_analiza_od_poczatku_do_konca(tmp_path):
+    d = str(tmp_path)
+    run("staylyzer.analiza", "obiekty", "--wlasny", "g815488-d1", "--konkurenci", "g815488-d2 g815488-d3 g815488-d5",
+        "--out", d, "--github-output", os.path.join(d, "gho"))
+    ob = json.load(open(os.path.join(d, "obiekty.json"), encoding="utf-8"))
+    assert ob["wlasny"]["key"] == "g815488-d1" and len(ob["konkurenci"]) == 3
+    assert "klucze=" in open(os.path.join(d, "gho")).read()
+    for k in ["d1", "d2", "d3", "d5"]:
+        run("staylyzer.analiza", "skan", "--klucz", f"g815488-{k}", "--id", "t", "--od", "2027-06-01",
+            "--do", "2027-07-31", "--out", os.path.join(d, "skany"))
+    run("staylyzer.analiza", "raport", "--dir", d, "--id", "t", "--od", "2027-06-01", "--do", "2027-07-31")
+    for f in ["raport.html", "wynik.json", "podsumowanie.json", "klient.yml"]:
+        assert os.path.exists(os.path.join(d, f)), f
+    assert not os.path.exists(os.path.join(d, "_tmp"))
+    html = open(os.path.join(d, "raport.html"), encoding="utf-8").read()
+    assert "Obiekt testowy 1" in html and "mikroKlimat" not in html.split("<script")[0]
+    s = json.load(open(os.path.join(d, "podsumowanie.json"), encoding="utf-8"))
+    assert len(s["aktywni"]) == 3
+    assert [m["miesiac"] for m in s["miesiace"]] == ["2027-06", "2027-07"]
+    assert all(m["nocy"] > 0 and m["cena"] and m["rynek"] for m in s["miesiace"])
+    assert s["zdania"] and all(z.startswith("W ") for z in s["zdania"])
+
+
+def test_limit_zapytan(tmp_path):
+    with pytest.raises(subprocess.CalledProcessError):
+        run("staylyzer.analiza", "skan", "--klucz", "g1-d1", "--od", "2027-01-01", "--do", "2027-12-31",
+            "--co", "1", "--noce", "1,2,3,7", "--osoby", "2,4", "--out", str(tmp_path))
+
+
+def test_dodaj_do_monitoringu(tmp_path):
+    import shutil
+    import yaml
+    from staylyzer.monitoring import add
+    p = tmp_path / "config.yml"
+    shutil.copy(os.path.join(ROOT, "config.yml"), p)
+    before = yaml.safe_load(p.read_text(encoding="utf-8"))
+    n0 = len(before["properties"])
+    known = before["properties"][0]["key"]
+    assert add(str(p), [known, "g1-d99"], {"g1-d99": 'Willa "Żółw"'}, "demo-x") == ["g1-d99"]
+    after = yaml.safe_load(p.read_text(encoding="utf-8"))
+    assert len(after["properties"]) == n0 + 1
+    assert after["properties"][-1] == {"name": "Willa 'Żółw'", "key": "g1-d99", "role": "competitor", "grupa": "demo-x"}
+    assert after["profiles"] == before["profiles"]            # reszta pliku bez zmian
+    assert add(str(p), ["g1-d99"]) == []                       # drugi raz nic nie dodaje
+    with pytest.raises(SystemExit):
+        add(str(p), [f"g1-d{i}" for i in range(100, 130)])     # limit obiektów chroni budżet zapytań
