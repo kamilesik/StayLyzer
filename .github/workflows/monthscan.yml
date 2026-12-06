@@ -36,6 +36,10 @@ jobs:
         id: ${{ fromJSON(needs.plan.outputs.ids) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # zapis na main kluczem wdrożenia (sekret DEPLOY_KEY), który ma prawo ominąć ochronę gałęzi;
+          # bez sekretu checkout używa zwykłego tokenu (jak dotąd)
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
