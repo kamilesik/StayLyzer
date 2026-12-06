@@ -76,7 +76,7 @@ def source_sql(refs_like, daily=True, origins=None, as_of=None):
     return f"({src})" + (f" AND observed_at < TIMESTAMP '{end}'" if end else "")
 
 
-def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None, first=False):
+def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None, first=False, ok_only=False):
     """Najnowsza obserwacja każdego zapytania: skany sezonu (monthscan, filtr refs_like) oraz,
     gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie.
 
@@ -90,10 +90,13 @@ def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None
     origins: lista źródeł zamiast skanów sezonu i kolektora (np. ['sheet_ceny_dzienne']).
     first=True: zamiast najnowszego PIERWSZY odczyt każdego zapytania, bez limitu wieku (stan wyjściowy,
     punkt odniesienia podaży).
+    ok_only=True: ostatni odczyt Z OFERTĄ Booking.com każdego zapytania, bez limitu wieku (ostatnia znana
+    cena nocy, która się wyprzedała).
     """
     src = source_sql(refs_like, daily, origins, as_of)
-    if first:
+    if first or ok_only:
         max_age_days = None
+    okf = f" AND status = 'ok' AND regexp_matches(coalesce(offers, ''), '{BOOKING_RE}')" if ok_only else ""
     age = "" if max_age_days is None else f"""
           AND observed_at >= (SELECT max(observed_at) FROM rate_obs WHERE {src}) - INTERVAL {int(max_age_days)} DAY"""
     return con.execute(f"""
@@ -102,7 +105,7 @@ def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None
                  TRY_CAST(regexp_extract(coalesce(offers, ''), '{BOOKING_RE}', 1) AS DOUBLE) AS bk
           FROM rate_obs
           WHERE {src}
-            AND status IN ('ok', 'empty'){age})
+            AND status IN ('ok', 'empty'){okf}{age})
         SELECT hotel_key, check_in, nights, adults, rooms,
                CASE WHEN status = 'ok' AND bk IS NOT NULL THEN 'ok' ELSE 'empty' END AS status,
                CASE WHEN status = 'ok' THEN bk END AS price_eur, ref, observed_at
@@ -370,7 +373,8 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     nights = list(daterange(a, b))
     rows = latest(con, refs_like, max_age_days=max_age_days, as_of=as_of, origins=origins)
     offered = ever_offered(con, refs_like, as_of=as_of, origins=origins)
-    closed_sales = closures(disappearances(con, refs_like, as_of=as_of, origins=origins))
+    gone = disappearances(con, refs_like, as_of=as_of, origins=origins)
+    closed_sales = closures(gone)
     if not rows:
         raise SystemExit("Brak danych skanu sezonu dla wybranych zleceń.")
     by = {}
@@ -421,6 +425,16 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     comp_n = {hk: models[hk]["nights"] for hk in competitors + benchmarks}
     # 4 osoby: porównanie apartamentów rodzinnych (zalecenie 9); cena mikroKlimatu nie zależy od liczby osób
     comp_n4 = {hk: nightly_model(all_stays(hk, 4), nights, breaks=breaks)["nights"] for hk in competitors}
+    # ostatnie znane ceny konkurentów (ostatni odczyt z ofertą): dla nocy wyprzedanych od tamtej pory (N5)
+    by_last = {}
+    for hk_, ci, L, ad, rm, st, p, ref, ts in latest(con, refs_like, as_of=as_of, origins=origins, ok_only=True):
+        if hk_ in competitors and ad == 2 and rm == 1:
+            by_last.setdefault(hk_, []).append((ci, L, ad, rm, st, p))
+    comp_last = {}
+    for hk in competitors:
+        Ls = sorted({L for ci, L, ad, rm, st, p in by_last.get(hk, [])})
+        sts = [{"L": L, "p": {ci: p for ci, LL, ad, rm, st, p in by_last[hk] if LL == L}} for L in Ls]
+        comp_last[hk] = nightly_model(sts, nights, breaks=breaks)["nights"] if sts else {}
 
     def weekend_premium(series):
         """Mediana piątku i soboty / mediana pozostałych nocy, osobno dla miesiąca (min. 3 + 3 noce)."""
@@ -506,6 +520,10 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             return any(offers_any(hk, d + timedelta(days=k), src=src) for k in range(-3, 4))
         return True
 
+    def sold_out(hk, d):
+        """Noc konkurenta najpewniej sprzedana: oferta była, zniknęła (nie zamknięcie sprzedaży), odczyt świeży."""
+        return (hk, d) in gone and (hk, d) not in closed_sales and seen(hk, d) and not offers_any(hk, d)
+
     def supply_of(src):
         out = {}
         for d in nights:
@@ -582,9 +600,17 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
 
         # 1. rynek cenowy: kształt cen rynku vs Twój na ten termin
         # dla każdego konkurenta: (jego cena / jego norma) / (Twoja cena / Twoja norma), normy z tych samych nocy
-        idx_vals, comp_detail, skipped = [], [], 0
+        idx_vals, comp_detail, skipped, sold_used = [], [], 0, 0
         for hk in active:
             v = comp_n[hk].get(d)
+            if not v and sold_out(hk, d) and comp_last[hk].get(d):
+                # noc wyprzedana: zostaje ostatnia znana cena (wyprzedaż nie może usuwać sygnału rynku, N5)
+                v = comp_last[hk][d]
+                sold_used += 1
+                nk = (hk, d.month)
+                if nk in norm and not closed:
+                    idx_vals.append(((v / norm[nk][0]) / (cur / norm[nk][1]), wt(hk)))
+                continue
             if v:
                 comp_detail.append((hk, v))
                 nk = (hk, d.month)
@@ -611,6 +637,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
                        f"{'droższa' if R > 1 else 'tańsza'} niż Ty względem Twojej "
                        f"(normy z tych samych nocy miesiąca, {who}, n={len(idx_vals)} obiektów"
                        + (f"; {skipped} pominięty: skok ceny przy stałym rynku, najpewniej inny typ pokoju" if skipped else "")
+                       + (f"; {sold_used} wyprzedanych: ostatnia znana cena" if sold_used else "")
                        + ")")
                 sig.append(("rynek", "Rynek " + ("drożeje" if x > 0 else "tanieje"), x, txt))
 
