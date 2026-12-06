@@ -3,7 +3,7 @@
 Wzorzec to wynik silnika zapisany przez `python -m portier.report ... --as-of RRRR-MM-DD --json PLIK`.
 Stała data „stan na” sprawia, że ten sam kod na tych samych danych daje zawsze ten sam plik.
 
-    python -m portier.testy.wzorzec porownaj WZORZEC.json NOWY.json [--md raport.md] [--profil zrownowazony]
+    python -m portier.testy.wzorzec porownaj WZORZEC.json NOWY.json [--md raport.md] [--profil zalecany]
     python -m portier.testy.wzorzec sprawdz --manifest wzorce.yml --data FOLDER_DANYCH [--md raport.md]
     python -m portier.testy.wzorzec zapisz  --manifest wzorce.yml --data FOLDER_DANYCH [--tylko NAZWA]
     python -m portier.testy.wzorzec dodaj   --manifest wzorce.yml --data FOLDER_DANYCH --nazwa N \
@@ -52,7 +52,7 @@ def _granice(res):
     return {"min_pln": lim.get("min_pln"), "max_pln": lim.get("max_pln")}
 
 
-def porownaj(stary, nowy, profil="zrownowazony", rounding=10):
+def porownaj(stary, nowy, profil="zalecany", rounding=10):
     """Zwraca słownik różnic: noce dodane/usunięte, zmiany rekomendacji, zmiany sygnałów, pola zbiorcze."""
     # obie strony w postaci jak z pliku JSON (klucze słowników jako tekst), żeby wynik z pamięci i z pliku
     # porównywały się tak samo
@@ -87,11 +87,11 @@ def jest_roznica(r):
     return any(r[k] for k in r)
 
 
-def raport_md(r, profil="zrownowazony", limit=40):
+def raport_md(r, profil="zalecany", limit=40):
     """Czytelny raport różnic po polsku (Markdown)."""
     if not jest_roznica(r):
         return "**Brak różnic.** Wynik silnika jest identyczny ze wzorcem.\n"
-    L = [f"## Różnice względem wzorca (profil: {PROFILES[profil]['label']})", ""]
+    L = [f"## Różnice względem wzorca (poziom: {PROFILES[profil]['label']})", ""]
     rek = r["rekomendacje"]
     L.append(f"- Noce ze zmianą rekomendowanej ceny lub alertu: **{len(rek)}**")
     L.append(f"- Noce ze zmianą sygnałów: {len(r['sygnaly'])}")
@@ -144,7 +144,7 @@ def _manifest(path):
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")).get("wzorce", [])
 
 
-def sprawdz(manifest, data, md=None, profil="zrownowazony"):
+def sprawdz(manifest, data, md=None, profil="zalecany"):
     """Uruchamia silnik dla każdego wzorca z manifestu i porównuje. Zwraca 0 (zgodne) albo 1 (różnice)."""
     import tempfile
     tmp = Path(tempfile.mkdtemp())
@@ -210,7 +210,7 @@ def main(argv=None):
     p.add_argument("wzorzec")
     p.add_argument("nowy")
     p.add_argument("--md", help="zapisz raport różnic (Markdown)")
-    p.add_argument("--profil", default="zrownowazony", choices=sorted(PROFILES))
+    p.add_argument("--profil", default="zalecany", choices=sorted(PROFILES) + ["lagodny", "zrownowazony", "agresywny"])
     for nazwa, opis in (("sprawdz", "uruchom silnik dla wzorców z manifestu i porównaj"),
                         ("zapisz", "zapisz wzorce na nowo (po akceptacji różnic)")):
         q = sub.add_parser(nazwa, help=opis)
@@ -218,7 +218,7 @@ def main(argv=None):
         q.add_argument("--data", required=True, help="folder danych klienta (PORTIER_DATA)")
         if nazwa == "sprawdz":
             q.add_argument("--md", help="zapisz raport różnic (Markdown)")
-            q.add_argument("--profil", default="zrownowazony", choices=sorted(PROFILES))
+            q.add_argument("--profil", default="zalecany", choices=sorted(PROFILES) + ["lagodny", "zrownowazony", "agresywny"])
         else:
             q.add_argument("--tylko", help="nazwa jednego wzorca")
     q = sub.add_parser("dodaj", help="dodaj wzorzec nowego klienta")

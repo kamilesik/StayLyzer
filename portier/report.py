@@ -4,8 +4,9 @@ Przykład:
   python -m portier.report --data ../smartportier-dane --out ceny.html \
       --season 2027-04-15:2027-10-15 --fx 4.449 --refs "ref LIKE 'nowy-%'"
 
-Strona nie ma zależności zewnętrznych: dane są wklejone do pliku jako JSON, a przełącznik
-profilu przelicza ceny w przeglądarce tą samą formułą co apply_profile().
+Strona nie ma zależności zewnętrznych: dane są wklejone do pliku jako JSON. Propozycję każdej nocy dla każdego
+poziomu liczy Python (portier.ustawienia.wycena, ze składnikami z pliku klienta), a przełącznik poziomu
+w przeglądarce tylko wybiera gotowy wynik.
 """
 import argparse
 import json
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from . import ustawienia as ust_mod
 from . import warehouse
 import statistics
 
@@ -175,12 +177,30 @@ def notes(res, n_obs, own_name="mikroKlimat", generic=False):
     return out
 
 
+def wyceny(res, ust=None):
+    """Noce z gotową wyceną dla każdego poziomu (przełącznik w raporcie): {poziom: cena, suma, alert, wkład}."""
+    lim = res.get("limits") or {}
+    out = []
+    for n in res["nights"]:
+        w = {}
+        for p in PROFILES:
+            x = ust_mod.wycena(n, ust, p, min_pln=lim.get("min_pln"), max_pln=lim.get("max_pln"))
+            w[p] = {"nw": x["cena"], "t": round(x["suma"], 4), "alert": x["alert"], "granica": x["granica"],
+                    "limit": x["limit_zmiany"],
+                    "wklad": [{k: (round(v, 4) if k == "pct" else v) for k, v in it.items()} for it in x["wklad"]]}
+        out.append({**n, "w": w})
+    return out
+
+
 def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None, own_name="mikroKlimat",
-           title="mikroKlimat, Jastarnia", generic=False):
+           title="mikroKlimat, Jastarnia", generic=False, ust=None, poziom=None):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
+    ust = ust or ust_mod.z_klienta({})
     data = {
-        "profiles": PROFILES,
-        "nights": res["nights"],
+        "profiles": dict(PROFILES),
+        "poziom": poziom or ust["poziom"],
+        "skladniki": ust_mod.opis(ust),
+        "nights": wyceny(res, ust),
         "names": names,
         "events": [{"from": s, "to": e, "pct": x, "name": n} for s, e, x, n in (events or EVENTS_2027)],
         "notes": notes(res, n_obs, own_name, generic),
@@ -248,15 +268,17 @@ def main(argv=None):
                 as_of=as_of)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res, as_of=as_of)
-    plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
+    ust = ust_mod.z_klienta(client)
+    plist = {p: price_list(res, client, p, events, ust) for p in PROFILES} if client.get("unit_types") else None
     res["limits"] = dict(zip(("min_pln", "max_pln"), limits(client)))
+    res["ustawienia"] = ust_mod.opis(ust)
     own_name = client.get("name_short") or names.get(own) or "mikroKlimat"
     title = client.get("name") if client.get("name_short") else "mikroKlimat, Jastarnia"
     render(res, names, a.out, n_obs, ana, plist, events, today, own_name=own_name, title=title,
-           generic=bool(client.get("demo")))
+           generic=bool(client.get("demo")), ust=ust)
     if a.alerts_state:
-        profile = client.get("pricing", {}).get("profile", "zrownowazony")
-        changes, state = alerts(res, profile, a.alerts_state, limity=limits(client))
+        profile = ust["poziom"]
+        changes, state = alerts(res, profile, a.alerts_state, limity=limits(client), ustawienia=ust)
         Path(a.alerts_state).parent.mkdir(parents=True, exist_ok=True)
         Path(a.alerts_state).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
         md = digest_md(changes, res["scanned"], a.report_url)

@@ -15,8 +15,8 @@ poza opisem rynku:
     oczekiwane:
       - sygnal: {klucz: rynek, noce: [od, do], jest: true, kierunek: "+", pct: [0.09, 0.10], tekst: "n=3"}
       - brak_sygnalow: {noce: [od, do], klucze: [rynek, podaz]}    # bez kluczy = żadnego sygnału
-      - rekomendacja: {noce: [od, do], profil: zrownowazony, kierunek: "-", zmiana_max: 0.2, cena_min_pln: 500}
-      - alert: {noce: [od, do], profil: zrownowazony, jest: false}
+      - rekomendacja: {noce: [od, do], profil: zalecany, kierunek: "-", zmiana_max: 0.2, cena_min_pln: 500}
+      - alert: {noce: [od, do], profil: zalecany, jest: false}
       - cena_konkurenta: {obiekt: a, noce: [od, do], tolerancja: 0.03}   # wobec ceny „jak przy tygodniu”
       - cena_wlasna: {noce: [od, do], tolerancja: 0.03}
       - pole: {noce: [od, do], nazwa: current_src, wartosc: brak_oferty}
@@ -107,7 +107,7 @@ def _sprawdz_jeden(typ, w, res, rynek, fx):
             if ss:
                 bl.append(f"{d}: nieoczekiwane sygnały {[(s['key'], s['label'], s['pct']) for s in ss]}")
         elif typ in ("rekomendacja", "alert"):
-            prof = w.get("profil", "zrownowazony")
+            prof = w.get("profil", "zalecany")
             lim = res.get("limits") or {}
             new, total, alert = apply_profile(n, prof, min_pln=lim.get("min_pln"), max_pln=lim.get("max_pln"))
             if typ == "alert":

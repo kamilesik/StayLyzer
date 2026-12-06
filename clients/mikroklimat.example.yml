@@ -50,7 +50,14 @@ compset:
   wyklucz: []
 
 pricing:
-  profile: zrownowazony          # lagodny | zrownowazony | agresywny
+  profile: zalecany              # ostrozny | zalecany | odwazny (stare nazwy lagodny/zrownowazony/agresywny też działają)
+  # Składniki ceny (portier/ustawienia.py). Bez tej sekcji wszystko liczymy automatycznie na poziomie ogólnym.
+  # stan: auto | zasada | wylaczony; poziom: tylko dla stanu auto, nadpisuje poziom ogólny.
+  skladniki: {}
+  #  rynek: {poziom: odwazny}
+  #  pogoda: {stan: wylaczony}
+  #  dzien_tygodnia: {stan: zasada, wartosci: {pt: 8, sob: 12}}   # % względem ceny obecnej, zamiast dopłaty z danych
+  #  sezon: {stan: zasada, wartosci: {cze: -5, wrz: -8}}           # dodatkowy % na miesiąc
   rounding_pln: 10
   manual_price_wins: true        # ręcznie wpisana cena ma pierwszeństwo
   signals:                       # każdy sygnał można wyłączyć osobno

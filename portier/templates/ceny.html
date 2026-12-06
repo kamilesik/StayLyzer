@@ -100,6 +100,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 .facts-list{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .facts-list li{background:var(--mist);border-radius:14px;padding:14px 16px;line-height:1.45}
 .facts-list li b{display:block;font-size:15px;margin-bottom:3px}
+.sk{margin:8px 0 0;font-size:13px;opacity:.8}
 .mtx th,.mtx td{white-space:nowrap}.mtx td.n,.mtx th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mtx tr.ev td{background:var(--mist)}
 .mtx tr.own td{font-weight:700;background:var(--up-bg)}
@@ -116,7 +117,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     <p class="find" id="finding"></p>
    </div>
    <div>
-    <div class="ctrl"><span>Profil:</span><div class="seg" role="group" aria-label="Profil cen" id="prof"></div></div>
+    <div class="ctrl"><span>Poziom:</span><div class="seg" role="group" aria-label="Poziom zmian cen" id="prof"></div></div>
+    <p class="sk" id="sk"></p>
     <div class="kpis" id="kpis"></div>
    </div>
   </div>
@@ -159,7 +161,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
  </section>
  <section>
   <h2>Jak to liczymy i czego jeszcze nie wiemy</h2>
-  <p>Propozycja = cena obecna × (1 + suma sygnałów × siła profilu), z limitem zmiany i zaokrągleniem do 10 zł.</p>
+  <p>Propozycja = cena obecna × (1 + suma sygnałów × siła poziomu + Twoje zasady), z limitem zmiany części automatycznej, granicami min/max i zaokrągleniem do 10 zł. Każdy składnik ceny można w ustawieniach wyłączyć albo zastąpić własną zasadą.</p>
   <div class="notes" id="notes"></div>
  </section>
 </main>
@@ -177,12 +179,18 @@ const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
 const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100)) + '%';
 const dt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const dlabel = s => { const d = dt(s); return d.getDate() + ' ' + MG[d.getMonth()]; };
-let prof = 'zrownowazony', sel = null;
-try { prof = localStorage.getItem('sp-prof') || prof; } catch (e) {}
-if (!P[prof]) prof = 'zrownowazony';
+const OLD = { lagodny: 'ostrozny', zrownowazony: 'zalecany', agresywny: 'odwazny' };
+let prof = D.poziom || 'zalecany', sel = null;
+try { const v = localStorage.getItem('sp-prof'); if (v) prof = OLD[v] || v; } catch (e) {}
+if (!P[prof]) prof = D.poziom || 'zalecany';
 
 function calc(n) {
-  if (n.sold) return { nw: n.current_pln, t: 0, diff: 0, alert: false, dir: 'sold' };
+  if (n.sold) return { nw: n.current_pln, t: 0, diff: 0, alert: false, dir: 'sold', wklad: [] };
+  if (n.w && n.w[prof]) {
+    const w = n.w[prof], diff = w.nw - n.current_pln;
+    return { nw: w.nw, t: w.t, diff, alert: w.alert, wklad: w.wklad, granica: w.granica, limit: w.limit,
+             dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };
+  }
   const p = P[prof];
   let t = n.signals.reduce((a, s) => a + s.pct, 0) * p.strength;
   t = Math.max(-p.max_change, Math.min(p.max_change, t));
@@ -192,11 +200,15 @@ function calc(n) {
   if (L.max_pln) nw = Math.min(nw, L.max_pln);
   const diff = nw - n.current_pln;
   const alert = Math.abs(diff) >= p.alert_pln && Math.abs(diff) / n.current_pln >= p.alert_pct;
-  return { nw, t, diff, alert, dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };
+  return { nw, t, diff, alert, dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same',
+           wklad: n.signals.map(s => ({ key: s.key, label: s.label, pct: s.pct * p.strength })) };
 }
 const R = () => D.nights.map(n => ({ n, c: calc(n) }));
 
 function header(rs) {
+  const S = D.skladniki;
+  if (S) document.getElementById('sk').textContent = `${S.auto} z ${S.wszystkie} składników ceny liczymy automatycznie` +
+    (S.lista.some(x => x.gotowy && x.stan !== 'auto') ? ' · ' + S.lista.filter(x => x.gotowy && x.stan !== 'auto').map(x => x.nazwa + ': ' + (x.stan === 'zasada' ? 'Twoja zasada' : 'wyłączony')).join(', ') : '');
   document.getElementById('prof').innerHTML = Object.entries(P).map(([k, v]) =>
     `<button type="button" data-p="${k}" aria-pressed="${k === prof}">${esc(v.label)}</button>`).join('');
   const open = rs.filter(r => !r.n.closed && !r.n.sold);
@@ -269,7 +281,8 @@ function panel() {
   const n = D.nights.find(x => x.date === sel); if (!n) return;
   const c = calc(n), d = dt(n.date);
   const nameOf = k => D.names[k] || k;
-  const sig = n.signals.length ? n.signals.map(s => `<div class="chip ${s.pct > 0 ? 'up' : 'down'}"><b><span>${esc(s.label)}</span><em>${pct(s.pct * P[prof].strength)}</em></b><p>${esc(s.text)}</p></div>`).join('')
+  const txt = w => (n.signals.find(s => s.key === w.key && s.label === w.label) || {}).text || (w.zasada ? 'Twoja zasada z ustawień: dokładnie ten procent, bez mnożenia przez poziom.' : '');
+  const sig = c.wklad.length ? c.wklad.map(w => `<div class="chip ${w.pominiety ? '' : w.pct > 0 ? 'up' : 'down'}"><b><span>${esc(w.label)}</span><em>${w.pominiety ? (w.pominiety === 'wylaczony' ? 'wyłączony' : 'zastąpiony zasadą') : pct(w.pct)}</em></b><p>${esc(txt(w))}</p></div>`).join('')
     : '<div class="chip"><b><span>Brak wyraźnych sygnałów</span></b><p>Cena obecna jest w zgodzie z rynkiem na tę noc.</p></div>';
   const mk = Object.entries(n.market).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<dt>${esc(nameOf(k))}</dt><dd>${zl(v)}</dd>`).join('');
   document.getElementById('panel').innerHTML = `
@@ -341,7 +354,7 @@ function pricelist() {
   const cell = v => v == null ? '–' : zl(v);
   document.getElementById('pl-h').innerHTML = '<tr><th>Okres</th><th class="n">Min. pobyt</th>' + T.map(t => `<th class="n" colspan="2">${esc(t.name.split(' (')[0])}</th>`).join('') + '</tr><tr><th></th><th></th>' + T.map(() => '<th class="n">nd–czw</th><th class="n">pt–sob</th>').join('') + '</tr>';
   document.getElementById('pl').innerHTML = L.rows.map(r => `<tr class="${r.event ? 'ev' : ''}"><td>${r.event ? '★ ' : ''}<b>${esc(r.label)}</b> <span class="why">${rng(r)}${r.closed ? ', jeśli otworzysz' : r.event ? '' : ', pozostałe noce'}</span></td><td class="n">${r.min_stay_now && r.min_stay_now !== r.min_stay ? `<s>${r.min_stay_now}</s> → ` : ''}${r.min_stay ?? '–'}</td>` + r.types.map(t => `<td class="n">${cell(t.weekday)}</td><td class="n">${cell(t.weekend)}</td>`).join('') + '</tr>').join('');
-  document.getElementById('pl-note').textContent = `Profil: ${P[prof].label}. Cenę typu obserwowanego na Booking.com bierzemy z propozycji nocy; pozostałe typy przesuwamy proporcją cen „od” ze strony. Noce już niedostępne pominięte.`;
+  document.getElementById('pl-note').textContent = `Poziom: ${P[prof].label}. Cenę typu obserwowanego na Booking.com bierzemy z propozycji nocy; pozostałe typy przesuwamy proporcją cen „od” ze strony. Noce już niedostępne pominięte.`;
   pricelist.text = L.rows.map(r => `${r.label} (${rng(r)}), min. ${r.min_stay ?? '-'} nocy: ` + r.types.map(t => `${t.name.split(' (')[0]} ${t.weekday ?? '-'} / ${t.weekend ?? '-'} zł`).join('; ')).join('\n');
 }
 function render() { const rs = R(); header(rs); pricelist(); months(rs); panel(); ranges(rs); chart(); }
