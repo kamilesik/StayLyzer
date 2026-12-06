@@ -247,44 +247,72 @@ def _med(v):
     return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
 
 
-def summary(res, ob, od, do, profile="zrownowazony"):
+def _w(loc):
+    return ("We " if loc.startswith(("wrz", "wt")) else "W ") + loc
+
+
+def _ile(n, one, few, many):
+    return one if n == 1 else few if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else many
+
+
+def summary(res, ob, od, do, profile="zrownowazony", poz=None):
     """Najważniejsze liczby i zdania do strony wyniku (bez otwierania pełnego raportu).
 
-    Na miesiąc: typowa (mediana) cena obiektu, typowa cena rynku tej samej nocy (mediana konkurencji),
-    typowa propozycja i liczba nocy do podniesienia / obniżenia ceny. Tylko noce w sprzedaży (n podane)."""
+    Pozycja cenowa (portier.pozycja, strategia 2026-12-05): ten sam dzień przyjazdu, długość pobytu jak
+    minimalny pobyt obiektu, osobno 2 i 4 osoby, mediana z co najmniej 3 konkurentów, miesiąc tylko przy
+    n >= 3 dniach. Do zdania bierzemy 4 osoby, gdy są: cena apartamentu zwykle nie zależy od liczby osób,
+    a konkurencja dla 2 osób pokazuje mniejsze lokale. Propozycja cen: noce w sprzedaży z silnika."""
     from portier.pricing import apply_profile
     names = {c["key"]: c["name"] for c in ob["konkurenci"]}
     out = {"obiekt": ob["wlasny"]["name"], "od": od, "do": do, "skan": res.get("scanned"), "profil": profile,
            "konkurenci": len(ob["konkurenci"]), "aktywni": [names.get(k, k) for k in res.get("active", [])],
            "sprzedaz": res.get("open"), "miesiace": [], "zdania": []}
-    by = {}
+    rec = {}
     for n in res.get("nights", []):
         if n.get("closed") or not n.get("current_pln") or n.get("current_src") != "booking":
             continue
-        new, total, _ = apply_profile(n, profile)
-        mk = _med(list((n.get("market") or {}).values()))
-        by.setdefault(n["date"][:7], []).append((n["current_pln"], new, mk))   # rynek już w zł
-    for m, rows in sorted(by.items()):
-        cur, rec, mk = _med([r[0] for r in rows]), _med([r[1] for r in rows]), _med([r[2] for r in rows])
-        up = sum(1 for r in rows if r[1] > r[0])
-        dn = sum(1 for r in rows if r[1] < r[0])
-        poz = round(100 * (cur / mk - 1)) if cur and mk else None
-        out["miesiace"].append({"miesiac": m, "nazwa": MIES[int(m[5:]) - 1], "w_miesiacu": MLOC[int(m[5:]) - 1], "nocy": len(rows),
-                                "cena": round(cur) if cur else None, "rynek": round(mk) if mk else None,
-                                "propozycja": round(rec) if rec else None, "pozycja_proc": poz,
-                                "w_gore": up, "w_dol": dn})
+        new, _, _ = apply_profile(n, profile)
+        rec.setdefault(n["date"][:7], []).append((n["current_pln"], new))
+    pm = {f"{od[:4]}-{r['miesiac']:02d}": r for r in (poz or {}).get("miesiace", [])}
+    for m in sorted(set(rec) | set(pm)):
+        rows, p = rec.get(m, []), pm.get(m, {})
+        mi = int(m[5:]) - 1
+        x = {"miesiac": m, "nazwa": MIES[mi], "w_miesiacu": MLOC[mi], "nocy": len(rows),
+             "cena": round(_med([r[0] for r in rows])) if rows else None,
+             "propozycja": round(_med([r[1] for r in rows])) if rows else None,
+             # zmiana liczy się od 3% (samo zaokrąglenie do 10 zł to nie propozycja zmiany)
+             "w_gore": sum(1 for r in rows if r[1] >= r[0] * 1.03), "w_dol": sum(1 for r in rows if r[1] <= r[0] * 0.97),
+             "noce_pobytu": p.get("noce")}
+        for ad in (2, 4):
+            q = p.get(f"os{ad}")
+            if q:
+                x[f"os{ad}"] = {"ty": q["ty_pln"], "rynek": q["rynek_pln"], "pozycja_proc": round(100 * q["pozycja"]),
+                                "dni": q["dni"], "obiekty": q["obiekty"]}
+        out["miesiace"].append(x)
     for x in out["miesiace"]:
-        if x["nocy"] < 3 or x["pozycja_proc"] is None:
-            continue
-        p = x["pozycja_proc"]
-        if abs(p) < 5:
-            t = f"W {x['w_miesiacu']} Twoja cena jest na poziomie rynku"
-        else:
-            t = f"W {x['w_miesiacu']} masz o {abs(p)}% {'drożej' if p > 0 else 'taniej'} niż typowa konkurencja"
-        t += f" ({x['cena']} zł wobec {x['rynek']} zł za noc, {x['nocy']} nocy)."
-        if x["w_gore"] or x["w_dol"]:
-            t += f" Proponujemy podnieść cenę w {x['w_gore']} nocach i obniżyć w {x['w_dol']}."
-        out["zdania"].append(t)
+        q, ad = (x.get("os4"), 4) if x.get("os4") else (x.get("os2"), 2)
+        parts = []
+        if q:
+            pp = q["pozycja_proc"]
+            kto = f"przy pobycie {x['noce_pobytu']}-nocnym dla {ad} osób"
+            if abs(pp) < 5:
+                parts.append(f"{_w(x['w_miesiacu'])} {kto} Twoja cena jest na poziomie konkurencji")
+            else:
+                parts.append(f"{_w(x['w_miesiacu'])} {kto} masz o {abs(pp)}% {'drożej' if pp > 0 else 'taniej'} "
+                             "niż typowa konkurencja")
+            parts[-1] += f" ({q['ty']} zł wobec {q['rynek']} zł za noc, porównanie z {q['dni']} dni)."
+        up, dn = x["w_gore"], x["w_dol"]
+        if up or dn:
+            r = []
+            if up:
+                r.append(f"podnieść cenę w {up} {_ile(up, 'nocy', 'nocach', 'nocach')}")
+            if dn:
+                r.append(f"obniżyć w {dn} {_ile(dn, 'nocy', 'nocach', 'nocach')}" if up else
+                         f"obniżyć cenę w {dn} {_ile(dn, 'nocy', 'nocach', 'nocach')}")
+            t = "Proponujemy " + " i ".join(r) + "."
+            parts.append(t if parts else f"{_w(x['w_miesiacu'])}: {t[0].lower()}{t[1:]}")
+        if parts:
+            out["zdania"].append(" ".join(parts))
     if len(res.get("active", [])) < 3:
         out["zdania"].append("Za mało konkurencji z cenami na ten okres (potrzebne są co najmniej 3 obiekty), "
                              "dlatego propozycja cen jest niepełna. Warto dodać więcej obiektów z okolicy.")
@@ -340,7 +368,15 @@ def cmd_raport(a):
     if town and town.startswith(tmp):
         client.pop("town", None)          # tymczasowy plik miejscowości nie zostaje w wyniku
         yaml.safe_dump(client, open(kpath, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
-    json.dump(summary(res, ob, a.od, a.do, a.profil), open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"),
+    from portier import warehouse
+    from portier.pozycja import pozycja
+    from portier.pricing import latest
+    con = warehouse.connect(data)
+    rows = latest(con, "ref LIKE 'demo-%'")
+    comp_keys = [c["key"] for c in ob["konkurenci"] if c["key"] not in client["compset"]["benchmark"]]
+    poz = pozycja(rows, w["key"], comp_keys, None, fx)
+    con.close()
+    json.dump(summary(res, ob, a.od, a.do, a.profil, poz), open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     if not a.zostaw:
         shutil.rmtree(tmp, ignore_errors=True)

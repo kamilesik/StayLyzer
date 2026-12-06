@@ -319,21 +319,23 @@ async function follow(job){
 function showResult(job, s){
   $("prog").hidden = true; $("form").hidden = true;
   const ms = s.miesiace || [];
-  const rows = ms.map(m => { const p = m.pozycja_proc; const cls = p == null ? "" : p < -4 ? "lo" : p > 4 ? "hi" : "";
-    const txt = p == null ? "–" : Math.abs(p) < 5 ? "na poziomie rynku" : `${Math.abs(p)}% ${p > 0 ? "drożej" : "taniej"}`;
-    return `<tr><td><b>${m.nazwa[0].toUpperCase() + m.nazwa.slice(1)}</b></td><td class="n">${zl(m.cena)}</td><td class="n">${zl(m.rynek)}</td>
-      <td class="n"><span class="pos ${cls}">${txt}</span></td><td class="n">${zl(m.propozycja)}</td><td class="n">${m.w_gore} ↑ · ${m.w_dol} ↓</td></tr>`; }).join("");
+  const kon = q => { if (!q) return "–"; const p = q.pozycja_proc;
+    const t = Math.abs(p) < 5 ? "na poziomie" : `Ty ${p > 0 ? "+" : "−"}${Math.abs(p)}%`;
+    return `${zl(q.rynek)} <span class="pos ${Math.abs(p) < 5 ? "" : "hi"}">${t}</span>`; };
+  const rows = ms.map(m => `<tr><td><b>${m.nazwa[0].toUpperCase() + m.nazwa.slice(1)}</b>${m.noce_pobytu ? `<br><small class="hint">pobyt ${m.noce_pobytu} nocy</small>` : ""}</td>
+      <td class="n">${zl(m.cena)}</td><td class="n">${kon(m.os2)}</td><td class="n">${kon(m.os4)}</td>
+      <td class="n">${zl(m.propozycja)}</td><td class="n">${m.w_gore} ↑ · ${m.w_dol} ↓</td></tr>`).join("");
   const z = s.zdania || [];
   $("res").innerHTML = `
     <div class="headline">${esc(z[0] || "Analiza gotowa.")}</div>
     <div class="tiles">
       <div class="tile"><div class="big">${s.aktywni.length}</div><small>obiektów konkurencji z cenami na Booking.com (z ${s.konkurenci} wybranych)</small></div>
-      <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.nocy, 0)}</div><small>nocy porównanych dzień po dniu</small></div>
+      <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.nocy, 0)}</div><small>nocy z Twoją ceną na Booking.com</small></div>
       <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.w_gore + m.w_dol, 0)}</div><small>nocy z propozycją zmiany ceny</small></div>
     </div>
     <div class="card"><h2>${esc(s.obiekt)}: cena za noc na tle konkurencji</h2>
-      <p class="sub">Typowa (środkowa) cena za noc dla 2 osób na Booking.com, w nocach, w których obiekt jest w sprzedaży. Propozycja: profil zrównoważony.</p>
-      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Twoja cena</th><th>Konkurencja</th><th>Różnica</th><th>Propozycja</th><th>Noce do zmiany</th></tr></thead><tbody>${rows || `<tr><td colspan="6">Obiekt nie ma jeszcze cen na Booking.com w tym okresie.</td></tr>`}</tbody></table></div>
+      <p class="sub">Typowa (środkowa) cena za noc na Booking.com. Porównujemy te same dni przyjazdu i tę samą długość pobytu co Twój minimalny pobyt, osobno dla 2 i 4 osób. Propozycja: profil zrównoważony; zmiany od 3%.</p>
+      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Twoja cena</th><th>Konkurencja, 2 osoby</th><th>Konkurencja, 4 osoby</th><th>Propozycja</th><th>Noce do zmiany</th></tr></thead><tbody>${rows || `<tr><td colspan="6">Obiekt nie ma jeszcze cen na Booking.com w tym okresie.</td></tr>`}</tbody></table></div>
     </div>
     ${z.length > 1 ? `<div class="card"><h2>Najważniejsze wnioski</h2><ul class="zd">${z.slice(1).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <div class="card"><h2>Co dalej?</h2>

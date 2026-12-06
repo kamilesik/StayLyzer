@@ -49,8 +49,23 @@ def test_analiza_od_poczatku_do_konca(tmp_path):
     s = json.load(open(os.path.join(d, "podsumowanie.json"), encoding="utf-8"))
     assert len(s["aktywni"]) == 3
     assert [m["miesiac"] for m in s["miesiace"]] == ["2027-06", "2027-07"]
-    assert all(m["nocy"] > 0 and m["cena"] and m["rynek"] for m in s["miesiace"])
-    assert s["zdania"] and all(z.startswith("W ") for z in s["zdania"])
+    assert all(m["nocy"] > 0 and m["cena"] for m in s["miesiace"])
+    assert all(m.get("os2") or m.get("os4") for m in s["miesiace"])     # pozycja: 2 albo 4 osoby
+    assert s["zdania"] and all(z.startswith(("W ", "We ")) for z in s["zdania"])
+
+
+def test_zdania_podsumowania():
+    from staylyzer.analiza import summary
+    ob = {"wlasny": {"name": "X"}, "konkurenci": [{"key": "a", "name": "A"}]}
+    n = lambda d, c, sig: {"date": d, "current_pln": c, "current_src": "booking", "closed": False,
+                           "signals": [{"pct": sig}]}
+    res = {"active": ["a", "b", "c"], "nights": [n("2027-09-01", 500, 0.1), n("2027-09-02", 500, 0.004)]}
+    poz = {"miesiace": [{"miesiac": 9, "noce": 3, "os2": {"pozycja": 0.21, "ty_pln": 500, "rynek_pln": 413,
+                                                           "dni": 5, "obiekty": 3}}]}
+    s = summary(res, ob, "2027-09-01", "2027-09-30", poz=poz)
+    z = s["zdania"][0]
+    assert z.startswith("We wrześniu przy pobycie 3-nocnym dla 2 osób masz o 21% drożej")
+    assert "Proponujemy podnieść cenę w 1 nocy." in z           # 0,4% to tylko zaokrąglenie, nie zmiana
 
 
 def test_limit_zapytan(tmp_path):
