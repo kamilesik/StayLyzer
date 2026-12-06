@@ -76,7 +76,7 @@ def source_sql(refs_like, daily=True, origins=None, as_of=None):
     return f"({src})" + (f" AND observed_at < TIMESTAMP '{end}'" if end else "")
 
 
-def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None):
+def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None, first=False):
     """Najnowsza obserwacja każdego zapytania: skany sezonu (monthscan, filtr refs_like) oraz,
     gdy daily=True, codzienny kolektor StayLyzer. Dzięki temu propozycja odświeża się codziennie.
 
@@ -88,8 +88,12 @@ def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None
     - dwa odczyty z tej samej chwili: wygrywa ten z ofertą (deterministycznie).
     as_of (data): stan na dzień, odczyty późniejsze są niewidoczne (test wsteczny).
     origins: lista źródeł zamiast skanów sezonu i kolektora (np. ['sheet_ceny_dzienne']).
+    first=True: zamiast najnowszego PIERWSZY odczyt każdego zapytania, bez limitu wieku (stan wyjściowy,
+    punkt odniesienia podaży).
     """
     src = source_sql(refs_like, daily, origins, as_of)
+    if first:
+        max_age_days = None
     age = "" if max_age_days is None else f"""
           AND observed_at >= (SELECT max(observed_at) FROM rate_obs WHERE {src}) - INTERVAL {int(max_age_days)} DAY"""
     return con.execute(f"""
@@ -104,7 +108,8 @@ def latest(con, refs_like, daily=True, max_age_days=14, as_of=None, origins=None
                CASE WHEN status = 'ok' THEN bk END AS price_eur, ref, observed_at
         FROM b
         QUALIFY row_number() OVER (PARTITION BY hotel_key, check_in, nights, adults, rooms
-                                   ORDER BY observed_at DESC, (status = 'ok' AND bk IS NOT NULL) DESC,
+                                   ORDER BY observed_at {'ASC' if first else 'DESC'},
+                                            (status = 'ok' AND bk IS NOT NULL) DESC,
                                             ref DESC NULLS LAST) = 1""").fetchall()
 
 
@@ -372,26 +377,29 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     for hk, ci, L, ad, rm, st, p, ref, ts in rows:
         by.setdefault(hk, []).append((ci, L, ad, rm, st, p))
     scanned = max(r[8] for r in rows).date()
+    by_first = {}   # pierwszy odczyt każdego zapytania: stan wyjściowy podaży (S22)
+    for hk, ci, L, ad, rm, st, p, ref, ts in latest(con, refs_like, as_of=as_of, origins=origins, first=True):
+        by_first.setdefault(hk, []).append((ci, L, ad, rm, st, p))
 
     def stays(hk, L=7, adults=2):
         return {"L": L, "p": {ci: (p if st == "ok" else None) for ci, LL, ad, rm, st, p in by.get(hk, [])
                                if LL == L and ad == adults and rm == 1}}
 
-    def offers_any(hk, ci, adults=2):
-        return any(st == "ok" for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == adults and rm == 1)
+    def offers_any(hk, ci, adults=2, src=None):
+        return any(st == "ok" for c, L, ad, rm, st, p in (src or by).get(hk, []) if c == ci and ad == adults and rm == 1)
 
-    def seen(hk, ci):
+    def seen(hk, ci, src=None):
         """Czy mamy świeży odczyt (w limicie wieku) dla dnia przyjazdu ci."""
-        return any(c == ci for c, L, ad, rm, st, p in by.get(hk, []))
+        return any(c == ci for c, L, ad, rm, st, p in (src or by).get(hk, []))
 
     def min_stay(hk, ci):
         ls = sorted(L for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == 2 and rm == 1 and st == "ok")
         return ls[0] if ls else None
 
-    def free_units(hk, ci, L=probe_nights):
-        ok = [rm for c, LL, ad, rm, st, p in by.get(hk, []) if c == ci and LL == L and st == "ok"
+    def free_units(hk, ci, L=probe_nights, src=None):
+        ok = [rm for c, LL, ad, rm, st, p in (src or by).get(hk, []) if c == ci and LL == L and st == "ok"
               and (rm > 1 or ad == 2)]
-        probed = any(c == ci and LL == L and rm > 1 for c, LL, ad, rm, st, p in by.get(hk, []))
+        probed = any(c == ci and LL == L and rm > 1 for c, LL, ad, rm, st, p in (src or by).get(hk, []))
         return (max(ok) if ok else 0) if probed else None
 
     # ceny nocy
@@ -486,30 +494,43 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     # tylko obiekty, które mają jakiekolwiek oferty (obiekt bez sprzedaży zaniżałby podaż)
     probe_comps = [hk for hk in competitors if hk in active and any(free_units(hk, d) is not None for d in nights[:40])]
 
-    def known(hk, d):
+    def known(hk, d, src=None):
         """Czy brak oferty obiektu na dzień d może znaczyć rezerwację. Nie, gdy: obiekt nigdy nie sprzedawał
         tego dnia (sprzedaż nieotwarta, S09), zdjął wiele dni naraz (zamknięcie, S10) albo nie ma świeżego
-        odczytu tego dnia. Taki obiekt pomijamy w podaży na ten dzień: nie wiemy, czy ma wolne."""
-        return (hk, d) in offered and (hk, d) not in closed_sales and seen(hk, d)
+        odczytu tego dnia. Taki obiekt pomijamy w podaży na ten dzień: nie wiemy, czy ma wolne.
+        Dla pierwszego odczytu (src=by_first) dodatkowo: obiekt sprzedawał wtedy sąsiednie dni (sprzedaż
+        była już otwarta), inaczej brak oferty w pierwszym odczycie to sprzedaż jeszcze nieotwarta."""
+        if not ((hk, d) in offered and (hk, d) not in closed_sales and seen(hk, d, src)):
+            return False
+        if src is by_first:
+            return any(offers_any(hk, d + timedelta(days=k), src=src) for k in range(-3, 4))
+        return True
 
-    supply = {}
-    for d in nights:
-        vals = []
-        for hk in probe_comps:
-            f = free_units(hk, d)
-            # zero wolnych w pobycie sondy liczy się tylko, gdy każda noc tego pobytu jest „znana”
-            if f is not None and (f > 0 or all(known(hk, d + timedelta(days=k)) for k in range(probe_nights))):
-                vals.append((min(f, 8) / 8, wt(hk)))
-        avail = [(1.0 if offers_any(hk, d) else 0.0, wt(hk)) for hk in active
-                 if offers_any(hk, d) or known(hk, d)]
-        if sum(1 for _, w in avail if w > 0) < 3:   # za mało obiektów z wagą: wszyscy po równo
-            vals = [(v, 1.0) for v, _ in vals]
-            avail = [(v, 1.0) for v, _ in avail]
-        mv, ma = wmean(vals), wmean(avail)
-        if mv is not None or ma is not None:
-            supply[d] = 0.5 * (mv if mv is not None else ma) + 0.5 * (ma if ma is not None else mv)
-    # podaż porównujemy z typową podażą tego samego miesiąca, nie całego sezonu: sezonowość jest już w cenniku
-    supply_month = month_medians(supply)
+    def supply_of(src):
+        out = {}
+        for d in nights:
+            vals = []
+            for hk in probe_comps:
+                f = free_units(hk, d, src=src)
+                # zero wolnych w pobycie sondy liczy się tylko, gdy każda noc tego pobytu jest „znana”
+                if f is not None and (f > 0 or all(known(hk, d + timedelta(days=k), src)
+                                                   for k in range(probe_nights))):
+                    vals.append((min(f, 8) / 8, wt(hk)))
+            avail = [(1.0 if offers_any(hk, d, src=src) else 0.0, wt(hk)) for hk in active
+                     if offers_any(hk, d, src=src) or known(hk, d, src)]
+            if sum(1 for _, w in avail if w > 0) < 3:   # za mało obiektów z wagą: wszyscy po równo
+                vals = [(v, 1.0) for v, _ in vals]
+                avail = [(v, 1.0) for v, _ in avail]
+            mv, ma = wmean(vals), wmean(avail)
+            if mv is not None or ma is not None:
+                out[d] = 0.5 * (mv if mv is not None else ma) + 0.5 * (ma if ma is not None else mv)
+        return out
+
+    supply = supply_of(by)
+    # Punkt odniesienia: typowa podaż tego samego miesiąca (sezonowość jest już w cenniku), ale z PIERWSZEGO
+    # odczytu każdego terminu, nie z dzisiejszego. Gdy wyprzeda się ponad połowa miesiąca, dzisiejsza mediana
+    # sama spada i sygnał się odwracał (S22). Przy jednym odczycie oba są równe (zachowanie jak dawniej).
+    supply_month = month_medians(supply_of(by_first))
 
     # okres sprzedaży mikroKlimatu na Booking.com (poza nim: obiekt zamknięty albo sprzedaż nieotwarta)
     open_nights = sorted(own_n)
