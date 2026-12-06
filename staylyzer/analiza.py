@@ -100,11 +100,13 @@ def town_list(cfg, location, limiter=None, page=100, max_items=3000):
                  "geo": {"latitude": 54.70 + i / 1000, "longitude": 18.68}} for i in range(1, 9)]
     out, off = [], 0
     while off < max_items:
-        q = parse.urlencode({"location_key": location, "limit": page, "offset": off, "sort": "best_value"})
+        # sort=popularity: stronicowanie stabilne; przy best_value strony się powtarzają (169 obiektów → 100 różnych)
+        q = parse.urlencode({"location_key": location, "limit": page, "offset": off, "sort": "popularity"})
         j = http_json(f"{cfg['api']}/list?{q}", limiter)
         res = j.get("result") or {}
         lst = res.get("list") or []
-        out += lst
+        seen = {o.get("key") for o in out}
+        out += [o for o in lst if o.get("key") not in seen]
         off += page
         if not lst or off >= int(res.get("total_count") or 0):
             break

@@ -187,10 +187,17 @@ async function loadIdx(){
 function search(q, exclude){
   const w = norm(q).split(/\s+/).filter(Boolean);
   if (!w.length || !S.idx) return [];
-  const nq = norm(q);
-  return S.idx.filter(o => !exclude.has(o.key) && w.every(x => o.h.includes(x)))
-    .map(o => [o, (norm(o.name).startsWith(nq) ? 2 : 0) + (o.h.startsWith(w[0]) ? 1 : 0), o.opinie])
-    .sort((a,b) => b[1]-a[1] || b[2]-a[2]).slice(0, 8).map(x => x[0]);
+  const out = [], seen = new Set();
+  for (const o of S.idx) {
+    if (exclude.has(o.key) || seen.has(o.key) || !w.every(x => o.h.includes(x))) continue;
+    seen.add(o.key);
+    // słowa spoza nazwy miejscowości mają pasować do początku nazwy obiektu („willa art jastarnia” → Willa Art)
+    const t = norm(o.town), n = norm(o.name);
+    const rest = w.filter(x => !t.includes(x)).join(" ");
+    const sc = (rest && n === rest ? 4 : rest && n.startsWith(rest) ? 3 : n.startsWith(w[0]) ? 1 : 0) + (rest.length < w.join(" ").length ? 1 : 0);
+    out.push([o, sc, o.opinie]);
+  }
+  return out.sort((a,b) => b[1]-a[1] || b[2]-a[2]).slice(0, 8).map(x => x[0]);
 }
 
 function autocomplete(input, box, exclude, onPick){

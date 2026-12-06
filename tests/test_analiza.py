@@ -26,8 +26,15 @@ def test_nazwa_miejscowosci_z_linkow():
     from staylyzer.indeks import town_name
     u = "https://www.tripadvisor.com/Hotel_Review-g1-d{}-Reviews-{}-{}_Lesser_Poland_Province_Southern_Poland.html"
     assert town_name([u.format(1, "Willa_Art", "Jastarnia"), u.format(2, "Dom-Zdrojowy", "Jastarnia")]) == "Jastarnia"
-    assert town_name([u.format(1, "Hotel_Lipa", "Krynica-Zdroj"), u.format(2, "Pod-Debem", "Krynica-Zdroj"),
-                      u.format(3, "Willa", "Krynica-Zdroj")]) == "Krynica-Zdrój"
+    assert town_name([u.format(1, "Hotel_Lipa", "Krynica_Zdroj"), u.format(2, "Pod-Debem", "Krynica_Zdroj"),
+                      u.format(3, "Willa", "Krynica_Zdroj")]) == "Krynica-Zdrój"
+    # dwuczłonowe województwo, ucięty koniec linku, link bez województwa
+    v = "https://www.tripadvisor.com/Hotel_Review-g1-d{}-Reviews-{}.html"
+    assert town_name([v.format(1, "A-Torun_Kuyavia_Pomerania_Province_Central_Poland"),
+                      v.format(2, "B-Torun_Kuyavia_Pomerania_Prov")]) == "Toruń"
+    assert town_name([v.format(1, "A-Mikolajki_Warmia_Masuria_Province_Northern_Poland"),
+                      v.format(2, "B-Mikolajki_Southern_Poland")]) == "Mikołajki"
+    assert town_name([v.format(1, "A-Polanica_Zdroj_Lower_Silesia_Province_Southern_Poland")]) == "Polanica-Zdrój"
 
 
 def test_analiza_od_poczatku_do_konca(tmp_path):
