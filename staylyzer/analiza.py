@@ -185,6 +185,8 @@ def plan(od, do, co, noce, osoby):
 
 KROTKI_OKRES = 62           # do tylu dni przyjazdu skanujemy każdy dzień i więcej długości pobytu
 ZESTAW_KROTKI = {2: [2, 3, 7], 4: [3, 7]}   # osoby: długości pobytu (szczegółowy raport dzień po dniu)
+WOLNE_POKOJE = [2, 4, 8]    # krótki okres: ile jednostek naraz (po 2 osoby, 3 noce) → ile apartamentów jest wolnych
+WOLNE_NOCE = 3
 
 
 def zestaw(od, do, co, noce, osoby):
@@ -205,18 +207,21 @@ def cmd_skan(a):
     noce = sorted({int(x) for x in a.noce.split(",")})
     osoby = sorted({int(x) for x in a.osoby.split(",")})
     co, zs = zestaw(od, do, a.co, noce, osoby)
-    jobs = [j for ad, nn in sorted(zs.items()) for j in plan(od, do, co, nn, [ad])]
+    jobs = [j + (1,) for ad, nn in sorted(zs.items()) for j in plan(od, do, co, nn, [ad])]
+    if str(a.co) == "auto" and co == 1:            # krótki okres: sonda wolnych apartamentów
+        jobs += [(d, WOLNE_NOCE, 2 * r, r) for (d, _, _) in plan(od, do, 1, [WOLNE_NOCE], [2]) for r in WOLNE_POKOJE]
     jobs.sort()
     if len(jobs) > MAX_QUERIES:
         raise SystemExit(f"{len(jobs)} zapytań dla jednego obiektu to za dużo (limit {MAX_QUERIES}): skróć zakres "
                          "albo zwiększ odstęp dni")
     limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
-    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {co} dni, osoby: noce {zs})")
+    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {co} dni, osoby: noce {zs}"
+        + (f", wolne apartamenty: {WOLNE_POKOJE})" if any(j[3] > 1 for j in jobs) else ")"))
     from concurrent.futures import ThreadPoolExecutor
 
     def one(j):
-        r = fetch_rates(cfg, limiter, a.klucz, j[0], j[1], j[2], 1)
-        return [a.klucz, str(j[0]), j[1], j[2], r["status"], r["best_eur"], r["offers"], r["err"], 1]
+        r = fetch_rates(cfg, limiter, a.klucz, j[0], j[1], j[2], j[3])
+        return [a.klucz, str(j[0]), j[1], j[2], r["status"], r["best_eur"], r["offers"], r["err"], j[3]]
 
     with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
         rows = list(ex.map(one, jobs))
@@ -294,15 +299,24 @@ def szczegoly(skany, ob, od, do, fx):
     n = (do_d - od_d).days + 1
     names = {ob["wlasny"]["key"]: ob["wlasny"]["name"], **{c["key"]: c["name"] for c in ob["konkurenci"]}}
     order = [ob["wlasny"]["key"]] + [c["key"] for c in ob["konkurenci"]]
-    by = {}
+    by, sonda = {}, set()
     noce, osoby = set(), set()
     for p in skany:
         j = json.load(open(p, encoding="utf-8"))
         f = {k: i for i, k in enumerate(j["fields"])}
         for r in j["rows"]:
             k, ci, nn, ad = r[f["key"]], date.fromisoformat(r[f["check_in"]]), int(r[f["nights"]]), int(r[f["adults"]])
+            rm = int(r[f["rooms"]] or 1) if "rooms" in f else 1
             i = (ci - od_d).days
             if not 0 <= i < n or r[f["status"]] == "error":
+                continue
+            jest = r[f["status"]] == "ok" and bool(r[f["best_eur"]]) and "Booking.com=" in (r[f["offers"]] or "")
+            if rm > 1 or (nn == WOLNE_NOCE and ad == 2):
+                # wolne apartamenty: najwięcej jednostek naraz z ofertą (0 = brak, 1 = jedna, 8 = 8 lub więcej)
+                w = by.setdefault(k, {}).setdefault("_wolne", [None] * n)
+                w[i] = max(w[i] or 0, rm if jest else 0)
+            if rm > 1:
+                sonda.add(k)
                 continue
             noce.add(nn)
             osoby.add(ad)
@@ -313,7 +327,11 @@ def szczegoly(skany, ob, od, do, fx):
     obiekty = []
     for k in order:
         if k in by:
-            obiekty.append({"klucz": k, "nazwa": names.get(k, k), "wlasny": k == order[0], "ceny": by[k]})
+            ceny = {a: v for a, v in by[k].items() if a != "_wolne"}
+            o = {"klucz": k, "nazwa": names.get(k, k), "wlasny": k == order[0], "ceny": ceny}
+            if k in sonda:                       # wolne apartamenty tylko, gdy pytaliśmy o kilka jednostek naraz
+                o["wolne"] = by[k]["_wolne"]
+            obiekty.append(o)
     return {"od": od, "do": do, "dni": n, "noce": sorted(noce), "osoby": sorted(osoby), "obiekty": obiekty}
 
 

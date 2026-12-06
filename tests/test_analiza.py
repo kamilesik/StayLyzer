@@ -77,7 +77,7 @@ def test_krotki_okres_kazdy_dzien_i_szczegoly(tmp_path):
         run("staylyzer.analiza", "skan", "--klucz", f"g815488-{k}", "--id", "t", "--od", "2027-07-05",
             "--do", "2027-07-18", "--co", "auto", "--out", os.path.join(d, "skany"))
     sk = json.load(open(os.path.join(d, "skany", "g815488-d1.json"), encoding="utf-8"))
-    assert len(sk["rows"]) == 14 * 5 and len({r[1] for r in sk["rows"]}) == 14
+    assert len(sk["rows"]) == 14 * (5 + 3) and len({r[1] for r in sk["rows"]}) == 14
     run("staylyzer.analiza", "raport", "--dir", d, "--id", "t", "--od", "2027-07-05", "--do", "2027-07-18")
     s = json.load(open(os.path.join(d, "podsumowanie.json"), encoding="utf-8"))
     sz = s["szczegoly"]
@@ -87,6 +87,8 @@ def test_krotki_okres_kazdy_dzien_i_szczegoly(tmp_path):
     assert len(c["2"]["2"]) == 14 and set(c["4"]) == {"3", "7"}
     assert any(v for v in c["2"]["3"]) and all(v is None or v >= 0 for v in c["2"]["3"])
     assert s["miesiace"] and s["zdania"]
+    w = sz["obiekty"][0]["wolne"]
+    assert len(w) == 14 and all(x in (0, 1, 2, 4, 8) for x in w) and max(w) == 8
 
 
 def test_zdania_podsumowania():
