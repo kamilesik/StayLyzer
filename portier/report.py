@@ -187,6 +187,7 @@ def wyceny(res, ust=None):
             x = ust_mod.wycena(n, ust, p, min_pln=lim.get("min_pln"), max_pln=lim.get("max_pln"))
             w[p] = {"nw": x["cena"], "t": round(x["suma"], 4), "alert": x["alert"], "granica": x["granica"],
                     "limit": x["limit_zmiany"], "rozbicie": x["rozbicie"],
+                    "korekta": (x["korekta"] or {}).get("rodzaj"),
                     "wklad": [{k: (round(v, 4) if k == "pct" else v) for k, v in it.items()} for it in x["wklad"]]}
         out.append({**n, "w": w})
     return out
@@ -268,7 +269,7 @@ def main(argv=None):
                 as_of=as_of)
     n_obs = con.execute(f"SELECT count(*) FROM rate_obs WHERE origin='monthscan' AND ({a.refs})").fetchone()[0]
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res, as_of=as_of)
-    ust = ust_mod.z_klienta(client)
+    ust = ust_mod.z_klienta(client, today)
     plist = {p: price_list(res, client, p, events, ust) for p in PROFILES} if client.get("unit_types") else None
     res["limits"] = dict(zip(("min_pln", "max_pln"), limits(client)))
     res["ustawienia"] = ust_mod.opis(ust)

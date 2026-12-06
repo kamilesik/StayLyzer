@@ -16,7 +16,17 @@ Plik klienta (``pricing``)::
         dzien_tygodnia: {stan: zasada, wartosci: {pt: 8, sob: 12}}     # % względem ceny obecnej
         sezon: {stan: zasada, wartosci: {cze: -5, wrz: -8}}             # % na miesiąc, ponad cenę obecną
 
-Bez sekcji ``skladniki`` wynik jest dokładnie taki sam jak przed wprowadzeniem składników (test w
+Korekty wybranych dni (``pricing.korekty``), lista; przy nakładaniu się wygrywa późniejsza pozycja::
+
+      korekty:
+        - {od: 2027-07-09, do: 2027-07-11, rodzaj: procent, wartosc: 10, powod: "Regaty", wygasa: 2027-06-30}
+        - {od: 2027-08-14, do: 2027-08-15, rodzaj: stala, wartosc: 990, powod: "Długi weekend"}
+        - {od: 2027-06-01, do: 2027-06-03, rodzaj: zamrozenie, powod: "Grupa pyta o te dni"}
+
+``procent`` = cena z silnika ± % (dalej reaguje na rynek, granice min/max obowiązują), ``stala`` = dokładnie
+ta cena, ``zamrozenie`` = zostaje cena obecna. Po dacie ``wygasa`` (albo po ``do``) korekta przestaje działać.
+
+Bez sekcji ``skladniki`` i ``korekty`` wynik jest dokładnie taki sam jak przed wprowadzeniem składników (test w
 ``tests/test_ustawienia.py`` i wzorce na prawdziwych danych). Dawne przełączniki ``pricing.signals``
 (market_price, market_supply, own_pace, weather, events, benchmark) nadal działają: ``false`` = składnik wyłączony.
 
@@ -127,7 +137,56 @@ def _wartosci(rodzaj, raw, sid):
     return out
 
 
-def z_klienta(client):
+RODZAJE_KOREKT = {"procent": "Twoja korekta", "stala": "Twoja stała cena", "zamrozenie": "Zamrożona cena"}
+
+
+def _data(x, gdzie):
+    from datetime import date
+    if isinstance(x, date):
+        return x
+    try:
+        return date.fromisoformat(str(x))
+    except ValueError:
+        raise BladUstawien(f"{gdzie}: nieprawidłowa data „{x}” (format RRRR-MM-DD)")
+
+
+def _korekty(raw, dzis=None):
+    """Lista korekt z pliku klienta → {data ISO: korekta}; wygasłe pomijamy, późniejsza pozycja wygrywa."""
+    from datetime import timedelta
+    out = {}
+    for i, k in enumerate(raw or [], 1):
+        gdzie = f"korekta {i}"
+        if not isinstance(k, dict):
+            raise BladUstawien(f"{gdzie}: oczekiwano słownika z polami od, do, rodzaj")
+        rodzaj = k.get("rodzaj")
+        if rodzaj not in RODZAJE_KOREKT:
+            raise BladUstawien(f"{gdzie}: nieznany rodzaj „{rodzaj}” (możliwe: {', '.join(RODZAJE_KOREKT)})")
+        od = _data(k.get("od"), gdzie)
+        do = _data(k.get("do", k.get("od")), gdzie)
+        if do < od:
+            raise BladUstawien(f"{gdzie}: data „do” wcześniejsza niż „od”")
+        item = {"rodzaj": rodzaj, "powod": str(k.get("powod") or "").strip(), "od": od.isoformat(), "do": do.isoformat()}
+        if rodzaj == "procent":
+            x = float(k.get("wartosc", 0)) / 100.0
+            if not -0.5 <= x <= 1.0 or x == 0:
+                raise BladUstawien(f"{gdzie}: wartość procentowa musi być od -50 do +100 i różna od 0")
+            item["wartosc"] = x
+        elif rodzaj == "stala":
+            v = k.get("wartosc")
+            if not isinstance(v, (int, float)) or v <= 0:
+                raise BladUstawien(f"{gdzie}: stała cena wymaga dodatniej wartości w zł")
+            item["wartosc"] = int(round(v))
+        wyg = _data(k["wygasa"], gdzie) if k.get("wygasa") else do
+        if dzis is not None and wyg < dzis:
+            continue
+        d = od
+        while d <= do:
+            out[d.isoformat()] = item
+            d += timedelta(days=1)
+    return out
+
+
+def z_klienta(client, dzis=None):
     """Ustawienia z pliku klienta (sekcja pricing). Zwraca słownik gotowy dla wyceny.
 
     {"poziom": "zalecany", "skladniki": {id: {"stan", "poziom", "wartosci"}}, "domyslne": bool}
@@ -158,14 +217,20 @@ def z_klienta(client):
         out[s["id"]] = item
     domyslne = all(v["stan"] == "auto" and v["poziom"] is None
                    for k, v in out.items() if PO_ID[k].get("gotowy", True))
-    return {"poziom": ogolny, "skladniki": out, "domyslne": domyslne}
+    kor = _korekty(pr.get("korekty"), dzis)
+    return {"poziom": ogolny, "skladniki": out, "korekty": kor, "domyslne": domyslne and not kor}
 
 
 def opis(ust):
     """Licznik i lista do raportu: ile składników liczymy automatycznie."""
     gotowe = [s for s in SKLADNIKI if s.get("gotowy", True)]
     auto = [s for s in gotowe if ust["skladniki"][s["id"]]["stan"] == "auto"]
+    kor = {}
+    for d, k in sorted((ust.get("korekty") or {}).items()):
+        kor.setdefault((k["od"], k["do"], k["rodzaj"]), {**k, "noce": 0})["noce"] += 1
     return {"auto": len(auto), "wszystkie": len(gotowe), "poziom": ust["poziom"],
+            "korekty": [{kk: (round(v * 100) if kk == "wartosc" and k["rodzaj"] == "procent" else v)
+                         for kk, v in k.items()} for k in kor.values()],
             "lista": [{"id": s["id"], "nazwa": s["nazwa"], "grupa": s["grupa"], "opis": s["opis"],
                        "gotowy": s.get("gotowy", True), **{k: v for k, v in ust["skladniki"][s["id"]].items()
                                                            if k != "wartosci"},
@@ -211,16 +276,24 @@ def wycena(night, ust=None, poziom_ogolny=None, rounding=10, min_pln=None, max_p
     auto_c = max(-P["max_change"], min(P["max_change"], auto))
     total = auto_c + zasady
     new = round(cur * (1 + total) / rounding) * rounding
+    silnik = new
+    kor = (ust.get("korekty") or {}).get(night.get("date"))
+    if kor and kor["rodzaj"] == "procent":
+        new = round(cur * (1 + total) * (1 + kor["wartosc"]) / rounding) * rounding
     przed_granica = new
     granica = None
     if min_pln and new < int(min_pln):
         new, granica = int(min_pln), "min"
     if max_pln and new > int(max_pln):
         new, granica = int(max_pln), "max"
+    if kor and kor["rodzaj"] in ("stala", "zamrozenie"):
+        # decyzja właściciela wygrywa z silnikiem i z granicami min/max (to on je ustala)
+        new, granica = (kor["wartosc"] if kor["rodzaj"] == "stala" else cur), None
     diff = new - cur
     alert = abs(diff) >= P["alert_pln"] and abs(diff) / cur >= P["alert_pct"]
     out = {"cena": new, "suma": total, "alert": alert, "obecna": cur, "wklad": wklad,
-           "limit_zmiany": auto != auto_c, "granica": granica, "poziom": og}
+           "limit_zmiany": auto != auto_c, "granica": granica, "poziom": og, "korekta": kor,
+           "silnik": silnik}
     out["rozbicie"] = _rozbicie(out, auto, auto_c, przed_granica)
     return out
 
@@ -233,8 +306,18 @@ def _rozbicie(w, auto, auto_c, przed_granica):
     i granica min/max to osobne pozycje.
     """
     cur = w["obecna"]
-    skala = (auto_c / auto) if auto else 1.0
+    kor = w.get("korekta")
     kroki = [{"krok": "obecna", "label": "Cena obecna", "zl": int(round(cur))}]
+    if kor and kor["rodzaj"] in ("stala", "zamrozenie"):
+        label = RODZAJE_KOREKT[kor["rodzaj"]] + (f" ({kor['powod']})" if kor.get("powod") else "")
+        if w["cena"] != int(round(cur)):
+            kroki.append({"krok": "korekta", "label": label, "zl": w["cena"] - int(round(cur)),
+                          "opis": f"silnik proponowałby {w['silnik']} zł"})
+        else:
+            kroki.append({"krok": "korekta", "label": label, "zl": 0, "opis": f"silnik proponowałby {w['silnik']} zł"})
+        kroki.append({"krok": "propozycja", "label": "Propozycja", "zl": w["cena"]})
+        return kroki
+    skala = (auto_c / auto) if auto else 1.0
     suma = 0
     for it in w["wklad"]:
         if it.get("pominiety") or not it["pct"]:
@@ -248,9 +331,13 @@ def _rozbicie(w, auto, auto_c, przed_granica):
         kroki.append({"krok": "limit", "label": "Limit zmiany poziomu", "zl": 0,
                       "opis": (f"suma składników automatycznych {auto * 100:+.1f}% ścięta do {auto_c * 100:+.1f}%"
                                .replace(".", ",").replace("-", "−"))})
-    reszta = przed_granica - int(round(cur)) - suma
+    reszta = w["silnik"] - int(round(cur)) - suma
     if reszta:
         kroki.append({"krok": "zaokraglenie", "label": "Zaokrąglenie", "zl": reszta})
+    if kor and kor["rodzaj"] == "procent":
+        kroki.append({"krok": "korekta", "zl": przed_granica - w["silnik"],
+                      "label": f"{RODZAJE_KOREKT['procent']} {kor['wartosc'] * 100:+.0f}%".replace("-", "−")
+                               + (f" ({kor['powod']})" if kor.get("powod") else "")})
     if w["granica"]:
         kroki.append({"krok": "granica", "label": "Cena minimalna" if w["granica"] == "min" else "Cena maksymalna",
                       "zl": w["cena"] - przed_granica})
@@ -260,6 +347,6 @@ def _rozbicie(w, auto, auto_c, przed_granica):
 
 def rozbicie_tekst(w, najwyzej=3):
     """Najważniejsze składniki w złotych do powiadomienia, np. [„Rynek tanieje −30 zł”, „Pogoda +20 zł”]."""
-    kr = [k for k in w["rozbicie"] if k["krok"] in ("skladnik", "granica")]
+    kr = [k for k in w["rozbicie"] if k["krok"] in ("skladnik", "granica", "korekta") and k["zl"]]
     kr.sort(key=lambda k: -abs(k["zl"]))
     return [f"{k['label']} {k['zl']:+d} zł".replace("-", "−") for k in kr[:najwyzej]]

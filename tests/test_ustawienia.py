@@ -179,3 +179,63 @@ def test_powiadomienie_podaje_kwoty_skladnikow(tmp_path):
     ch, _ = alerts(res, "zalecany", st)
     assert ch and ch[0]["why"] == ["rynek −56 zł"]
     assert "skąd zmiana: rynek −56 zł" in digest_md(ch, "2026-12-05")
+
+
+def nd(d, *sig, cur=500):
+    return {**n_z(*sig, cur=cur), "date": d}
+
+
+def kl(*kor):
+    return {"pricing": {"korekty": list(kor)}}
+
+
+def test_korekta_procentowa_plywa_z_rynkiem_i_szanuje_granice():
+    from datetime import date
+    ust = U.z_klienta(kl({"od": "2027-07-09", "do": "2027-07-11", "rodzaj": "procent", "wartosc": 10,
+                          "powod": "Regaty"}), date(2026, 12, 6))
+    assert not ust["domyslne"] and len(ust["korekty"]) == 3
+    w = U.wycena(nd("2027-07-10", ("rynek", 0.04)), ust)
+    assert w["silnik"] == 520 and w["cena"] == 570          # 500 × 1,04 × 1,10 = 572 → 570
+    assert sum(k["zl"] for k in w["rozbicie"][:-1]) == 570
+    assert any(k["krok"] == "korekta" and "Regaty" in k["label"] and "+10%" in k["label"] for k in w["rozbicie"])
+    assert U.wycena(nd("2027-07-10", ("rynek", 0.04)), ust, max_pln=550)["cena"] == 550
+    assert U.wycena(nd("2027-07-12", ("rynek", 0.04)), ust)["cena"] == 520   # poza zakresem korekty
+
+
+def test_stala_cena_i_zamrozenie_wygrywaja_z_silnikiem_i_granicami():
+    ust = U.z_klienta(kl({"od": "2027-08-14", "do": "2027-08-15", "rodzaj": "stala", "wartosc": 990},
+                         {"od": "2027-06-01", "rodzaj": "zamrozenie", "powod": "Grupa"}))
+    w = U.wycena(nd("2027-08-14", ("rynek", -0.1)), ust, max_pln=900)
+    assert w["cena"] == 990 and w["granica"] is None and w["alert"]
+    assert [k["krok"] for k in w["rozbicie"]] == ["obecna", "korekta", "propozycja"]
+    assert w["rozbicie"][1]["opis"] == "silnik proponowałby 450 zł"
+    w = U.wycena(nd("2027-06-01", ("rynek", 0.1)), ust)
+    assert w["cena"] == 500 and not w["alert"]
+    assert U.rozbicie_tekst(w) == []
+
+
+def test_pozniejsza_korekta_wygrywa_a_wygasla_znika():
+    from datetime import date
+    raw = kl({"od": "2027-07-01", "do": "2027-07-31", "rodzaj": "procent", "wartosc": 5},
+             {"od": "2027-07-10", "rodzaj": "stala", "wartosc": 700},
+             {"od": "2027-08-01", "do": "2027-08-02", "rodzaj": "procent", "wartosc": -10, "wygasa": "2027-01-15"})
+    ust = U.z_klienta(raw, date(2027, 2, 1))
+    assert ust["korekty"]["2027-07-10"]["rodzaj"] == "stala"
+    assert ust["korekty"]["2027-07-11"]["rodzaj"] == "procent"
+    assert "2027-08-01" not in ust["korekty"]
+    assert "2027-08-01" in U.z_klienta(raw, date(2027, 1, 10))["korekty"]
+    o = U.opis(ust)
+    assert sorted((k["rodzaj"], k["noce"]) for k in o["korekty"]) == [("procent", 30), ("stala", 1)]
+
+
+@pytest.mark.parametrize("k", [
+    {"od": "2027-07-01", "rodzaj": "rabat", "wartosc": 5},
+    {"od": "2027-07-05", "do": "2027-07-01", "rodzaj": "procent", "wartosc": 5},
+    {"od": "07/01/2027", "rodzaj": "procent", "wartosc": 5},
+    {"od": "2027-07-01", "rodzaj": "procent", "wartosc": 0},
+    {"od": "2027-07-01", "rodzaj": "stala"},
+    "2027-07-01",
+])
+def test_bledne_korekty_maja_czytelny_blad(k):
+    with pytest.raises(U.BladUstawien):
+        U.z_klienta(kl(k))
