@@ -140,8 +140,13 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
     if (p[0] === "raport" && p[1]) return raport(env, req, p[1]);   // link otwierany w nowej karcie
-    if (env.KOD && req.headers.get("X-Kod") !== env.KOD)
-      return json(env, req, {blad: "Podaj kod dostępu.", kod_wymagany: true}, 401);
+    if (env.KOD) {
+      const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
+      const podany = czysty(req.headers.get("X-Kod"));
+      if (podany !== czysty(env.KOD))
+        return json(env, req, {blad: podany ? "Nieprawidłowy kod dostępu. Sprawdź go i spróbuj jeszcze raz." : "Podaj kod dostępu.",
+                               kod_wymagany: true}, 401);
+    }
     try {
       if (req.method === "POST" && p[0] === "analiza") return await start(env, req);
       if (req.method === "GET" && p[0] === "status" && p[1]) return await status(env, req, p[1], url.searchParams.get("run"));

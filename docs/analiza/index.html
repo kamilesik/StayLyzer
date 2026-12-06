@@ -117,13 +117,13 @@ ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
         <h2><span class="num">3</span>Okres</h2>
         <p class="sub">Dla jakich terminów przyjazdu sprawdzić ceny?</p>
         <div class="seg" id="period"></div>
-        <div class="go" style="margin-top:26px">
+        <div id="kodBox" class="kod" style="margin-top:26px">
+          <label for="kod" style="display:block;font-weight:600;margin-bottom:8px">Kod dostępu do wersji demonstracyjnej</label>
+          <input id="kod" inputmode="numeric" autocomplete="off" enterkeyhint="go">
+        </div>
+        <div class="go" style="margin-top:18px">
           <button class="btn btn-dark" id="goBtn">Analizuj</button>
           <span class="hint" style="margin:0">Analiza trwa zwykle 5–10 minut. Strona pokaże postęp; można ją zamknąć i wrócić później.</span>
-        </div>
-        <div id="kodBox" class="kod" hidden style="margin-top:18px">
-          <label for="kod" style="display:block;font-weight:600;margin-bottom:8px">Kod dostępu do wersji demonstracyjnej</label>
-          <input id="kod" inputmode="numeric" autocomplete="off">
         </div>
         <p class="warn" id="err" hidden></p>
       </div>
@@ -326,19 +326,25 @@ autocomplete($("addInput"), $("addSugg"), () => new Set([S.own?.key, ...S.comps.
 });
 
 // ---------------------------------------------------------------- pośrednik
-const kod = () => localStorage.getItem("sp_kod") || "";
+const czystyKod = v => String(v || "").replace(/\s+/g, "");
+const kod = () => czystyKod($("kod").value) || localStorage.getItem("sp_kod") || "";
+$("kod").value = localStorage.getItem("sp_kod") || "";
+$("kod").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("goBtn").click(); } });
 async function api(path, body){
   const r = await fetch(POSREDNIK + path, {method: body ? "POST" : "GET", headers: {"Content-Type":"application/json", "X-Kod": kod()},
                                           body: body ? JSON.stringify(body) : undefined});
   const j = await r.json().catch(() => ({blad: "Brak odpowiedzi serwera."}));
-  if (j.kod_wymagany) { $("kodBox").hidden = false; }
+  if (j.kod_wymagany) { localStorage.removeItem("sp_kod"); $("kod").focus(); }
   if (!r.ok) throw new Error(j.blad || "Błąd serwera.");
   return j;
 }
 
 $("goBtn").onclick = async () => {
   $("err").hidden = true;
-  if ($("kod").value.trim()) localStorage.setItem("sp_kod", $("kod").value.trim());
+  const k = czystyKod($("kod").value);
+  $("kod").value = k;
+  if (!k) { $("err").textContent = "Wpisz kod dostępu otrzymany od nas."; $("err").hidden = false; $("kod").focus(); return; }
+  localStorage.setItem("sp_kod", k);
   if (!POSREDNIK || POSREDNIK.startsWith("__")) {
     $("err").textContent = "W tej wersji podglądu analiza nie jest jeszcze podłączona do serwera."; $("err").hidden = false; return;
   }
