@@ -58,6 +58,7 @@ h2+p{color:var(--muted);margin:0 0 20px;max-width:70ch}
 .cell.sold{background:var(--ink);color:#fff;opacity:.55}.cell.sold .d{color:#c9ccd3}.cell.sold .p{font-size:10px;font-weight:500}
 .cell.alert{box-shadow:inset 0 0 0 2px currentColor}
 .cell.up.alert{color:var(--amber-ink)}.cell.down.alert{color:var(--blue)}
+.cell.kor .d{color:var(--ink);font-weight:700}
 .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
 .cell.ev::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber);margin-top:2px}
 .pad{visibility:hidden}
@@ -192,7 +193,7 @@ function calc(n) {
   if (n.sold) return { nw: n.current_pln, t: 0, diff: 0, alert: false, dir: 'sold', wklad: [] };
   if (n.w && n.w[prof]) {
     const w = n.w[prof], diff = w.nw - n.current_pln;
-    return { nw: w.nw, t: w.t, diff, alert: w.alert, wklad: w.wklad, granica: w.granica, limit: w.limit, rozbicie: w.rozbicie,
+    return { nw: w.nw, t: w.t, diff, alert: w.alert, wklad: w.wklad, granica: w.granica, limit: w.limit, rozbicie: w.rozbicie, korekta: w.korekta,
              dir: diff >= 10 ? 'up' : diff <= -10 ? 'down' : 'same' };
   }
   const p = P[prof];
@@ -212,7 +213,8 @@ const R = () => D.nights.map(n => ({ n, c: calc(n) }));
 function header(rs) {
   const S = D.skladniki;
   if (S) document.getElementById('sk').textContent = `${S.auto} z ${S.wszystkie} składników ceny liczymy automatycznie` +
-    (S.lista.some(x => x.gotowy && x.stan !== 'auto') ? ' · ' + S.lista.filter(x => x.gotowy && x.stan !== 'auto').map(x => x.nazwa + ': ' + (x.stan === 'zasada' ? 'Twoja zasada' : 'wyłączony')).join(', ') : '');
+    (S.lista.some(x => x.gotowy && x.stan !== 'auto') ? ' · ' + S.lista.filter(x => x.gotowy && x.stan !== 'auto').map(x => x.nazwa + ': ' + (x.stan === 'zasada' ? 'Twoja zasada' : 'wyłączony')).join(', ') : '') +
+    (S.korekty && S.korekty.length ? ` · ${S.korekty.reduce((a, k) => a + k.noce, 0)} nocy z Twoją korektą (✎)` : '');
   document.getElementById('prof').innerHTML = Object.entries(P).map(([k, v]) =>
     `<button type="button" data-p="${k}" aria-pressed="${k === prof}">${esc(v.label)}</button>`).join('');
   const open = rs.filter(r => !r.n.closed && !r.n.sold);
@@ -274,8 +276,8 @@ function months(rs) {
   document.getElementById('months').innerHTML = Object.entries(g).map(([k, list]) => {
     const first = dt(list[0].n.date), pad = (first.getDay() + 6) % 7;
     const cells = list.map(({ n, c }) => {
-      const cls = ['cell', n.closed ? 'closed' : c.dir, c.alert && !n.closed ? 'alert' : '', n.signals.some(s => s.key === 'wydarzenie') ? 'ev' : '', sel === n.date ? 'sel' : ''].join(' ');
-      return `<button type="button" class="${cls}" data-d="${n.date}" aria-label="${dlabel(n.date)}: ${c.nw} zł"><span class="d">${dt(n.date).getDate()}</span><span class="p">${n.sold ? 'zajęte?' : c.nw}</span></button>`;
+      const cls = ['cell', n.closed ? 'closed' : c.dir, c.alert && !n.closed ? 'alert' : '', n.signals.some(s => s.key === 'wydarzenie') ? 'ev' : '', c.korekta ? 'kor' : '', sel === n.date ? 'sel' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-d="${n.date}" aria-label="${dlabel(n.date)}: ${c.nw} zł${c.korekta ? ', Twoja korekta' : ''}"><span class="d">${dt(n.date).getDate()}${c.korekta ? ' ✎' : ''}</span><span class="p">${n.sold ? 'zajęte?' : c.nw}</span></button>`;
     }).join('');
     return `<div class="month"><h3>${MN[first.getMonth()][0].toUpperCase() + MN[first.getMonth()].slice(1)} ${first.getFullYear()}</h3><div class="dows">${DW.map(d => `<span>${d}</span>`).join('')}</div><div class="days">${'<span class="pad"></span>'.repeat(pad)}${cells}</div></div>`;
   }).join('');

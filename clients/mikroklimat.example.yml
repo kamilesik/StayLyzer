@@ -58,6 +58,11 @@ pricing:
   #  pogoda: {stan: wylaczony}
   #  dzien_tygodnia: {stan: zasada, wartosci: {pt: 8, sob: 12}}   # % względem ceny obecnej, zamiast dopłaty z danych
   #  sezon: {stan: zasada, wartosci: {cze: -5, wrz: -8}}           # dodatkowy % na miesiąc
+  # Korekty wybranych dni: procent (cena dalej reaguje na rynek), stala (dokładnie ta cena), zamrozenie (bez zmian).
+  # Przy nakładaniu się wygrywa późniejsza pozycja; po dacie wygasa (domyślnie: po „do”) korekta przestaje działać.
+  korekty: []
+  #  - {od: 2027-07-09, do: 2027-07-11, rodzaj: procent, wartosc: 10, powod: "Regaty", wygasa: 2027-06-30}
+  #  - {od: 2027-08-14, do: 2027-08-15, rodzaj: stala, wartosc: 990, powod: "Długi weekend"}
   rounding_pln: 10
   manual_price_wins: true        # ręcznie wpisana cena ma pierwszeństwo
   signals:                       # każdy sygnał można wyłączyć osobno
