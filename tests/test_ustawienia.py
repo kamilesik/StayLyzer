@@ -140,3 +140,42 @@ def test_raport_ma_gotowa_wycene_kazdego_poziomu():
     out = wyceny(res, ust)[0]["w"]
     assert set(out) == {"ostrozny", "zalecany", "odwazny"}
     assert out["zalecany"]["nw"] == 520 and out["odwazny"]["nw"] == 530
+
+
+def test_rozbicie_sumuje_sie_do_propozycji_co_do_zlotowki():
+    rng = random.Random(11)
+    for _ in range(2000):
+        n = noc(rng)
+        lo, hi = rng.choice([(None, None), (450, None), (None, 800)])
+        for p in PROFILES:
+            w = U.wycena(n, None, p, min_pln=lo, max_pln=hi)
+            kr = w["rozbicie"]
+            assert kr[0]["krok"] == "obecna" and kr[-1]["krok"] == "propozycja"
+            assert kr[-1]["zl"] == w["cena"]
+            assert sum(k["zl"] for k in kr[:-1]) == w["cena"]
+
+
+def test_rozbicie_pokazuje_limit_granice_i_zasady():
+    ust = U.z_klienta({"pricing": {"skladniki": {"sezon": {"stan": "zasada", "wartosci": {"cze": -5}}}}})
+    n = n_z(("podaz", -0.2), ("rynek", -0.05), cur=672, month=6)
+    w = U.wycena(n, ust, min_pln=500)
+    kroki = [k["krok"] for k in w["rozbicie"]]
+    assert "limit" in kroki
+    zasada = [k for k in w["rozbicie"] if k.get("zasada")]
+    assert zasada and zasada[0]["zl"] == round(672 * -0.05)
+    lim = next(k for k in w["rozbicie"] if k["krok"] == "limit")
+    assert "−25,0%" in lim["opis"] and "−20,0%" in lim["opis"]
+    w = U.wycena(n_z(("rynek", -0.10), cur=500), None, min_pln=480)
+    assert any(k["krok"] == "granica" and k["zl"] > 0 for k in w["rozbicie"])
+    assert U.rozbicie_tekst(w) == ["rynek −50 zł", "Cena minimalna +30 zł"]
+
+
+def test_powiadomienie_podaje_kwoty_skladnikow(tmp_path):
+    from portier.cennik import alerts, digest_md
+    res = {"fx": 4.4, "scanned": "2026-12-05",
+           "nights": [{**n_z(("rynek", -0.08), cur=700), "date": "2027-06-10", "closed": False}]}
+    st = tmp_path / "s.json"
+    st.write_text('{"sent": {"2027-06-01": {"price": 1, "eur": 1}}}', encoding="utf-8")
+    ch, _ = alerts(res, "zalecany", st)
+    assert ch and ch[0]["why"] == ["rynek −56 zł"]
+    assert "skąd zmiana: rynek −56 zł" in digest_md(ch, "2026-12-05")

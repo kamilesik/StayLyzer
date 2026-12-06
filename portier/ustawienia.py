@@ -211,6 +211,7 @@ def wycena(night, ust=None, poziom_ogolny=None, rounding=10, min_pln=None, max_p
     auto_c = max(-P["max_change"], min(P["max_change"], auto))
     total = auto_c + zasady
     new = round(cur * (1 + total) / rounding) * rounding
+    przed_granica = new
     granica = None
     if min_pln and new < int(min_pln):
         new, granica = int(min_pln), "min"
@@ -218,5 +219,47 @@ def wycena(night, ust=None, poziom_ogolny=None, rounding=10, min_pln=None, max_p
         new, granica = int(max_pln), "max"
     diff = new - cur
     alert = abs(diff) >= P["alert_pln"] and abs(diff) / cur >= P["alert_pct"]
-    return {"cena": new, "suma": total, "alert": alert, "obecna": cur, "wklad": wklad,
-            "limit_zmiany": auto != auto_c, "granica": granica, "poziom": og}
+    out = {"cena": new, "suma": total, "alert": alert, "obecna": cur, "wklad": wklad,
+           "limit_zmiany": auto != auto_c, "granica": granica, "poziom": og}
+    out["rozbicie"] = _rozbicie(out, auto, auto_c, przed_granica)
+    return out
+
+
+def _rozbicie(w, auto, auto_c, przed_granica):
+    """Droga od ceny obecnej do propozycji w pełnych złotych; kwoty sumują się dokładnie do propozycji.
+
+    Wkład składnika automatycznego = cena obecna × jego %; gdy zadziałał limit zmiany, wszystkie wkłady
+    automatyczne skalujemy tym samym ułamkiem (limit ścina je proporcjonalnie). Zaokrąglenie do 10 zł
+    i granica min/max to osobne pozycje.
+    """
+    cur = w["obecna"]
+    skala = (auto_c / auto) if auto else 1.0
+    kroki = [{"krok": "obecna", "label": "Cena obecna", "zl": int(round(cur))}]
+    suma = 0
+    for it in w["wklad"]:
+        if it.get("pominiety") or not it["pct"]:
+            continue
+        zl = int(round(cur * it["pct"] * (1.0 if it.get("zasada") else skala)))
+        if zl:
+            kroki.append({"krok": "skladnik", "skladnik": it["skladnik"], "label": it["label"], "zl": zl,
+                          "zasada": bool(it.get("zasada"))})
+            suma += zl
+    if w["limit_zmiany"]:
+        kroki.append({"krok": "limit", "label": "Limit zmiany poziomu", "zl": 0,
+                      "opis": (f"suma składników automatycznych {auto * 100:+.1f}% ścięta do {auto_c * 100:+.1f}%"
+                               .replace(".", ",").replace("-", "−"))})
+    reszta = przed_granica - int(round(cur)) - suma
+    if reszta:
+        kroki.append({"krok": "zaokraglenie", "label": "Zaokrąglenie", "zl": reszta})
+    if w["granica"]:
+        kroki.append({"krok": "granica", "label": "Cena minimalna" if w["granica"] == "min" else "Cena maksymalna",
+                      "zl": w["cena"] - przed_granica})
+    kroki.append({"krok": "propozycja", "label": "Propozycja", "zl": w["cena"]})
+    return kroki
+
+
+def rozbicie_tekst(w, najwyzej=3):
+    """Najważniejsze składniki w złotych do powiadomienia, np. [„Rynek tanieje −30 zł”, „Pogoda +20 zł”]."""
+    kr = [k for k in w["rozbicie"] if k["krok"] in ("skladnik", "granica")]
+    kr.sort(key=lambda k: -abs(k["zl"]))
+    return [f"{k['label']} {k['zl']:+d} zł".replace("-", "−") for k in kr[:najwyzej]]

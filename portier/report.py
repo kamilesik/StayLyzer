@@ -186,7 +186,7 @@ def wyceny(res, ust=None):
         for p in PROFILES:
             x = ust_mod.wycena(n, ust, p, min_pln=lim.get("min_pln"), max_pln=lim.get("max_pln"))
             w[p] = {"nw": x["cena"], "t": round(x["suma"], 4), "alert": x["alert"], "granica": x["granica"],
-                    "limit": x["limit_zmiany"],
+                    "limit": x["limit_zmiany"], "rozbicie": x["rozbicie"],
                     "wklad": [{k: (round(v, 4) if k == "pct" else v) for k, v in it.items()} for it in x["wklad"]]}
         out.append({**n, "w": w})
     return out
