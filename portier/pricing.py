@@ -19,6 +19,9 @@ from datetime import date, timedelta
 import numpy as np
 
 NORM_MIN_NOCY = 7   # min. wspólnych nocy w miesiącu do normy konkurenta w sygnale rynku
+# Próg sygnału rynku. Ceny nocy odtwarzane z pobytów (nightly model) mają szum do ok. 5% przy brzegach
+# miesiąca i obok weekendów, co daje fałszywe sygnały do ±2,6% (scenariusz S23). Próg 3% leży nad szumem.
+PROG_RYNKU = 0.03
 
 PROFILES = {
     "lagodny": {"label": "Łagodny", "strength": 0.5, "max_change": 0.10, "alert_pct": 0.10, "alert_pln": 50},
@@ -526,7 +529,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         if len(idx_vals) >= 3 and not closed:
             R = wmedian(idx_vals)
             x = clamp(0.5 * (R - 1), -0.10, 0.10)
-            if abs(x) >= 0.01:
+            if abs(x) >= PROG_RYNKU:
                 txt = (f"Względem swojej normy konkurencja jest na tę noc o {abs(R * 100 - 100):.0f}% "
                        f"{'droższa' if R > 1 else 'tańsza'} niż Ty względem Twojej "
                        f"(normy z tych samych nocy miesiąca, {who}, n={len(idx_vals)} obiektów"
