@@ -9,6 +9,7 @@ api: https://data.xotelo.com/api
 rate_limit_sec: 0.35         # minimalny odstęp między zapytaniami (uprzejmość wobec API)
 workers: 6                   # liczba równoległych zapytań (przy 3 było ok. 29 zapytań/min)
 max_queries_per_run: 4500    # twardy limit zapytań na jeden przebieg
+max_properties: 25          # limit obiektów w monitoringu (przycisk „Dodaj do stałego monitoringu”); ok. 140 zapytań/dzień na obiekt
 time_budget_min: 150         # po tylu minutach przebieg kończy się sam i zapisuje wyniki
 
 # Jak często odświeżamy termin, zależnie od tego, ile dni zostało do przyjazdu.
