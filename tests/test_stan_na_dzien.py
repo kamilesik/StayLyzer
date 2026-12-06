@@ -171,3 +171,17 @@ def test_apply_profile_granice_wlasciciela():
               "unit_types": [{"id": "a", "min_price_pln": 1}, {"id": "b", "min_price_pln": 450, "max_price_pln": 1200}]}
     assert limits(client) == (450, 1200)
     assert limits({}) == (None, None)
+
+
+def test_closures_rozroznia_zamkniecie_od_rezerwacji():
+    from datetime import date, timedelta
+    from portier.pricing import closures
+    d0, gone = date(2027, 7, 1), {}
+    for k in range(20):   # 20 kolejnych dni znika w jednym odczycie: zamknięcie
+        gone[("a", d0 + timedelta(days=k))] = date(2026, 12, 3)
+    for k in range(20):   # 20 dni znika w różne dni: rezerwacje
+        gone[("b", d0 + timedelta(days=k))] = date(2026, 12, 1) + timedelta(days=k % 5)
+    for k in range(5):    # 5 dni naraz: za mało na zamknięcie
+        gone[("c", d0 + timedelta(days=k))] = date(2026, 12, 3)
+    z = closures(gone)
+    assert {hk for hk, _ in z} == {"a"} and len(z) == 20
