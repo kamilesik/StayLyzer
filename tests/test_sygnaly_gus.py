@@ -36,7 +36,9 @@ def fake_get(url, params, headers=None):
             vs = [{"id": 100 + i, "n1": "noclegi udzielone", "n2": m, "measureUnitName": "-"} for i, m in enumerate(MONTHS)]
             vs.append({"id": 999, "n1": "temperatura", "n2": "styczeń"})          # nie turystyka: pomijana
             return {"results": vs, "totalRecords": len(vs)}
-        return {"results": [{"id": 500, "n1": "korzystający z noclegów", "measureUnitName": "osoba"}]}
+        return {"results": [{"id": 500, "n1": "korzystający z noclegów", "measureUnitName": "osoba"},
+                            {"id": 501, "n1": "udzielone noclegi ogółem", "n2": "styczeń-grudzień"},
+                            {"id": 502, "n1": "miejsca noclegowe", "n2": "lipiec"}]}
     if path.startswith("/data/by-unit/"):
         ids = params["var-id"]
         out = []
@@ -44,7 +46,7 @@ def fake_get(url, params, headers=None):
             if 100 <= vid < 112:
                 vals = [{"year": y, "val": nights_value(y, vid - 99)} for y in range(2021, 2027)]
             else:
-                vals = [{"year": 2025, "val": 1234}]
+                vals = [{"year": y, "val": 99_000_000} for y in range(1995, 2026)]
             out.append({"id": vid, "values": vals})
         return {"results": out, "totalRecords": len(out)}
     raise AssertionError(path)
@@ -61,6 +63,8 @@ class Gus(unittest.TestCase):
         self.assertEqual({r["unit_id"] for r in reg}, {"U3"})
         self.assertEqual({r["scope"] for r in self.rows if r["var_id"] == "500"}, {"region", "powiat", "gmina"})
         self.assertFalse([r for r in self.rows if r["var_id"] == "999"])
+        # dane roczne z miesiącem w nazwie nie są danymi miesięcznymi
+        self.assertFalse([r for r in self.rows if r["var_id"] in ("501", "502") and r["month_no"]])
         self.assertEqual(gus.monthly_nights(self.rows)[(2024, 7)], nights_value(2024, 7))
 
     def test_signal_from_latest_months(self):

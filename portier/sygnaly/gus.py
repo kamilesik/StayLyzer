@@ -163,7 +163,8 @@ def collect(town, data, today, proba=False, get=siec.get_json, pause=0.8):
                     rows.append({"origin": "bdl", "observed_at": now, "town": town["id"], "scope": scope,
                                  "unit_id": u["id"], "unit_name": u["name"], "subject_id": sid,
                                  "var_id": str(v["id"]), "var_name": label, "measure": v.get("measureUnitName", ""),
-                                 "year": int(x["year"]), "month_no": month_of(label), "value": float(x["val"])})
+                                 "year": int(x["year"]),
+                                 "month_no": month_of(label) if sid == MONTHLY_SUBJECT else None, "value": float(x["val"])})
     print(f"   gus: {bdl.calls} zapytań do BDL; jednostki: "
           + ", ".join(f"{k}={u['name']} ({u['id']})" for k, u in units.items()), flush=True)
     if not rows:
@@ -188,7 +189,9 @@ def summary(rows):
 
 def monthly_nights(rows):
     """{(rok, miesiąc): noclegi udzielone ogółem w regionie} z danych miesięcznych."""
-    cand = [r for r in rows if r["scope"] == "region" and r["month_no"] and "nocleg" in r["var_name"].lower()
+    # tylko podgrupa miesięczna: w danych rocznych nazwy też mają miesiące („lipiec”, „styczeń-grudzień”)
+    cand = [r for r in rows if r["scope"] == "region" and r["subject_id"] == MONTHLY_SUBJECT and r["month_no"]
+            and "nocleg" in r["var_name"].lower()
             and "zagranic" not in r["var_name"].lower()]
     if not cand:
         return {}
