@@ -1,0 +1,41 @@
+name: Wdróż pośrednika (Cloudflare Worker)
+
+# Wdraża smartportier/posrednik/worker.js na Cloudflare (Worker „smartportier”) po każdej zmianie na main
+# albo ręcznie (Actions → Wdróż pośrednika → Run workflow). Sekrety Workera (GH_TOKEN, KOD) i zmienne
+# z panelu zostają bez zmian. Wymaga sekretu repozytorium CLOUDFLARE_API_TOKEN (szablon „Edit Cloudflare Workers”).
+on:
+  push:
+    branches: [main]
+    paths: ["smartportier/posrednik/**", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  wdroz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdź składnię
+        run: cp smartportier/posrednik/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
+      - name: Wdróż
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: smartportier/posrednik
+          command: deploy
+      - name: Sprawdź, czy odpowiada
+        run: |
+          for i in 1 2 3 4 5; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' https://smartportier.kamilesik.workers.dev/kod)
+            echo "GET /kod → $c"
+            [ "$c" = "401" ] || [ "$c" = "200" ] && exit 0
+            sleep 5
+          done
+          exit 1
