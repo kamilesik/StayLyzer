@@ -109,24 +109,24 @@ def test_n4_drozszy_rynek_nie_obniza(seed, tmp_path):
             assert _total(b[d]) >= _total(a[d]) - 1e-9, (d, a[d]["signals"], b[d]["signals"])
 
 
-ZNANY_BLAD_N5 = pytest.mark.xfail(strict=True, reason=(
-    "Znany błąd: gdy konkurencja wyprzeda się do zera, znikają jej ceny, więc znika też sygnał rynku "
-    "(np. +10%), a zostaje tylko podaż (+8%): pełna wyprzedaż daje niższą rekomendację niż częściowa. "
-    "Do poprawy: przy braku wolnych miejsc zachować ostatnią znaną relację cen rynku."))
-
-
-@pytest.mark.parametrize("seed", [pytest.param(z, marks=ZNANY_BLAD_N5) if z == 2 else z for z in ZIARNA])
+@pytest.mark.parametrize("seed", ZIARNA)
 def test_n5_mniej_wolnych_nie_obniza(seed, tmp_path):
-    """Mniej wolnych lokali u konkurencji nigdy nie obniża rekomendacji na te noce."""
+    """Mniej wolnych lokali u konkurencji nigdy nie obniża rekomendacji na te noce.
+
+    Dwa odczyty: w pierwszym rynek jak w losowym scenariuszu, w drugim konkurencja ma w środkowym tygodniu
+    mniej wolnych albo zero (pełna wyprzedaż). Pełna wyprzedaż nie może zabrać sygnału rynku (N5)."""
     spec = losowy(seed)
+    spec["odczyty"] = ["2026-12-01", "2026-12-05"]
     res, _ = _run(spec, tmp_path, "a")
-    s2, od = _wzrost(spec, 1, typ="wolne")
-    res2, _ = _run(s2, tmp_path, "b")
-    a, b = _noce(res), _noce(res2)
-    for i in range(7):
-        d = (od + timedelta(days=i)).isoformat()
-        if d in a and d in b:
-            assert _total(b[d]) >= _total(a[d]) - 1e-9, (d, a[d]["signals"], b[d]["signals"])
+    for x in (0, 1):
+        s2, od = _wzrost(spec, x, typ="wolne")
+        s2["zmiany"][-1]["od_odczytu"] = "2026-12-03"
+        res2, _ = _run(s2, tmp_path, f"b{x}")
+        a, b = _noce(res), _noce(res2)
+        for i in range(7):
+            d = (od + timedelta(days=i)).isoformat()
+            if d in a and d in b:
+                assert _total(b[d]) >= _total(a[d]) - 1e-9, (x, d, a[d]["signals"], b[d]["signals"])
 
 
 @pytest.mark.parametrize("seed", ZIARNA)
