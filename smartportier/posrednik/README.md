@@ -1,0 +1,30 @@
+# Pośrednik strony „Analiza obiektu” (Cloudflare Worker)
+
+Strona analizy jest statyczna. Uruchomienie analizy wymaga tokenu GitHub, którego nie można umieścić na
+stronie, więc trzyma go ten mały pośrednik. Bezpłatny plan Cloudflare (100 000 zapytań dziennie) wystarcza.
+
+## Konfiguracja (ok. 10 minut, raz)
+
+1. **Token GitHub**: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+   - Repository access: *Only select repositories* → `StayLyzer` i `smartportier-dane`.
+   - Permissions: **Actions: Read and write**, **Contents: Read-only**.
+   - Wygaśnięcie: np. 1 rok. Skopiuj token.
+2. **Cloudflare**: załóż bezpłatne konto na dash.cloudflare.com → Workers & Pages → Create → Worker
+   (Hello World) → nazwa `smartportier-posrednik` → Deploy → Edit code → wklej całą zawartość `worker.js`
+   → Deploy.
+3. W Workerze: Settings → Variables and Secrets:
+   - `GH_TOKEN` (Secret): token z punktu 1,
+   - `KOD` (Secret): kod dostępu do wersji demonstracyjnej (np. 6 cyfr); strona zapyta o niego raz,
+   - `LIMIT_DZIENNY` (Text): `10` (najwyżej tyle analiz dziennie),
+   - `ORIGINS` (Text): na razie puste.
+4. Adres Workera (np. `https://smartportier-posrednik.<konto>.workers.dev`) wpisz w stronie analizy
+   (`narzedzia/analiza/index.html`, stała `POSREDNIK`).
+
+Albo z wiersza poleceń: `npx wrangler deploy`, potem `npx wrangler secret put GH_TOKEN` i `... KOD`.
+
+## Koszty i limity
+
+- Jedna analiza: obiekt + 6 konkurentów, czerwiec–wrzesień co 2 dni, 3 i 7 nocy, 2 i 4 osoby ≈ 7 × 244 ≈ 1700
+  zapytań do Xotelo, ok. 5–8 minut (po 3 obiekty naraz) i ok. 25 minut działania GitHub Actions
+  (prywatne repozytorium: 2000 bezpłatnych minut miesięcznie).
+- „Dodaj do stałego monitoringu” dopisuje obiekty do `config.yml` (limit `max_properties`).
