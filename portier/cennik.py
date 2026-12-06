@@ -35,7 +35,7 @@ def periods(nights, events=None):
     return out
 
 
-def price_list(res, client, profile, events=None):
+def price_list(res, client, profile, events=None, ustawienia=None):
     types = client.get("unit_types", [])
     ref_id = client.get("compset", {}).get("own_unit_type") or (types[0]["id"] if types else None)
     ref = next((t for t in types if t["id"] == ref_id), None)
@@ -46,7 +46,7 @@ def price_list(res, client, profile, events=None):
         ns = [n for n in ns if not n.get("sold")]
         if not ns:
             continue
-        prop = {n["date"]: apply_profile(n, profile, min_pln=lo, max_pln=hi)[0] for n in ns}
+        prop = {n["date"]: apply_profile(n, profile, min_pln=lo, max_pln=hi, ustawienia=ustawienia)[0] for n in ns}
         wk = [prop[n["date"]] for n in ns if n["dow"] in (4, 5)]
         wd = [prop[n["date"]] for n in ns if n["dow"] not in (4, 5)]
         a, b = ns[0]["date"], ns[-1]["date"]
@@ -77,7 +77,7 @@ def price_list(res, client, profile, events=None):
     return {"profile": profile, "ref_type": ref_id, "rows": rows}
 
 
-def alerts(res, profile, state_path, min_pln=None, limity=(None, None)):
+def alerts(res, profile, state_path, min_pln=None, limity=(None, None), ustawienia=None):
     """Noce z istotną zmianą względem ostatnio wysłanej propozycji (albo ceny obecnej, gdy pierwszy raz).
 
     Zwraca (lista zmian, nowy stan). Stan pamięta ostatnio zgłoszoną cenę każdej nocy, więc ta sama
@@ -96,7 +96,7 @@ def alerts(res, profile, state_path, min_pln=None, limity=(None, None)):
     for n in res["nights"]:
         if n.get("sold") or n["closed"]:
             continue
-        new, total, alert = apply_profile(n, profile, min_pln=limity[0], max_pln=limity[1])
+        new, total, alert = apply_profile(n, profile, min_pln=limity[0], max_pln=limity[1], ustawienia=ustawienia)
         last = sent.get(n["date"], {})
         # zmianę liczymy w EUR (w tej walucie są dane), żeby sama zmiana kursu EUR/PLN nie wywoływała powiadomień
         base_eur = last.get("eur") or (last["price"] / fx if "price" in last else n["current_pln"] / fx)
@@ -110,7 +110,7 @@ def alerts(res, profile, state_path, min_pln=None, limity=(None, None)):
         # pierwszy przebieg: punkt odniesienia = cała propozycja (to jest cennik startowy), bez listy zmian
         for n in res["nights"]:
             if not (n.get("sold") or n["closed"]):
-                pv = apply_profile(n, profile, min_pln=limity[0], max_pln=limity[1])[0]
+                pv = apply_profile(n, profile, min_pln=limity[0], max_pln=limity[1], ustawienia=ustawienia)[0]
                 sent[n["date"]] = {"price": pv, "eur": round(pv / fx, 2), "on": res["scanned"]}
         out = []
     return out, {"profile": profile, "sent": sent, "updated": res["scanned"]}

@@ -18,6 +18,8 @@ from datetime import date, timedelta
 
 import numpy as np
 
+from . import ustawienia as ust
+
 NORM_MIN_NOCY = 7   # min. wspólnych nocy w miesiącu do normy konkurenta w sygnale rynku
 # Próg sygnału rynku. Ceny nocy odtwarzane z pobytów (nightly model) mają szum do ok. 5% przy brzegach
 # miesiąca i obok weekendów, co daje fałszywe sygnały do ±2,6% (scenariusz S23). Próg 3% leży nad szumem.
@@ -26,11 +28,22 @@ PROG_RYNKU = 0.03
 # (rezerwacje znikają pojedynczo; dwa tygodnie naraz to zamknięcie albo zmiana kanału, scenariusz S10).
 ZAMKNIECIE_NOCY = 14
 
-PROFILES = {
-    "lagodny": {"label": "Łagodny", "strength": 0.5, "max_change": 0.10, "alert_pct": 0.10, "alert_pln": 50},
-    "zrownowazony": {"label": "Zrównoważony", "strength": 1.0, "max_change": 0.20, "alert_pct": 0.08, "alert_pln": 40},
-    "agresywny": {"label": "Agresywny", "strength": 1.5, "max_change": 0.30, "alert_pct": 0.05, "alert_pln": 30},
-}
+class _Poziomy(dict):
+    """Poziomy cen (ustawienia.POZIOMY). Stare nazwy profili (lagodny, zrownowazony, agresywny) działają jako
+    aliasy przy odczycie, ale lista i przełącznik w raporcie pokazują tylko nowe nazwy."""
+
+    def __getitem__(self, k):
+        return dict.__getitem__(self, ust.poziom(k))
+
+    def __contains__(self, k):
+        try:
+            ust.poziom(k)
+            return True
+        except ust.BladUstawien:
+            return False
+
+
+PROFILES = _Poziomy(ust.POZIOMY)
 
 # Kalendarz popytu 2027 (noce, których dotyczy dopłata). Źródła w dokumencie planu.
 EVENTS_2027 = [
@@ -734,24 +747,17 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
             "weights_fallback_nights": len(fallback)}
 
 
-def apply_profile(night, profile, rounding=10, min_pln=None, max_pln=None):
-    """Propozycja ceny nocy dla profilu: suma sygnałów × siła, limit zmiany profilu, zaokrąglenie.
+def apply_profile(night, profile, rounding=10, min_pln=None, max_pln=None, ustawienia=None):
+    """Propozycja ceny nocy dla poziomu: suma sygnałów × siła, limit zmiany poziomu, zaokrąglenie.
 
     min_pln / max_pln to granice właściciela (plik klienta, typ obserwowany na Booking.com).
     Propozycja nigdy nie wychodzi poza nie: obniżka zatrzymuje się na minimum, podwyżka na maksimum.
     Gdy cena obecna już leży poza granicami, propozycja wraca do najbliższej granicy.
+    ustawienia = portier.ustawienia.z_klienta(klient): stany i poziomy składników (None = wszystko automatycznie).
+    Pełne rozbicie ceny: portier.ustawienia.wycena().
     """
-    pr = PROFILES[profile]
-    total = sum(s["pct"] for s in night["signals"]) * pr["strength"]
-    total = clamp(total, -pr["max_change"], pr["max_change"])
-    new = round(night["current_pln"] * (1 + total) / rounding) * rounding
-    if min_pln:
-        new = max(new, int(min_pln))
-    if max_pln:
-        new = min(new, int(max_pln))
-    diff = new - night["current_pln"]
-    alert = abs(diff) >= pr["alert_pln"] and abs(diff) / night["current_pln"] >= pr["alert_pct"]
-    return new, total, alert
+    w = ust.wycena(night, ustawienia, profile, rounding, min_pln, max_pln)
+    return w["cena"], w["suma"], w["alert"]
 
 
 def limits(client):

@@ -98,7 +98,7 @@ def _znak(v, eps=1e-9):
     return 0 if abs(v) <= eps else (1 if v > 0 else -1)
 
 
-def uruchom(con, owners, keys, od, do, krok=1, fx=4.3, profil="zrownowazony"):
+def uruchom(con, owners, keys, od, do, krok=1, fx=4.3, profil="zalecany"):
     """Przebiegi silnika dla każdego właściciela zastępczego i dnia X. Zwraca listę rekordów nocy."""
     out = []
     x = od
@@ -250,7 +250,7 @@ def raport_md(m, meta):
     f = m["M4_zmiany_kierunku_na_noc"]
     L.extend([f"### M4 Stabilność", "", f"Zmiany kierunku rekomendacji na noc: średnio {f['srednia']}, "
               f"najwięcej {f['max']} (nocy z co najmniej 5 przebiegami: {f['nocy']}).", "",
-              "### M5 Powiadomienia na tydzień (profil zrównoważony)", ""])
+              "### M5 Powiadomienia na tydzień (poziom zalecany)", ""])
     for own, v in m["M5_powiadomienia_na_tydzien"].items():
         L.append(f"- {own}: {v}")
     L.extend(["", f"### M6 Pokrycie", "", f"Noce z cenami co najmniej 3 obiektów: {m['M6_pokrycie_min_3_obiekty'] * 100:.0f}%.", ""])
