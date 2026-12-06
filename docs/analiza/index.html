@@ -70,8 +70,33 @@ table.pr td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pos{font-weight:700}.pos.lo,.pos.hi{color:var(--amber-ink)}
 ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
 .done-box{background:var(--green-bg);color:#17603F;border-radius:var(--r-md);padding:14px 18px;font-weight:600;margin-top:14px}
+.daty{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.daty label,.ank-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.daty input,.ank select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ank{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#FCFBF8}
+.ank summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.ank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.ank-grid .mies{display:flex;gap:8px;align-items:center;font-weight:400}.ank-grid .mies select{flex:1;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.ctl > span{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ctl select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.seg.sm button{font-size:14px;padding:7px 14px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:720px}
+.kal .wd{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.kal .d{border-radius:10px;padding:6px 4px;min-height:54px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid transparent;background:var(--mist)}
+.kal .d small{display:block;font-size:11.5px;color:var(--muted)}
+.kal .d b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.kal .d.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 5px,#ECEAE4 5px,#ECEAE4 10px)}
+.kal .d.off{background:#fff;border:2px dashed var(--line)}
+.kal .d.mn{border-color:var(--green)}.kal .d.mx{border-color:var(--amber-ink)}
+.kal .d.e{background:transparent}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid transparent}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font:12px var(--font);fill:var(--muted)}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
 .kod input{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;width:180px;letter-spacing:.2em}
-@media(max-width:720px){.tiles{grid-template-columns:1fr}.card{padding:20px}table.pr th:nth-child(6),table.pr td:nth-child(6){display:none}}
+@media(max-width:720px){.tiles{grid-template-columns:1fr}.kal .d{min-height:44px;padding:4px 2px}.kal .d b{font-size:12px}.card{padding:20px}table.pr th:nth-child(6),table.pr td:nth-child(6){display:none}}
 </style>
 </head>
 <body>
@@ -115,15 +140,32 @@ ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
       </div>
       <div class="card" id="goCard" hidden>
         <h2><span class="num">3</span>Okres</h2>
-        <p class="sub">Dla jakich terminów przyjazdu sprawdzić ceny?</p>
+        <p class="sub">Dla jakich dni przyjazdu sprawdzić ceny? Wybierz gotowy termin albo wpisz własne daty. Krótszy okres to szybsza analiza.</p>
         <div class="seg" id="period"></div>
+        <div class="daty">
+          <label>Pierwszy dzień przyjazdu<input type="date" id="dOd"></label>
+          <label>Ostatni dzień przyjazdu<input type="date" id="dDo"></label>
+        </div>
+        <p class="hint" id="okresInfo"></p>
+        <details class="ank" id="ank">
+          <summary>Opowiedz nam o swoim obiekcie (opcjonalnie, 3 pytania)</summary>
+          <p class="hint" style="margin-top:4px">Dzięki odpowiedziom wynik będzie dokładniejszy: pokażemy ceny dla Twojej liczby gości, nie potraktujemy zamknięcia jako braku oferty i sprawdzimy, czy dane z Booking.com zgadzają się z Twoimi ustawieniami.</p>
+          <div class="ank-grid">
+            <label>Ile osób mieści typowy apartament (pokój)?
+              <select id="aOsoby"><option value="">Nie podaję</option><option value="2">2 osoby</option><option value="3">3 osoby</option><option value="4">4 osoby</option><option value="5">5 osób lub więcej</option></select></label>
+            <label>Czy wymagasz minimalnej długości pobytu?
+              <select id="aMin"><option value="">Nie podaję</option><option value="1">Nie, od 1 nocy</option><option value="2">2 noce</option><option value="3">3 noce</option><option value="5">5 nocy</option><option value="7">7 nocy</option></select></label>
+            <label>Kiedy przyjmujesz gości?
+              <span class="mies"><select id="aOd"></select><span>do</span><select id="aDo"></select></span></label>
+          </div>
+        </details>
         <div id="kodBox" class="kod" style="margin-top:26px">
           <label for="kod" style="display:block;font-weight:600;margin-bottom:8px">Kod dostępu do wersji demonstracyjnej</label>
           <input id="kod" inputmode="numeric" autocomplete="off" enterkeyhint="go">
         </div>
         <div class="go" style="margin-top:18px">
           <button class="btn btn-dark" id="goBtn">Analizuj</button>
-          <span class="hint" style="margin:0">Analiza trwa zwykle 5–10 minut. Strona pokaże postęp; można ją zamknąć i wrócić później.</span>
+          <span class="hint" style="margin:0" id="czasInfo">Strona pokaże postęp; można ją zamknąć i wrócić później.</span>
         </div>
         <p class="warn" id="err" hidden></p>
       </div>
@@ -152,11 +194,17 @@ const INDEKS = "https://kamilesik.github.io/StayLyzer/indeks/obiekty.json";
 const POSREDNIK = "https://smartportier.kamilesik.workers.dev";
 const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
 const OKRESY = [
-  {id:"lato", label:"Czerwiec – wrzesień 2027", od:"2027-06-01", do:"2027-09-30"},
-  {id:"wakacje", label:"Wakacje: lipiec – sierpień 2027", od:"2027-07-01", do:"2027-08-31"},
-  {id:"sezon", label:"Maj – październik 2027", od:"2027-05-01", do:"2027-10-31"},
+  {id:"majowka", label:"Majówka", od:"2027-04-30", do:"2027-05-03"},
+  {id:"bc", label:"Boże Ciało", od:"2027-05-27", do:"2027-05-30"},
+  {id:"cze", label:"Czerwiec", od:"2027-06-01", do:"2027-06-30"},
+  {id:"lip", label:"Lipiec", od:"2027-07-01", do:"2027-07-31"},
+  {id:"sie", label:"Sierpień", od:"2027-08-01", do:"2027-08-31"},
+  {id:"wrz", label:"Wrzesień", od:"2027-09-01", do:"2027-09-30"},
+  {id:"lato", label:"Cały sezon: czerwiec – wrzesień", od:"2027-06-01", do:"2027-09-30"},
 ];
-const S = {idx:null, own:null, comps:[], on:new Set(), okres:"lato"};
+const KROTKI = 62;          // do tylu dni: każdy dzień i kalendarz dzień po dniu (jak staylyzer.analiza.KROTKI_OKRES)
+const ROWNOLEGLE = 6;       // obiekty skanowane jednocześnie (max-parallel w analiza.yml)
+const S = {idx:null, own:null, comps:[], on:new Set(), okres:"lip", od:"2027-07-01", do:"2027-07-31"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s||"").replace(/ł/g,"l").replace(/Ł/g,"L").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -314,12 +362,48 @@ function renderComps(){
   $("compHint").textContent = n < 3 ? "Wybierz co najmniej 3 obiekty, żeby porównanie było wiarygodne." :
     n > 10 ? "Najwyżej 10 obiektów: analiza będzie wtedy szybsza i czytelniejsza." : `Wybrane obiekty: ${n}.`;
   $("goBtn").disabled = n < 3 || n > 10;
+  renderPeriod();
 }
 
+const isoD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dniMiedzy = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5) + 1;
+function okresBlad(){
+  const jutro = isoD(new Date(Date.now() + 864e5));
+  if (!S.od || !S.do) return "Wybierz pierwszy i ostatni dzień przyjazdu.";
+  if (S.od < jutro) return "Pierwszy dzień przyjazdu musi być w przyszłości.";
+  if (S.do < S.od) return "Ostatni dzień przyjazdu nie może być przed pierwszym.";
+  if (dniMiedzy(S.od, S.do) > 184) return "Wybierz okres krótszy niż pół roku.";
+  return "";
+}
+function czasMin(){
+  const n = dniMiedzy(S.od, S.do), obj = S.on.size + 1;
+  const zap = n <= KROTKI ? n * 5 : Math.ceil(n / 2) * 4;                  // zapytań na obiekt
+  const sek = 60 + Math.ceil(obj / ROWNOLEGLE) * (25 + zap * 1.1) + 70;   // start + skan + raport
+  return Math.max(3, Math.round(sek / 60));
+}
 function renderPeriod(){
   $("period").innerHTML = OKRESY.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id===S.okres}">${p.label}</button>`).join("");
-  $("period").querySelectorAll("button").forEach(b => b.onclick = () => { S.okres = b.dataset.p; renderPeriod(); });
+  $("period").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const p = OKRESY.find(x => x.id === b.dataset.p); Object.assign(S, {okres: p.id, od: p.od, do: p.do}); renderPeriod(); });
+  $("dOd").value = S.od; $("dDo").value = S.do;
+  const bl = okresBlad();
+  if (bl) { $("okresInfo").innerHTML = `<span class="warn">${bl}</span>`; $("czasInfo").textContent = ""; }
+  else {
+    const n = dniMiedzy(S.od, S.do);
+    $("okresInfo").textContent = `${dataPL(S.od)} – ${dataPL(S.do)}: ${n} ${n === 1 ? "dzień" : "dni"} przyjazdu. ` + (n <= KROTKI
+      ? "Sprawdzimy każdy dzień (pobyty na 2, 3 i 7 nocy) i pokażemy kalendarz cen dzień po dniu."
+      : "Przy tak długim okresie sprawdzamy co drugi dzień (pobyty na 3 i 7 nocy), bez kalendarza dzień po dniu.");
+    $("czasInfo").textContent = `Analiza potrwa około ${czasMin()} minut. Strona pokaże postęp; można ją zamknąć i wrócić później.`;
+  }
 }
+["dOd","dDo"].forEach(id => $(id).addEventListener("change", () => {
+  S.od = $("dOd").value; S.do = $("dDo").value; S.okres = (OKRESY.find(p => p.od === S.od && p.do === S.do) || {}).id || ""; renderPeriod(); }));
+$("dOd").min = isoD(new Date(Date.now() + 864e5)); $("dDo").min = $("dOd").min;
+const MIES_M = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+$("aOd").innerHTML = `<option value="">od…</option>` + MIES_M.map((m, i) => `<option value="${i+1}">${m}</option>`).join("");
+$("aDo").innerHTML = `<option value="">…do</option>` + MIES_M.map((m, i) => `<option value="${i+1}">${m}</option>`).join("");
+const ankieta = () => ({osoby: +$("aOsoby").value || null, min: +$("aMin").value || null,
+                        od: +$("aOd").value || null, do: +$("aDo").value || null});
 
 autocomplete($("addInput"), $("addSugg"), () => new Set([S.own?.key, ...S.comps.map(c => c.key)]), o => {
   S.comps.push({...o, d: S.own ? hav(S.own, o) : null}); S.on.add(o.key); $("addInput").value = ""; renderComps();
@@ -348,11 +432,14 @@ $("goBtn").onclick = async () => {
   if (!POSREDNIK || POSREDNIK.startsWith("__")) {
     $("err").textContent = "W tej wersji podglądu analiza nie jest jeszcze podłączona do serwera."; $("err").hidden = false; return;
   }
-  const p = OKRESY.find(x => x.id === S.okres);
+  const bl = okresBlad();
+  if (bl) { $("err").textContent = bl; $("err").hidden = false; return; }
+  const p = {od: S.od, do: S.do};
   $("goBtn").disabled = true;
   try {
     const j = await api("/analiza", {obiekt: S.own.key, konkurenci: [...S.on], od: p.od, do: p.do});
-    const job = {id: j.id, run: j.run, nazwa: S.own.name, n: j.obiektow, od: p.od, do: p.do, start: Date.now()};
+    const job = {id: j.id, run: j.run, nazwa: S.own.name, n: j.obiektow, od: p.od, do: p.do, start: Date.now(),
+                 ankieta: ankieta(), szac: czasMin()};
     localStorage.setItem("sp_analiza", JSON.stringify(job));
     location.hash = `a=${j.id}` + (j.run ? `&r=${j.run}` : "");
     follow(job);
@@ -372,7 +459,7 @@ function showProgress(job, st){
     return `<li class="${i < cur ? "done" : i === cur ? "now" : ""}">${t}</li>`; }).join("");
   const frac = cur <= 0 ? .05 : cur === 1 ? .12 : cur === 2 ? .15 + .7 * ((st.zeskanowano||0) / (st.obiektow||1)) : .92;
   $("barFill").style.width = Math.round(frac * 100) + "%";
-  $("progLink").textContent = "Można zamknąć tę stronę: po powrocie pokażemy wynik.";
+  $("progLink").textContent = (job.szac ? `Analiza potrwa około ${job.szac} minut. ` : "") + "Można zamknąć tę stronę: po powrocie pokażemy wynik.";
 }
 
 async function follow(job){
@@ -410,6 +497,7 @@ function showResult(job, s){
       <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Twoja cena</th><th>Konkurencja, 2 osoby</th><th>Konkurencja, 4 osoby</th><th>Propozycja</th><th>Noce do zmiany</th></tr></thead><tbody>${rows || `<tr><td colspan="6">Obiekt nie ma jeszcze cen na Booking.com w tym okresie.</td></tr>`}</tbody></table></div>
     </div>
     ${z.length > 1 ? `<div class="card"><h2>Najważniejsze wnioski</h2><ul class="zd">${z.slice(1).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${s.szczegoly && s.szczegoly.dni <= KROTKI ? `<div class="card" id="szcz"></div>` : ""}
     <div class="card"><h2>Co dalej?</h2>
       <p class="sub">Pełny raport pokazuje propozycję ceny na każdą noc z uzasadnieniem. Stały monitoring codziennie zbiera ceny tych obiektów, więc propozycje będą coraz dokładniejsze.</p>
       <div class="go"><a class="btn btn-dark" target="_blank" rel="noopener" href="${POSREDNIK}/raport/${job.id}">Otwórz pełny raport</a>
@@ -418,6 +506,7 @@ function showResult(job, s){
       <div id="monMsg"></div>
     </div>`;
   $("res").hidden = false;
+  if ($("szcz")) szczegoly(s.szczegoly, job.ankieta || {});
   $("newBtn").onclick = () => { localStorage.removeItem("sp_analiza"); location.hash = ""; location.reload(); };
   $("monBtn").onclick = async () => {
     $("monBtn").disabled = true;
@@ -425,6 +514,135 @@ function showResult(job, s){
     catch (e) { $("monMsg").innerHTML = `<p class="warn">${esc(e.message)}</p>`; $("monBtn").disabled = false; }
   };
   window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+// ---------------------------------------------------------------- szczegóły dzień po dniu
+// Zasady: porównujemy tylko ten sam dzień przyjazdu, tę samą długość pobytu i liczbę osób; „brak oferty” to nie „zajęte”;
+// przy przełomie miesięcy typową cenę liczymy osobno dla każdego miesiąca; podajemy liczbę dni (n).
+const WD = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+const WDL = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
+const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const NOCE_TXT = {1:"1 noc", 2:"2 noce", 3:"3 noce", 4:"4 noce", 5:"5 nocy", 7:"7 nocy", 14:"14 nocy"};
+const med = a => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null;
+  const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };
+const pct = (a, b) => Math.round((a / b - 1) * 100);
+const znak = p => p > 0 ? `+${p}%` : p < 0 ? `−${-p}%` : "0%";
+const dzien = (od, i) => { const d = new Date(od + "T12:00"); d.setDate(d.getDate() + i); return d; };
+const dKr = d => `${d.getDate()} ${MGS[d.getMonth()]}`;
+const dDl = d => `${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}`;
+
+function szczegoly(sz, ank){
+  const own = sz.obiekty.find(o => o.wlasny) || sz.obiekty[0];
+  const comps = sz.obiekty.filter(o => o !== own);
+  const ileDni = sz.dni;
+  const V = {osoby: String(ank.osoby >= 4 && sz.osoby.includes(4) ? 4 : sz.osoby[0] || 2), noce: null,
+             rival: (comps.find(c => Object.values(c.ceny).some(x => Object.values(x).some(a => a.some(v => v > 0)))) || comps[0] || {}).klucz};
+  const ceny = (o, os, n) => ((o.ceny[os] || {})[n]) || Array(ileDni).fill(null);
+  const poza = i => { if (!ank.od || !ank.do) return false; const m = dzien(sz.od, i).getMonth() + 1;
+    return ank.od <= ank.do ? (m < ank.od || m > ank.do) : (m < ank.od && m > ank.do); };
+  // minimalny pobyt widoczny w danych: najkrótszy pobyt, który ma ofertę w co najmniej 3 dniach (2 osoby)
+  const minPobyt = o => { for (const n of sz.noce) { if (ceny(o, sz.osoby[0], n).filter(v => v > 0).length >= 3) return n; } return null; };
+  // typowa cena osobno w każdym miesiącu (przełom miesięcy)
+  const mies = a => { const g = {}; a.forEach((v, i) => { const d = dzien(sz.od, i); const k = d.getFullYear() * 12 + d.getMonth();
+    (g[k] = g[k] || {m: d.getMonth(), v: []}).v.push(v); }); return Object.values(g); };
+  const typowa = a => { const g = mies(a).map(x => ({m: x.m, c: med(x.v), n: x.v.filter(v => v > 0).length})).filter(x => x.c);
+    return g.length ? g.map(x => (g.length > 1 ? `${MGS[x.m]} ` : "") + zl(x.c)).join(" · ") : "–"; };
+
+  function rysuj(){
+    const nocOs = sz.noce.filter(n => (own.ceny[V.osoby] || {})[n] || comps.some(c => (c.ceny[V.osoby] || {})[n]));
+    if (!nocOs.includes(V.noce)) V.noce = nocOs.includes(ank.min) ? ank.min : nocOs.includes(3) ? 3 : nocOs[0];
+    const a = ceny(own, V.osoby, V.noce);
+    const rv = comps.find(c => c.klucz === V.rival);
+    const b = rv ? ceny(rv, V.osoby, V.noce) : [];
+    const rynek = a.map((_, i) => { const v = comps.map(c => ceny(c, V.osoby, V.noce)[i]).filter(x => x > 0);
+      return v.length >= 3 ? med(v) : null; });
+    const ok = a.map((v, i) => v > 0 && !poza(i));
+    const idx = a.map((v, i) => i).filter(i => ok[i]);
+    const iMn = idx.length ? idx.reduce((x, y) => a[y] < a[x] ? y : x) : -1;
+    const iMx = idx.length ? idx.reduce((x, y) => a[y] > a[x] ? y : x) : -1;
+    const lo = iMn >= 0 ? a[iMn] : 0, hi = iMx >= 0 ? a[iMx] : 0;
+    const kolor = v => { const t = hi > lo ? (v - lo) / (hi - lo) : .5; return `rgba(242,163,58,${(.12 + .78 * t).toFixed(2)})`; };
+    const mp = minPobyt(own);
+    // kalendarz
+    const pierwszy = (dzien(sz.od, 0).getDay() + 6) % 7;
+    const kal = (vals, cell) => `<div class="kal">${WD.map(w => `<div class="wd">${w}</div>`).join("")}${"<div class='d e'></div>".repeat(pierwszy)}${vals.map((v, i) => cell(v, i)).join("")}</div>`;
+    const kalCen = kal(a, (v, i) => { const d = dzien(sz.od, i);
+      if (poza(i)) return `<div class="d off" title="${dDl(d)}: poza Twoim sezonem"><small>${dKr(d)}</small><b>–</b></div>`;
+      if (!(v > 0)) return `<div class="d no" title="${dDl(d)}: ${v === 0 ? "brak oferty na Booking.com" : "nie sprawdzano"}"><small>${dKr(d)}</small><b>–</b></div>`;
+      return `<div class="d ${i === iMn ? "mn" : i === iMx ? "mx" : ""}" style="background:${kolor(v)}" title="${dDl(d)}: ${zl(v)} za noc"><small>${dKr(d)}</small><b>${Math.round(v)}</b></div>`; });
+    const kalRoz = !rv ? "" : kal(a, (v, i) => { const d = dzien(sz.od, i), w = b[i];
+      if (!(v > 0) && !(w > 0)) return `<div class="d no"><small>${dKr(d)}</small><b>–</b></div>`;
+      if (!(v > 0)) return `<div class="d" style="background:#fff;border-color:var(--line)" title="${dDl(d)}: tylko ${esc(rv.nazwa)} ma ofertę"><small>${dKr(d)}</small><b>tylko on</b></div>`;
+      if (!(w > 0)) return `<div class="d" style="background:#fff;border-color:var(--ink)" title="${dDl(d)}: tylko Ty masz ofertę"><small>${dKr(d)}</small><b>tylko Ty</b></div>`;
+      const p = pct(v, w), bg = Math.abs(p) < 3 ? "var(--mist)" : p > 0 ? `rgba(242,163,58,${Math.min(.9, .2 + Math.abs(p) / 60).toFixed(2)})` : `rgba(46,158,107,${Math.min(.7, .15 + Math.abs(p) / 60).toFixed(2)})`;
+      return `<div class="d" style="background:${bg}" title="${dDl(d)}: Ty ${zl(v)}, ${esc(rv.nazwa)} ${zl(w)}"><small>${dKr(d)}</small><b>${znak(p)}</b></div>`; });
+    // wykres
+    const W = 900, H = 260, L = 52, R = 12, T = 14, B = 34;
+    const all = [...a, ...b, ...rynek].filter(v => v > 0);
+    const ymin = all.length ? Math.min(...all) * .92 : 0, ymax = all.length ? Math.max(...all) * 1.05 : 1;
+    const x = i => L + (ileDni > 1 ? i * (W - L - R) / (ileDni - 1) : (W - L - R) / 2), y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin || 1));
+    const linia = (v, c, w, dash) => { let d = "", on = false; v.forEach((p, i) => { if (p > 0) { d += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(p).toFixed(1); on = true; } else on = false; });
+      return d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>` : ""; };
+    const kropki = (v, c) => v.map((p, i) => p > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="2.6" fill="${c}"/>` : "").join("");
+    const ticks = [0, .25, .5, .75, 1].map(t => ymin + t * (ymax - ymin));
+    const xs = a.map((_, i) => i).filter(i => ileDni <= 16 || dzien(sz.od, i).getDay() === 1 || i === 0);
+    const wykres = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cena za noc dzień po dniu">
+      ${ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEE"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join("")}
+      ${xs.map(i => `<text x="${x(i)}" y="${H-12}" text-anchor="middle">${dKr(dzien(sz.od, i))}</text>`).join("")}
+      ${linia(rynek, "#A3A8B3", 2, "5 4")}${linia(b, "#2E9E6B", 2.2)}${kropki(b, "#2E9E6B")}${linia(a, "#0F1115", 2.6)}${kropki(a, "#0F1115")}</svg>`;
+    // porównanie: te same dni z ofertą u obu
+    const wsp = a.map((v, i) => i).filter(i => a[i] > 0 && b[i] > 0);
+    const wspR = a.map((v, i) => i).filter(i => a[i] > 0 && rynek[i] > 0);
+    const roz = wsp.length >= 3 ? Math.round(med(wsp.map(i => pct(a[i], b[i]) + 1000)) - 1000) : null;
+    const rozR = wspR.length >= 3 ? Math.round(med(wspR.map(i => pct(a[i], rynek[i]) + 1000)) - 1000) : null;
+    const zd = [];
+    if (rozR != null) zd.push(`Na tle typowej ceny konkurencji masz ${Math.abs(rozR) < 3 ? "podobnie" : rozR > 0 ? `zwykle o ${rozR}% drożej` : `zwykle o ${-rozR}% taniej`} (porównanie z ${wspR.length} dni, ${NOCE_TXT[V.noce] || V.noce + " nocy"}, ${V.osoby} osoby).`);
+    if (rv && roz != null) zd.push(`W porównaniu z obiektem ${rv.nazwa} masz ${Math.abs(roz) < 3 ? "podobne ceny" : roz > 0 ? `zwykle o ${roz}% drożej` : `zwykle o ${-roz}% taniej`} (${wsp.length} wspólnych dni).`);
+    else if (rv) zd.push(`Z obiektem ${rv.nazwa} mamy mniej niż 3 wspólne dni z ofertą, więc nie liczymy różnicy.`);
+    const brak = a.filter((v, i) => v === 0 && !poza(i)).length;
+    if (brak) zd.push(`W ${brak} z ${ileDni} dni nie widać Twojej oferty na Booking.com dla tego pobytu. To nie musi oznaczać rezerwacji: termin mógł zostać zamknięty albo pobyt jest krótszy niż Twój minimalny.`);
+    if (ank.min && mp && ank.min !== mp) zd.push(`Podajesz minimalny pobyt ${NOCE_TXT[ank.min] || ank.min + " nocy"}, a na Booking.com najkrótszy pobyt z ofertą to ${NOCE_TXT[mp] || mp + " nocy"}. Warto sprawdzić ustawienia w panelu Booking.com.`);
+    // tabela obiektów
+    const wiersz = o => { const v = ceny(o, V.osoby, V.noce), z = v.filter(x => x > 0), m2 = minPobyt(o);
+      const k3 = ceny(o, sz.osoby[0], 3), k7 = ceny(o, sz.osoby[0], 7), wsp7 = k3.map((_, i) => i).filter(i => k3[i] > 0 && k7[i] > 0);
+      const rab = wsp7.length >= 3 ? Math.round(med(wsp7.map(i => pct(k7[i], k3[i]) + 1000)) - 1000) : null;
+      return `<tr${o === own ? ' style="background:#FAF6EE"' : ""}><td><b>${esc(o.nazwa)}</b>${o === own ? "<br><small class='hint'>Twój obiekt</small>" : ""}</td>
+        <td class="n">${typowa(v)}</td><td class="n">${z.length ? `${zl(Math.min(...z))} – ${zl(Math.max(...z))}` : "–"}</td>
+        <td class="n">${v.filter(x => x > 0).length} z ${ileDni}</td><td class="n">${m2 ? NOCE_TXT[m2] || m2 + " nocy" : "–"}</td>
+        <td class="n">${rab == null ? "–" : Math.abs(rab) < 3 ? "brak" : znak(rab)}</td></tr>`; };
+    const seg = (id, opts, cur) => `<div class="seg sm" id="${id}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${String(o[0]) === String(cur)}">${o[1]}</button>`).join("")}</div>`;
+    $("szcz").innerHTML = `<h2>Ceny dzień po dniu</h2>
+      <p class="sub">Cena za noc na Booking.com dla każdego dnia przyjazdu od ${dataPL(sz.od)} do ${dataPL(sz.do)} Cena za noc to cena całego pobytu podzielona przez liczbę nocy.</p>
+      <div class="ctl"><span>Osoby</span>${seg("vOs", sz.osoby.map(o => [o, `${o} osoby`]), V.osoby)}
+        <span>Pobyt</span>${seg("vNoce", nocOs.map(n => [n, NOCE_TXT[n] || n + " nocy"]), V.noce)}</div>
+      <div class="tiles">
+        <div class="tile"><div class="big">${typowa(a)}</div><small>typowa cena za noc (${a.filter(v => v > 0).length} z ${ileDni} dni z ofertą)</small></div>
+        <div class="tile"><div class="big" style="color:var(--green)">${iMn >= 0 ? zl(lo) : "–"}</div><small>najniższa cena${iMn >= 0 ? `: ${dDl(dzien(sz.od, iMn))}` : ""}</small></div>
+        <div class="tile"><div class="big" style="color:var(--amber-ink)">${iMx >= 0 ? zl(hi) : "–"}</div><small>najwyższa cena${iMx >= 0 ? `: ${dDl(dzien(sz.od, iMx))}` : ""}</small></div>
+      </div>
+      <h3 style="margin:22px 0 10px">Kalendarz cen: ${esc(own.nazwa)}</h3>
+      ${kalCen}
+      <div class="leg"><span><i style="background:rgba(242,163,58,.15)"></i>taniej</span><span><i style="background:rgba(242,163,58,.85)"></i>drożej</span>
+        <span><i style="border-color:var(--green)"></i>najtańszy dzień</span><span><i style="border-color:var(--amber-ink)"></i>najdroższy dzień</span>
+        <span><i class="no" style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span>${ank.od ? `<span><i style="border:2px dashed var(--line)"></i>poza Twoim sezonem</span>` : ""}</div>
+      ${zd.length ? `<ul class="zd" style="margin-top:18px">${zd.map(z => `<li>${esc(z)}</li>`).join("")}</ul>` : ""}
+      <h3 style="margin:28px 0 10px">Porównanie z konkurentem</h3>
+      <div class="ctl"><span>Konkurent</span><select id="vRival">${comps.map(c => `<option value="${c.klucz}" ${c.klucz === V.rival ? "selected" : ""}>${esc(c.nazwa)}</option>`).join("")}</select></div>
+      <div class="chart">${wykres}</div>
+      <div class="leg"><span><i class="sw" style="background:#0F1115"></i>${esc(own.nazwa)}</span>${rv ? `<span><i class="sw" style="background:#2E9E6B"></i>${esc(rv.nazwa)}</span>` : ""}
+        <span><i class="sw" style="background:#A3A8B3"></i>typowa cena konkurencji (gdy ofertę ma co najmniej 3 obiekty)</span></div>
+      ${rv ? `<h3 style="margin:24px 0 6px">Kalendarz różnic: Ty wobec obiektu ${esc(rv.nazwa)}</h3>
+        <p class="hint" style="margin:0 0 10px">O ile Twoja cena za noc jest wyższa (+) albo niższa (−) tego samego dnia. Różnica poniżej 3% to podobna cena.</p>${kalRoz}
+        <div class="leg"><span><i style="background:rgba(46,158,107,.4)"></i>taniej niż konkurent</span><span><i style="background:var(--mist)"></i>podobnie</span><span><i style="background:rgba(242,163,58,.6)"></i>drożej niż konkurent</span></div>` : ""}
+      <h3 style="margin:28px 0 10px">Obiekty w skrócie</h3>
+      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Obiekt</th><th>Typowa cena za noc</th><th>Od – do</th><th>Dni z ofertą</th><th>Najkrótszy pobyt</th><th>Tydzień wobec 3 nocy</th></tr></thead>
+        <tbody>${[own, ...comps].map(wiersz).join("")}</tbody></table></div>
+      <p class="hint">Ceny dla: ${V.osoby} osoby, ${NOCE_TXT[V.noce] || V.noce + " nocy"}. „Najkrótszy pobyt” to najkrótszy pobyt z ofertą w co najmniej 3 dniach. „Tydzień wobec 3 nocy” pokazuje, o ile cena za noc przy pobycie tygodniowym różni się od ceny przy 3 nocach (te same dni przyjazdu).</p>`;
+    $("vOs").querySelectorAll("button").forEach(x => x.onclick = () => { V.osoby = x.dataset.v; rysuj(); });
+    $("vNoce").querySelectorAll("button").forEach(x => x.onclick = () => { V.noce = +x.dataset.v; rysuj(); });
+    $("vRival").onchange = e => { V.rival = e.target.value; rysuj(); };
+  }
+  rysuj();
 }
 
 // start: wznowienie analizy z adresu (#a=id&r=run) albo z pamięci przeglądarki
