@@ -49,7 +49,7 @@ def probe(cfg, limiter, keys):
     return dead
 
 
-def run(req_path, cfg):
+def run(req_path, cfg, out=None):
     req = json.load(open(req_path, encoding="utf-8"))
     rid = req["id"]
     a, b = to_date(req["from"]), to_date(req["to"])
@@ -89,11 +89,12 @@ def run(req_path, cfg):
     from collections import Counter
     for (msg, rm), c in Counter((r[7], r[8]) for r in rows if r[4] == "error").most_common(6):
         log(f"  błąd x{c} (rooms={rm}): {msg}")
-    os.makedirs(OUT, exist_ok=True)
+    out = out or OUT
+    os.makedirs(out, exist_ok=True)
     json.dump({"id": rid, "from": req["from"], "to": req["to"], "scanned": str(date.today()),
                "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
                "names": req.get("names", {}), "skipped": skipped, "rows": rows},
-              open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"),
+              open(os.path.join(out, rid + ".json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     return errs, len(rows)
 

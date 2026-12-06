@@ -132,17 +132,17 @@ def waga_txt(res):
                "liczymy wszystkich po równo" if res.get("weights_fallback_nights") else ""))
 
 
-def notes(res, n_obs):
+def notes(res, n_obs, own_name="mikroKlimat", generic=False):
     active = len(res["active"])
     op = res.get("open")
     rel = res.get("own_rel_market")
     out = [
         ("Skąd jest cena obecna",
-         "To cena mikroKlimatu na Booking.com dla 2 osób, za noc, z dnia skanu. Wszystkie ceny (Twoje i konkurencji) "
+         f"To cena obiektu {own_name} na Booking.com dla 2 osób, za noc, z dnia skanu. Wszystkie ceny (Twoje i konkurencji) "
          "pochodzą tylko z Booking.com; inne portale pomijamy. Booking podaje cenę całego pobytu, więc cenę każdej "
          "nocy odtwarzamy z pobytów od 1 do 14 nocy, sprowadzonych do ceny przy pobycie tygodniowym (opłata za pobyt "
          "i rabaty za długość są liczone osobno dla każdego obiektu). Gdy noc nie jest w sprzedaży, podajemy cenę na otwarcie: "
-         "medianę rynku tej nocy razy relację mikroKlimatu do rynku z najbliższego miesiąca"
+         f"medianę rynku tej nocy razy relację obiektu {own_name} do rynku z najbliższego miesiąca"
          + (f" (w całym sezonie {rel:.2f})." if rel else ".")),
         ("Jak liczymy propozycję",
          "Propozycja = cena obecna × (1 + suma sygnałów × siła profilu), z limitem największej zmiany "
@@ -152,16 +152,21 @@ def notes(res, n_obs):
             f"{active} obiektów konkurencji z cenami na co najmniej 20 nocy (hotele tylko jako punkt odniesienia, "
             "poza medianą rynku)",
             f"najstarszy użyty odczyt: {res.get('oldest_obs', '–')} (starsze niż 14 dni pomijamy)",
-            (f"mikroKlimat ma dziś w sprzedaży noce {op[0]} – {op[1]}" if op else "mikroKlimat nie ma dziś nocy w sprzedaży"),
+            (f"{own_name} ma dziś w sprzedaży noce {op[0]} – {op[1]}" if op else f"{own_name} nie ma dziś nocy w sprzedaży"),
             "kurs EUR z NBP z dnia przygotowania raportu",
         ] + ([waga_txt(res)] if res.get("weights") else [])),
         ("Czego jeszcze nie wiemy", [
             "„Brak oferty” u konkurenta nie znaczy „zajęte”: może mieć zamknięty kalendarz albo minimalny pobyt.",
             "Ceny rynku są „jak przy pobycie tygodniowym”: obiekt z opłatą za sprzątanie albo rabatem za długi pobyt "
             "jest przeliczony na tę samą miarę.",
+        ] + ([
+            "Nie znamy jeszcze Twojego kalendarza rezerwacji. Po podpięciu iCal sygnał „tempo” przejdzie na prawdziwe obłożenie.",
+            "Ceny dotyczą najtańszej oferty obiektu na Booking.com dla 2 osób. Innym typom lokali przesuwamy cenę tym samym procentem.",
+        ] if generic else [
             "Nie znamy jeszcze kalendarza wszystkich 9 apartamentów. Po podpięciu iCal sygnał „tempo” przejdzie na prawdziwe obłożenie.",
             "Ceny dotyczą Apartamentu 1 na Booking.com. Ceny innych typów (4, 5, 6 osób) przesuwamy tym samym procentem.",
             "Termin Salt Wave 2027 nie jest jeszcze ogłoszony; to założenie z poprzednich lat.",
+        ]) + [
             "Pogoda dojdzie w kwietniu (prognozy na sezon z wyprzedzeniem nie mają sensu).",
             "Najtańsza oferta hotelu może być bez zwrotu albo ze śniadaniem; Booking.com tego nie podaje w danych, "
             "dlatego hotele są tylko punktem odniesienia (raz na kwartał warto sprawdzić to ręcznie).",
@@ -170,14 +175,15 @@ def notes(res, n_obs):
     return out
 
 
-def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None):
+def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None, own_name="mikroKlimat",
+           title="mikroKlimat, Jastarnia", generic=False):
     tpl = (ROOT / "templates" / "ceny.html").read_text(encoding="utf-8")
     data = {
         "profiles": PROFILES,
         "nights": res["nights"],
         "names": names,
         "events": [{"from": s, "to": e, "pct": x, "name": n} for s, e, x, n in (events or EVENTS_2027)],
-        "notes": notes(res, n_obs),
+        "notes": notes(res, n_obs, own_name, generic),
         "footer": f"SmartPortier · Doradca cen, prototyp · przygotowano {(today or date.today()).isoformat()}. "
                   "Propozycja jest wskazówką: ostateczną cenę ustala właściciel.",
         "scanned": res["scanned"],
@@ -187,6 +193,8 @@ def render(res, names, out, n_obs, ana=None, plist=None, events=None, today=None
         "limits": res.get("limits") or {},
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    from html import escape
+    tpl = tpl.replace("__OBIEKT__", escape(title))
     Path(out).write_text(tpl.replace("__DATA__", js), encoding="utf-8")
 
 
@@ -242,7 +250,10 @@ def main(argv=None):
     ana = analysis(con, a.refs, (s, e), a.fx, names, own, res, as_of=as_of)
     plist = {p: price_list(res, client, p, events) for p in PROFILES} if client.get("unit_types") else None
     res["limits"] = dict(zip(("min_pln", "max_pln"), limits(client)))
-    render(res, names, a.out, n_obs, ana, plist, events, today)
+    own_name = client.get("name_short") or names.get(own) or "mikroKlimat"
+    title = client.get("name") if client.get("name_short") else "mikroKlimat, Jastarnia"
+    render(res, names, a.out, n_obs, ana, plist, events, today, own_name=own_name, title=title,
+           generic=bool(client.get("demo")))
     if a.alerts_state:
         profile = client.get("pricing", {}).get("profile", "zrownowazony")
         changes, state = alerts(res, profile, a.alerts_state, limity=limits(client))
