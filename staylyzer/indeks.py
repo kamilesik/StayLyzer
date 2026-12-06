@@ -151,7 +151,7 @@ def build(out, max_towns=None, only=None):
         towns = discover(cfg, limiter)
     log(f"miejscowości: {len(towns)} ({time.time() - t0:.0f} s)")
     order = sorted(towns, key=lambda g: -towns[g]["n"])[:max_towns] if max_towns else list(towns)
-    tlist, objs = [], []
+    tlist, objs, seen_d = [], [], set()
     for i, g in enumerate(order, 1):
         try:
             lst = town_list(cfg, g, limiter)
@@ -168,15 +168,24 @@ def build(out, max_towns=None, only=None):
         for o in lst:
             geo = o.get("geo") or {}
             rs = o.get("review_summary") or {}
-            key = o["key"]
-            if not key.startswith(g + "-"):
-                key = g + "-" + key.split("-", 1)[-1]
+            # prawdziwy kod miejscowości obiektu jest w linku; lista miejscowości zawiera też obiekty z okolicy
+            d = o["key"].split("-", 1)[-1]
+            if d in seen_d:
+                continue
+            seen_d.add(d)
+            key = f"{town_of(o.get('url'))[0] or g}-{d}"
             objs.append([o.get("name") or key, key, ti, o.get("accommodation_type") or "",
                          rs.get("rating"), rs.get("count") or 0,
                          round(geo["latitude"], 5) if geo.get("latitude") is not None else None,
                          round(geo["longitude"], 5) if geo.get("longitude") is not None else None])
         if i % 25 == 0:
             log(f"  {i}/{len(order)} miejscowości, {len(objs)} obiektów")
+    # obiekt przypisany do swojej miejscowości (z linku), jeśli jest w indeksie
+    tix = {t[0]: i for i, t in enumerate(tlist)}
+    for o in objs:
+        o[2] = tix.get(o[1].split("-")[0], o[2])
+    for i, t in enumerate(tlist):
+        t[3] = sum(1 for o in objs if o[2] == i)
     os.makedirs(out, exist_ok=True)
     data = {"zrodlo": "Xotelo (dane publiczne z serwisu Tripadvisor)", "pobrano": time.strftime("%Y-%m-%d"),
             "pola_miejscowosci": ["kod", "nazwa", "wojewodztwo", "obiektow"],
