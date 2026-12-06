@@ -27,13 +27,19 @@ def add(path, keys, names=None, grupa=None, today=None):
     text = open(path, encoding="utf-8").read()
     cfg = yaml.safe_load(text)
     have = {p.get("key") for p in cfg.get("properties", [])}
-    new = [k for k in keys if k not in have]
+    off = {p.get("key") for p in cfg.get("properties", []) if p.get("aktywny", True) is False}
+    new = [k for k in dict.fromkeys(keys) if k not in have]
+    wake = [k for k in dict.fromkeys(keys) if k in off]
     limit = int(cfg.get("max_properties", DEFAULT_MAX))
-    if len(have) + len(new) > limit:
-        raise SystemExit(f"Za dużo obiektów: {len(have)} + {len(new)} > {limit} (max_properties w config.yml). "
-                         "Dzienny limit zapytań by nie wystarczył; najpierw usuń nieużywane obiekty albo podnieś limit.")
+    active = len(have) - len(off)
+    if active + len(new) + len(wake) > limit:
+        raise SystemExit(f"Za dużo obiektów: {active} + {len(new) + len(wake)} > {limit} (max_properties w config.yml). "
+                         "Dzienny limit zapytań by nie wystarczył; najpierw wyłącz nieużywane obiekty albo podnieś limit.")
+    if wake:
+        set_active(path, set(wake), True)            # obiekt już był na liście, ale wyłączony: włączamy go
+        text = open(path, encoding="utf-8").read()
     if not new:
-        return []
+        return wake
     lines = text.splitlines(keepends=True)
     # ostatni wiersz listy properties: "  - {name: ..., key: ...}" w bloku properties:
     start = next(i for i, l in enumerate(lines) if re.match(r"^properties:\s*$", l))
@@ -55,7 +61,7 @@ def add(path, keys, names=None, grupa=None, today=None):
     out = "".join(lines)
     yaml.safe_load(out)                      # plik musi zostać poprawnym YAML
     open(path, "w", encoding="utf-8").write(out)
-    return new
+    return wake + new
 
 
 def remove(path, grupa):
@@ -75,11 +81,55 @@ def remove(path, grupa):
     return keys
 
 
+def set_active(path, keys, on):
+    """Włącza albo wyłącza zbieranie cen obiektów (pole `aktywny: false` w wierszu obiektu). Obiekt zostaje
+    na liście, więc dotychczasowe dane i nazwa w raportach zostają. Własnego obiektu nie wyłączamy."""
+    text = open(path, encoding="utf-8").read()
+    cfg = yaml.safe_load(text)
+    own = {p.get("key") for p in cfg.get("properties", []) if p.get("role") == "own"}
+    if on:
+        props = cfg.get("properties", [])
+        active = sum(1 for p in props if p.get("aktywny", True) is not False)
+        wake = sum(1 for p in props if p.get("key") in keys and p.get("aktywny", True) is False)
+        limit = int(cfg.get("max_properties", DEFAULT_MAX))
+        if active + wake > limit:
+            raise SystemExit(f"Za dużo włączonych obiektów: {active} + {wake} > {limit}. Najpierw wyłącz inne obiekty.")
+    lines, changed = text.splitlines(keepends=True), []
+    for i, l in enumerate(lines):
+        m = re.match(r"^(\s+- \{)(.*?)(\}\s*(#.*)?\n?)$", l)
+        if not m:
+            continue
+        k = re.search(r"\bkey: (g\d+-d\d+)\b", m.group(2))
+        if not k or k.group(1) not in keys or (not on and k.group(1) in own):
+            continue
+        body = re.sub(r",\s*aktywny: (false|true)", "", m.group(2))
+        if not on:
+            body += ", aktywny: false"
+        if body != m.group(2):
+            lines[i] = m.group(1) + body + m.group(3)
+            changed.append(k.group(1))
+    out = "".join(lines)
+    yaml.safe_load(out)
+    open(path, "w", encoding="utf-8").write(out)
+    return changed
+
+
+def lista(path):
+    """Lista obiektów dla strony Monitoring."""
+    cfg = yaml.safe_load(open(path, encoding="utf-8"))
+    return {"limit": int(cfg.get("max_properties", DEFAULT_MAX)),
+            "obiekty": [{"nazwa": p.get("name"), "klucz": p.get("key"), "rola": p.get("role"),
+                         "aktywny": p.get("aktywny", True) is not False, "grupa": p.get("grupa")}
+                        for p in cfg.get("properties", []) if p.get("key")]}
+
+
 def main(argv=None):
     from datetime import date
     ap = argparse.ArgumentParser(prog="python -m staylyzer.monitoring")
     ap.add_argument("--klucze", default="", help="klucze albo linki z Tripadvisora")
     ap.add_argument("--usun-grupe", default="", help="usuń obiekty dodane z tej grupy (wyłączenie monitoringu)")
+    ap.add_argument("--wlacz", default="", help="klucze obiektów do włączenia")
+    ap.add_argument("--wylacz", default="", help="klucze obiektów do wyłączenia (zostają na liście)")
     ap.add_argument("--nazwy", default="", help="linie albo pary rozdzielone ; w postaci klucz=Nazwa")
     ap.add_argument("--grupa", default="")
     ap.add_argument("--config", default=os.path.join(ROOT, "config.yml"))
@@ -88,8 +138,14 @@ def main(argv=None):
         gone = remove(a.config, a.usun_grupe)
         print(f"usunięto {len(gone)} obiektów: {', '.join(gone) if gone else 'brak obiektów tej grupy'}")
         return
+    if a.wlacz or a.wylacz:
+        on = set_active(a.config, set(keys_from_text(a.wlacz)), True)
+        off = set_active(a.config, set(keys_from_text(a.wylacz)), False)
+        print(f"włączono {len(on)}, wyłączono {len(off)}")
+        if not a.klucze:
+            return
     if not a.klucze:
-        ap.error("podaj --klucze albo --usun-grupe")
+        ap.error("podaj --klucze, --wlacz, --wylacz albo --usun-grupe")
     names = {}
     for part in re.split(r"[;\n]", a.nazwy or ""):
         if "=" in part:

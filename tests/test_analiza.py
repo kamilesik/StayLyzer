@@ -158,3 +158,23 @@ def test_proba_kto_sprzedaje(tmp_path):
     assert list(p["obiekty"]) == ["g815488-d1", "g815488-d2", "g815488-d6"]
     assert all(v["terminy"] == 4 for v in p["obiekty"].values())
     assert p["obiekty"]["g815488-d2"]["cena"] > 0
+
+
+def test_wlacz_wylacz_monitoring(tmp_path):
+    import shutil
+    import yaml
+    from staylyzer.collector import aktywne
+    from staylyzer.monitoring import add, lista, set_active
+    p = tmp_path / "config.yml"
+    shutil.copy(os.path.join(ROOT, "config.yml"), p)
+    cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
+    own = next(x["key"] for x in cfg["properties"] if x["role"] == "own")
+    comp = next(x["key"] for x in cfg["properties"] if x["role"] == "competitor")
+    n = len(aktywne(cfg))
+    assert set_active(str(p), {own, comp}, False) == [comp]          # własnego obiektu nie wyłączamy
+    cfg2 = yaml.safe_load(p.read_text(encoding="utf-8"))
+    assert len(cfg2["properties"]) == len(cfg["properties"]) and len(aktywne(cfg2)) == n - 1
+    assert next(o for o in lista(str(p))["obiekty"] if o["klucz"] == comp)["aktywny"] is False
+    assert add(str(p), [comp]) == [comp]                              # dodanie wyłączonego = włączenie
+    assert len(aktywne(yaml.safe_load(p.read_text(encoding="utf-8")))) == n
+    assert set_active(str(p), {comp}, True) == []                     # już włączony: bez zmian

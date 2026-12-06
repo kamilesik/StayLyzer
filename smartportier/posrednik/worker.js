@@ -6,6 +6,8 @@
 //   GET  /status/<id>        postęp (ile obiektów zeskanowano) albo gotowe podsumowanie
 //   GET  /raport/<id>        pełny raport HTML
 //   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen ({usun: true} = wyłącza)
+//   GET  /monitoring         lista monitorowanych obiektów (config.yml) dla strony Monitoring
+//   POST /monitoring         {wlacz[], wylacz[], dodaj[{klucz, nazwa}]} → zmiana listy (workflow monitoring.yml)
 //   POST /proba              {obiekt, kandydaci[], od, do} → szybka próba: kto już sprzedaje ten termin i za ile
 //   GET  /proba/<id>         wynik próby albo {stan: "w_toku"}
 // Ochrona: kod dostępu (sekret KOD, nagłówek X-Kod), dzienny limit analiz (zmienna LIMIT_DZIENNY),
@@ -143,6 +145,39 @@ async function monitoring(env, req, id) {
   return json(env, req, {ok: true, obiektow: all.length});
 }
 
+async function monitoringLista(env, req) {
+  const r = await gh(env, `repos/${KOD_REPO}/contents/config.yml`, {headers: {"Accept": "application/vnd.github.raw"}});
+  if (!r.ok) return json(env, req, {blad: "Nie udało się odczytać listy obiektów."}, 502);
+  const txt = await r.text();
+  const lim = txt.match(/^max_properties:\s*(\d+)/m);
+  const blok = (txt.split(/^properties:\s*$/m)[1] || "").split(/^\S/m)[0];
+  const pole = (s, k) => { const m = s.match(new RegExp(`\\b${k}:\\s*("(?:[^"\\\\]|\\\\.)*"|[^,}]+)`)); if (!m) return null;
+    const v = m[1].trim(); return v.startsWith('"') ? JSON.parse(v) : v; };
+  const obiekty = [];
+  for (const l of blok.split("\n")) {
+    const m = l.match(/^\s+- \{(.*)\}/); if (!m) continue;
+    const klucz = pole(m[1], "key"); if (!klucz) continue;
+    obiekty.push({nazwa: pole(m[1], "name"), klucz, rola: pole(m[1], "role"), grupa: pole(m[1], "grupa"),
+                  aktywny: pole(m[1], "aktywny") !== "false"});
+  }
+  return json(env, req, {limit: lim ? +lim[1] : 25, obiekty});
+}
+
+async function monitoringZmiana(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const lista = x => (Array.isArray(x) ? x : []).map(String).filter(k => KEY_RE.test(k)).slice(0, 30);
+  const dodaj = (Array.isArray(b.dodaj) ? b.dodaj : []).filter(x => x && KEY_RE.test(String(x.klucz))).slice(0, 10);
+  const inputs = {wlacz: lista(b.wlacz).join(" "), wylacz: lista(b.wylacz).join(" "),
+                  klucze: dodaj.map(x => x.klucz).join(" "),
+                  nazwy: dodaj.map(x => `${x.klucz}=${String(x.nazwa || "").replace(/[;=\n]/g, " ").slice(0, 80)}`).join("; "),
+                  grupa: dodaj.length ? "strona-monitoring" : ""};
+  if (!inputs.wlacz && !inputs.wylacz && !inputs.klucze) return json(env, req, {blad: "Brak zmian."}, 400);
+  const r = await gh(env, `repos/${KOD_REPO}/actions/workflows/monitoring.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ref: "main", inputs})});
+  if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się zapisać zmian.", kod: r.status}, 502);
+  return json(env, req, {ok: true});
+}
+
 async function proba(env, req) {
   const b = await req.json().catch(() => ({}));
   const keys = [String(b.obiekt || ""), ...(Array.isArray(b.kandydaci) ? b.kandydaci : []).map(String)]
@@ -183,6 +218,8 @@ export default {
       if (req.method === "POST" && p[0] === "analiza") return await start(env, req);
       if (req.method === "GET" && p[0] === "status" && p[1]) return await status(env, req, p[1], url.searchParams.get("run"));
       if (req.method === "POST" && p[0] === "monitoring" && p[1]) return await monitoring(env, req, p[1]);
+      if (req.method === "GET" && p[0] === "monitoring" && !p[1]) return await monitoringLista(env, req);
+      if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
       if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);
