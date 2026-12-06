@@ -47,6 +47,11 @@ def _sygnaly(n):
     return {s["key"] + ":" + s["label"]: s["pct"] for s in n.get("signals", [])}
 
 
+def _granice(res):
+    lim = res.get("limits") or {}
+    return {"min_pln": lim.get("min_pln"), "max_pln": lim.get("max_pln")}
+
+
 def porownaj(stary, nowy, profil="zrownowazony", rounding=10):
     """Zwraca słownik różnic: noce dodane/usunięte, zmiany rekomendacji, zmiany sygnałów, pola zbiorcze."""
     # obie strony w postaci jak z pliku JSON (klucze słowników jako tekst), żeby wynik z pamięci i z pliku
@@ -58,8 +63,8 @@ def porownaj(stary, nowy, profil="zrownowazony", rounding=10):
            "rekomendacje": [], "sygnaly": [], "pola_nocy": [], "zbiorcze": []}
     for d in sorted(set(a) & set(b)):
         x, y = a[d], b[d]
-        rx, _, ax = apply_profile(x, profil, rounding)
-        ry, _, ay = apply_profile(y, profil, rounding)
+        rx, _, ax = apply_profile(x, profil, rounding, **_granice(stary))
+        ry, _, ay = apply_profile(y, profil, rounding, **_granice(nowy))
         sx, sy = _sygnaly(x), _sygnaly(y)
         if rx != ry or ax != ay:
             out["rekomendacje"].append({"data": d, "przed": rx, "po": ry, "alert_przed": ax, "alert_po": ay,

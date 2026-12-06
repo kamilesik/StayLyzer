@@ -68,7 +68,7 @@ python -m pytest tests/test_scenariusze.py -k S02 -v
 ## Niezmienniki (`tests/test_niezmienniki.py`)
 
 Własności prawdziwe dla każdego rynku, sprawdzane na losowych rynkach ze stałymi ziarnami (powtarzalnie):
-limit zmiany profilu, skala cen (waluta), kolejność obiektów, droższy rynek i mniej wolnych miejsc nie
+limit zmiany profilu, granice ceny właściciela (min/max), skala cen (waluta), kolejność obiektów, droższy rynek i mniej wolnych miejsc nie
 obniżają rekomendacji, inne portale i błędy API bez wpływu, sygnał rynku z co najmniej 3 obiektów.
 
 ## Kontrola danych (`portier/testy/kontrakt.py`)

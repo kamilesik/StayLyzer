@@ -1,7 +1,7 @@
 """Niezmienniki silnika cen (stały zestaw testów, poziom 3): własności prawdziwe dla dowolnego rynku.
 
 Sprawdzane na losowych, ale powtarzalnych rynkach (stałe ziarna), żeby wynik testu był zawsze ten sam.
-Numeracja jak w planie testów. Niezmienniki 7 i 9 są też w test_stan_na_dzien.py.
+Numeracja jak w planie testów. Niezmienniki 7 i 9 są też w test_stan_na_dzien.py. N10: granice właściciela.
 """
 import copy
 import json
@@ -38,6 +38,18 @@ def test_n1_zmiana_w_limicie_profilu(seed, tmp_path):
             new, total, _ = apply_profile(n, p)
             assert abs(total) <= cfg["max_change"] + 1e-9
             assert abs(new - n["current_pln"]) <= n["current_pln"] * cfg["max_change"] + 5   # +zaokrąglenie
+
+
+@pytest.mark.parametrize("seed", ZIARNA)
+def test_n10_granice_wlasciciela(seed, tmp_path):
+    """Propozycja nigdy poza min/max właściciela, w każdym profilu (S03)."""
+    res, _ = _run(losowy(seed), tmp_path, "a")
+    ceny = sorted(n["current_pln"] for n in res["nights"])
+    lo, hi = ceny[len(ceny) // 3], ceny[2 * len(ceny) // 3]
+    for n in res["nights"]:
+        for p in PROFILES:
+            new, _, _ = apply_profile(n, p, min_pln=lo, max_pln=hi)
+            assert lo <= new <= hi
 
 
 @pytest.mark.parametrize("seed", ZIARNA)
