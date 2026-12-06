@@ -2,7 +2,10 @@
 //
 // Strona jest statyczna, a analiza działa w GitHub Actions w prywatnym repozytorium. Pośrednik trzyma token
 // GitHub (sekret GH_TOKEN) i robi tylko te rzeczy:
-//   POST /analiza            {obiekt, konkurenci[], od, do}  → uruchamia workflow „Analiza na żądanie”, zwraca id
+//   POST /analiza            {obiekt, konkurenci[], od, do, tryb?, nowe?}  → uruchamia workflow „Analiza na żądanie”,
+//                            zwraca id; jeśli ta sama analiza ma dane młodsze niż SWIEZE_GODZIN (24), zwraca ją od
+//                            razu ({gotowe: true, czas}); nowe: true = zawsze sprawdź na nowo
+//                            (tryb "sam" = tylko własny obiekt, bez konkurencji)
 //   GET  /status/<id>        postęp (ile obiektów zeskanowano) albo gotowe podsumowanie
 //   GET  /raport/<id>        pełny raport HTML
 //   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen ({usun: true} = wyłącza)
@@ -66,27 +69,49 @@ async function analizyDzis(env) {
   return r.ok ? (await r.json()).total_count : 0;
 }
 
+// Gotowa analiza tego samego obiektu, konkurencji, okresu i trybu z danymi młodszymi niż `godzin`
+// (analizy/indeks.json w repozytorium danych, zapisywany po każdej analizie).
+async function gotowa(env, q, godzin) {
+  if (!(godzin > 0)) return null;
+  let ix;
+  try { ix = JSON.parse(await plik(env, "analizy/indeks.json") || "[]"); } catch (e) { return null; }
+  const konk = [...q.konk].sort().join(" ");
+  const granica = Date.now() - godzin * 3600e3;
+  return ix.find(a => a.obiekt === q.obiekt && a.od === q.od && a.do === q.doo
+    && (a.tryb === "sam") === q.sam && (q.sam || (a.konkurenci || []).join(" ") === konk)
+    && Date.parse(a.czas) >= granica) || null;
+}
+
 async function start(env, req) {
   const b = await req.json().catch(() => ({}));
   const obiekt = String(b.obiekt || "");
   const konk = (Array.isArray(b.konkurenci) ? b.konkurenci : []).map(String).filter(k => KEY_RE.test(k)).slice(0, 12);
   const od = DATE_RE.test(b.od || "") ? b.od : "2027-06-01";
   const doo = DATE_RE.test(b.do || "") ? b.do : "2027-09-30";
+  const sam = b.tryb === "sam";       // tylko własny obiekt: bez konkurencji i bez silnika cen
   if (!KEY_RE.test(obiekt)) return json(env, req, {blad: "Wybierz obiekt z listy podpowiedzi."}, 400);
-  if (konk.length < 3) return json(env, req, {blad: "Wybierz co najmniej 3 obiekty konkurencji."}, 400);
+  if (!sam && konk.length < 3) return json(env, req, {blad: "Wybierz co najmniej 3 obiekty konkurencji."}, 400);
+  const godzin = parseFloat(env.SWIEZE_GODZIN || "24");
+  if (!b.nowe) {          // świeży gotowy wynik tej samej analizy: pokazujemy od razu, bez skanu i bez limitu
+    const hit = await gotowa(env, {obiekt, konk, od, doo, sam}, godzin);
+    if (hit) return json(env, req, {id: hit.id, gotowe: true, czas: hit.czas, obiektow: sam ? 1 : konk.length + 1});
+  }
   const limit = parseInt(env.LIMIT_DZIENNY || "10", 10);
   if (await analizyDzis(env) >= limit)
     return json(env, req, {blad: "Na dziś wykorzystano limit analiz. Spróbuj jutro."}, 429);
   const id = noweId();
   const r = await gh(env, `repos/${DANE}/actions/workflows/analiza.yml/dispatches`, {
     method: "POST",
-    body: JSON.stringify({ref: "main", inputs: {id, obiekt, konkurenci: konk.join(" "), od, do: doo},
+    body: JSON.stringify({ref: "main", inputs: {
+                            ...(sam ? {id, obiekt, konkurenci: "", od, do: doo, tryb: "sam"}
+                                    : {id, obiekt, konkurenci: konk.join(" "), od, do: doo}),
+                            swieze: b.nowe ? "0" : String(godzin)},
                           return_run_details: true}),
   });
   if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się uruchomić analizy.", kod: r.status}, 502);
   let run = null;
   try { run = (await r.json()).workflow_run_id || null; } catch (e) { /* starsze API: 204 bez treści */ }
-  return json(env, req, {id, run, obiektow: konk.length + 1});
+  return json(env, req, {id, run, obiektow: sam ? 1 : konk.length + 1});
 }
 
 

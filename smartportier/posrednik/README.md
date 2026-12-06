@@ -16,6 +16,7 @@ stronie, więc trzyma go ten mały pośrednik. Bezpłatny plan Cloudflare (100 0
    - `GH_TOKEN` (Secret): token z punktu 1,
    - `KOD` (Secret): kod dostępu do wersji demonstracyjnej (np. 6 cyfr); strona zapyta o niego raz,
    - `LIMIT_DZIENNY` (Text): `10` (najwyżej tyle analiz dziennie),
+   - `SWIEZE_GODZIN` (Text, opcjonalnie): `24` (ta sama analiza z młodszymi danymi pokazuje się od razu; 0 = wyłączone),
    - `LIMIT_PROB` (Text, opcjonalnie): `40` (najwyżej tyle szybkich sprawdzeń konkurencji dziennie),
    - `ORIGINS` (Text): na razie puste.
 4. Adres Workera (np. `https://smartportier-posrednik.<konto>.workers.dev`) wpisz w stronie analizy
