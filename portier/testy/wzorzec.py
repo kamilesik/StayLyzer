@@ -6,6 +6,8 @@ Stała data „stan na” sprawia, że ten sam kod na tych samych danych daje za
     python -m portier.testy.wzorzec porownaj WZORZEC.json NOWY.json [--md raport.md] [--profil zrownowazony]
     python -m portier.testy.wzorzec sprawdz --manifest wzorce.yml --data FOLDER_DANYCH [--md raport.md]
     python -m portier.testy.wzorzec zapisz  --manifest wzorce.yml --data FOLDER_DANYCH [--tylko NAZWA]
+    python -m portier.testy.wzorzec dodaj   --manifest wzorce.yml --data FOLDER_DANYCH --nazwa N \
+        --klient clients/<id>.yml --as-of RRRR-MM-DD --fx 4.45 [--config config.yml]   (nowy klient)
 
 Manifest (YAML, w prywatnym repozytorium klienta) wymienia wzorce na prawdziwych danych:
 
@@ -172,6 +174,30 @@ def zapisz(manifest, data, tylko=None):
     return 0
 
 
+def dodaj(manifest, data, nazwa, klient, as_of, fx, config=None):
+    """Nowy wzorzec w manifeście (np. przy wdrożeniu klienta): wpis + plik wyniku. Lista obiektów zostaje
+    zamrożona (kopia config.yml obok wzorca), żeby zmiany monitoringu nie zmieniały wzorca silnika."""
+    import shutil
+    import yaml
+    m = Path(manifest)
+    doc = yaml.safe_load(m.read_text(encoding="utf-8")) if m.exists() else {}
+    doc = doc or {}
+    wz = doc.setdefault("wzorce", [])
+    if any(w["nazwa"] == nazwa for w in wz):
+        raise SystemExit(f"Wzorzec {nazwa} już jest w manifeście.")
+    w = {"nazwa": nazwa, "klient": klient, "as_of": str(as_of), "fx": float(fx),
+         "plik": f"testy/wzorce/{nazwa}.json"}
+    src = Path(config) if config else Path(__file__).resolve().parents[2] / "config.yml"
+    cel = _sciezka(data, f"testy/wzorce/config-{nazwa}.yml")
+    cel.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, cel)
+    w["config"] = f"testy/wzorce/config-{nazwa}.yml"
+    wz.append(w)
+    m.parent.mkdir(parents=True, exist_ok=True)
+    m.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return zapisz(manifest, data, tylko=nazwa)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m portier.testy.wzorzec")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -190,7 +216,17 @@ def main(argv=None):
             q.add_argument("--profil", default="zrownowazony", choices=sorted(PROFILES))
         else:
             q.add_argument("--tylko", help="nazwa jednego wzorca")
+    q = sub.add_parser("dodaj", help="dodaj wzorzec nowego klienta")
+    q.add_argument("--manifest", required=True)
+    q.add_argument("--data", required=True)
+    q.add_argument("--nazwa", required=True)
+    q.add_argument("--klient", required=True, help="ścieżka pliku klienta względem folderu danych")
+    q.add_argument("--as-of", required=True)
+    q.add_argument("--fx", required=True, type=float)
+    q.add_argument("--config", help="lista obiektów do zamrożenia (domyślnie config.yml z kodu)")
     a = ap.parse_args(argv)
+    if a.cmd == "dodaj":
+        return dodaj(a.manifest, a.data, a.nazwa, a.klient, a.as_of, a.fx, a.config)
     if a.cmd == "sprawdz":
         return sprawdz(a.manifest, a.data, a.md, a.profil)
     if a.cmd == "zapisz":

@@ -290,7 +290,8 @@ def wmean(pairs):
 
 
 def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'nowy-%'", today=None, demand=None,
-          weights=None, max_age_days=14, as_of=None, origins=None, peak_range=None, events=None):
+          weights=None, max_age_days=14, as_of=None, origins=None, peak_range=None, events=None,
+          probe_nights=7):
     """demand: opcjonalnie {noc ISO: [(klucz, etykieta, pct, uzasadnienie)]} z portier.sygnaly.popyt
     (kalendarz dni wolnych, wydarzenia, pogoda). Gdy podany, zastępuje listę EVENTS_2027.
     weights: {klucz: waga 0..1} z profilu konkurencji (portier.profil). Waga mówi, jak mocno obiekt liczy się
@@ -300,7 +301,8 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
     as_of: stan na dzień (test wsteczny): silnik widzi tylko odczyty do tego dnia, a „dziś” = as_of.
     origins: źródła odczytów zamiast skanów sezonu i kolektora (np. dane arkusza).
     peak_range: (od, do) szczytu, gdy kalendarz sygnałów go nie podaje (domyślnie PEAK 2027).
-    events: lista wydarzeń [(od, do, pct, nazwa)] zamiast EVENTS_2027, gdy demand nie jest podany."""
+    events: lista wydarzeń [(od, do, pct, nazwa)] zamiast EVENTS_2027, gdy demand nie jest podany.
+    probe_nights: długość pobytu sondy wolnych lokali (kolektor: 7; arkusz z 2026: 3)."""
     today = today or as_of or date.today()
     peak_range = peak_range or PEAK
     events = EVENTS_2027 if events is None else events
@@ -334,7 +336,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         ls = sorted(L for c, L, ad, rm, st, p in by.get(hk, []) if c == ci and ad == 2 and rm == 1 and st == "ok")
         return ls[0] if ls else None
 
-    def free_units(hk, ci, L=7):
+    def free_units(hk, ci, L=probe_nights):
         ok = [rm for c, LL, ad, rm, st, p in by.get(hk, []) if c == ci and LL == L and st == "ok"
               and (rm > 1 or ad == 2)]
         probed = any(c == ci and LL == L and rm > 1 for c, LL, ad, rm, st, p in by.get(hk, []))
@@ -549,7 +551,7 @@ def build(con, own, competitors, benchmarks, season, fx, refs_like="ref LIKE 'no
         # 4. własne tempo (Booking.com); pobyt sondy musi mieścić się w okresie sprzedaży
         f = None
         if not closed:
-            f = free_units(own, d) if d + timedelta(days=6) <= open_b else None
+            f = free_units(own, d) if d + timedelta(days=probe_nights - 1) <= open_b else None
             if f is None and d + timedelta(days=2) <= open_b:
                 f = free_units(own, d, L=3)
         lead = (d - today).days
