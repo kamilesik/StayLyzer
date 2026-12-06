@@ -1,0 +1,20 @@
+id: S23
+nazwa: Szum odtwarzania cen nocy
+opis: >
+  Konkurencja ma stałą dopłatę weekendową 40%, ceny w tygodniu stoją, właściciel ma płaską cenę.
+  W poniedziałki, wtorki, środy i czwartki rynek się nie zmienia, więc nie może być sygnału rynku.
+znany_blad: >
+  Ceny nocy odtwarzane z pobytów mają błąd do 5% przy brzegach miesiąca i obok weekendów, a próg sygnału
+  rynku to 1%. Powstają fałszywe sygnały ±1–3% (np. 1.06, 2.06, 7.06, 24.06), które zmieniają rekomendację
+  o 10–20 zł. Do decyzji: próg sygnału powyżej szumu modelu (np. 3%) albo wymóg kilku nocy z rzędu.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, weekend: 1.4}
+  b: {cena: 120, weekend: 1.4}
+  c: {cena: 140, weekend: 1.4}
+  d: {cena: 130, weekend: 1.4}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-30], dni_tygodnia: [0, 1, 2, 3]}
+  - rekomendacja: {noce: [2027-06-01, 2027-06-30], dni_tygodnia: [0, 1, 2, 3], kierunek: "0"}

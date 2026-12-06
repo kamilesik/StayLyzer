@@ -1,0 +1,26 @@
+id: S09
+nazwa: Konkurent nie otworzył sprzedaży
+opis: >
+  Jeden konkurent nie ma żadnej oferty od 12 lipca do końca sezonu (sprzedaż nieotwarta, jak Dom Zdrojowy na
+  lipiec i sierpień). To nie jest rezerwacja: nie może dawać sygnału podaży ani zmieniać ceny.
+znany_blad: >
+  Konkurent bez oferty liczy się w podaży jak obiekt bez wolnych miejsc (sprzedaży od 12.07 nie otwarto). Część miesiąca
+  wygląda na wyprzedaną, mediana miesiąca spada, a pozostałe noce dostają „Dużo wolnych miejsc” −8%.
+  Do poprawy: w podaży pomijać obiekt, który nie sprzedaje danego terminu na żadną długość pobytu,
+  a zniknięcie wielu nocy naraz traktować jak zamknięcie sprzedaży, nie rezerwacje.
+sezon: {od: 2027-06-01, do: 2027-07-31}
+szczyt: [2027-08-01, 2027-08-29]
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: brak_oferty, obiekty: [d], noce: [2027-07-12, 2027-07-31]}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-07-01, 2027-07-31], klucze: [podaz, rynek, benchmark]}
+  - rekomendacja: {noce: [2027-07-01, 2027-07-31], kierunek: "0"}

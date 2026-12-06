@@ -1,0 +1,28 @@
+id: S10
+nazwa: Konkurent zamyka sprzedaż w trakcie
+opis: >
+  Dwa odczyty. W pierwszym konkurent sprzedaje cały sezon, w drugim zdejmuje wszystkie oferty od 12 lipca
+  naraz (zamknięcie sprzedaży albo przejście na inny kanał). Zniknięcie 20 nocy naraz to nie 20
+  rezerwacji: brak sygnałów podaży i tempa, brak zmiany ceny.
+znany_blad: >
+  Konkurent bez oferty liczy się w podaży jak obiekt bez wolnych miejsc (oferty od 12.07 zdjęto w drugim odczycie). Część miesiąca
+  wygląda na wyprzedaną, mediana miesiąca spada, a pozostałe noce dostają „Dużo wolnych miejsc” −8%.
+  Do poprawy: w podaży pomijać obiekt, który nie sprzedaje danego terminu na żadną długość pobytu,
+  a zniknięcie wielu nocy naraz traktować jak zamknięcie sprzedaży, nie rezerwacje.
+sezon: {od: 2027-06-01, do: 2027-07-31}
+szczyt: [2027-08-01, 2027-08-29]
+odczyty: [2026-12-01, 2026-12-05]
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: brak_oferty, obiekty: [d], noce: [2027-07-12, 2027-07-31], od_odczytu: 2026-12-03}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-07-01, 2027-07-31], klucze: [podaz, rynek, tempo]}
+  - rekomendacja: {noce: [2027-07-01, 2027-07-31], kierunek: "0"}

@@ -1,0 +1,22 @@
+id: S12
+nazwa: Duży hotel wyprzedany na jeden dzień
+opis: >
+  Hotel (punkt odniesienia) miał ofertę na każdy dzień; w drugim odczycie znika oferta od 16.06, a sąsiednie
+  dni nadal są w sprzedaży (prawdopodobna rezerwacja). Sygnał „Hotel bez wolnych miejsc” tylko na ten dzień.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+odczyty: [2026-12-01, 2026-12-05]
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: brak_oferty, obiekty: [h], noce: [2027-06-16, 2027-06-16], od_odczytu: 2026-12-03}
+oczekiwane:
+  - sygnal: {klucz: benchmark, daty: [2027-06-16], kierunek: "+"}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-08], klucze: [benchmark]}
+  - brak_sygnalow: {noce: [2027-06-17, 2027-06-30], klucze: [benchmark]}

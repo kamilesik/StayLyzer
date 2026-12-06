@@ -1,0 +1,17 @@
+id: S07
+nazwa: Opłata za pobyt
+opis: >
+  Konkurent dolicza stałą opłatę 60 EUR za pobyt (jak Blue Apart), niezależnie od długości. Silnik musi
+  odtworzyć jego cenę nocy „jak przy pobycie tygodniowym” z błędem poniżej 3%, mimo pobytów 1- i 2-nocnych,
+  i bez skoków na początku miesiąca.
+sezon: {od: 2027-06-01, do: 2027-07-20}
+szczyt: [2027-08-01, 2027-08-29]
+dlugosci: [1, 2, 3, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, oplata: 60}
+  b: {cena: 120}
+  c: {cena: 140}
+oczekiwane:
+  - cena_konkurenta: {obiekt: a, noce: [2027-06-03, 2027-07-12], tolerancja: 0.03}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-07-14], klucze: [rynek]}

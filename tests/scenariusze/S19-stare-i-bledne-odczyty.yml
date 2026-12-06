@@ -1,0 +1,22 @@
+id: S19
+nazwa: Stare i błędne odczyty
+opis: >
+  Najnowszy odczyt to błąd API (nie „brak oferty”), więc liczy się wcześniejszy odczyt z ofertą. Odczyt
+  sprzed 20 dni z innymi cenami jest za stary i nie wpływa na wynik. Wynik jak przy stojącym rynku.
+sezon: {od: 2027-06-01, do: 2027-06-25}
+odczyty: [2026-11-15, 2026-12-04, 2026-12-05]
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: cena, obiekty: [a, b, c, d], x: 1.5, do_odczytu: 2026-11-15}
+  - {typ: blad, obiekty: [a, b], od_odczytu: 2026-12-05}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-25]}
+  - rekomendacja: {noce: [2027-06-01, 2027-06-25], kierunek: "0"}

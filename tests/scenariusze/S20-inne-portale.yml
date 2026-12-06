@@ -1,0 +1,20 @@
+id: S20
+nazwa: Inne portale tańsze
+opis: >
+  Obok Booking.com pojawia się Agoda z ceną o połowę niższą (np. cena za osobę). Silnik bierze tylko
+  Booking.com, więc wynik jest taki jak przy stojącym rynku.
+sezon: {od: 2027-06-01, do: 2027-06-25}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: agoda, obiekty: [a, b, c], x: 0.5}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-25]}
+  - cena_konkurenta: {obiekt: a, noce: [2027-06-01, 2027-06-18], tolerancja: 0.01}

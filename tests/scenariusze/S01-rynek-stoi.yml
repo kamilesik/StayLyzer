@@ -1,0 +1,21 @@
+id: S01
+nazwa: Rynek stoi
+opis: >
+  Nikt nie zmienia cen, wolnych lokali jest tyle co zwykle. Silnik nie może niczego proponować:
+  brak sygnałów rynku, podaży i weekendu, rekomendacja = cena obecna, brak alertów.
+sezon: {od: 2027-06-01, do: 2027-06-25}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+oczekiwane:
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-25]}
+  - rekomendacja: {noce: [2027-06-01, 2027-06-25], kierunek: "0"}
+  - alert: {noce: [2027-06-01, 2027-06-25], jest: false}
+  - cena_wlasna: {noce: [2027-06-01, 2027-06-18], tolerancja: 0.01}
+  - cena_konkurenta: {obiekt: a, noce: [2027-06-01, 2027-06-18], tolerancja: 0.01}

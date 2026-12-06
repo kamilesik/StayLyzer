@@ -1,0 +1,15 @@
+id: S08
+nazwa: Rabat za długi pobyt
+opis: >
+  Konkurent daje 15% rabatu od 5 nocy (jak Białe Piaski). Silnik wykrywa współczynnik długości i odtwarza
+  cenę nocy bez zaniżenia; rynek nie „tanieje” od samego rabatu.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 3, 5, 7]
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100, rabat: {5: 0.85}}
+  b: {cena: 120}
+  c: {cena: 140}
+oczekiwane:
+  - cena_konkurenta: {obiekt: a, noce: [2027-06-03, 2027-06-22], tolerancja: 0.03}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-24], klucze: [rynek]}

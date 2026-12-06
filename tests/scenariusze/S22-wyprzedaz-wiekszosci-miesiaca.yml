@@ -1,0 +1,26 @@
+id: S22
+nazwa: Wyprzedaż większości miesiąca
+opis: >
+  U konkurencji od 8.06 do końca czerwca zostaje po jednym wolnym lokalu (zwykle cztery). Silnik porównuje
+  podaż z typową podażą tego samego miesiąca, więc gdy wyprzedana jest ponad połowa miesiąca, wyprzedaż
+  staje się „typowa”: nie ma sygnału „mało wolnych”, a pierwszy tydzień wygląda na „dużo wolnych” i dostaje
+  obniżkę, choć niczego tam nie zmieniono.
+znany_blad: >
+  Podaż jest odnoszona do mediany tego samego miesiąca (zalecenie audytu przeciw podwójnemu liczeniu
+  sezonowości). Przy wyprzedaży ponad połowy miesiąca sygnał odwraca się. Do decyzji: odniesienie do
+  podaży z tego samego okresu poprzedniego roku albo z wcześniejszych odczytów tego samego terminu.
+sezon: {od: 2027-06-01, do: 2027-06-30}
+dlugosci: [1, 2, 7]
+sonda: true
+obiekty:
+  own: {cena: 150}
+  a: {cena: 100}
+  b: {cena: 120}
+  c: {cena: 140}
+  d: {cena: 130}
+  h: {cena: 300, rola: hotel}
+zmiany:
+  - {typ: wolne, obiekty: [a, b, c, d], noce: [2027-06-08, 2027-06-30], lokale: 1}
+oczekiwane:
+  - sygnal: {klucz: podaz, noce: [2027-06-08, 2027-06-20], kierunek: "+"}
+  - brak_sygnalow: {noce: [2027-06-01, 2027-06-06], klucze: [podaz]}
