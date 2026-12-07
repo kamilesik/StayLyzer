@@ -136,13 +136,14 @@ function rysuj(ob){
   const wn = `${czesci.join(" i ")}.${brakuje.length ? ` Brakuje Ci: ${brakuje.map(x => `${x.n.toLowerCase()} (ma ${x.ile} z ${zProf.length})`).join(", ")}.` : ""}${przewaga.length ? ` Twoja przewaga: ${przewaga.map(x => x.n.toLowerCase()).join(", ")}.` : ""}`;
   // atuty i braki w dwóch kolumnach
   const atuty = [], braki = [];
-  if (mojeMiejsce === 1 && oceny.length > 1) atuty.push(["Najwyższa ocena gości w zestawie", `${ocTxt(kol[0].ocena)} przy ${kol[0].opinii || "?"} ${opTxt(kol[0].opinii || 5)}`]);
+  if (mojeMiejsce === 1 && oceny.length > 1) atuty.push(["Najwyższa ocena gości w zestawie", `${ocTxt(kol[0].ocena)}${kol[0].opinii ? ` (${kol[0].opinii} ${opTxt(kol[0].opinii)})` : ""}`]);
   else if (mojeMiejsce > 1) (mojeMiejsce <= Math.ceil(oceny.length / 2) ? atuty : braki).push([`Ocena gości: ${mojeMiejsce}. miejsce na ${oceny.length}`, "liczymy obiekty z co najmniej 5 opiniami"]);
   if (m2Ja && m2K.length && m2Ja[1] >= Math.max(...m2K)) atuty.push(["Największy lokal w zestawie", `do ${m2Ja[1]} m²`]);
   przewaga.forEach(x => atuty.push([x.n, `ma to tylko ${x.ile} z ${zProf.length} konkurentów`]));
-  lepsze.forEach(x => atuty.push([`Lepiej oceniane: ${x.n.toLowerCase()}`, `${ocTxt(x.a)} wobec ${ocTxt(x.b)} u konkurencji`]));
+  const zakres = a => { const r = a.map(x => Math.round(Math.abs(x.a - x.b) * 10) / 10), mn = Math.min(...r), mx = Math.max(...r); return mn === mx ? ocTxt(mn) : `${ocTxt(mn)}–${ocTxt(mx)}`; };
+  if (lepsze.length) atuty.push([`Goście oceniają Cię lepiej: ${lepsze.map(x => x.n.toLowerCase()).join(", ")}`, `o ${zakres(lepsze)} pkt więcej niż typowo u konkurencji`]);
   brakuje.forEach(x => braki.push([`Brak: ${x.n.toLowerCase()}`, `ma ${x.ile} z ${zProf.length} konkurentów${wspomina(x.n) ? "; goście piszą o tym w Twoich opiniach" : ""}`]));
-  gorsze.forEach(x => braki.push([`Słabiej oceniane: ${x.n.toLowerCase()}`, `${ocTxt(x.a)} wobec ${ocTxt(x.b)} u konkurencji`]));
+  if (gorsze.length) braki.push([`Goście oceniają Cię słabiej: ${gorsze.map(x => x.n.toLowerCase()).join(", ")}`, `o ${zakres(gorsze)} pkt mniej niż typowo u konkurencji`]);
   const lista = (a, pusto) => `<ul>${a.length ? a.map(([t, d]) => `<li><span>${esc(t)}<small>${esc(d)}</small></span></li>`).join("") : `<li><span>${pusto}</span></li>`}</ul>`;
   const genius = kol.filter(c => c.p2 && c.p2.genius > 0);
   const vis = kol.map(c => ({c, et: [c.preferowany, c.mobilna ? "Cena mobilna" : "", c.p2 && c.p2.genius ? `Genius −${c.p2.genius}%` : "", (c.p2 && c.p2.promocje || []).map(p => p.nazwa.replace(/^Oferta /, "")).join(", ")].filter(Boolean)}));

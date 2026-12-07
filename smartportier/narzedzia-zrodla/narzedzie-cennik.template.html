@@ -130,7 +130,8 @@ function rysuj(ob){
   const tygR = w => tyg.map(t => { const r = t.dni.filter(d => w.c[d] && medD[d]).map(d => pct(w.c[d], medD[d])); return r.length ? {t, v: Math.round(sr(r))} : null; }).filter(Boolean);
   const zdaniaTyg = (() => { const z = [], my = tygR(wiersze[0]);
     if (my.length >= 3) { const wy = my.filter(x => x.v >= 5).length, ni = my.filter(x => x.v <= -5).length, mx = my.reduce((a, b) => b.v > a.v ? b : a), mn = my.reduce((a, b) => b.v < a.v ? b : a);
-      z.push(`W ${wy} z ${my.length} tygodni masz drożej niż mediana konkurencji, w ${ni} taniej, a w pozostałych podobnie (różnica do 5%).`);
+      const po = my.length - wy - ni;
+      z.push(`Z ${my.length} porównanych tygodni: ` + [wy ? `w ${wy} masz drożej niż mediana konkurencji` : "", ni ? `w ${ni} taniej` : "", po ? `w ${po} podobnie (różnica do 5%)` : ""].filter(Boolean).join(", ") + ".");
       if (mx.v >= 5) z.push(`Najdrożej na tle rynku wypadasz w tygodniu od ${dM(mx.t.pn)} (${znak(mx.v)}).`);
       if (mn.v <= -5) z.push(`Najtaniej w tygodniu od ${dM(mn.t.pn)} (${znak(mn.v)}): tu cenę można podnieść.`); }
     const inni = wiersze.slice(1).map(w => ({w, r: tygR(w)})).filter(x => x.r.length >= 3).map(x => ({...x, m: medZ(x.r.map(y => y.v))}));
