@@ -69,6 +69,12 @@ async function start(ob){
       ...T.map(async t => ({ja: await api("/szybko/pobyty", {id: ob.id, przyjazd: t.d, noce: [t.noce]}).then(x => x.pobyty[0]).catch(() => null),
         konk: await poKolei(obiekty, 3, o => api("/szybko/pobyty", {id: o.id, przyjazd: t.d, noce: [t.noce]}).then(x => x.pobyty[0]).catch(() => null))}))]);
     T.forEach((t, i) => { t.ceny = ceny[i]; if (rynek) { t.wolne2 = rynek.terminy[2 * i] && rynek.terminy[2 * i].wolnych; t.wolne7 = rynek.terminy[2 * i + 1] && rynek.terminy[2 * i + 1].wolnych; } });
+    // apartament z apartamentem (pełna wersja): pobyt dla 4 osób, bo apartamenty wynajmują głównie rodziny i 4 osoby odsiewają lokale dla pary
+    S.apt4 = null;
+    if (S.pelna) { const tA = T.find((t, i) => ceny[i].ja && (ceny[i].ja.apartamenty || []).length) ;
+      if (tA) { const p4 = o => api("/szybko/pobyty", {id: o.id, przyjazd: tA.d, noce: [tA.noce], osob: 4}).then(x => x.pobyty[0]).catch(() => null);
+        const [ja4, ...k4] = await poKolei([ob, ...konk], 3, p4);
+        if (ja4 && (ja4.apartamenty || []).length) S.apt4 = {d: tA.d, noce: tA.noce, ja: ja4, kc: k4.filter(p => p && p.razem)}; } }
     Object.assign(S, {ja, pr, ref, K, konk, obiekty, T, wszystkich: rynek && rynek.wszystkich});
     $("prog").hidden = true;
     rysuj(ob);
@@ -92,7 +98,9 @@ function rysuj(ob){
   const mies = [...new Set(dni.map(d => dt(d).getMonth()))];
   const M = mies.map(m => { const dm = dni.filter(d => dt(d).getMonth() === m), r = dm.filter(d => rozn[d] != null).map(d => rozn[d]);
     const ty = dm.map(d => mojeC[d]).filter(Boolean), kv = dm.flatMap(d => cK.map(c => c[d]).filter(x => x > 0)), hv = dm.map(d => cH[d]).filter(Boolean);
-    return {m, n: r.length, r: r.length >= 3 ? medZ(r) : null, ty: ty.length ? med(ty) : null, kMed: kv.length ? med(kv) : null,
+    // kolumny „Ty” i „Mediana konkurencji” liczymy z tych samych wspólnych dni co różnicę; bez wspólnych dni: wszystkie dni miesiąca
+    const wsp = dm.filter(d => rozn[d] != null), tyW = wsp.map(d => mojeC[d]), kW = wsp.map(d => medD[d]);
+    return {m, n: r.length, r: r.length >= 3 ? medZ(r) : null, ty: tyW.length >= 3 ? med(tyW) : ty.length ? med(ty) : null, kMed: kW.length >= 3 ? med(kW) : kv.length ? med(kv) : null,
       p25: kv.length >= 4 ? percentyl(kv, .25) : null, p75: kv.length >= 4 ? percentyl(kv, .75) : null, h: hv.length ? med(hv) : null,
       hMin: hv.length ? Math.min(...hv) : null, hMax: hv.length ? Math.max(...hv) : null, tyN: ty.length}; }).filter(x => x.tyN || x.kMed);
   const opis = x => Math.abs(x.r) < 4 ? `${wMies(x.m)} na poziomie rynku` : x.r > 0 ? `${wMies(x.m)} o ${x.r}% droższy` : `${wMies(x.m)} o ${-x.r}% tańszy`;
@@ -116,8 +124,19 @@ function rysuj(ob){
       const c = t.dni.map(d => w.c[d]).filter(Boolean);
       if (!c.length) return `<td class="no" title="tydzień od ${dM(t.pn)}: brak oferty"></td>`;
       if (!r.length) return `<td style="background:#F4F3EF" title="tydzień od ${dM(t.pn)}: ${zl(med(c))} za noc, brak cen konkurencji do porównania"></td>`;
-      const v = Math.round(sr(r)); return `<td style="background:${kolor(v)}" title="tydzień od ${dM(t.pn)}: ${zl(med(c))} za noc, ${znak(v)} wobec mediany konkurencji">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}</td>`; }).join("")}</tr>`).join("")}
+      const v = Math.round(sr(r)); return `<td style="background:${kolor(v)}" title="tydzień od ${dM(t.pn)}: ${zl(med(c))} za noc, ${znak(v)} wobec mediany konkurencji"></td>`; }).join("")}</tr>`).join("")}
     </tbody></table></div><div class="leg"><span>taniej<span class="skala"></span>drożej niż mediana konkurencji (w %)</span><span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span></div>`;
+  // kilka zdań: co mówi mapa tygodni
+  const tygR = w => tyg.map(t => { const r = t.dni.filter(d => w.c[d] && medD[d]).map(d => pct(w.c[d], medD[d])); return r.length ? {t, v: Math.round(sr(r))} : null; }).filter(Boolean);
+  const zdaniaTyg = (() => { const z = [], my = tygR(wiersze[0]);
+    if (my.length >= 3) { const wy = my.filter(x => x.v >= 5).length, ni = my.filter(x => x.v <= -5).length, mx = my.reduce((a, b) => b.v > a.v ? b : a), mn = my.reduce((a, b) => b.v < a.v ? b : a);
+      z.push(`W ${wy} z ${my.length} tygodni masz drożej niż mediana konkurencji, w ${ni} taniej, a w pozostałych podobnie (różnica do 5%).`);
+      if (mx.v >= 5) z.push(`Najdrożej na tle rynku wypadasz w tygodniu od ${dM(mx.t.pn)} (${znak(mx.v)}).`);
+      if (mn.v <= -5) z.push(`Najtaniej w tygodniu od ${dM(mn.t.pn)} (${znak(mn.v)}): tu cenę można podnieść.`); }
+    const inni = wiersze.slice(1).map(w => ({w, r: tygR(w)})).filter(x => x.r.length >= 3).map(x => ({...x, m: medZ(x.r.map(y => y.v))}));
+    if (inni.length >= 2) { const dr = inni.reduce((a, b) => b.m > a.m ? b : a), ta = inni.reduce((a, b) => b.m < a.m ? b : a);
+      z.push(`Najdroższy w zestawie jest zwykle ${dr.w.nazwa} (${znak(dr.m)}), najtańszy ${ta.w.nazwa} (${znak(ta.m)}).`); }
+    return z; })();
   // wykres: Ty, mediana konkurencji z pasmem, hotel
   const serie = [{nazwa, kolor: "#0F1115", szer: 2.6, ceny: mojeC}, ...(Object.keys(medD).length ? [{nazwa: pelna ? "Mediana konkurencji" : nazwaKr(konkO[0].nazwa), kolor: "#DC2626", szer: 2.4, przer: pelna, ceny: medD}] : []),
     ...(hotel ? [{nazwa: `${nazwaKr(hotel.nazwa)} (hotel, punkt odniesienia)`, kolor: "#3E7CB1", szer: 1.6, przer: true, ceny: cH}] : [])];
@@ -135,7 +154,7 @@ function rysuj(ob){
     if (t.wolne7 <= wolneSr * .85 && t.my < t.m * .97) return `<span class="pill ok">Okazja: mało wolnych obiektów, a jesteś tańszy od mediany</span>`;
     if (t.wolne7 >= wolneSr * 1.15 && t.my > t.m * 1.03) return `<span class="pill uw">Uwaga: dużo wolnych obiektów, a jesteś droższy od mediany</span>`; return ""; };
   // apartament z apartamentem: dla każdego Twojego wolnego rodzaju apartamentu najbardziej podobny lokal u każdego konkurenta
-  const tA = tKontrol.find(t => t.ja && (t.ja.apartamenty || []).length > 1) || tKontrol.find(t => t.ja && t.ja.razem);
+  const tA = S.apt4 || tKontrol.find(t => t.ja && (t.ja.apartamenty || []).length > 1) || tKontrol.find(t => t.ja && t.ja.razem), osobA = S.apt4 ? 4 : 2;
   const podobnyLokal = (a, lista) => { let best = null, sc = 1e9; (lista || []).forEach(b => { if (!b.razem) return;
     const s = (a.m2 && b.m2 ? Math.abs(a.m2 - b.m2) / a.m2 : .5) + (a.osob && b.osob ? Math.abs(a.osob - b.osob) * .15 : .1); if (s < sc) { sc = s; best = b; } }); return best; };
   const apt = tA ? (tA.ja.apartamenty || []).slice(0, 8).map(a => { const dop = tA.kc.map(p => podobnyLokal(a, p.apartamenty)).filter(Boolean);
@@ -162,37 +181,40 @@ function rysuj(ob){
         <td class="n"><b>${x.r != null ? znak(x.r) : "–"}</b></td><td class="n">${x.h ? `${zl(x.h)}${x.hMax > x.hMin ? `<small style="display:block;color:var(--muted)">${zl(x.hMin)}–${zl(x.hMax)}</small>` : ""}` : ""}</td><td class="rek">${esc(rek(x))}</td></tr>`).join("")}
       </tbody></table></div></div>
     <div class="card"><h2>${ik("kal")} Sezon tydzień po tygodniu</h2>
-      <p class="sub">Każda kratka to tydzień: o ile procent cena za noc była wyższa (pomarańczowa) albo niższa (niebieska) od mediany konkurencji. Najedź, aby zobaczyć cenę.</p>${cieplo}</div>` : ""}
+      ${zdaniaTyg.length ? `<ul class="wiemy" style="margin-bottom:14px">${zdaniaTyg.map(x => `<li>${ik("zarowka")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
+      <p class="sub">Kratka to tydzień. Pomarańczowa: drożej niż mediana konkurencji, niebieska: taniej. Im mocniejszy kolor, tym większa różnica. Najedź, aby zobaczyć cenę.</p>${cieplo}</div>` : ""}
     <div class="card"><h2>${ik("wykres")} Cena za noc dzień po dniu</h2>
       <p class="sub">${pelna ? "Twoja cena, mediana konkurencji i pasmo od najtańszego do najdroższego konkurenta." : `Twoja cena i cena obiektu ${esc(nazwaKr(konkO[0] ? konkO[0].nazwa : ""))}.`}${hotel ? ` Linia przerywana: ${esc(nazwaKr(hotel.nazwa))}, duży hotel jako punkt odniesienia.` : ""}</p>
       ${wykresCen(dni, serie, "Cena za noc: Ty i konkurencja", {pasmo: pelna ? pasmo : null, znaczniki: znacznikiSwiat(dni)})}${legWykresu(serie, {pasmo: pelna, znaczniki: true})}
       ${hotelZm ? `<div class="widzimy" style="margin-top:14px">${kafelki([["hotel", `Hotel zmienia cenę ${hotelPoz.zmian} razy w sezonie`, `${nazwaKr(hotel.nazwa)}: od ${zl(hotelZm.mn)} do ${zl(hotelZm.mx)} za noc, ${hotelZm.roz} różnych cen. U Ciebie ${mojeZm.roznych === 1 ? "jedna cena przez cały sezon" : mojeZm.pokrycie >= .7 ? `cennik sezonowy (${mojeZm.poz.length} ${mojeZm.poz.length === 1 ? "poziom" : mojeZm.poz.length < 5 ? "poziomy" : "poziomów"} ceny)` : "cena zmienia się często"}. Duże hotele podnoszą ceny tam, gdzie widzą popyt: to dobra wskazówka, kiedy podnieść cenę u siebie.`]])}</div>` : ""}</div>
     <div class="card"><h2>${ik("cena")} Ten sam pobyt: ${pelna ? "terminy kontrolne" : "termin kontrolny"}</h2>
       <p class="sub">Ten sam dzień przyjazdu i ta sama liczba nocy (Twój minimalny pobyt w tym dniu), 2 osoby. Cena, jaką gość widzi na Booking.com: z promocjami, VAT i opłatą klimatyczną.</p>
-      <div class="tabwrap"><table class="pr"><thead><tr><th>Termin</th><th>Ty</th><th>${pelna ? "Mediana konkurencji" : "Konkurent"}</th><th>Miejsce</th><th>Za m² za noc</th>${hotel ? "<th>Hotel</th>" : ""}<th>Wolne w miejscowości</th></tr></thead><tbody>
+      <div class="tabwrap"><table class="pr"><thead><tr><th>Termin</th><th>Ty</th><th>${pelna ? "Mediana konkurencji" : "Konkurent"}</th><th>Miejsce</th>${hotel ? "<th>Hotel</th>" : ""}<th>Wolne w miejscowości</th></tr></thead><tbody>
       ${tKontrol.map(t => `<tr><td><b>${esc(t.nazwa)}</b><small style="display:block;color:var(--muted)">${dM(t.d)}, ${nocTxt(t.noce)}</small></td><td class="n"><b>${t.my ? zl(t.my) : "brak oferty"}</b></td>
-        <td class="n">${t.m ? zl(t.m) : "brak oferty"}${t.n > 1 ? `<small style="display:block;color:var(--muted)">z ${t.n} obiektów</small>` : ""}</td><td class="n">${t.miejsce ? `${t.miejsce}. z ${t.n + 1}` : "–"}</td>
-        <td class="n">${t.myM2 ? `${zl2(t.myM2)}${t.kM2 ? `<small style="display:block;color:var(--muted)">konkurencja ${zl2(t.kM2)}</small>` : ""}` : "–"}</td>${hotel ? `<td class="n">${t.hp ? zl(t.hp) : "–"}</td>` : ""}
+        <td class="n">${t.m ? zl(t.m) : "brak oferty"}${t.n > 1 ? `<small style="display:block;color:var(--muted)">z ${t.n} obiektów</small>` : ""}</td><td class="n">${t.miejsce ? `${t.miejsce}. z ${t.n + 1}` : "–"}</td>${hotel ? `<td class="n">${t.hp ? zl(t.hp) : "–"}</td>` : ""}
         <td class="n">${t.wolne7 != null ? `${t.wolne7} na 7 nocy` : "–"}${t.wolne2 != null ? `<small style="display:block;color:var(--muted)">${t.wolne2} na 2 noce</small>` : ""}</td></tr>
-        ${okazja(t) ? `<tr class="sub"><td colspan="${hotel ? 7 : 6}">${okazja(t)}</td></tr>` : ""}`).join("")}
+        ${okazja(t) ? `<tr class="sub"><td colspan="${hotel ? 6 : 5}">${okazja(t)}</td></tr>` : ""}`).join("")}
       </tbody></table></div>
       ${tKontrol.some(t => t.wolne2 != null && t.wolne7 != null) ? `<p class="hint">Wolne w miejscowości: tyle obiektów pokazuje wyszukiwarka Booking.com na pobyt 2- i 7-nocny od tego dnia${S.wszystkich ? ` (wszystkich ogłoszeń: ${S.wszystkich})` : ""}. Gdy na 2 noce wolnych jest dużo mniej niż na 7, wiele obiektów ma długi minimalny pobyt: krótszy pobyt u Ciebie trafia wtedy w mniejszą konkurencję.</p>` : ""}</div>
     ${pelna && apt.length ? `<div class="card"><h2>${ik("dom")} Apartament z apartamentem</h2>
-      <p class="sub">${dM(tA.d)}, ${nocTxt(tA.noce)}, 2 osoby. Dla każdego Twojego wolnego apartamentu szukamy u każdego konkurenta lokalu najbardziej podobnego (metraż i liczba osób), a nie najtańszego.</p>
+      <p class="sub">${dM(tA.d)}, ${nocTxt(tA.noce)}, ${osobA} osoby. Dla każdego Twojego wolnego apartamentu szukamy u każdego konkurenta lokalu najbardziej podobnego (metraż i liczba osób), a nie najtańszego. ${osobA === 4 ? "Liczymy dla 4 osób, bo apartamenty wynajmują głównie rodziny, a przy 4 osobach odpadają lokale tylko dla pary." : ""}</p>
       <div class="tabwrap"><table class="pr"><thead><tr><th>Twój apartament</th><th>Twoja cena</th><th>Podobne lokale u konkurencji</th><th>Różnica</th></tr></thead><tbody>
       ${apt.map(x => `<tr><td><b>${esc(x.a.nazwa)}</b><small style="display:block;color:var(--muted)">${[x.a.m2 ? x.a.m2 + " m²" : "", x.a.osob ? `do ${x.a.osob} osób` : ""].filter(Boolean).join(" · ")}${x.a.sztuk > 1 ? ` · wolne: ${x.a.sztuk}` : ""}</small></td>
         <td class="n"><b>${zl(x.a.razem)}</b></td><td class="n">${x.m ? `${zl(x.m)} (mediana z ${x.dop.length})` : "brak"}<small style="display:block;color:var(--muted)">${x.dop.length ? `${Math.min(...x.dop.map(b => b.m2 || 0)) || "?"}–${Math.max(...x.dop.map(b => b.m2 || 0)) || "?"} m²` : ""}</small></td>
         <td class="n"><b>${x.m ? znak(pct(x.a.razem, x.m)) : "–"}</b></td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    ${pelna ? `<div class="card"><h2>${ik("noc")} Zasady obok cen</h2><p class="sub">Minimalny pobyt (najczęstszy w miesiącu) i różnica ceny za przyjazd w piątek lub sobotę.</p>
-      <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th>${M.map(x => `<th>${MGS[x.m]}</th>`).join("")}<th>Weekend</th></tr></thead><tbody>
+    ${pelna ? `<div class="card"><h2>${ik("noc")} Minimalny pobyt i weekendy</h2><p class="sub">Na ile nocy najczęściej można zarezerwować pobyt w każdym miesiącu i o ile drożej jest przy przyjeździe w piątek lub sobotę.</p>
+      <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th>${M.map(x => `<th>${MGS[x.m]}</th>`).join("")}<th>Piątek i sobota</th></tr></thead><tbody>
       <tr class="ja"><td><b>Ty</b></td>${M.map(x => `<td class="n">${minM(ja, x.m) ? nocTxt(minM(ja, x.m)) : "–"}</td>`).join("")}<td class="n">${weJa != null ? znak(weJa) : "–"}</td></tr>
       ${konkO.map((o, i) => `<tr><td>${esc(nazwaKr(o.nazwa))}</td>${M.map(x => `<td class="n">${minM(o.kal, x.m) ? nocTxt(minM(o.kal, x.m)) : "–"}</td>`).join("")}<td class="n">${weekend(cK[i]) != null ? znak(weekend(cK[i])) : "–"}</td></tr>`).join("")}
       </tbody></table></div>
       <div class="widzimy" style="margin-top:14px">${kafelki([
         weK.length ? ["weekend", weJa != null && Math.abs(weJa) < 3 && medZ(weK) >= 5 ? `Konkurencja bierze za weekend ${znak(Math.round(medZ(weK)))}` : `Weekend: Ty ${weJa != null ? znak(weJa) : "–"}, konkurencja ${znak(Math.round(medZ(weK)))}`, "Różnica ceny przyjazdu w piątek lub sobotę wobec pozostałych dni (typowy miesiąc)."] : null,
-        (() => { const pr = tKontrol.flatMap(t => t.kc.flatMap(p => p.promocje || []).map(x => x.nazwa.replace(/^Oferta /, ""))); const c = {}; pr.forEach(x => c[x] = (c[x] || 0) + 1);
-          const moje = tKontrol.flatMap(t => (t.ja && t.ja.promocje || []).map(x => x.nazwa.replace(/^Oferta /, "")));
-          return Object.keys(c).length ? ["rabat", "Promocje konkurencji", `${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([n, k]) => `${n} (${k}×)`).join(", ")} w terminach kontrolnych. U Ciebie: ${moje.length ? [...new Set(moje)].join(", ") : "brak promocji"}.`] : null; })()].filter(Boolean))}</div></div>` : ""}
+        null].filter(Boolean))}</div>
+      ${(() => { const kto = {}; const dodaj = (n, x) => { const k = x.nazwa.replace(/^Oferta /, ""); (kto[k] = kto[k] || new Set()).add(n); };
+          tKontrol.forEach(t => { (t.ja && t.ja.promocje || []).forEach(x => dodaj("Ty", x)); konkO.forEach(o => { const p = t.ceny.konk[obiekty.indexOf(o)]; (p && p.promocje || []).forEach(x => dodaj(nazwaKr(o.nazwa), x)); }); });
+          const e = Object.entries(kto).sort((a, b) => b[1].size - a[1].size);
+          return e.length ? `<h3 style="margin:18px 0 6px;font-size:16px">${ik("rabat")} Kto daje promocje</h3><p class="sub">Promocje widoczne dla gościa przy cenie w terminach kontrolnych.</p>
+            <div class="tabwrap"><table class="pr"><thead><tr><th>Promocja</th><th>Kto ją ma</th></tr></thead><tbody>${e.map(([n, s]) => `<tr><td><b>${esc(n)}</b></td><td>${[...s].sort((a, b) => (b === "Ty") - (a === "Ty")).map(x => x === "Ty" ? "<b>Ty</b>" : esc(x)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : ""; })()}</div>` : ""}
     ${dalej(4, "Cena to nie wszystko.", "Zobacz, czym się wyróżniasz, a czego Ci brakuje: udogodnienia, lokale, zasady i oceny gości.")}`;
   $("res").hidden = false;
   if ($("pelnaBtn")) $("pelnaBtn").onclick = () => { S.pelna = true; $("res").hidden = true; start(ob); };

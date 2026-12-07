@@ -10,6 +10,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+.hero-szukaj{margin-top:30px;max-width:620px}.hero-szukaj label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
+.hero-szukaj div{display:flex;gap:8px;background:rgba(255,255,255,.1);padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.25)}
+.hero-szukaj input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:0;border-radius:12px;background:#fff;color:#0F1115}
+@media(max-width:600px){.hero-szukaj div{flex-direction:column}}
+</style>
 </head>
 <body>
 
@@ -20,12 +26,12 @@
       <span><span>Smart</span><b>Portier</b></span>
     </a>
     <nav class="menu" aria-label="Menu główne">
-      <a href="#narzedzia">Narzędzia</a>
+      <a href="narzedzia/">Narzędzia</a>
       <a href="#ceny-dynamiczne">Dynamiczne ceny</a>
       <a href="#proces">Jak pracujemy</a>
       <a href="#pytania">Pytania</a>
       <a href="monitoring/">Monitoring</a>
-      <a class="btn btn-light" href="analiza/">Bezpłatna analiza</a>
+      <a class="btn btn-light" href="obiekt/">Bezpłatna analiza</a>
     </nav>
     <button class="burger" aria-label="Otwórz menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
@@ -103,11 +109,12 @@
       <span class="pill"><span class="dot"></span>Technologia dla hotelarstwa wspierana przez AI</span>
       <h1 class="h1" style="margin-top:22px">Pełny kalendarz.<span class="lt">Bez zgadywania cen.</span></h1>
       <p class="lead">Rozwiązania AI, które dbają o ceny, rezerwacje i kontakt z gośćmi.</p>
-      <div class="ctas">
-        <a class="btn btn-light" href="analiza/">Bezpłatna analiza obiektu</a>
-        <a class="btn btn-ghost" href="analiza-xotelo/?tryb=konkurencja">Porównaj z konkurencją</a>
-      </div>
-      <p class="micro">Bezpłatnie · bez karty płatniczej · bez logowania do Booking.com</p>
+      <form class="hero-szukaj" action="obiekt/" method="get" role="search">
+        <label for="heroQ">Sprawdź swój obiekt w 30 sekund</label>
+        <div><input id="heroQ" name="q" placeholder="Nazwa obiektu i miejscowość, np. Mikroklimat Jastarnia" autocomplete="off" required minlength="3">
+        <button class="btn btn-light" type="submit">Sprawdź bezpłatnie</button></div>
+      </form>
+      <p class="micro">Bezpłatnie · bez karty płatniczej · bez logowania do Booking.com · <a href="narzedzia/" style="color:inherit">wszystkie narzędzia</a></p>
     </div>
     <div class="app" role="img" aria-label="Przykładowe propozycje cen z uzasadnieniem">
       <div class="app-head"><b>Propozycje cen</b><small>Apartament 4-os. · cena bazowa 440 zł</small></div>
@@ -134,8 +141,8 @@
         <li>Porównanie z konkurencją, gdy go potrzebujesz</li>
       </ul>
       <div style="display:flex;flex-wrap:wrap;gap:12px">
-        <a class="btn btn-dark" href="analiza/">Bezpłatna analiza obiektu</a>
-        <a class="btn btn-ghost-dark" href="analiza-xotelo/?tryb=konkurencja">Porównaj z konkurencją</a>
+        <a class="btn btn-dark" href="obiekt/">Bezpłatna analiza obiektu</a>
+        <a class="btn btn-ghost-dark" href="narzedzia/">Wszystkie narzędzia</a>
       </div>
     </div>
     <div class="report">

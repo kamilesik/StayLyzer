@@ -95,17 +95,43 @@ function podpowiedzi(input, box, naWybor, filtr = () => true){
         box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { box.classList.remove("on"); naWybor(lis[+el.dataset.i]); });
       } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
 }
+// ===== jeden obiekt w kilku ogłoszeniach =====
+// Właściciel bywa wystawiony na Booking.com w kilku ogłoszeniach (np. z powodów księgowych). Liczymy je jako jeden obiekt
+// i nigdy nie pokazujemy drugiego ogłoszenia jako konkurenta. Rozpoznajemy je po tym samym słowie w nazwie i położeniu do 100 m.
+const OGOLNE = new Set(["apartamenty","apartament","apartments","apartment","apart","pokoje","pokoj","pokoje goscinne","villa","willa","vila","dom","domy","domki","domek",
+  "hotel","pensjonat","resort","rezydencja","osrodek","house","guest","studio","the","noclegi","kwatery","ii","iii"]);
+const normN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").trim();
+const slowoNazwy = t => normN(nazwaKr(t)).split(" ").find(w => w.length >= 4 && !OGOLNE.has(w)) || null;
+const siostra = (ob, o) => { if (!ob || !o || ob.lat == null || o.lat == null) return false;
+  const a = slowoNazwy(ob.nazwa), b = slowoNazwy(o.nazwa);
+  return !!a && a === b && odl(ob, o) <= 0.1; };
+const mojeId = ob => String(ob.id).split(",");
+const toMoje = (ob, o) => mojeId(ob).includes(String(o.id)) || siostra(ob, o);
+async function dolaczOgloszenia(ob){
+  if (ob.ogl_spr || !ob.miasto) return ob;
+  const slowo = slowoNazwy(ob.nazwa); let nowe = [];
+  if (slowo) try { const j = await api("/szukaj?q=" + encodeURIComponent(slowo + " " + ob.miasto));
+    for (const o of j.obiekty) for (const id of String(o.id).split(",")) if (!mojeId(ob).includes(id) && siostra(ob, o)) nowe.push(id); } catch (e) { return ob; }
+  nowe = [...new Set(nowe)];
+  const wyn = {...ob, ogl_spr: 1};
+  if (nowe.length) { wyn.id = [...mojeId(ob), ...nowe].join(","); wyn.ogloszenia = mojeId(wyn).length; }
+  zapisz("sp_ob", wyn);
+  return wyn;
+}
 // rysuje karty „kod” i „Twój obiekt” w elemencie #form; start(ob) uruchamia narzędzie
 function wyborObiektu(start){
   $("form").innerHTML = KARTA_KOD + `<div class="card" id="obCard"><h2>Twój obiekt</h2>
     <p class="sub">Wpisz nazwę obiektu tak, jak na Booking.com, np. „Mikroklimat Jastarnia”, i wybierz go z listy.</p>
     <div class="search"><input id="obInput" placeholder="Nazwa obiektu i miejscowość" autocomplete="off"><div class="sugg" id="obSugg"></div></div></div>`;
   $("kodBtn").onclick = async () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k);
-    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); } catch (e) { /* błąd już pokazany */ } };
+    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); if ($("obInput") && $("obInput").value) $("obInput").oninput(); } catch (e) { /* błąd już pokazany */ } };
   $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
   if (!kod()) pokazKod();
   podpowiedzi($("obInput"), $("obSugg"), o => { zapisz("sp_ob", o); uruchom(o); });
-  const uruchom = o => { S.ob = o; $("form").hidden = true; start(o); };
+  const uruchom = async o => { $("form").hidden = true; o = await dolaczOgloszenia(o); S.ob = o; start(o); };
+  // ?q=nazwa (np. z wyszukiwarki na stronie głównej): wpisujemy nazwę i od razu pokazujemy podpowiedzi
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { $("obInput").value = q.slice(0, 80); if (kod()) $("obInput").oninput(); return; }
   const zap = czytaj("sp_ob", null);
   if (zap && zap.id && kod()) uruchom(zap);
 }
@@ -263,6 +289,9 @@ function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, t
     zwierzeta: (profil.zasady || {}).zwierzeta ?? null, min: najczestszy(dni.filter(x => x.cena).map(x => x.min)), odwolanie: pobyt.odwolanie ?? null,
     cena: pobyt.razem || null};
 }
+// przewagi w udogodnieniach: ma = konkurent ma, a Ty nie; nie = Ty masz, a konkurent nie (nazwy z UDOG_NAZWY)
+const przewagi = (ma, nie, kto = "Ich") => [ma.length ? `<span class="prz minus"><small>${kto} przewaga</small>${ma.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : "",
+  nie.length ? `<span class="prz plus"><small>Twoja przewaga</small>${nie.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : ""].join("");
 const etykietyHTML = o => [o.zostalo ? `<span class="et pilne">${o.zostalo_cena ? `Tylko ${o.zostalo} w tej cenie` : `Zostało: ${o.zostalo}`}</span>` : "", o.preferowany ? `<span class="et">${o.preferowany}</span>` : "",
   o.mobilna ? `<span class="et">Cena mobilna</span>` : "", o.darmowe_odwolanie ? `<span class="et">Darmowe odwołanie</span>` : ""].join("");
 const odl = (a, b) => { const q = Math.PI / 180, x = (b.lon - a.lon) * q * Math.cos((a.lat + b.lat) * q / 2), y = (b.lat - a.lat) * q; return Math.round(6371 * Math.hypot(x, y) * 100) / 100; };
@@ -282,7 +311,7 @@ function terminOdniesienia(dni){
 const kluczKonk = ob => "sp_konk_" + ob.id;
 // konkurenci wybrani w narzędziu 2: [{id, nazwa, zdjecie, km, lat, lon, typ, m2, ocena, opinii, ...}], hotel odniesienia osobno
 const konkurenciZapisani = ob => { const ids = czytaj(kluczKonk(ob), null), info = czytaj(kluczKonk(ob) + "_info", {});
-  return ids ? ids.map(id => info[id] || {id, nazwa: id}) : null; };
+  return ids ? ids.map(id => info[id] || {id, nazwa: id}).filter(o => !toMoje(ob, o)) : null; };
 const hotelZapisany = ob => czytaj("sp_hotel_" + ob.id, null);
 function zapiszKonkurentow(ob, lista, hotel){
   const info = czytaj(kluczKonk(ob) + "_info", {}); lista.forEach(o => info[o.id] = o);
@@ -294,7 +323,7 @@ async function kandydaciOcenieni(ob, termin, ja){
   const j = await api("/szybko/kandydaci", {miasto_id: ob.miasto_id, przyjazd: termin.przyjazd, noce: termin.noce, lat: ob.lat, lon: ob.lon});
   const moje = ob.id.split(",");
   const etykieta = j.obiekty.find(o => moje.includes(o.id)) || null;
-  const lista = j.obiekty.filter(o => !moje.includes(o.id)).map(o => ({...o, pod: podobienstwo(ja, o)}));
+  const lista = j.obiekty.filter(o => !moje.includes(o.id) && !siostra(ob, o)).map(o => ({...o, pod: podobienstwo(ja, o)}));
   const polka = o => !ja.cena || !o.cena_pobyt || (o.cena_pobyt >= ja.cena / 2 && o.cena_pobyt <= ja.cena * 2);
   lista.forEach(o => { if (o.cena_pobyt && !polka(o)) o.innaPolka = true; });
   lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
