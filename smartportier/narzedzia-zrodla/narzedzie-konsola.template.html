@@ -26,6 +26,9 @@ tr.wyl td{color:#A9A59C}tr.wyl td b{color:#A9A59C}
 .pole input,.pole select,.pole textarea{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
 .formularz{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.formularz .cala{grid-column:1/-1}
 [hidden]{display:none!important}
+.grupa h3{margin:18px 0 4px;font-size:16px}.grupa p{margin:0 0 10px;color:var(--muted);font-size:14px}
+details.reszta summary{cursor:pointer;font-weight:600;margin:18px 0 10px}
+.kand.obs{opacity:.6;cursor:default}
 .przebiegi{font-size:14px;color:var(--muted);margin:0;padding-left:18px}.przebiegi li{margin:3px 0}
 @media(max-width:720px){.formularz{grid-template-columns:1fr}}
 </style>
@@ -134,16 +137,105 @@ function tabelaObiektow(m){
     </tbody></table></div><p class="hint" id="przelInfo"></p></div>`;
 }
 
+let DO_DODANIA = [];
 function kartaDodawania(){
   return `<div class="card"><h2>Dodaj obiekty do monitoringu</h2>
-    <p class="sub">Wpisz nazwy tak jak na Booking.com, oddzielone średnikiem. Szukamy ich w promieniu miejscowości i dopisujemy z identyfikatorem Booking.com. Nowa miejscowość: wybierz „Nowa miejscowość” i podaj jej nazwę.</p>
+    <p class="sub">Wpisz nazwę obiektu i wybierz go z podpowiedzi, tak jak na stronie głównej. Możesz wybrać kilka obiektów, a potem dodać je jednym kliknięciem. Nowa miejscowość: wybierz „Nowa miejscowość” i podaj jej nazwę.</p>
     <div class="formularz">
       <label class="pole">Miejscowość<select id="dMiasto">${P.miejscowosci.map(m => `<option value="${esc(m.id)}"${m.id === wybrana ? " selected" : ""}>${esc(miejsc(m))}</option>`).join("")}<option value="">Nowa miejscowość…</option></select></label>
       <label class="pole">Rola<select id="dRola"><option value="konkurent">konkurent</option><option value="wlasny">własny (klient)</option><option value="odniesienie">punkt odniesienia (np. duży hotel)</option></select></label>
       <label class="pole cala" id="dNowaPole" hidden>Nazwa nowej miejscowości<input id="dNowa" placeholder="np. Bytów"></label>
-      <label class="pole cala">Nazwy obiektów<textarea id="dNazwy" rows="3" placeholder="np. Villagehome; Dom nad jeziorem"></textarea></label>
+      <div class="pole cala">Obiekt z Booking.com<div class="search" style="max-width:none"><input id="dSzukaj" placeholder="Nazwa obiektu i miejscowość, np. Villagehome Borzytuchom" autocomplete="off"><div class="sugg" id="dSugg"></div></div></div>
     </div>
-    <div class="go" style="margin-top:14px"><button class="btn btn-dark" id="dBtn">Dodaj</button><span class="hint" id="dInfo" style="margin:0"></span></div></div>`;
+    <div class="kandydaci" id="dWybrane" style="margin-top:12px"></div>
+    <div class="go" style="margin-top:14px"><button class="btn btn-dark" id="dBtn" disabled>Dodaj</button><span class="hint" id="dInfo" style="margin:0"></span></div></div>`;
+}
+function rysujWybrane(){
+  $("dWybrane").innerHTML = DO_DODANIA.map((o, i) => `<div class="kand on">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : `<span class="brakfoto"></span>`}
+    <span style="flex:1"><b>${esc(nazwaKr(o.nazwa))}</b><small>${esc(o.miejsce || o.miasto || "")}</small></span><button class="przel" data-usun="${i}">Usuń</button></div>`).join("");
+  $("dWybrane").querySelectorAll("[data-usun]").forEach(b => b.onclick = () => { DO_DODANIA.splice(+b.dataset.usun, 1); rysujWybrane(); });
+  $("dBtn").disabled = !DO_DODANIA.length;
+  $("dBtn").textContent = DO_DODANIA.length > 1 ? `Dodaj ${DO_DODANIA.length} ${obTxt(DO_DODANIA.length)}` : "Dodaj";
+}
+const juzObserwowane = () => new Set(P.miejscowosci.flatMap(m => m.obiekty.flatMap(o => String(o.booking_id).split(","))));
+const wpis = (o, rola) => `${nazwaKr(o.nazwa).replace(/[;=\n]/g, " ").trim()}=${o.id}${rola ? "=" + rola : ""}`;
+async function zlecDodanie(miejscowosc, nazwaMiejscowosci, wpisy, rola){
+  return api("/konsola/monitoring", {tryb: "dodaj", miejscowosc, nazwa_miejscowosci: nazwaMiejscowosci || "", nazwy: wpisy.join("; "), rola});
+}
+
+// ===== podpowiedzi konkurentów (jak w narzędziu „Kto jest Twoją konkurencją”) =====
+const KLUCZ_PODP = m => "sp_konsola_podp_" + m.id;
+async function szukajKonkurentow(m, odNowa){
+  const box = $("podpBox"), wl = m.obiekty.find(o => o.rola === "wlasny");
+  if (!box || !wl) return;
+  const zap = czytaj(KLUCZ_PODP(m), null);
+  if (zap && !odNowa && Date.now() - zap.kiedy < 864e5) { S.podp = zap; return rysujPodpowiedzi(m); }
+  box.innerHTML = `<p class="proba"><span class="spin"></span>Szukamy obiektów podobnych do: ${esc(nazwaKr(wl.nazwa))}. To trwa około pół minuty.</p>`;
+  try {
+    const ids = String(wl.booking_id).split(",");
+    const j0 = await api("/szukaj?q=" + encodeURIComponent(`${nazwaKr(wl.nazwa)} ${m.nazwa.split(" (")[0]}`));
+    const tr = j0.obiekty.find(o => String(o.id).split(",").some(i => ids.includes(i)));
+    if (!tr) throw new Error(`Nie znaleźliśmy obiektu „${nazwaKr(wl.nazwa)}” w wyszukiwarce Booking.com.`);
+    const ob = {...tr, id: [...new Set([...ids, ...String(tr.id).split(",")])].join(",")};
+    const {od, do: doo} = okresRoku();
+    const [j, pr] = await Promise.all([kalendarz(ob.id, od, doo), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
+    let termin = terminOdniesienia(j.dni);
+    if (!termin) termin = {przyjazd: TERMINY(ROK)[2].d, noce: 7};
+    const pobyt = await api("/szybko/pobyty", {id: ob.id, przyjazd: termin.przyjazd, noce: [termin.noce]}).then(x => x.pobyty[0]).catch(() => null);
+    let ja = profilZ({pobyt: pobyt || {}, etykieta: {}, profil: pr || {}, dni: j.dni, nazwa: ob.nazwa});
+    const k = await kandydaciOcenieni(ob, termin, ja);
+    if (k.etykieta) { ja = profilZ({pobyt: pobyt || {}, etykieta: k.etykieta, profil: pr || {}, dni: j.dni, nazwa: ob.nazwa}); k.lista.forEach(o => o.pod = podobienstwo(ja, o)); }
+    const top = k.lista.filter(o => !odniesienie(ja, o)).slice(0, 12);
+    await Promise.all(top.map(async o => { o.profil = await api("/szybko/profil", {id: o.id}).catch(() => null); }));
+    k.lista.forEach(o => { o.prof = {km: o.km, typ: o.typ, nazwa: o.nazwa, cena_pobyt: o.cena_pobyt, m2: o.m2, sypialni: o.sypialni, ocena: o.ocena, udog: o.profil ? o.profil.udog || {} : null,
+      zwierzeta: o.profil ? (o.profil.zasady || {}).zwierzeta ?? null : null, odwolanie: o.darmowe_odwolanie ? true : null};
+      o.pod = podobienstwo({...ja, odwolanie: ja.odwolanie ? true : null}, o.prof); o.hotel = odniesienie(ja, o); delete o.profil; });
+    k.lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
+    S.podp = {kiedy: Date.now(), termin, ja, lista: k.lista, wolnych: k.wolnych, ob: {nazwa: ob.nazwa}};
+    try { zapisz(KLUCZ_PODP(m), S.podp); } catch (e) { /* pełna pamięć przeglądarki: działamy bez zapisu */ }
+    if (wybrana === m.id) rysujPodpowiedzi(m);
+  } catch (e) { if (wybrana === m.id && $("podpBox")) $("podpBox").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+}
+function kartaKand(o, obs){
+  const pw = powodyTxt(S.podp.ja, o), on = S.zazn.has(o.id);
+  return `<label class="kand${on ? " on" : ""}${obs ? " obs" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${on ? " checked" : ""}${obs ? " disabled" : ""}>
+    ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}
+    <span>${obs ? `<em class="pod">już obserwowany</em>` : o.hotel ? `<em class="pod">hotel · punkt odniesienia</em>` : o.pod && o.pod.wynik != null ? `<em class="pod${o.pod.wynik >= 70 ? " wys" : ""}">${o.pod.wynik}% podobny</em>` : ""}<b>${esc(nazwaKr(o.nazwa))}</b>
+      <small>${[o.km != null ? `${kmTxt(o.km)} od klienta` : "", [typObiektu(o) ? TYP_TXT[typObiektu(o)] : "", o.gwiazdki ? "★".repeat(o.gwiazdki) : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
+      <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(S.podp.termin.noce)}` : ""}</small>
+      ${pw.length ? `<span class="pow">✔ ${esc(pw.join(", "))}</span>` : ""}</span></label>`;
+}
+function rysujPodpowiedzi(m){
+  const p = S.podp, obs = juzObserwowane(), jest = o => String(o.id).split(",").some(i => obs.has(i));
+  S.zazn = S.zazn || new Set();
+  const bezp = p.lista.filter(o => !o.hotel && o.pod.wynik >= 70), posr = p.lista.filter(o => !o.hotel && o.pod.wynik >= 50 && o.pod.wynik < 70);
+  const hotele = p.lista.filter(o => o.hotel).sort((a, b) => (b.opinii || 0) - (a.opinii || 0)).slice(0, 3);
+  const reszta = p.lista.filter(o => !bezp.includes(o) && !posr.includes(o) && !hotele.includes(o));
+  const nowi = [...bezp, ...posr].filter(o => !jest(o)).length;
+  const g = (tyt, opis, lista) => lista.length ? `<div class="grupa"><h3>${tyt} <span class="pill">${lista.length}</span></h3><p>${opis}</p><div class="kandydaci">${lista.map(o => kartaKand(o, jest(o))).join("")}</div></div>` : "";
+  $("podpBox").innerHTML = `<p class="hint" style="margin-top:0">Porównujemy obiekty wolne ${dataPL(p.termin.przyjazd)} na ${nocTxt(p.termin.noce)} (2 osoby). ${bezp.length + posr.length ? `${nowi ? `${nowi} z nich jeszcze nie obserwujemy.` : "Wszystkich podobnych już obserwujemy."}` : "Na ten termin nie widać podobnych wolnych obiektów."} Wyniki pamiętamy przez dobę.</p>`
+    + g("Bezpośredni konkurenci", "Podobieństwo od 70%: goście najczęściej wybierają między nimi a obiektem klienta.", bezp)
+    + g("Pośredni konkurenci", "Podobieństwo 50–69%: różnią się lokalem, oceną albo ceną, ale biorą część gości.", posr)
+    + g("Punkt odniesienia: hotele w okolicy", "Duże hotele zmieniają ceny prawie codziennie i pokazują, kiedy rynek drożeje. Dodajemy je z rolą „punkt odniesienia”.", hotele)
+    + (reszta.length ? `<details class="reszta"><summary>Pozostałe wolne obiekty (${reszta.length}), mało podobne</summary><div class="kandydaci">${reszta.map(o => kartaKand(o, jest(o))).join("")}</div></details>` : "")
+    + `<div class="go" style="margin-top:16px"><button class="btn btn-dark" id="podpBtn" disabled>Dodaj zaznaczone do monitoringu</button><button class="btn btn-ghost-dark" id="podpNowo">Szukaj od nowa</button><span class="hint" id="podpInfo" style="margin:0"></span></div>`;
+  const licz = () => { const n = S.zazn.size; $("podpBtn").disabled = !n; $("podpBtn").textContent = n ? `Dodaj zaznaczone do monitoringu (${n})` : "Dodaj zaznaczone do monitoringu"; };
+  $("podpBox").querySelectorAll("input[data-id]").forEach(el => el.onchange = () => {
+    el.checked ? S.zazn.add(el.dataset.id) : S.zazn.delete(el.dataset.id); el.closest(".kand").classList.toggle("on", el.checked); licz(); });
+  licz();
+  $("podpNowo").onclick = () => { S.zazn.clear(); szukajKonkurentow(m, true); };
+  $("podpBtn").onclick = async () => {
+    const lista = p.lista.filter(o => S.zazn.has(o.id)); $("podpBtn").disabled = true;
+    try { await zlecDodanie(m.id, "", lista.map(o => wpis(o, o.hotel ? "odniesienie" : "konkurent")), "konkurent");
+      $("podpInfo").textContent = `Zlecone: ${lista.length} ${obTxt(lista.length)}. Pojawią się w tabeli po odświeżeniu za 1–2 minuty, a pierwsze ceny po najbliższym odczycie.`; S.zazn.clear(); }
+    catch (e) { $("podpInfo").textContent = e.message; $("podpBtn").disabled = false; } };
+}
+function kartaPodpowiedzi(m){
+  const wl = m.obiekty.find(o => o.rola === "wlasny");
+  if (!wl) return `<div class="card"><h2>Podpowiedzi konkurentów</h2><p class="sub">W tej miejscowości nie ma obiektu z rolą „własny”, więc nie mamy do czego porównać. Dodaj obiekt klienta z rolą „własny”, a podpowiemy konkurentów.</p></div>`;
+  return `<div class="card"><h2>Podpowiedzi konkurentów dla: ${esc(nazwaKr(wl.nazwa))}</h2>
+    <p class="sub">Wolne obiekty w okolicy ze zdjęciami i procentem podobieństwa, tak jak w narzędziu „Kto jest Twoją konkurencją”. Zaznacz te, które chcesz obserwować, i dodaj je jednym kliknięciem.</p>
+    <div id="podpBox"></div></div>`;
 }
 
 function kartaPrzebiegow(){
@@ -156,8 +248,8 @@ function kartaPrzebiegow(){
 function rysuj(){
   const m = P.miejscowosci.find(x => x.id === wybrana);
   $("res").innerHTML = `<div class="fresh"><span>Dane z ${dataPL(P.aktualizacja)} · ${P.miejscowosci.length} ${P.miejscowosci.length === 1 ? "miejscowość" : "miejscowości"}</span><button class="btn btn-ghost-dark" onclick="wczytaj()">Odśwież</button></div>
-    ${kafelkiMiast()}${m ? wnioski(m) + wykresMiasta(m) + tabelaObiektow(m) : ""}${kartaDodawania()}${kartaZuzycia()}${kartaPrzebiegow()}`;
-  document.querySelectorAll(".miasto").forEach(b => b.onclick = () => { wybrana = b.dataset.m; zapisz("sp_konsola_miasto", wybrana); rysuj(); });
+    ${kafelkiMiast()}${m ? wnioski(m) + wykresMiasta(m) + tabelaObiektow(m) + kartaPodpowiedzi(m) : ""}${kartaDodawania()}${kartaZuzycia()}${kartaPrzebiegow()}`;
+  document.querySelectorAll(".miasto").forEach(b => b.onclick = () => { wybrana = b.dataset.m; S.zazn = new Set(); S.podp = null; zapisz("sp_konsola_miasto", wybrana); rysuj(); });
   document.querySelectorAll(".przel").forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api("/konsola/monitoring", {tryb: "przelacz", booking_id: b.dataset.id, aktywny: b.dataset.akt === "1"});
@@ -165,16 +257,19 @@ function rysuj(){
       b.textContent = "zlecone"; }
     catch (e) { $("przelInfo").textContent = e.message; b.disabled = false; } });
   $("dMiasto").onchange = () => { $("dNowaPole").hidden = !!$("dMiasto").value; };
+  rysujWybrane();
+  podpowiedzi($("dSzukaj"), $("dSugg"), o => { if (!DO_DODANIA.some(x => x.id === o.id)) DO_DODANIA.push(o); $("dSzukaj").value = ""; rysujWybrane(); },
+    o => !String(o.id).split(",").some(i => juzObserwowane().has(i)));
   $("dBtn").onclick = async () => {
-    const nowa = !$("dMiasto").value, nazwa = $("dNowa").value.trim(), nazwy = $("dNazwy").value.replace(/\n/g, ";").trim();
-    if (!nazwy) { $("dInfo").textContent = "Wpisz co najmniej jedną nazwę."; return; }
+    const nowa = !$("dMiasto").value, nazwa = $("dNowa").value.trim();
+    if (!DO_DODANIA.length) { $("dInfo").textContent = "Wybierz co najmniej jeden obiekt z podpowiedzi."; return; }
     if (nowa && !nazwa) { $("dInfo").textContent = "Podaj nazwę nowej miejscowości."; return; }
     const id = nowa ? normN(nazwa).replace(/ /g, "-") : $("dMiasto").value;
     $("dBtn").disabled = true;
-    try { await api("/konsola/monitoring", {tryb: "dodaj", miejscowosc: id, nazwa_miejscowosci: nowa ? nazwa : "", nazwy, rola: $("dRola").value});
-      $("dInfo").textContent = "Zlecone. Wyszukanie i dopisanie obiektów trwa 1–2 minuty, potem odśwież stronę."; }
-    catch (e) { $("dInfo").textContent = e.message; }
-    $("dBtn").disabled = false; };
+    try { await zlecDodanie(id, nowa ? nazwa : "", DO_DODANIA.map(o => wpis(o)), $("dRola").value);
+      $("dInfo").textContent = `Zlecone: ${DO_DODANIA.length} ${obTxt(DO_DODANIA.length)}. Pojawią się w tabeli po odświeżeniu za 1–2 minuty.`; DO_DODANIA = []; rysujWybrane(); }
+    catch (e) { $("dInfo").textContent = e.message; $("dBtn").disabled = false; } };
+  if (m) szukajKonkurentow(m);
 }
 
 wczytaj();

@@ -252,7 +252,7 @@ async function konsolaZmiana(env, req) {
   } else if (b.tryb === "dodaj") {
     const miejscowosc = czysc(b.miejscowosc, 40).toLowerCase();
     if (!/^[a-z0-9_-]{2,40}$/.test(miejscowosc)) return json(env, req, {blad: "Zły identyfikator miejscowości."}, 400);
-    const nazwy = czysc(b.nazwy, 600);
+    const nazwy = czysc(b.nazwy, 3000);
     if (!nazwy) return json(env, req, {blad: "Podaj nazwy obiektów."}, 400);
     const rola = ["konkurent", "wlasny", "odniesienie"].includes(b.rola) ? b.rola : "konkurent";
     inputs = {tryb: "dodaj", miejscowosc, nazwy, rola, nazwa_miejscowosci: czysc(b.nazwa_miejscowosci, 60)};
