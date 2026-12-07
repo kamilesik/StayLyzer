@@ -395,7 +395,7 @@ function wynik(ob, j){
     <div class="fresh"><span>Ceny z Booking.com sprawdzone dziś o ${kiedy}.</span><button class="btn btn-ghost-dark" id="newBtn2">Nowa analiza</button></div>
     <div class="headline">${head}</div>
     <div class="card"><h2>Twój obiekt w liczbach</h2>
-      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. ${j.narzut ? "Z podatkami i opłatami, tak jak w kalendarzu Booking.com." : "Bez podatków i opłat."} Cenę całego pobytu z rabatami pokazujemy niżej.</p>
+      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. To cena bazowa z cennika obiektu: przed promocjami, bez VAT i opłaty klimatycznej. Ile płaci gość, pokazujemy niżej.</p>
       <div class="liczby">
         <div class="tile"><div class="ttl">${ik("cena")}Średnia cena za noc</div><div class="big">${srTxt}</div>
           ${mn ? `<div class="mm"><span>▼ najtaniej<b>${zl(mn.cena)}</b>${dd(mn.d)}</span><span>▲ najdrożej<b>${zl(mx.cena)}</b>${dd(mx.d)}</span></div>` : ""}</div>
@@ -409,7 +409,7 @@ function wynik(ob, j){
     </div>
     ${rynekHTML}
     ${z.length ? `<div class="card"><h2>Kalendarz cen: ${esc(nazwa)}</h2>
-      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). ${j.narzut ? "Z podatkami i opłatami, jak w kalendarzu Booking.com." : "Bez podatków i opłat."}</p>
+      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). Cena bazowa z cennika: przed promocjami, bez VAT i opłaty klimatycznej${j.narzut ? ` (Booking.com w swoim kalendarzu pokazuje ją z podatkami, czyli ok. ${Math.round((j.narzut - 1) * 100)}% wyżej)` : ""}.</p>
       ${kal}
       <div class="leg"><span>taniej<span class="grad"></span>drożej</span><span>▼ najtaniej · ▲ najdrożej</span>
         <span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span></div>
@@ -441,7 +441,14 @@ async function rabaty(ob, z, mins){
       <small>Przyjazd ${dd(p.d)}: cena za noc bez opłat wobec pobytu ${nocTxt(baza)} (${zl(ref)}).</small>`);
     const w = [];
     if (najl != null) w.push(["rabat", najl <= -3 ? "Masz rabaty za dłuższy pobyt" : "Brak rabatów za dłuższy pobyt", najl <= -3 ? rab.filter(x => x.p <= -3).map(x => `${nocTxt(x.n)}: −${-x.p}%`).join(", ") + ` wobec pobytu ${nocTxt(baza)}.` : "Przy dłuższym pobycie cena za noc jest taka sama lub wyższa. Rabat tygodniowy to częsta praktyka, którą warto rozważyć."]);
-    if (b && b.razem) w.push(["cena", `Gość płaci ${zl(b.razem)} za ${nocTxt(baza)}`, `Tyle pokazuje Booking.com przy przyjeździe ${dd(p.d)} dla 2 osób, z rabatami, podatkami i opłatami (${zl(b.cena_gosc)} za noc). W tym podatki i opłaty ok. ${zl(b.oplaty)}.`]);
+    if (b && b.razem) {
+      const pr = (b.promocje || []).map(x => `${x.nazwa.replace(/^Oferta /, "promocja ")} −${zl(x.kwota)}${b.baza ? ` (−${Math.round(100 * x.kwota / b.baza)}%)` : ""}`);
+      const pd = (b.podatki || []).map(x => `${x.nazwa.replace(/^(\d+) ?% VAT$/, "VAT $1%").replace(/^Podatek miejski$/, "opłata klimatyczna")} +${zl(x.kwota)}`);
+      w.push(["cena", `Gość płaci ${zl(b.razem)} za ${nocTxt(baza)}`, `Przyjazd ${dd(p.d)}, 2 osoby, tak jak na Booking.com bez logowania. ` +
+        (b.baza ? `Cena z cennika ${zl(b.baza)}${pr.length ? ", " + pr.join(", ") : ""}${pd.length ? ", " + pd.join(", ") : ""}.` : `Za noc ${zl(b.cena_gosc)}.`) +
+        (b.genius ? ` Zalogowani członkowie programu Genius dostają dodatkowo −${b.genius}%.` : "")]);
+      if (pr.length) w.push(["rabat", "Aktywne promocje", `${pr.join(", ").replace(/^./, c => c.toUpperCase())}. Promocje ustawia obiekt; widać je jako przekreśloną cenę na Booking.com.`]);
+    }
     if (wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = new Set(ap.map(a => a.razem)).size > 1;
       w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
     $("widzimy").insertAdjacentHTML("beforeend", w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join(""));

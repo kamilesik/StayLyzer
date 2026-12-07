@@ -323,9 +323,9 @@ async function szybko(env, req) {
     if (ids.length > 1) dz.ogloszen = c.length;
     dni.push(dz);
   }
-  // Kalendarz API to cena bez podatków i opłat, a Booking.com w swoim kalendarzu je dolicza (sprawdzone 7.12.2026:
-  // 977 zł na Booking.com = 898 zł × 1,088). Narzut liczymy z prawdziwej wyceny pierwszego terminu z ofertą
-  // (getRoomList: cena z opłatami / cena bez opłat) i stosujemy do całego kalendarza. Cena bez narzutu zostaje w cena_bez.
+  // Kalendarz API to cena bazowa z cennika właściciela (przed promocjami, bez VAT i opłaty klimatycznej; sprawdzone
+  // 7.12.2026: 898 zł = cena bazowa w rozbiciu getRoomList). Booking.com w swoim kalendarzu dolicza podatki
+  // (977 zł = 898 zł × 1,088). Narzut liczymy z wyceny pierwszego terminu z ofertą i zwracamy obok, cen nie zmieniamy.
   const pierwszy = dni.find(x => x.cena && x.min);
   let narzut = null;
   if (pierwszy) {
@@ -337,7 +337,6 @@ async function szybko(env, req) {
       if (pary.length) { const [r, g] = pary.sort((p, q) => p[0] - q[0])[0]; const n = r / g; if (n >= 1 && n < 1.5) narzut = Math.round(n * 1000) / 1000; }
     } catch (e) { /* bez narzutu: kalendarz zostaje bez opłat */ }
   }
-  if (narzut) dni.forEach(x => { if (x.cena) { x.cena_bez = x.cena; x.cena = Math.round(x.cena * narzut); } });
   // rynek: termin w środku okresu (najbliższy dzień z ofertą), pobyt = najczęstszy minimalny pobyt obiektu
   let rynek = null;
   const zOferta = dni.filter(x => x.cena);
@@ -382,13 +381,19 @@ async function pobyty(env, req) {
         if (razem == null) return;
         const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
         if (!apt[k] || razem < apt[k].razem) apt[k] = {nazwa: bl.room_name || bl.name_without_policy || "Apartament",
-          ogloszenie: ids[i], razem: Math.round(razem), bez_oplat: Math.round(bez), osob: bl.max_occupancy || null};
+          ogloszenie: ids[i], razem: Math.round(razem), bez_oplat: Math.round(bez), osob: bl.max_occupancy || null,
+          baza: Math.round(kwota(pb.strikethrough_amount) ?? bez),
+          // promocje właściciela (np. „Wczesna rezerwacja”) i podatki/opłaty (VAT, opłata klimatyczna)
+          promocje: (pb.items || []).filter(x => x.kind === "discount").map(x => ({nazwa: x.name, kwota: Math.round(kwota(x.item_amount) || 0)})),
+          podatki: (pb.items || []).filter(x => x.kind === "charge").map(x => ({nazwa: x.details || x.name, kwota: Math.round(kwota(x.item_amount) || 0)})),
+          genius: bl.genius_discount_percentage || 0};
       }));
       const lista = Object.values(apt).sort((p, q) => p.razem - q.razem);
       const t = lista[0];
       return {noce: n, wolnych: lista.length, apartamenty: lista,
               razem: t ? t.razem : null, cena: t ? Math.round(t.bez_oplat / n) : null, cena_gosc: t ? Math.round(t.razem / n) : null,
-              oplaty: t ? t.razem - t.bez_oplat : null};
+              oplaty: t ? t.razem - t.bez_oplat : null, baza: t ? t.baza : null, promocje: t ? t.promocje : [],
+              podatki: t ? t.podatki : [], genius: t ? t.genius : null};
     } catch (e) { return {noce: n, blad: e.message}; }
   }));
   return json(env, req, {id, przyjazd, pobyty: wyn});
