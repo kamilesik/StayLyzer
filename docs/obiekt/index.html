@@ -632,7 +632,7 @@ function coWiemy(ob, j){
   const {poz, pokrycie, roznych} = poziomyCen(z);
   const mnz = z.reduce((p, q) => q.cena < p.cena ? q : p), mxz = z.reduce((p, q) => q.cena > p.cena ? q : p);
   if (roznych === 1) w.push(["cena", `Jedna cena przez cały rok: ${zl(mnz.cena)} za noc. Konkurencja i popyt zmieniają się z tygodnia na tydzień, a cena stoi w miejscu.`]);
-  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} (${MLOC[dt(mnz.d).getMonth()]}) do ${zl(mxz.cena)} za noc (${MLOC[dt(mxz.d).getMonth()]}). W obrębie sezonu cena się nie zmienia.`]);
+  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} za noc w ${MLOC[dt(mnz.d).getMonth()]} do ${zl(mxz.cena)} w ${MLOC[dt(mxz.d).getMonth()]}. W obrębie sezonu cena się nie zmienia.`]);
   else w.push(["wykres", `Cena zmienia się często: ${roznych} różnych cen za noc, od ${zl(mnz.cena)} do ${zl(mxz.cena)}. Tak wyglądają ceny dynamiczne.`]);
   // 4) weekend a tydzień: w każdym miesiącu osobno, potem mediana
   const rr = mies.map(m => { const zm = z.filter(x => dt(x.d).getMonth() === m), we = zm.filter(x => [5, 6].includes(dt(x.d).getDay())), ty = zm.filter(x => ![5, 6].includes(dt(x.d).getDay()));
@@ -678,7 +678,10 @@ function rokSiatka(j){
 function cechy(ob){
   const pr = S.pr || {}, e = [];
   const p = S.pobytNag || {};
-  const lok = [p.m2 ? `${p.m2} m²` : "", p.sypialni ? `${p.sypialni} ${p.sypialni === 1 ? "sypialnia" : p.sypialni < 5 ? "sypialnie" : "sypialni"}` : "", p.osob ? `do ${p.osob} osób` : ""].filter(Boolean).join(" · ");
+  // lokale: z wolnych apartamentów w terminie kontrolnym (przy kilku rodzajach: zakres metrażu, a nie najtańszy)
+  const ap = (p.apartamenty || []).filter(a => a.m2), m2s = ap.map(a => a.m2), os = Math.max(0, ...(p.apartamenty || []).map(a => a.osob || 0));
+  const lok = ap.length > 1 && Math.min(...m2s) !== Math.max(...m2s) ? [`apartamenty ${Math.min(...m2s)}–${Math.max(...m2s)} m²`, os ? `do ${os} osób` : ""].filter(Boolean).join(" · ")
+    : [p.m2 ? `${p.m2} m²` : "", p.sypialni ? `${p.sypialni} ${p.sypialni === 1 ? "sypialnia" : p.sypialni < 5 ? "sypialnie" : "sypialni"}` : "", p.osob ? `do ${p.osob} osób` : ""].filter(Boolean).join(" · ");
   if (lok) e.push(lok);
   const u = {...(pr.udog || {}), ...(p.udog || {})};
   Object.entries(UDOG_NAZWY).forEach(([k, n]) => { if (u[k]) e.push(n); });

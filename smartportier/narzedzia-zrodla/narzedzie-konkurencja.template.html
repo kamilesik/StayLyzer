@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kto jest Twoją konkurencją: obiekty najbardziej podobne do Twojego · SmartPortier</title>
+<meta name="description" content="Pokażemy, z kim naprawdę konkurujesz na Booking.com: obiekty najbardziej podobne do Twojego pod względem położenia, lokalu, oceny, udogodnień i ceny.">
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+__WSPOLNE_CSS__
+.kand .roz{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kand .roz b{display:inline;font-size:12px;font-weight:600;color:#8A4F06}
+.kand .roz i{font-style:normal;font-weight:600;color:#17603F}
+details.reszta summary{cursor:pointer;font-weight:600;margin:18px 0 10px}
+.wybor{position:sticky;bottom:12px;z-index:20;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:16px 22px;margin-top:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.wybor b{font-size:17px}.wybor small{display:block;color:var(--muted-dark);font-size:13.5px}
+.wybor .btn{background:var(--amber);color:var(--ink);border:0}
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <div id="kroki"></div>
+    <span class="eyebrow">Narzędzie 2 · bezpłatne</span>
+    <h1 class="h2">Kto jest Twoją konkurencją?<span class="lt">Nie każdy sąsiad walczy o tych samych gości.</span></h1>
+    <p class="lead">Sprawdzimy wszystkie wolne obiekty w Twojej miejscowości i wskażemy te najbardziej podobne do Twojego: położenie, rodzaj i metraż lokalu, ocena gości, udogodnienia, zasady i cena.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="prog" class="card progress" hidden></div>
+    <div id="res" hidden></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+// ===== Narzędzie 2: Kto jest Twoją konkurencją =====
+const MAKS = 10;
+$("kroki").innerHTML = kroki(2);
+wyborObiektu(start);
+
+async function start(ob){
+  const krok = postep(`Szukamy konkurencji: ${nazwaKr(ob.nazwa)}`, ["Twój kalendarz i termin porównania", "Wolne obiekty w miejscowości", "Udogodnienia i oceny najbardziej podobnych"]);
+  try {
+    const {od, do: doo} = okresRoku();
+    const [j, pr] = await Promise.all([api("/szybko", {id: ob.id, od, do: doo}), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
+    let termin = terminOdniesienia(j.dni), bezOferty = false;
+    if (!termin) { termin = {przyjazd: TERMINY(ROK)[2].d, noce: 7}; bezOferty = true; }
+    const pobyt = bezOferty ? null : await api("/szybko/pobyty", {id: ob.id, przyjazd: termin.przyjazd, noce: [termin.noce]}).then(x => x.pobyty[0]).catch(() => null);
+    krok(1);
+    let ja = profilZ({pobyt: pobyt || {}, profil: pr || {}, dni: j.dni});
+    const k = await kandydaciOcenieni(ob, termin, ja);
+    if (k.etykieta) { ja = profilZ({pobyt: pobyt || {}, etykieta: k.etykieta, profil: pr || {}, dni: j.dni}); k.lista.forEach(o => o.pod = podobienstwo(ja, o)); }
+    krok(2);
+    // udogodnienia i zasady dla 12 najbardziej podobnych (bez hoteli) — doliczamy je do podobieństwa
+    const top = k.lista.filter(o => o.typ !== "hotel").sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1)).slice(0, 12);
+    await Promise.all(top.map(async o => { o.profil = await api("/szybko/profil", {id: o.id}).catch(() => null); }));
+    k.lista.forEach(o => { o.prof = {km: o.km, typ: o.typ, m2: o.m2, sypialni: o.sypialni, ocena: o.ocena, udog: o.profil ? o.profil.udog || {} : null,
+      zwierzeta: o.profil ? (o.profil.zasady || {}).zwierzeta ?? null : null, odwolanie: o.darmowe_odwolanie ? true : null};
+      o.pod = podobienstwo({...ja, odwolanie: ja.odwolanie ? true : null}, o.prof); });
+    k.lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
+    S.k = k; S.ja = ja; S.termin = termin; S.bezOferty = bezOferty; S.pobyt = pobyt; S.j = j;
+    const zap = konkurenciZapisani(ob);
+    S.wybrane = new Set(zap ? zap.map(o => o.id) : domyslni(k).map(o => o.id));
+    S.dodane = zap ? zap.filter(o => !k.lista.some(x => x.id === o.id)) : [];
+    S.hotel = hotelZapisany(ob) || (k.hotel ? doZapisu(k.hotel) : null);
+    $("prog").hidden = true;
+    rysuj(ob);
+  } catch (e) { $("prog").innerHTML = `<h2>Nie udało się sprawdzić konkurencji</h2><p class="warn">${esc(e.message)}</p><button class="btn btn-dark" onclick="location.reload()">Spróbuj jeszcze raz</button>`; }
+}
+
+const KOLOR = o => o.typ === "hotel" ? "#3E7CB1" : o.pod.wynik >= 70 ? "#17603F" : o.pod.wynik >= 50 ? "#E0892B" : "#A6A39B";
+function roznice(ja, o){
+  if (!o.profil || !o.profil.udog || !ja.udog) return "";
+  const ma = Object.entries(UDOG_NAZWY).filter(([k]) => o.profil.udog[k] && !ja.udog[k]).map(([, n]) => n.toLowerCase());
+  const nie = Object.entries(UDOG_NAZWY).filter(([k]) => !o.profil.udog[k] && ja.udog[k]).map(([, n]) => n.toLowerCase());
+  return [ma.length ? `<b>ma, a Ty nie: ${esc(ma.join(", "))}</b>` : "", nie.length ? `<i>Ty masz, a on nie: ${esc(nie.join(", "))}</i>` : ""].filter(Boolean).join(" · ");
+}
+function karta(o){
+  const ja = S.ja, on = S.wybrane.has(o.id), pw = powodyTxt(ja, o), rz = roznice(ja, o);
+  return `<label class="kand${on ? " on" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${on ? " checked" : ""}>
+    ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}
+    <span>${o.pod && o.pod.wynik != null ? `<em class="pod${o.pod.wynik >= 70 ? " wys" : ""}"><span class="kropka" style="background:${KOLOR(o)}"></span>${o.typ === "hotel" ? "hotel · punkt odniesienia" : `${o.pod.wynik}% podobny`}</em>` : ""}<b>${esc(nazwaKr(o.nazwa))}</b>
+      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [o.typ ? TYP_TXT[o.typ] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
+      <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(S.termin.noce)}${o.innaPolka ? " (inna półka cenowa)" : ""}` : ""}</small>
+      ${pw.length ? `<span class="pow">✔ ${esc(pw.join(", "))}</span>` : ""}${rz ? `<span class="roz">${rz}</span>` : ""}
+      ${etykietyHTML(o) ? `<span class="ets">${etykietyHTML(o)}</span>` : ""}</span></label>`;
+}
+
+function rysuj(ob){
+  const k = S.k, ja = S.ja, t = S.termin, nazwa = nazwaKr(ob.nazwa);
+  const bezp = k.lista.filter(o => o.typ !== "hotel" && o.pod.wynik >= 70), posr = k.lista.filter(o => o.typ !== "hotel" && o.pod.wynik >= 50 && o.pod.wynik < 70);
+  const hotele = k.lista.filter(o => o.typ === "hotel").sort((a, b) => (b.opinii || 0) - (a.opinii || 0)).slice(0, 3);
+  const reszta = k.lista.filter(o => !bezp.includes(o) && !posr.includes(o) && !hotele.includes(o));
+  const naj = [...bezp, ...posr][0];
+  const prom = bezp.length ? Math.max(...bezp.map(o => o.km || 0)) : null;
+  const wniosek = bezp.length ? `Masz ${bezp.length} ${bezp.length === 1 ? "bezpośredniego konkurenta" : "bezpośrednich konkurentów"}${prom != null ? ` w promieniu ${kmTxt(Math.max(prom, .1))}` : ""}. Najbardziej podobny: ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}%).`
+    : naj ? `Nie widać obiektu bardzo podobnego do Twojego. Najbliżej jest ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}% podobieństwa).` : "Na ten termin nie widać wolnych obiektów podobnych do Twojego.";
+  $("res").innerHTML = `${pasekObiektu(ob)}
+    <div class="wniosek">${esc(wniosek)}<small>Porównujemy obiekty wolne ${dataPL(t.przyjazd)} na ${nocTxt(t.noce)} (2 osoby)${S.bezOferty ? ". U Ciebie nie widać oferty na najbliższy rok, więc bierzemy połowę lipca" : ", czyli w terminie, w którym Ty też masz ofertę"}. Na ten termin w miejscowości ${esc(ob.miasto)} wolnych jest ${k.wolnych ?? k.lista.length} ${obTxt(k.wolnych ?? k.lista.length)}.</small></div>
+    <div class="card"><h2>${ik("rynek")} Mapa</h2><p class="sub">Ty i wolne obiekty w okolicy. Kolor: jak bardzo są podobne do Twojego.</p>
+      <div id="mapa" class="mapa-ob"></div>
+      <div class="leg"><span><span class="kropka" style="background:#0F1115"></span>Ty</span><span><span class="kropka" style="background:#17603F"></span>bezpośredni konkurent (od 70%)</span>
+        <span><span class="kropka" style="background:#E0892B"></span>pośredni (50–69%)</span><span><span class="kropka" style="background:#3E7CB1"></span>hotel: punkt odniesienia</span><span><span class="kropka" style="background:#A6A39B"></span>mało podobny</span></div></div>
+    <div class="card"><h2>${ik("konk")} Twoja konkurencja</h2>
+      <p class="sub">Podobieństwo liczymy z pięciu rzeczy: położenie (30%), rodzaj i metraż lokalu (25%), ocena gości (20%), kluczowe udogodnienia (15%) i zasady sprzedaży (10%). Zaznacz obiekty, z którymi chcesz się porównywać w kolejnych narzędziach; możesz też dopisać dowolny obiekt.</p>
+      <div class="search" style="margin-bottom:6px"><input id="dodajInput" placeholder="Dopisz obiekt z Booking.com, np. nazwa sąsiada" autocomplete="off"><div class="sugg" id="dodajSugg"></div></div>
+      <div id="grupy"></div></div>
+    <div class="card"><h2>${ik("kal")} Obiekty, których tu nie widać</h2>
+      <p class="sub">Booking.com pokazuje tylko obiekty z wolnym terminem. Ogłoszeń w miejscowości jest więcej, ale te, które na ${dM(t.przyjazd)} są już zajęte albo jeszcze nie otworzyły sprzedaży na ${ROK} rok, z zewnątrz wyglądają tak samo: po prostu ich nie ma. Jeśli znasz takiego sąsiada, dopisz go wyżej z nazwy (jeśli ma ogłoszenie z ofertą) albo daj nam znać: w wersji płatnej dodamy go do codziennej obserwacji i zobaczymy, kiedy otworzy sprzedaż.</p></div>
+    <div class="wybor"><div><b id="ileWyb"></b><small>${S.hotel ? `Plus punkt odniesienia: ${esc(nazwaKr(S.hotel.nazwa))} (hotel, nie liczymy go do średniej konkurencji).` : "Wybierz od 1 do 10 obiektów."}</small></div>
+      <button class="btn" id="dalejBtn">Dodaj mój obiekt i porównaj ceny →</button></div>`;
+  $("res").hidden = false;
+  rysujGrupy(bezp, posr, hotele, reszta);
+  podpowiedzi($("dodajInput"), $("dodajSugg"), o => { if (!S.k.lista.some(x => x.id === o.id) && !S.dodane.some(x => x.id === o.id))
+      S.dodane.unshift({id: o.id, nazwa: nazwaKr(o.nazwa), zdjecie: o.zdjecie, lat: o.lat, lon: o.lon, km: o.lat != null && ob.lat != null ? odl(ob, o) : null, recznie: true, pod: {wynik: null}});
+    if (S.wybrane.size < MAKS) S.wybrane.add(o.id); $("dodajInput").value = ""; rysujGrupy(bezp, posr, hotele, reszta); }, o => !ob.id.split(",").includes(o.id));
+  $("dalejBtn").onclick = () => {
+    const wszystkie = [...S.dodane, ...S.k.lista];
+    zapiszKonkurentow(ob, [...S.wybrane].map(id => doZapisu(wszystkie.find(o => o.id === id))), S.hotel);
+    location.href = "../cennik/";
+  };
+  mapa(ob, [...bezp, ...posr, ...hotele, ...reszta]);
+}
+function rysujGrupy(bezp, posr, hotele, reszta){
+  const g = (tyt, opis, lista) => lista.length ? `<div class="grupa"><h3>${tyt} <span class="pill">${lista.length}</span></h3><p>${opis}</p><div class="kandydaci">${lista.map(karta).join("")}</div></div>` : "";
+  $("grupy").innerHTML = g("Dodane przez Ciebie", "Sprawdzimy je w kolejnych narzędziach.", S.dodane)
+    + g("Bezpośredni konkurenci", "Podobieństwo od 70%: ci goście najczęściej wybierają między Tobą a nimi.", bezp)
+    + g("Pośredni konkurenci", "Podobieństwo 50–69%: różnią się lokalem, oceną albo ceną, ale biorą część Twoich gości.", posr)
+    + g("Punkt odniesienia: hotele w okolicy", "Duże hotele zmieniają ceny prawie codziennie. W narzędziu „Cennik na tle rynku” pokażemy ich cenę obok Twojej, żeby było widać, kiedy rynek drożeje. Nie liczymy ich do średniej konkurencji.", hotele)
+    + (reszta.length ? `<details class="reszta"><summary>Pozostałe wolne obiekty (${reszta.length}), mało podobne</summary><div class="kandydaci">${reszta.map(karta).join("")}</div></details>` : "");
+  $("grupy").querySelectorAll("input[data-id]").forEach(el => el.onchange = () => {
+    const o = [...S.dodane, ...S.k.lista].find(x => x.id === el.dataset.id);
+    if (o && o.typ === "hotel") { S.hotel = el.checked ? doZapisu(o) : null; el.checked && S.wybrane.delete(o.id); licznik(); return rysujGrupy(bezp, posr, hotele, reszta); }
+    if (el.checked && S.wybrane.size >= MAKS) { el.checked = false; return; }
+    el.checked ? S.wybrane.add(el.dataset.id) : S.wybrane.delete(el.dataset.id);
+    el.closest(".kand").classList.toggle("on", el.checked); licznik(); });
+  // hotel odniesienia zaznaczony osobno
+  $("grupy").querySelectorAll("input[data-id]").forEach(el => { const o = S.k.lista.find(x => x.id === el.dataset.id);
+    if (o && o.typ === "hotel") { el.checked = !!(S.hotel && S.hotel.id === o.id); el.closest(".kand").classList.toggle("on", el.checked); } });
+  licznik();
+}
+function licznik(){ const n = S.wybrane.size; $("ileWyb").textContent = n ? `Wybrano ${n} ${n === 1 ? "konkurenta" : "konkurentów"}` : "Nie wybrano konkurentów";
+  $("dalejBtn").disabled = !n; }
+
+function mapa(ob, lista){
+  if (!window.L || ob.lat == null) { $("mapa").innerHTML = `<p class="hint" style="padding:16px">Mapa jest niedostępna.</p>`; return; }
+  const m = L.map("mapa", {scrollWheelZoom: false}).setView([ob.lat, ob.lon], 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© autorzy OpenStreetMap"}).addTo(m);
+  const pkt = [[ob.lat, ob.lon]];
+  lista.filter(o => o.lat != null).forEach(o => {
+    pkt.push([o.lat, o.lon]);
+    L.circleMarker([o.lat, o.lon], {radius: o.pod.wynik >= 70 || o.typ === "hotel" ? 8 : 6, color: "#fff", weight: 1.5, fillColor: KOLOR(o), fillOpacity: .95})
+      .bindTooltip(`${esc(nazwaKr(o.nazwa))}<br>${o.typ === "hotel" ? "hotel" : `${o.pod.wynik}% podobny`} · ${kmTxt(o.km)}${o.cena_pobyt ? ` · ${zl(o.cena_pobyt)}` : ""}`).addTo(m);
+  });
+  L.circleMarker([ob.lat, ob.lon], {radius: 10, color: "#F2A33A", weight: 3, fillColor: "#0F1115", fillOpacity: 1}).bindTooltip(`Ty: ${esc(nazwaKr(ob.nazwa))}`, {permanent: true, direction: "top"}).addTo(m);
+  const bliskie = lista.filter(o => o.lat != null && (o.km == null || o.km <= 1.5)).map(o => [o.lat, o.lon]);
+  m.fitBounds(L.latLngBounds([[ob.lat, ob.lon], ...bliskie]).pad(.15));
+}
+</script>
+</body>
+</html>
