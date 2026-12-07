@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twój obiekt w 30 sekund: ceny, minimalny pobyt i rynek na cały rok · SmartPortier</title>
+<meta name="description" content="Wpisz nazwę obiektu, a pokażemy, co widzą goście na Booking.com: ceny na 12 miesięcy, minimalny pobyt, wolne terminy, opinie i sytuację w Twojej miejscowości.">
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+__WSPOLNE_CSS__
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <div id="kroki"></div>
+    <span class="eyebrow">Narzędzie 1 · bezpłatne</span>
+    <h1 class="h2">Twój obiekt w 30 sekund.<span class="lt">Wpisz nazwę, resztą zajmiemy się my.</span></h1>
+    <p class="lead">Pokażemy, co o Twoim obiekcie widzą goście na Booking.com: ceny i minimalny pobyt na najbliższe 12 miesięcy, wolne terminy, opinie i to, ile obiektów w Twojej miejscowości walczy o tych samych gości.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="prog" class="card progress" hidden></div>
+    <div id="res" hidden></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+// ===== Narzędzie 1: Twój obiekt w 30 sekund =====
+$("kroki").innerHTML = kroki(1);
+wyborObiektu(start);
+
+async function start(ob){
+  const krok = postep(`Sprawdzamy: ${nazwaKr(ob.nazwa)}`, ["Ceny i minimalny pobyt na 12 miesięcy", "Opinie, zdjęcia i udogodnienia", "Twoja miejscowość w liczbach"]);
+  const {od, do: doo} = okresRoku();
+  const opP = api("/szybko/opinie", {id: ob.id}).catch(() => null), prP = api("/szybko/profil", {id: ob.id}).catch(() => null);
+  let j;
+  try { j = await api("/szybko", {id: ob.id, od, do: doo}); }
+  catch (e) { $("prog").innerHTML = `<h2>Nie udało się pobrać danych</h2><p class="warn">${esc(e.message)}</p><button class="btn btn-dark" onclick="location.reload()">Spróbuj jeszcze raz</button>`; return; }
+  krok(1);
+  const [op, pr] = await Promise.all([opP, prP]);
+  krok(2);
+  S.j = j; S.op = op; S.pr = pr;
+  rysuj(ob, j, op, pr);
+  $("prog").hidden = true;
+  rynek(ob, j);
+}
+
+function coWiemy(ob, j){
+  const dni = j.dni, z = dni.filter(x => x.cena), w = [];
+  if (!z.length) { w.push(["kal", "Na najbliższe 12 miesięcy nie widać żadnej oferty na Booking.com. Najczęściej sprzedaż na kolejny sezon nie jest jeszcze otwarta albo obiekt sprzedaje tylko innymi kanałami."]); return w; }
+  const pierwszy = z[0].d, ostatni = z[z.length - 1].d;
+  // 1) sprzedaż
+  const mies = [...new Set(z.map(x => dt(x.d).getMonth() + 100 * dt(x.d).getFullYear()))].sort((a, b) => a - b).map(x => x % 100);
+  w.push(["kal", `Sprzedaż masz otwartą od ${dM(pierwszy)} do ${dataPL(ostatni)}: gość może przyjechać w ${z.length} z ${dni.length} dni najbliższego roku.${roznicaDni(DZIS, pierwszy) > 30 ? ` Do ${dM(pierwszy)} nie przyjmujesz rezerwacji przez Booking.com.` : ""}`]);
+  // 2) minimalny pobyt według miesięcy
+  const minM = {}; mies.forEach(m => { const v = z.filter(x => dt(x.d).getMonth() === m).map(x => x.min); const n = najczestszy(v); (minM[n] = minM[n] || []).push(m); });
+  const minE = Object.entries(minM).sort((a, b) => b[0] - a[0]);
+  w.push(["noc", minE.length === 1 ? `Minimalny pobyt: ${odNocy(+minE[0][0])} przez cały rok.` :
+    `Minimalny pobyt: ${minE.map(([n, ms]) => `${miesiaceTxt(ms)} ${odNocy(+n)}`).join(", ")}.`]);
+  // 3) cennik
+  const {poz, pokrycie, roznych} = poziomyCen(z);
+  const mnz = z.reduce((p, q) => q.cena < p.cena ? q : p), mxz = z.reduce((p, q) => q.cena > p.cena ? q : p);
+  if (roznych === 1) w.push(["cena", `Jedna cena przez cały rok: ${zl(mnz.cena)} za noc. Konkurencja i popyt zmieniają się z tygodnia na tydzień, a cena stoi w miejscu.`]);
+  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} za noc ${wMies(dt(mnz.d).getMonth())} do ${zl(mxz.cena)} ${wMies(dt(mxz.d).getMonth())}. W obrębie sezonu cena się nie zmienia.`]);
+  else w.push(["wykres", `Cena zmienia się często: ${roznych} różnych cen za noc, od ${zl(mnz.cena)} do ${zl(mxz.cena)}. Tak wyglądają ceny dynamiczne.`]);
+  // 4) weekend a tydzień: w każdym miesiącu osobno, potem mediana
+  const rr = mies.map(m => { const zm = z.filter(x => dt(x.d).getMonth() === m), we = zm.filter(x => [5, 6].includes(dt(x.d).getDay())), ty = zm.filter(x => ![5, 6].includes(dt(x.d).getDay()));
+    return we.length >= 2 && ty.length >= 2 ? pct(med(we.map(x => x.cena)), med(ty.map(x => x.cena))) : null; }).filter(x => x != null);
+  if (rr.length) { const r = medZ(rr); w.push(["weekend", Math.abs(r) < 3 ? "W weekendy cena jest taka sama jak w tygodniu. Wiele obiektów bierze za przyjazd w piątek lub sobotę więcej." : r > 0 ? `Przyjazd w piątek lub sobotę jest droższy o ${r}% niż w pozostałe dni (typowy miesiąc).` : `Przyjazd w piątek lub sobotę jest tańszy o ${-r}% niż w pozostałe dni.`]); }
+  // 5) długie weekendy
+  const dw = z.filter(x => dlugiWeekend(x.d)).map(x => { const m = dt(x.d).getMonth(), zw = z.filter(y => dt(y.d).getMonth() === m && !dlugiWeekend(y.d)).map(y => y.cena);
+    return zw.length >= 5 ? {s: dlugiWeekend(x.d), r: pct(x.cena, med(zw))} : null; }).filter(Boolean);
+  const dwS = {}; dw.forEach(x => (dwS[x.s] = dwS[x.s] || []).push(x.r));
+  const dwE = Object.entries(dwS).map(([s, r]) => ({s, r: Math.max(...r)}));
+  if (dwE.length) { const drozej = dwE.filter(x => x.r >= 5);
+    w.push(["kal", drozej.length ? `Długie weekendy masz droższe: ${drozej.map(x => `${x.s} ${znak(x.r)}`).join(", ")} wobec reszty miesiąca.` : `Na długie weekendy (${dwE.map(x => x.s).join(", ")}) cena jest taka sama jak w pozostałe dni miesiąca. W tych terminach popyt jest zwykle najwyższy.`]); }
+  // 6) dni bez oferty w środku sprzedaży
+  const bez = dni.filter(x => !x.cena && x.d > pierwszy && x.d < ostatni);
+  if (bez.length) { const runs = []; bez.forEach(x => { const l = runs[runs.length - 1]; if (l && roznicaDni(l[1], x.d) === 1) l[1] = x.d; else runs.push([x.d, x.d]); });
+    const top = runs.sort((a, b) => roznicaDni(b[0], b[1]) - roznicaDni(a[0], a[1])).slice(0, 3).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    w.push(["dom", `W środku sprzedaży ${dzTxt(bez.length)} nie ma oferty${top.length ? `, najdłużej: ${top.map(([a, b]) => a === b ? dd(a) : `${dd(a)}–${dd(b)}`).join(", ")}` : ""}. To najpewniej terminy już zarezerwowane.`]); }
+  return w;
+}
+
+function rokSiatka(j){
+  const dni = j.dni, z = dni.filter(x => x.cena), po = {}; dni.forEach(x => po[x.d] = x);
+  const lo = z.length ? Math.min(...z.map(x => x.cena)) : 0, hi = z.length ? Math.max(...z.map(x => x.cena)) : 0;
+  const kol = v => { const t = hi > lo ? (v - lo) / (hi - lo) : .5; return `rgba(242,163,58,${(.15 + .8 * t).toFixed(2)})`; };
+  const start = dt(dni[0].d); let html = `<div class="rok"><span></span>${Array.from({length: 31}, (_, i) => `<span class="hd">${i + 1}</span>`).join("")}`;
+  for (let k = 0; k < 12; k++) {
+    const m = new Date(start.getFullYear(), start.getMonth() + k, 1), y = m.getFullYear(), mm = m.getMonth(), ile = new Date(y, mm + 1, 0).getDate();
+    html += `<span class="m">${MGS[mm]}${mm === 0 || k === 0 ? ` <small style="font-weight:500">${String(y).slice(2)}</small>` : ""}</span>`;
+    for (let d = 1; d <= 31; d++) {
+      if (d > ile) { html += `<i class="x"></i>`; continue; }
+      const s = iso(new Date(y, mm, d)), x = po[s];
+      if (!x) { html += `<i class="x"></i>`; continue; }
+      const sw = SWIETA[s] ? " sw" : "";
+      html += x.cena ? `<i class="${sw}" style="background:${kol(x.cena)}" title="${esc(dDl(s))}: ${zl(x.cena)} za noc, pobyt od ${nocTxt(x.min)}${SWIETA[s] ? " · " + SWIETA[s] : ""}"></i>`
+        : `<i class="no${sw}" title="${esc(dDl(s))}: brak oferty${SWIETA[s] ? " · " + SWIETA[s] : ""}"></i>`;
+    }
+  }
+  return html + `</div><div class="leg"><span>taniej<span class="grad"></span>drożej (${zl(lo)} – ${zl(hi)} za noc)</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty (zajęte, zamknięte albo sprzedaż jeszcze nieotwarta)</span>
+    <span><i style="background:#fff;box-shadow:inset 0 -3px 0 #DC2626"></i>święto</span></div>`;
+}
+
+function cechy(ob){
+  const pr = S.pr || {}, e = [];
+  const p = S.pobytNag || {};
+  // lokale: z wolnych apartamentów w terminie kontrolnym (przy kilku rodzajach: zakres metrażu, a nie najtańszy)
+  const ap = (p.apartamenty || []).filter(a => a.m2), m2s = ap.map(a => a.m2), os = Math.max(0, ...(p.apartamenty || []).map(a => a.osob || 0));
+  const lok = ap.length > 1 && Math.min(...m2s) !== Math.max(...m2s) ? [`apartamenty ${Math.min(...m2s)}–${Math.max(...m2s)} m²`, os ? `do ${os} osób` : ""].filter(Boolean).join(" · ")
+    : [p.m2 ? `${p.m2} m²` : "", p.sypialni ? `${p.sypialni} ${p.sypialni === 1 ? "sypialnia" : p.sypialni < 5 ? "sypialnie" : "sypialni"}` : "", p.osob ? `do ${p.osob} osób` : ""].filter(Boolean).join(" · ");
+  if (lok) e.push(lok);
+  const u = {...(pr.udog || {}), ...(p.udog || {})};
+  Object.entries(UDOG_NAZWY).forEach(([k, n]) => { if (u[k]) e.push(n); });
+  if ((pr.zasady || {}).zwierzeta) e.push("Zwierzęta akceptowane");
+  if (p.odwolanie) e.push("Darmowe odwołanie");
+  if ($("cechyNag")) $("cechyNag").innerHTML = e.map(x => `<span>${esc(x)}</span>`).join("");
+}
+
+function rysuj(ob, j, op, pr){
+  const dni = j.dni, z = dni.filter(x => x.cena), nazwa = nazwaKr(ob.nazwa);
+  const w = coWiemy(ob, j);
+  if (op && op.ocena) { const kat = [...(op.kategorie || [])].sort((a, b) => b.ocena - a.ocena);
+    w.push(["gwiazda", `Goście oceniają Cię na ${ocTxt(op.ocena)} (${op.opinii} ${opTxt(op.opinii)})${kat.length > 1 ? `; najwyżej ${kat[0].nazwa.toLowerCase()} (${ocTxt(kat[0].ocena)}), najniżej ${kat[kat.length - 1].nazwa.toLowerCase()} (${ocTxt(kat[kat.length - 1].ocena)})` : ""}.`]); }
+  if (pr && pr.udog) { const ma = Object.entries(UDOG_NAZWY).filter(([k]) => pr.udog[k]).map(([, n]) => n.toLowerCase()), nie = Object.entries(UDOG_NAZWY).filter(([k]) => !pr.udog[k]).map(([, n]) => n.toLowerCase());
+    w.push(["dom", `Z kluczowych udogodnień masz: ${ma.length ? ma.join(", ") : "żadnego"}. Na Booking.com nie widać: ${nie.join(", ")}.`]); }
+  const zN = z.length, mn = zN ? Math.min(...z.map(x => x.cena)) : null, mx = zN ? Math.max(...z.map(x => x.cena)) : null;
+  const wniosek = zN ? `${nazwa}: sprzedajesz ${zN} z ${dni.length} dni przyjazdu w najbliższym roku, za ${mn === mx ? zl(mn) : `${zl(mn)} – ${zl(mx)}`} za noc.`
+    : `${nazwa}: na najbliższe 12 miesięcy nie widać oferty na Booking.com.`;
+  const serie = [{nazwa, kolor: "#0F1115", szer: 2.2, ceny: Object.fromEntries(z.map(x => [x.d, x.cena]))}];
+  const kiedy = new Date(j.czas).toLocaleString("pl-PL", {timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit"});
+  $("res").innerHTML = `${pasekObiektu(ob, ` · ceny sprawdzone dziś o ${kiedy}`)}
+    <div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
+      <div class="nag-tresc"><div class="nag-miejsce">${esc(ob.miasto || "")} · Booking.com${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}</div>
+        <h2>${esc(nazwa)}</h2><div id="ocenaNag" class="ocena-nag"></div><div id="cechyNag" class="cechy"></div>
+        ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${zl(mn)}–${Math.round(mx).toLocaleString("pl-PL")}`}</b><span>w najbliższym roku</span></div>
+          <div><small>Minimalny pobyt</small><b>${(() => { const m = [...new Set(z.map(x => x.min))].sort((a, b) => a - b); return m.length === 1 ? nocTxt(m[0]) : `${m[0]}–${m[m.length - 1]} nocy`; })()}</b><span>zależnie od terminu</span></div>
+          <div><small>Dni z ofertą</small><b>${zN} z ${dni.length}</b><span>najbliższe 12 miesięcy</span></div></div>` : ""}
+        <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami, przy najkrótszym pobycie, jaki da się zarezerwować.</p></div></div>
+    <div class="wniosek">${esc(wniosek)}<small>Wszystko poniżej pochodzi z Booking.com i widzi to każdy gość. Nic nie musisz wpisywać.</small></div>
+    <div class="card"><h2>Co o Tobie wiemy</h2><p class="sub">Najważniejsze fakty o Twoim obiekcie, wyliczone z kalendarza i opinii.</p>
+      <ul class="wiemy">${w.map(x => `<li>${ik(x[0])}<span>${esc(x[1])}</span></li>`).join("")}</ul></div>
+    ${zN ? `<div class="card"><h2>${ik("kal")} Twój rok w jednym rzucie oka</h2>
+      <p class="sub">Każdy kwadrat to dzień przyjazdu. Kolor: cena za noc. Najedź na dzień, aby zobaczyć cenę i minimalny pobyt.</p>${rokSiatka(j)}</div>
+    <div class="card"><h2>${ik("wykres")} Cena za noc przez cały rok</h2>
+      <p class="sub">Cena z cennika${j.vat ? ` z VAT (${Math.round(j.vat * 100)}%)` : ""}, przed promocjami i bez opłaty klimatycznej, przy najkrótszym pobycie w danym dniu.</p>
+      ${wykresCen(dni.map(x => x.d), serie, "Cena za noc przez cały rok", {znaczniki: znacznikiSwiat(dni.map(x => x.d))})}${legWykresu(serie, {znaczniki: true})}</div>` : ""}
+    <div class="card" id="rynekCard"><h2>${ik("rynek")} ${esc(ob.miasto || "Twoja miejscowość")} w liczbach</h2>
+      <p class="sub">Ile obiektów ma wolny termin w trzech kluczowych momentach sezonu ${ROK} i ile kosztują. Liczby są takie, jak widzi je gość w wyszukiwarce Booking.com (2 osoby).</p>
+      <div id="rynekBox"><p class="ladowanie">Sprawdzamy miejscowość…</p></div></div>
+    <div id="opinieBox">${kartaOpinii(op, ob)}</div>
+    <div id="dalejBox">${dalej(2, "Z kim naprawdę konkurujesz?", "Wskażemy obiekty najbardziej podobne do Twojego: położenie, lokal, ocena, udogodnienia i cena.")}</div>`;
+  $("res").hidden = false;
+  if (op && op.zdjecia && op.zdjecia.length) $("foto").innerHTML = `<img src="${esc(op.zdjecia[0])}" alt="${esc(nazwa)}">${op.zdjecia.length > 1 ? `<div class="miniat">${op.zdjecia.slice(1, 4).map(u => `<img src="${esc(u)}" alt="">`).join("")}</div>` : ""}`;
+  if (op && op.ocena) $("ocenaNag").innerHTML = `<span class="nota">${ocTxt(op.ocena)}</span> <b>${slowoOceny(op.ocena)}</b> · ${op.opinii} ${opTxt(op.opinii)} na Booking.com`;
+  cechy(ob);
+}
+
+// miejscowość w liczbach: majówka, połowa lipca, początek września; pobyt = Twój minimalny pobyt w tym dniu (albo typowy)
+async function rynek(ob, j){
+  if (!ob.miasto_id) { $("rynekBox").innerHTML = `<p class="hint">Nie znamy miejscowości tego obiektu.</p>`; return; }
+  const po = {}; j.dni.forEach(x => po[x.d] = x);
+  const typowy = najczestszy(j.dni.filter(x => x.cena).map(x => x.min)) || 2;
+  const T = TERMINY(ROK).filter(t => ["maj", "lip", "wrz"].includes(t.id)).map(t => ({...t, noce: t.id === "maj" ? 3 : (po[t.d] && po[t.d].min) || typowy}));
+  try {
+    const [r, ...moje] = await Promise.all([api("/szybko/rynek", {miasto_id: ob.miasto_id, miasto: ob.miasto, histogram: true, terminy: T.map(t => ({przyjazd: t.d, noce: t.noce}))}),
+      ...T.map(t => po[t.d] && po[t.d].cena ? api("/szybko/pobyty", {id: ob.id, przyjazd: t.d, noce: [t.noce]}).then(x => x.pobyty[0]).catch(() => null) : Promise.resolve(null))]);
+    S.pobytNag = moje.find(p => p && p.razem) || null; cechy(ob);
+    const kafel = (t, x, p) => {
+      const cena = p && p.razem ? p.razem : null, proc = cena && x.ceny ? tanszychProc(x, cena) : null;
+      return `<div class="tile"><div class="ttl">${ik(t.id === "maj" ? "kal" : t.id === "lip" ? "rynek" : "noc")}${esc(t.nazwa)}</div>
+        <small style="margin-top:4px">przyjazd ${dataPL(t.d).replace(" r.", "")}, ${nocTxt(t.noce)}</small>
+        <div class="big" style="margin-top:10px">${x.wolnych ?? "–"} <span style="font-size:15px;font-weight:600;color:var(--muted)">wolnych${r.wszystkich ? ` z ${r.wszystkich}` : ""}</span></div>
+        <small>${cena ? `U Ciebie gość zapłaci <b>${zl(cena)}</b>${proc != null ? `, więcej niż w ok. ${proc}% wolnych obiektów` : ""}.` : `U Ciebie brak oferty na ten pobyt${po[t.d] && po[t.d].cena ? "" : " (zajęte albo zamknięte)"}.`}</small>
+        ${x.ceny ? histogram(x, cena, {W: 380, Hh: 110}) : ""}</div>`; };
+    const pelne = r.terminy.filter(x => x.wolnych != null);
+    $("rynekBox").innerHTML = `<div class="terminy">${T.map((t, i) => kafel(t, r.terminy[i], moje[i])).join("")}</div>
+      ${r.wszystkich && pelne.length ? `<p class="hint">Na Booking.com jest w tej miejscowości ${r.wszystkich} ogłoszeń. Pozostałe nie mają oferty na dany termin: część jest już zajęta, część jeszcze nie otworzyła sprzedaży na ${ROK} rok, a część nie sprzedaje przez Booking.com. Z zewnątrz nie da się ich rozróżnić, dlatego w wersji płatnej śledzimy, jak ta liczba zmienia się z dnia na dzień.</p>` : ""}`;
+    const lip = r.terminy[1];
+    if (lip && lip.wolnych != null) $("dalejBox").innerHTML = dalej(2, `W połowie lipca ${lip.wolnych} ${obTxt(lip.wolnych)} w miejscowości ma wolny termin. Które z nich to Twoja konkurencja?`, "Wskażemy obiekty najbardziej podobne do Twojego: położenie, lokal, ocena, udogodnienia i cena.");
+  } catch (e) { $("rynekBox").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+}
+</script>
+</body>
+</html>

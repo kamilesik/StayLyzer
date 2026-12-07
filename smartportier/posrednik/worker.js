@@ -248,6 +248,11 @@ async function dataCrawler(env, req, sciezka, query) {
 // ===== DataCrawler (RapidAPI booking-com15): szybka analiza jednego obiektu, bez GitHub Actions =====
 const DC_HOST = env => env.RAPIDAPI_HOST || "booking-com15.p.rapidapi.com";
 
+const DC_RAZEM = 4;
+let dcTrwa = 0; const dcKolejka = [];
+const dcMiejsce = () => dcTrwa < DC_RAZEM ? (dcTrwa++, Promise.resolve()) : new Promise(ok => dcKolejka.push(ok));
+const dcZwolnij = () => { const nast = dcKolejka.shift(); if (nast) nast(); else dcTrwa--; };
+
 // Zapytanie do DataCrawlera z pamięcią podręczną Cloudflare (te same parametry = ta sama odpowiedź przez `ttl` sekund).
 async function dcGet(env, sciezka, params, ttl = 0) {
   const q = new URLSearchParams(params).toString();
@@ -255,7 +260,15 @@ async function dcGet(env, sciezka, params, ttl = 0) {
   const klucz = new Request(`https://cache.smartportier/dc/${sciezka}?${q}`);
   const cache = caches.default;
   if (ttl) { const hit = await cache.match(klucz); if (hit) return await hit.json(); }
-  const r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}});
+  // limit zapytań na sekundę w RapidAPI: najwyżej DC_RAZEM zapytań naraz, a przy 429 ponawiamy po chwili (do 4 razy)
+  let r;
+  for (let proba = 0; ; proba++) {
+    await dcMiejsce();
+    try { r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}}); }
+    finally { dcZwolnij(); }
+    if (r.status !== 429 || proba >= 4) break;
+    await new Promise(ok => setTimeout(ok, 700 * (proba + 1) + Math.random() * 400));
+  }
   if (!r.ok) throw new Error(`DataCrawler ${sciezka}: ${r.status}`);
   const j = await r.json();
   if (j.status === false) throw new Error(`DataCrawler ${sciezka}: ${j.message || "błąd"}`);
@@ -304,7 +317,7 @@ async function szybko(env, req) {
   const id = listaId(b.id), ids = id.split(",");
   const od = DATE_RE.test(b.od || "") ? b.od : null, doo = DATE_RE.test(b.do || "") ? b.do : null;
   if (!ID_RE.test(id) || !od || !doo || doo < od) return json(env, req, {blad: "Wybierz obiekt z listy i poprawny okres."}, 400);
-  if (dniMiedzy(od, doo) > 184) return json(env, req, {blad: "Najdłuższy okres to pół roku."}, 400);
+  if (dniMiedzy(od, doo) > 366) return json(env, req, {blad: "Najdłuższy okres to rok."}, 400);
   const t0 = Date.now();
   // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
   const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 31)) kawalki.push([a, [dodajDni(a, 30), doo].sort()[0]]);
@@ -380,11 +393,12 @@ async function pobyty(env, req) {
   const b = await req.json().catch(() => ({}));
   const id = listaId(b.id), ids = id.split(","), przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null;
   const noce = [...new Set((Array.isArray(b.noce) ? b.noce : []).map(Number).filter(n => n >= 1 && n <= 28))].slice(0, 4);
+  const osob = Math.max(1, Math.min(8, Math.round(+b.osob || 2)));   // liczba dorosłych gości (domyślnie 2)
   if (!ID_RE.test(id) || !przyjazd || !noce.length) return json(env, req, {blad: "Złe parametry."}, 400);
   const wyn = await Promise.all(noce.map(async n => {
     try {
       const listy = await Promise.all(ids.map(h => dcGet(env, "getRoomList", {hotel_id: h, arrival_date: przyjazd,
-        departure_date: dodajDni(przyjazd, n), adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
+        departure_date: dodajDni(przyjazd, n), adults: osob, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
       // room_id = rodzaj apartamentu (u małych obiektów zwykle jeden konkretny apartament), room_count = ile wolnych
       // sztuk tego rodzaju (= lista „Select an Apartment” i „We have N left” na Booking.com, sprawdzone 7.12.2026).
       // Wyjątek: pierwszy blok odpowiedzi ma room_count zawyżony o 1 (5 z 5 sprawdzonych obiektów), więc go korygujemy.
@@ -419,7 +433,7 @@ async function pobyty(env, req) {
               udog: t ? t.udog : {}};
     } catch (e) { return {noce: n, blad: e.message}; }
   }));
-  return json(env, req, {id, przyjazd, pobyty: wyn});
+  return json(env, req, {id, przyjazd, osob, pobyty: wyn});
 }
 
 // Kluczowe udogodnienia (Kamil, 7.12.2026: Jastarnia). Rozpoznajemy je po polskich nazwach z Booking.com
@@ -550,6 +564,32 @@ async function kandydaci(env, req) {
   return json(env, req, {przyjazd, noce, wolnych: liczbaZMeta(strony[0]), obiekty});
 }
 
+// POST /szybko/rynek {miasto_id, miasto?, terminy: [{przyjazd, noce}], histogram?} → dla każdego terminu liczba wolnych
+// obiektów tak, jak pokazuje ją wyszukiwarka Booking.com (searchHotels, 1 zapytanie), opcjonalnie rozkład cen (getFilter,
+// +1 zapytanie) oraz liczba wszystkich ogłoszeń w miejscowości. Najwyżej 12 terminów naraz.
+async function rynekTerminy(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const miasto_id = String(b.miasto_id || "");
+  const terminy = (Array.isArray(b.terminy) ? b.terminy : []).filter(t => t && DATE_RE.test(t.przyjazd || "") && +t.noce >= 1 && +t.noce <= 28).slice(0, 12);
+  if (!/^-?\d{1,12}$/.test(miasto_id) || !terminy.length) return json(env, req, {blad: "Złe parametry."}, 400);
+  const [m, ...wyn] = await Promise.all([
+    b.miasto ? dcGet(env, "searchDestination", {query: String(b.miasto).slice(0, 60)}, 7 * 86400).catch(() => null) : Promise.resolve(null),
+    ...terminy.map(async t => {
+      const noce = +t.noce;
+      try {
+        const [sh, f] = await Promise.all([wyszukaj(env, miasto_id, t.przyjazd, noce, 1),
+          b.histogram ? dcGet(env, "getFilter", {dest_id: miasto_id, search_type: "city", arrival_date: t.przyjazd,
+            departure_date: dodajDni(t.przyjazd, noce), adults: 2, room_qty: 1}, 6 * 3600).catch(() => null) : Promise.resolve(null)]);
+        const cen = f ? ((f.data || {}).filters || []).find(x => x.field === "price") || {} : {};
+        return {przyjazd: t.przyjazd, noce, wolnych: liczbaZMeta(sh),
+                ceny: cen.histogram ? {od: +cen.min, do: +cen.max, histogram: cen.histogram, waluta: cen.currency} : null};
+      } catch (e) { return {przyjazd: t.przyjazd, noce, blad: e.message}; }
+    })]);
+  const miasto = m && (m.data || []).find(x => String(x.dest_id) === miasto_id);
+  return json(env, req, {miasto_id, wszystkich: miasto ? (miasto.nr_hotels || miasto.hotels || null) : null, terminy: wyn});
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
@@ -576,6 +616,7 @@ export default {
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "opinie") return await opinie(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "profil") return await profil(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "kandydaci") return await kandydaci(env, req);
+      if (req.method === "POST" && p[0] === "szybko" && p[1] === "rynek") return await rynekTerminy(env, req);
       if (req.method === "GET" && p[0] === "dc" && p[1]) return await dataCrawler(env, req, p[1], url.searchParams.toString());
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
       if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);

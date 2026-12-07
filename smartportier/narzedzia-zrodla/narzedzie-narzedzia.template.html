@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narzędzia dla obiektów noclegowych: ceny, konkurencja, opinie · SmartPortier</title>
+<meta name="description" content="Małe narzędzia z jednym celem: poznaj swój obiekt, swoją konkurencję, ustal cenę bazową i porównaj się z sąsiadami. Dane z Booking.com.">
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+__WSPOLNE_CSS__
+.lista-n{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.nk{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;text-decoration:none;color:var(--ink)}
+.nk:hover{border-color:var(--ink)}
+.nk .nr{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;align-items:center;justify-content:center;font-size:14px}
+.nk h3{margin:14px 0 6px;font-size:20px;letter-spacing:-.01em}
+.nk .pyt{font-weight:600;margin:0 0 8px}
+.nk p{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.5}
+.nk .stopka{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nk.wkrotce{opacity:.65;pointer-events:none}
+.nk.raport{background:var(--ink);color:#fff}.nk.raport p{color:var(--muted-dark)}.nk.raport .nr{background:var(--amber);color:var(--ink)}
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <div id="kroki"></div>
+    <span class="eyebrow">Narzędzia SmartPortier</span>
+    <h1 class="h2">Każde narzędzie odpowiada na jedno pytanie.<span class="lt">Zacznij od nazwy obiektu.</span></h1>
+    <p class="lead">Dane pochodzą z Booking.com i widzi je każdy gość. Nic nie musisz wpisywać ani wklejać: wybierasz obiekt raz, a kolejne narzędzia go pamiętają, razem z wybraną konkurencją.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="res"></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+$("kroki").innerHTML = kroki(0);
+const OPISY = [
+  {nr: 1, s: "obiekt", t: "Twój obiekt w 30 sekund", p: "Jak widzą mnie goście i jak wygląda moja miejscowość?", o: "Ceny i minimalny pobyt na 12 miesięcy, opinie, udogodnienia i liczba wolnych obiektów w kluczowych terminach sezonu.", d: "bezpłatnie"},
+  {nr: 2, s: "konkurencja", t: "Kto jest Twoją konkurencją", p: "Z kim naprawdę konkuruję?", o: "Mapa i lista obiektów najbardziej podobnych do Twojego, z powodami podobieństwa, oraz duży hotel jako punkt odniesienia.", d: "bezpłatnie"},
+  {nr: 3, s: "cennik", t: "Cennik na tle rynku", p: "Jaka powinna być moja cena bazowa?", o: "Cały sezon dzień po dniu: kiedy jesteś droższy lub tańszy od podobnych obiektów, rozsądny przedział ceny w każdym miesiącu, ten sam pobyt w 5 terminach.", d: "skrót bezpłatnie, całość płatnie"},
+  {nr: 4, s: "porownanie", t: "Porównanie obiektów", p: "Czym się wyróżniam, a czego mi brakuje?", o: "Udogodnienia, lokale, zasady sprzedaży, start sezonu, cena dla 2 i 4 osób, oceny gości i widoczność na Booking.com.", d: "płatnie"},
+  {nr: 5, s: null, t: "Opinie gości", p: "Za co chwalą i krytykują mnie i konkurencję?", o: "Setki komentarzy zamienione w kilka wniosków i listę zadań. Wszystko po polsku, także cytaty z opinii zagranicznych gości.", d: "wkrótce"},
+  {nr: 6, s: null, t: "Obłożenie miejscowości", p: "Jak szybko zapełnia się rynek i kto zmienia ceny?", o: "Codzienna obserwacja: tempo zapełniania terminów, obłożenie konkurentów i potwierdzone ceny dynamiczne.", d: "wkrótce"}];
+const ob = czytaj("sp_ob", null);
+$("res").innerHTML = `${ob && ob.id ? pasekObiektu(ob, " · kolejne narzędzia otworzą się od razu dla tego obiektu") : ""}
+  <div class="lista-n">${OPISY.map(n => `<a class="nk${n.s ? "" : " wkrotce"}"${n.s ? ` href="../${n.s}/"` : ""}><span class="nr">${n.nr}</span><h3>${n.t}</h3><p class="pyt">${n.p}</p><p>${n.o}</p>
+    <div class="stopka"><span class="pill${n.d === "bezpłatnie" ? " ok" : ""}">${n.d}</span>${n.s ? "<b>Otwórz →</b>" : ""}</div></a>`).join("")}
+    <div class="nk raport wkrotce"><span class="nr">PDF</span><h3>Pełny raport</h3><p class="pyt">Co konkretnie zmienić w cenach i ofercie?</p><p>Narzędzia 1–5 w jednym raporcie (strona i PDF) plus 5–10 rekomendacji z uzasadnieniem i szacunkiem efektu.</p><div class="stopka"><span class="pill">wkrótce</span></div></div></div>`;
+</script>
+</body>
+</html>

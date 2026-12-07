@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porównanie obiektów: czym się wyróżniasz, a czego Ci brakuje · SmartPortier</title>
+<meta name="description" content="Porównaj swój obiekt z konkurencją poza ceną: udogodnienia, lokale, zasady sprzedaży, start sezonu, ceny dla 2 i 4 osób oraz oceny gości.">
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+__WSPOLNE_CSS__
+.k4.ja{border:2px solid var(--ink)}
+.k4 .pod{display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}.k4 .pod.wys{color:#17603F}
+.sezon{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;align-items:center;font-size:13.5px}
+.sezon .os{position:relative;height:16px;background:var(--mist);border-radius:4px}
+.sezon .os b{position:absolute;top:0;height:100%;background:#2E9E6B;border-radius:4px}
+.sezon .nz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sezon .nz.ja{font-weight:700}
+.sezon .mies{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <div id="kroki"></div>
+    <span class="eyebrow">Narzędzie 4 · płatne</span>
+    <h1 class="h2">Porównanie obiektów.<span class="lt">Czym się wyróżniasz, a czego Ci brakuje.</span></h1>
+    <p class="lead">Cena to nie wszystko. Zestawiamy Twój obiekt z konkurencją według tego, co widzi gość na Booking.com: udogodnienia, lokale, zasady sprzedaży, start sezonu, cenę dla 2 i 4 osób oraz oceny gości.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="prog" class="card progress" hidden></div>
+    <div id="res" hidden></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+// ===== Narzędzie 4: Porównanie obiektów =====
+$("kroki").innerHTML = kroki(4);
+wyborObiektu(start);
+
+async function start(ob){
+  const krok = postep(`Porównujemy: ${nazwaKr(ob.nazwa)}`, ["Twój obiekt: kalendarz, udogodnienia, opinie", "Konkurenci", "Kalendarze, udogodnienia i zasady konkurencji", "Cena dla 2 i 4 osób"]);
+  try {
+    const {od, do: doo} = okresSezonu();
+    const [ja, pr, op] = await Promise.all([api("/szybko", {id: ob.id, od, do: doo}), api("/szybko/profil", {id: ob.id}).catch(() => null), api("/szybko/opinie", {id: ob.id}).catch(() => null)]);
+    krok(1);
+    const ref = terminOdniesienia(ja.dni) || {przyjazd: TERMINY(ROK)[2].d, noce: 7};
+    const ceny = async id => { const [a, b] = await Promise.all([2, 4].map(n => api("/szybko/pobyty", {id, przyjazd: ref.przyjazd, noce: [ref.noce], osob: n}).then(x => x.pobyty[0]).catch(() => null))); return {p2: a, p4: b}; };
+    const mojeCeny = await ceny(ob.id);
+    const K = await konkurenciDoAnalizy(ob, ja.dni, mojeCeny.p2, pr);
+    krok(2);
+    const konk = K.lista;
+    await poKolei(konk, 3, async o => { const [kal, prof] = await Promise.all([api("/szybko", {id: o.id, od, do: doo}).catch(() => ({dni: []})), api("/szybko/profil", {id: o.id}).catch(() => null)]); o.kal = kal; o.profil = prof; });
+    krok(3);
+    await poKolei(konk, 3, async o => Object.assign(o, await ceny(o.id)));
+    Object.assign(S, {ja, pr, op, ref, K, konk, mojeCeny});
+    $("prog").hidden = true;
+    rysuj(ob);
+  } catch (e) { $("prog").innerHTML = `<h2>Nie udało się porównać obiektów</h2><p class="warn">${esc(e.message)}</p><button class="btn btn-dark" onclick="location.reload()">Spróbuj jeszcze raz</button>`; }
+}
+
+const tak = v => v === true ? "tak" : v === false ? "nie" : "?";
+function rysuj(ob){
+  const {ja, pr, op, ref, K, konk, mojeCeny} = S, nazwa = nazwaKr(ob.nazwa);
+  const mojP = profilZ({pobyt: mojeCeny.p2 || {}, profil: pr || {}, dni: ja.dni});
+  mojP.udog = {...((pr || {}).udog || {}), ...((mojeCeny.p2 || {}).udog || {})};
+  const kol = [{nazwa: "Ty", pelna: nazwa, ja: true, p: mojP, profil: pr, kal: ja, p2: mojeCeny.p2, p4: mojeCeny.p4, zdjecie: (op && op.zdjecia && op.zdjecia[0]) || ob.zdjecie, ocena: (op && op.ocena) || (pr && pr.ocena), opinii: (op && op.opinii) || (pr && pr.opinii)},
+    ...konk.map(o => { const p = profilZ({pobyt: o.p2 || {}, etykieta: o, profil: o.profil || {}, dni: (o.kal && o.kal.dni) || [], km: o.km});
+      if (o.profil) p.udog = {...(o.profil.udog || {}), ...((o.p2 || {}).udog || {})}; else p.udog = null;
+      return {...o, nazwa: nazwaKr(o.nazwa), pelna: nazwaKr(o.nazwa), p, pod: podobienstwo(mojP, {...p, nazwa: o.nazwa, cena_pobyt: o.p2 && o.p2.razem})}; })];
+  const kon = kol.slice(1), zProf = kon.filter(c => c.p.udog);
+  // udogodnienia
+  const wierszeU = Object.entries(UDOG_NAZWY).map(([k, n]) => ({k, n, ja: !!mojP.udog[k], ile: zProf.filter(c => c.p.udog[k]).length, w: kol.map(c => c.p.udog ? (c.p.udog[k] ? "tak" : "nie") : "?")}));
+  const wspomina = n => ((op && op.najnowsze) || []).some(o => new RegExp(n.slice(0, 7), "i").test(o.minusy || ""));
+  const brakuje = wierszeU.filter(x => !x.ja && zProf.length && (x.ile >= Math.max(1, Math.ceil(zProf.length / 3)) || (x.ile && wspomina(x.n))));
+  const przewaga = wierszeU.filter(x => x.ja && zProf.length && x.ile <= Math.floor(zProf.length / 2));
+  const zas = [
+    {n: "Zwierzęta akceptowane", w: kol.map(c => tak(c.profil ? (c.profil.zasady || {}).zwierzeta ?? null : null))},
+    {n: `Darmowe odwołanie (pobyt ${dd(ref.przyjazd)})`, w: kol.map(c => tak(c.p2 ? c.p2.odwolanie : null))},
+    {n: "Maks. liczba gości w obiekcie", w: kol.map(c => c.profil && (c.profil.zasady || {}).max_gosci ? String(c.profil.zasady.max_gosci) : "?"), tekst: true},
+    {n: "Minimalny pobyt (najczęściej)", w: kol.map(c => c.p.min ? odNocy(c.p.min) : "?"), tekst: true}];
+  const rozne = x => new Set(x.w.filter(v => v !== "?")).size > 1;
+  const komorka = v => v === "tak" ? `<td class="u tak">✔</td>` : v === "nie" ? `<td class="u nie">–</td>` : `<td class="u">${esc(v)}</td>`;
+  // lokale (wolne w terminie odniesienia)
+  const lokale = kol.map(c => { const a = (c.p2 && c.p2.apartamenty) || [], m2 = a.map(x => x.m2).filter(Boolean), os = a.map(x => x.osob).filter(Boolean);
+    return {c, rodz: a.length, wolnych: c.p2 ? c.p2.wolnych : null, m2: m2.length ? [Math.min(...m2), Math.max(...m2)] : null, os: os.length ? Math.max(...os) : null,
+      syp: Math.max(0, ...a.map(x => x.sypialni || 0)) || null}; });
+  // sezon: pierwszy i ostatni dzień z ofertą
+  const {od, do: doo} = okresSezonu(), dlug = roznicaDni(od, doo) + 1;
+  const sez = kol.map(c => { const z = ((c.kal && c.kal.dni) || []).filter(x => x.cena); return {c, n: z.length, a: z.length ? z[0].d : null, b: z.length ? z[z.length - 1].d : null, dni: new Set(z.map(x => x.d))}; });
+  const pasekSez = s => { if (!s.n) return `<div class="os"></div>`;
+    const seg = []; let st = null; dniOkresu(od, doo).forEach((d, i) => { if (s.dni.has(d)) { if (st == null) st = i; } else if (st != null) { seg.push([st, i]); st = null; } }); if (st != null) seg.push([st, dlug]);
+    return `<div class="os" title="${dzTxt(s.n)} z ofertą, od ${dM(s.a)} do ${dM(s.b)}">${seg.map(([a, b]) => `<b style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * (b - a) / dlug).toFixed(2)}%"></b>`).join("")}</div>`; };
+  const miesOs = [...new Set(dniOkresu(od, doo).map(d => dt(d).getMonth()))];
+  // 2 a 4 osoby
+  const osoby = kol.map(c => ({c, a: c.p2 && c.p2.razem, b: c.p4 && c.p4.razem})).map(x => ({...x, r: x.a && x.b ? pct(x.b, x.a) : null}));
+  const rK = osoby.slice(1).filter(x => x.r != null).map(x => x.r), mojeR = osoby[0].r;
+  // oceny
+  const mojeKat = (pr && pr.kategorie) || (op && op.kategorie) || [];
+  const katK = n => { const v = kon.map(o => ((o.profil && o.profil.kategorie) || []).find(k => k.nazwa === n)).filter(Boolean).map(k => k.ocena); return v.length >= 2 ? Math.round(med(v) * 10) / 10 : null; };
+  const pasek = (n, a, b) => `<div class="pk"><span>${esc(n)}</span><i><b style="width:${a * 10}%"></b>${b != null ? `<u style="left:${b * 10}%"></u>` : ""}</i><em>${ocTxt(a)}</em><em class="k">${b != null ? ocTxt(b) : "–"}</em></div>`;
+  const katW = mojeKat.map(k => ({n: k.nazwa, a: k.ocena, b: katK(k.nazwa)})).filter(x => x.b != null);
+  const typW = ((pr && pr.typy) || []).map(t => { const v = kon.map(o => ((o.profil && o.profil.typy) || []).find(x => x.nazwa === t.nazwa)).filter(Boolean).map(x => x.ocena);
+    return {n: `${t.nazwa} (${t.opinii})`, a: t.ocena, b: v.length >= 2 ? Math.round(med(v) * 10) / 10 : null}; });
+  const lepsze = katW.filter(x => x.a - x.b >= .3), gorsze = katW.filter(x => x.b - x.a >= .3);
+  // wniosek
+  const oceny = kol.filter(c => c.ocena && (c.ja || (c.opinii || 0) >= 5)).sort((a, b) => b.ocena - a.ocena), mojeMiejsce = oceny.findIndex(c => c.ja) + 1;   // oceny z 1–4 opinii pomijamy
+  const m2Ja = lokale[0].m2, m2K = lokale.slice(1).filter(l => l.m2).map(l => l.m2[1]);
+  const czesci = [];
+  if (mojeMiejsce === 1 && oceny.length > 1) czesci.push("Masz najwyższą ocenę gości w zestawie");
+  else if (mojeMiejsce) czesci.push(`Twoja ocena jest ${mojeMiejsce}. na ${oceny.length} (liczymy obiekty z co najmniej 5 opiniami)`);
+  if (m2Ja && m2K.length && m2Ja[1] >= Math.max(...m2K)) czesci.push("największy lokal");
+  const wn = `${czesci.join(" i ")}.${brakuje.length ? ` Brakuje Ci: ${brakuje.map(x => `${x.n.toLowerCase()} (ma ${x.ile} z ${zProf.length})`).join(", ")}.` : ""}${przewaga.length ? ` Twoja przewaga: ${przewaga.map(x => x.n.toLowerCase()).join(", ")}.` : ""}`;
+  const genius = kol.filter(c => c.p2 && c.p2.genius > 0);
+  const vis = kol.map(c => ({c, et: [c.preferowany, c.mobilna ? "Cena mobilna" : "", c.p2 && c.p2.genius ? `Genius −${c.p2.genius}%` : "", (c.p2 && c.p2.promocje || []).map(p => p.nazwa.replace(/^Oferta /, "")).join(", ")].filter(Boolean)}));
+  $("res").innerHTML = `${pasekObiektu(ob)}${pasekKonkurentow(K.lista, null, K.auto)}
+    <div class="wniosek">${esc(wn)}<small>Dane z Booking.com: udogodnienia obiektu i lokalu, zasady, oceny gości. Lokale i ceny: przyjazd ${dataPL(ref.przyjazd)}, ${nocTxt(ref.noce)}.</small></div>
+    <div class="card"><h2>${ik("konk")} Ty i konkurencja</h2><p class="sub">Podobieństwo do Twojego obiektu i najważniejsze dane z Booking.com.</p>
+      <div class="karty4">${kol.map(c => `<div class="k4${c.ja ? " ja" : ""}">${c.zdjecie ? `<img src="${esc(c.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}<div>
+        ${c.ja ? `<span class="pod wys">Twój obiekt</span>` : c.pod.wynik != null ? `<span class="pod${c.pod.wynik >= 70 ? " wys" : ""}">${c.pod.wynik}% podobny · ${esc(c.pod.klasa)}</span>` : ""}
+        <b>${esc(c.ja ? nazwa : c.nazwa)}</b><small>${[c.ocena ? `ocena ${ocTxt(c.ocena)}${c.opinii ? ` (${c.opinii} ${opTxt(c.opinii)})` : ""}` : "", c.km != null ? kmTxt(c.km) : ""].filter(Boolean).join(" · ")}</small>
+        ${!c.ja && powodyTxt(mojP, c.p).length ? `<small style="color:#17603F">✔ ${esc(powodyTxt(mojP, {...c.p, nazwa: c.nazwa, cena_pobyt: c.p2 && c.p2.razem}).join(", "))}</small>` : ""}</div></div>`).join("")}</div></div>
+    ${zProf.length ? `<div class="card"><h2>${ik("dom")} Udogodnienia i zasady</h2>
+      <p class="sub">Według Booking.com: udogodnienia obiektu i wynajmowanego lokalu. Pokazujemy tylko to, czym obiekty się różnią.</p>
+      <div class="widzimy">${kafelki([brakuje.length ? ["rabat", `Brakuje Ci: ${brakuje.map(x => x.n.toLowerCase()).join(", ")}`, brakuje.map(x => `${x.n}: ma ${x.ile} z ${zProf.length} konkurentów${wspomina(x.n) ? " (goście piszą o tym w Twoich opiniach)" : ""}`).join(". ") + "."] : null,
+        przewaga.length ? ["gwiazda", `Twoja przewaga: ${przewaga.map(x => x.n.toLowerCase()).join(", ")}`, "Ma to najwyżej połowa konkurentów. Podkreśl to w opisie, na pierwszym zdjęciu i w tytule ogłoszenia."] : null].filter(Boolean))}</div>
+      <div class="tabwrap"><table class="pr udog"><thead><tr><th></th>${kol.map(c => `<th>${esc(c.nazwa.length > 20 ? c.nazwa.slice(0, 19) + "…" : c.nazwa)}</th>`).join("")}</tr></thead><tbody>
+        ${wierszeU.filter(rozne).map(x => `<tr><td>${esc(x.n)}</td>${x.w.map(komorka).join("")}</tr>`).join("")}
+        ${zas.filter(rozne).map(x => `<tr><td>${esc(x.n)}</td>${x.w.map(komorka).join("")}</tr>`).join("")}
+        ${wierszeU.filter(x => !rozne(x)).length ? `<tr class="wsz"><td colspan="${kol.length + 1}">Wszyscy tak samo: ${esc(wierszeU.filter(x => !rozne(x)).map(x => `${x.n.toLowerCase()} (${x.ja ? "jest" : "brak"})`).join(", "))}.</td></tr>` : ""}
+      </tbody></table></div></div>` : ""}
+    <div class="card"><h2>${ik("dom")} Lokale</h2><p class="sub">Wolne lokale ${dM(ref.przyjazd)} na ${nocTxt(ref.noce)}: ile rodzajów, metraż i dla ilu osób. Obiekt z wieloma wolnymi lokalami w szczycie sezonu ma jeszcze dużo do sprzedania.</p>
+      <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Wolne lokale</th><th>Metraż</th><th>Maks. osób</th><th>Sypialnie</th></tr></thead><tbody>
+      ${lokale.map(l => `<tr${l.c.ja ? ' class="ja"' : ""}><td>${l.c.ja ? "<b>Ty</b>" : esc(l.c.nazwa)}</td><td class="n">${l.wolnych != null ? `${l.wolnych}${l.rodz > 1 ? ` (${l.rodz} ${l.rodz % 10 >= 2 && l.rodz % 10 <= 4 && (l.rodz % 100 < 10 || l.rodz % 100 >= 20) ? "rodzaje" : "rodzajów"})` : ""}` : "brak oferty"}</td>
+        <td class="n">${l.m2 ? (l.m2[0] === l.m2[1] ? `${l.m2[0]} m²` : `${l.m2[0]}–${l.m2[1]} m²`) : "–"}</td><td class="n">${l.os || "–"}</td><td class="n">${l.syp || "–"}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2>${ik("kal")} Start sezonu ${ROK}</h2><p class="sub">Dni przyjazdu z ofertą na Booking.com od ${dM(od)} do ${dataPL(doo)} Zielone: można zarezerwować. Przerwy to terminy zajęte albo zamknięte.</p>
+      <div class="sezon"><span></span><div class="mies">${miesOs.map(m => `<span>${MGS[m]}</span>`).join("")}</div>
+      ${sez.map(s => `<span class="nz${s.c.ja ? " ja" : ""}" title="${esc(s.c.pelna)}">${s.c.ja ? "Ty" : esc(s.c.nazwa)}<small style="display:block;color:var(--muted);font-weight:400">${s.n ? `od ${dM(s.a)} do ${dM(s.b)}` : "jeszcze nie sprzedaje"}</small></span>${pasekSez(s)}`).join("")}</div></div>
+    <div class="card"><h2>${ik("osoby")} Cena dla 2 i 4 osób</h2><p class="sub">Ten sam pobyt (${dM(ref.przyjazd)}, ${nocTxt(ref.noce)}), cena dla gościa z promocjami i opłatami. Rodziny z dziećmi często szukają dla 4 osób.</p>
+      <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>2 osoby</th><th>4 osoby</th><th>Różnica</th></tr></thead><tbody>
+      ${osoby.map(x => `<tr${x.c.ja ? ' class="ja"' : ""}><td>${x.c.ja ? "<b>Ty</b>" : esc(x.c.nazwa)}</td><td class="n">${x.a ? zl(x.a) : "brak oferty"}</td><td class="n">${x.b ? zl(x.b) : "brak oferty"}</td><td class="n"><b>${x.r != null ? znak(x.r) : "–"}</b></td></tr>`).join("")}</tbody></table></div>
+      ${mojeR != null && rK.length ? `<div class="widzimy" style="margin-top:14px">${kafelki([["osoby", Math.abs(mojeR) <= 3 && medZ(rK) >= 8 ? "Za 4 osoby bierzesz tyle samo co za 2" : `Dopłata za 4 osoby: Ty ${znak(mojeR)}, konkurencja ${znak(medZ(rK))}`,
+        Math.abs(mojeR) <= 3 && medZ(rK) >= 8 ? `Konkurencja bierze za 4 osoby typowo ${znak(medZ(rK))} więcej (w tym wyższa opłata klimatyczna). Cena zależna od liczby osób to prosty sposób, żeby zarobić więcej na rodzinach, nie tracąc par.` : "Różnica ceny tego samego pobytu dla 4 i 2 osób (z opłatą klimatyczną, która zależy od liczby osób)."]])}</div>` : ""}</div>
+    ${katW.length ? `<div class="card"><h2>${ik("gwiazda")} Oceny gości</h2>
+      <p class="sub">Oceny z Booking.com w skali 1–10. Pasek: Twoja ocena, czerwona kreska: mediana konkurencji.${lepsze.length ? ` Lepiej niż konkurencja: ${esc(lepsze.map(x => x.n.toLowerCase()).join(", "))}.` : ""}${gorsze.length ? ` Słabiej: ${esc(gorsze.map(x => x.n.toLowerCase()).join(", "))}.` : ""}</p>
+      <div class="porown"><div><h4>Kategorie <small>Ty · konkurencja</small></h4>${katW.map(x => pasek(x.n, x.a, x.b)).join("")}</div>
+        ${typW.some(x => x.b != null) ? `<div><h4>Według typu gościa <small>Ty · konkurencja</small></h4>${typW.filter(x => x.b != null).map(x => pasek(x.n, x.a, x.b)).join("")}</div>` : ""}</div></div>` : ""}
+    <div class="card"><h2>${ik("zarowka")} Widoczność na Booking.com</h2><p class="sub">Odznaki i promocje, które gość widzi w wynikach wyszukiwania i przy cenie (${dM(ref.przyjazd)}, ${nocTxt(ref.noce)}).</p>
+      <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Odznaki i promocje</th><th>Opinie</th></tr></thead><tbody>
+      ${vis.map(v => `<tr${v.c.ja ? ' class="ja"' : ""}><td>${v.c.ja ? "<b>Ty</b>" : esc(v.c.nazwa)}</td><td>${v.et.length ? v.et.map(e => `<span class="pill">${esc(e)}</span>`).join(" ") : `<span class="hint" style="margin:0">brak</span>`}</td><td class="n">${v.c.opinii || "–"}</td></tr>`).join("")}</tbody></table></div>
+      ${genius.length && !genius.some(c => c.ja) ? `<p class="hint">${genius.length} z ${kol.length - 1} konkurentów daje zniżkę Genius dla zalogowanych gości. Booking.com pokazuje takie obiekty wyżej.</p>` : ""}</div>
+    <div class="dalej"><div><b>Chcesz to wszystko w jednym raporcie PDF?</b><p>Pełny raport łączy narzędzia 1–4 i dodaje 5–10 konkretnych zmian w cenach, minimalnym pobycie i ofercie, każdą z uzasadnieniem.</p></div><a class="btn" href="../narzedzia/">Zobacz wszystkie narzędzia →</a></div>`;
+  $("res").hidden = false;
+}
+</script>
+</body>
+</html>

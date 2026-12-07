@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kto jest Twoją konkurencją: obiekty najbardziej podobne do Twojego · SmartPortier</title>
+<meta name="description" content="Pokażemy, z kim naprawdę konkurujesz na Booking.com: obiekty najbardziej podobne do Twojego pod względem położenia, lokalu, oceny, udogodnień i ceny.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%23F2A33A%22/%3E%3Cpath%20d%3D%22M10%2033a14%2014%200%200%201%2028%200z%22%20fill%3D%22%230F1115%22/%3E%3Crect%20x%3D%228%22%20y%3D%2234.5%22%20width%3D%2232%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%230F1115%22/%3E%3Cpath%20d%3D%22M15%2028l6-5%204%203%207-7%22%20fill%3D%22none%22%20stroke%3D%22%23F2A33A%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2215%22%20r%3D%222.2%22%20fill%3D%22%230F1115%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+.nav.solid{position:relative;background:var(--ink)}
+.tool-hero{background:var(--ink);color:#fff;padding:36px 0 64px}
+.tool-hero .lead{color:var(--muted-dark)}
+.an-main{background:var(--mist);padding:48px 0 96px}
+.an-main .wrap{max-width:980px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.card .sub{margin:0 0 18px;color:var(--muted);font-size:15.5px}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:10px;vertical-align:2px}
+.search{position:relative;max-width:620px}
+.search input{width:100%;font:inherit;font-size:18px;padding:15px 18px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--ink)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:30;overflow:hidden;display:none}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:left;font:inherit;border:0;background:#fff;padding:11px 16px;cursor:pointer;border-bottom:1px solid #F2F0EB}
+.sugg button:hover,.sugg button.act{background:#FAF6EE}
+.sugg b{font-weight:600;font-size:16px}
+.sugg small{display:block;color:var(--muted);font-size:13.5px}
+.picked{display:flex;align-items:center;gap:14px;border:1.5px solid var(--ink);border-radius:14px;padding:14px 18px;max-width:620px;background:#FAF9F6}
+.picked b{font-size:17px}
+.picked small{display:block;color:var(--muted);font-size:14px}
+.picked button{margin-left:auto;font:inherit;font-size:14px;border:0;background:none;color:var(--amber-ink);font-weight:600;cursor:pointer}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:14px}
+.comp{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;user-select:none;background:#fff}
+.comp input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.comp.on{border-color:var(--ink);background:#FAF9F6}
+.comp b{font-weight:600;font-size:15.5px;display:block;line-height:1.3}
+.comp small{color:var(--muted);font-size:13px}
+.comp .sim{color:var(--amber-ink);font-weight:700}
+.comp .sprz{display:block;margin-top:3px;color:var(--muted)}.comp .sprz.ok{color:var(--green);font-weight:600}
+.proba{margin:4px 0 14px;font-size:15px}.proba .spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;animation:pulse 1.2s infinite}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--mist);border-radius:18px;padding:4px;gap:2px}
+.seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.warn{color:var(--red);font-size:15px;margin-top:12px}
+.go{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.go .btn{font-size:18px;padding:16px 36px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.progress{text-align:center;padding:48px 28px}
+.bar{height:10px;background:var(--mist);border-radius:999px;overflow:hidden;max-width:460px;margin:22px auto 0}
+.bar i{display:block;height:100%;background:var(--amber);width:5%;transition:width .8s ease}
+.progress ol{list-style:none;padding:0;margin:22px auto 0;max-width:460px;text-align:left}
+.progress li{padding:7px 0;color:var(--muted);font-size:16px}
+.progress li.done{color:var(--ink)}
+.progress li.done:before{content:"✓  ";color:var(--green);font-weight:700}
+.progress li.now{color:var(--ink);font-weight:600}
+.progress li.now:before{content:"●  ";color:var(--amber);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.headline{border-left:5px solid var(--amber);background:#fff;border-radius:var(--r-md);padding:20px 24px;margin-bottom:16px;font-size:20px;font-weight:600;line-height:1.45}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.tile .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile small{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+table.pr{width:100%;border-collapse:collapse;font-size:15.5px}
+table.pr th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.pr td{padding:12px 10px;border-bottom:1px solid #F0EEE9}
+table.pr td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{font-weight:700}.pos.lo,.pos.hi{color:var(--amber-ink)}
+ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
+.done-box{background:var(--green-bg);color:#17603F;border-radius:var(--r-md);padding:14px 18px;font-weight:600;margin-top:14px}
+.fresh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line, #e6e3dc);border-radius:var(--r-md);padding:12px 18px;margin-bottom:12px;font-size:14px;color:var(--muted, #555)}
+.fresh .btn{padding:8px 16px;font-size:14px}
+.tryby{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tryby button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-lg);padding:20px 22px;cursor:pointer;color:var(--ink)}
+.tryby button b{display:block;font-size:18px;margin-bottom:6px}.tryby button small{color:var(--muted);font-size:14.5px;line-height:1.45}
+.tryby button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:#FAF9F6}
+.daty{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.daty label,.ank-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.daty input,.ank select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ank{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#FCFBF8}
+.ank summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.ank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.ank-grid .mies{display:flex;gap:8px;align-items:center;font-weight:400}.ank-grid .mies select{flex:1;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.ctl > span{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ctl select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.seg.sm button{font-size:14px;padding:7px 14px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:720px}
+.kal .wd{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.kal .d{border-radius:10px;padding:6px 4px;min-height:54px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid transparent;background:var(--mist)}
+.kal .d small{display:block;font-size:11.5px;color:var(--muted)}
+.kal .d b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.kal .d.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 5px,#ECEAE4 5px,#ECEAE4 10px)}
+.kal .d.off{background:#fff;border:2px dashed var(--line)}
+.kal .d.mn{border-color:var(--green)}.kal .d.mx{border-color:var(--amber-ink)}
+.kal .d.e{background:transparent}
+.liczby{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.liczby .tile{padding:16px 18px;min-width:0}
+.liczby .ttl{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ik{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#FBEBD3;color:#8A4F06}
+.ik svg{width:19px;height:19px}
+.liczby .big{font-size:26px;margin-top:10px}
+.liczby small{font-size:13.5px;line-height:1.45}
+.mm{display:flex;gap:8px;margin-top:10px;font-size:13px}.mm span{flex:1;background:var(--mist);border-radius:8px;padding:6px 8px}.mm b{display:block;font-size:15px}
+.pas{display:flex;gap:2px;margin-top:10px}.pas i{flex:1;height:12px;border-radius:2px}
+.pille{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pille span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mist)}
+.pille span.tak{background:#E6F4EC;color:#17603F}
+.widzimy{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:8px 0 6px}
+.widzimy div.w{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:#fff}
+.widzimy b{display:block;font-size:15.5px}.widzimy p{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.grad{display:inline-block;width:70px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,rgba(242,163,58,.12),rgba(242,163,58,.9))}
+@media(max-width:900px){.liczby{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.liczby{grid-template-columns:1fr}}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid transparent}
+.obok{display:grid;grid-template-columns:1fr 1fr;gap:18px}.obok h4{margin:0 0 8px;font-size:15px}
+.obok .kal .d{min-height:44px;padding:4px 2px}.obok .kal .d b{font-size:12.5px}
+.kal .d small + b + small{margin-top:1px;font-size:10.5px}
+table.mapa{border-collapse:separate;border-spacing:2px;font-size:12px}table.mapa th{font-weight:500;color:var(--muted);min-width:18px}
+table.mapa td{height:20px;min-width:18px;border-radius:4px}table.mapa td:first-child{background:none!important;white-space:nowrap;padding-right:10px;font-size:13.5px;min-width:0}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font:12px var(--font);fill:var(--muted)}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.kod input{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;width:180px;letter-spacing:.2em}
+@media(max-width:720px){.tryby{grid-template-columns:1fr}.obok{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.kal .d{min-height:44px;padding:4px 2px}.kal .d b{font-size:12px}.card{padding:20px}table.pr th:nth-child(6),table.pr td:nth-child(6){display:none}}
+.sugg .it{display:flex;gap:10px;align-items:center}
+.sugg .it img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.wybrany{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:#FAF9F6}
+.wybrany img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.wybrany b{display:block;font-size:17px}.wybrany .zmien{margin-left:auto}
+.rynek{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.rynek .duza{font-size:38px;font-weight:800;letter-spacing:-.02em}
+.hist svg{width:100%;height:auto;display:block}
+.ladowanie{color:var(--muted);font-size:13.5px}
+@media(max-width:720px){.rynek{grid-template-columns:1fr}}
+.naglowek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px}
+.naglowek .foto{position:relative;min-height:260px;background:var(--mist)}
+.naglowek .foto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.naglowek .miniat{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}.naglowek .miniat img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:2px solid #fff}
+.nag-tresc{padding:26px 28px}
+.nag-miejsce{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.naglowek h2{margin:6px 0 8px;font-size:28px;letter-spacing:-.02em;line-height:1.15}
+.ocena-nag{min-height:28px;font-size:15px;color:var(--muted)}.ocena-nag b{color:var(--ink)}
+.nota{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 6px;border-radius:8px 8px 8px 0;background:#003B95;color:#fff;font-weight:700;font-size:15px}
+.nota.mala{min-width:28px;height:24px;font-size:13px}.nota.duza{min-width:56px;height:48px;font-size:24px}
+.fakty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.fakty div{background:var(--mist);border-radius:12px;padding:12px 14px}.fakty small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.fakty b{display:block;font-size:22px;letter-spacing:-.02em;margin:3px 0 2px}.fakty span{font-size:13px;color:var(--muted)}
+.nag-dop{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.chart text.bez{font-size:12px;fill:#8C8A84;font-weight:600}.chart text.os,.hist text.os{font-size:11.5px;fill:#9A9890}
+.hist text{font:12px var(--font);fill:var(--muted)}
+.opinie{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:22px}
+.ocena-duza{display:flex;gap:12px;align-items:center;margin-bottom:14px}.ocena-duza b{display:block;font-size:18px}.ocena-duza small{color:var(--muted)}
+.kat div{display:grid;grid-template-columns:1fr 70px 30px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.kat i{height:7px;background:var(--mist);border-radius:4px;overflow:hidden}.kat i b{display:block;height:100%;background:#003B95}.kat em{font-style:normal;font-weight:700;text-align:right}
+.opinie h4{margin:0 0 8px;font-size:15px}.opinie h4.plus{color:#17603F}.opinie h4.minus{color:#8A4F06}
+.op{border-top:1px solid #F0EEE9;padding:10px 0}.op-g{display:flex;gap:8px;align-items:center}.op-g small{color:var(--muted);font-size:12.5px}
+.op p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.kandydaci{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.kand{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;background:#fff}
+.kand.on{border-color:var(--ink);background:#FAF9F6}.kand input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.kand img,.kand .brakfoto{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--mist)}
+.kand b{display:block;font-size:14.5px;line-height:1.3}.kand small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.tabwrap{overflow-x:auto}
+table.konk td small{display:block;color:var(--muted);font-size:12.5px}table.konk tr.ja td{background:#FBF3E6}
+@media(max-width:820px){.naglowek{grid-template-columns:1fr}.naglowek .foto{min-height:200px}.opinie{grid-template-columns:1fr}}
+@media(max-width:520px){.fakty{grid-template-columns:1fr}.naglowek h2{font-size:23px}}
+.cechy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cechy span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--mist)}
+.kand em.pod{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:2px}.kand em.pod.wys{color:#17603F}
+.ets{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.et{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#EEF2FA;color:#1E3A8A}.et.pilne{background:#FDECEC;color:#B42318}
+table.udog td.u{text-align:center;font-weight:700}table.udog td.tak{color:#17603F}table.udog td.nie{color:#B9B6AE}table.udog th{text-transform:none;letter-spacing:0;font-size:12px;text-align:center}
+table.udog tr.wsz td{font-size:13px;color:var(--muted)}
+.porown{display:grid;grid-template-columns:1fr 1fr;gap:22px}.porown h4{margin:0 0 8px;font-size:15px}.porown h4 small{font-weight:500;color:var(--muted);margin-left:6px}
+.pk{display:grid;grid-template-columns:1fr 110px 32px 32px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.pk i{position:relative;height:8px;background:var(--mist);border-radius:4px}.pk i b{display:block;height:100%;background:#003B95;border-radius:4px}
+.pk i u{position:absolute;top:-4px;width:2px;height:16px;background:#DC2626;margin-left:-1px}.pk em{font-style:normal;font-weight:700;text-align:right}.pk em.k{color:#DC2626}
+@media(max-width:720px){.porown{grid-template-columns:1fr}.pk{grid-template-columns:1fr 70px 30px 30px}}
+/* ===== wspólne dla narzędzi 1–4 ===== */
+.kroki{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.kroki a{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted-dark);text-decoration:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06)}
+.kroki a b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:12px;align-items:center;justify-content:center}
+.kroki a.on{background:#fff;color:var(--ink)}.kroki a.on b{background:var(--amber);color:var(--ink)}
+.kroki a small{font-weight:500;opacity:.7}
+.wniosek{border-left:5px solid var(--amber);background:#fff;border-radius:var(--r-md);padding:18px 22px;margin-bottom:16px;font-size:19px;font-weight:600;line-height:1.45}
+.wniosek small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:6px}
+.dalej{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:24px 28px;margin-top:8px}
+.dalej b{display:block;font-size:19px}.dalej p{margin:4px 0 0;color:var(--muted-dark);font-size:15px}
+.dalej .btn{background:var(--amber);color:var(--ink);border:0}
+.rok{display:grid;grid-template-columns:44px repeat(31,minmax(0,1fr));gap:2px;font-size:11px;align-items:center}
+.rok .m{font-weight:700;color:var(--muted);font-size:12px}
+.rok i{display:block;height:20px;border-radius:3px;background:var(--mist)}
+.rok i.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)}
+.rok i.x{background:transparent}
+.rok i.sw{box-shadow:inset 0 -3px 0 #DC2626}
+.rok .hd{font-size:10.5px;color:var(--muted);text-align:center}
+.wiemy{margin:0;padding:0;list-style:none}
+.wiemy li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #F0EEE9;font-size:16px;line-height:1.5}
+.wiemy li:first-child{border-top:0}
+.terminy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.terminy .tile b.big{font-size:30px}
+@media(max-width:820px){.terminy{grid-template-columns:1fr}}
+.mapa-ob{height:380px;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);margin-bottom:14px}
+.grupa{margin-top:20px}.grupa h3{margin:0 0 4px;font-size:18px}.grupa>p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.kand .pow{display:block;color:#17603F;font-size:12px;margin-top:2px}
+.kropka{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+table.cieplo{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}
+table.cieplo th{font-weight:500;color:var(--muted);font-size:11px;text-align:center;padding:0 0 4px}
+table.cieplo td{height:26px;border-radius:4px;text-align:center;font-size:11px;font-weight:600;color:#2A2E36;min-width:24px}
+table.cieplo td.nz{text-align:left;white-space:nowrap;padding-right:10px;font-size:13px;font-weight:500;background:none;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+table.cieplo tr.ja td.nz{font-weight:700}
+table.cieplo td.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)}
+.skala{display:inline-block;width:160px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,#3E7CB1,#F4F3EF,#E0892B)}
+.zamek{background:#FAF6EE;border:1.5px dashed #E8CFA5;border-radius:var(--r-lg);padding:22px 26px;margin-bottom:16px}
+.zamek b{display:block;font-size:18px;margin-bottom:6px}.zamek ul{margin:8px 0 14px;padding-left:20px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--mist)}
+.pill.ok{background:#E6F4EC;color:#17603F}.pill.uw{background:#FBEBD3;color:#8A4F06}.pill.zl{background:#FDECEC;color:#B42318}
+.karty4{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.k4{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff}
+.k4 img,.k4 .brakfoto{display:block;width:100%;height:120px;object-fit:cover;background:var(--mist)}
+.k4 div{padding:12px 14px}.k4 b{display:block;font-size:15px;line-height:1.3}.k4 small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+
+.kand .roz{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kand .roz b{display:inline;font-size:12px;font-weight:600;color:#8A4F06}
+.kand .roz i{font-style:normal;font-weight:600;color:#17603F}
+details.reszta summary{cursor:pointer;font-weight:600;margin:18px 0 10px}
+.wybor{position:sticky;bottom:12px;z-index:20;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:16px 22px;margin-top:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.wybor b{font-size:17px}.wybor small{display:block;color:var(--muted-dark);font-size:13.5px}
+.wybor .btn{background:var(--amber);color:var(--ink);border:0}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="SmartPortier, strona główna">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#F2A33A"/><path d="M10 33a14 14 0 0 1 28 0z" fill="#0F1115"/><rect x="8" y="34.5" width="32" height="4" rx="2" fill="#0F1115"/><path d="M15 28l6-5 4 3 7-7" fill="none" stroke="#F2A33A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="2.2" fill="#0F1115"/></svg>
+      <span><span>Smart</span><b>Portier</b></span>
+    </a>
+    <nav class="menu" aria-label="Menu główne">
+      <a href="../#narzedzia">Narzędzia</a>
+      <a href="../#ceny-dynamiczne">Dynamiczne ceny</a>
+      <a href="../#pytania">Pytania</a>
+      <a class="btn btn-light" href="../">Strona główna</a>
+    </nav>
+    <button class="burger" aria-label="Otwórz menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<section class="tool-hero">
+  <div class="wrap">
+    <div id="kroki"></div>
+    <span class="eyebrow">Narzędzie 2 · bezpłatne</span>
+    <h1 class="h2">Kto jest Twoją konkurencją?<span class="lt">Nie każdy sąsiad walczy o tych samych gości.</span></h1>
+    <p class="lead">Sprawdzimy wszystkie wolne obiekty w Twojej miejscowości i wskażemy te najbardziej podobne do Twojego: położenie, rodzaj i metraż lokalu, ocena gości, udogodnienia, zasady i cena.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="prog" class="card progress" hidden></div>
+    <div id="res" hidden></div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="logo" href="../"><span><span>Smart</span><b>Portier</b></span></a>
+    <span>Technologia dla hotelarstwa wspierana przez AI · © 2026</span>
+    <nav><a href="../">Polityka prywatności</a><a href="../">Regulamin</a><a href="../#newsletter">Kontakt</a></nav>
+  </div>
+</footer>
+<script>
+// ===== SmartPortier: wspólny kod narzędzi 1–4 (wklejany do każdej strony przez build_narzedzia.py) =====
+const POSREDNIK = "https://smartportier.kamilesik.workers.dev";
+const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const MMIA = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const MLOC = ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"];
+const wMies = m => (m === 8 ? "we " : "w ") + ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"][m];
+const WD = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+const WDL = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
+const S = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} zł`;
+const pct = (a, b) => Math.round((a / b - 1) * 100);
+const znak = v => v > 0 ? `+${v}%` : v < 0 ? `−${-v}%` : "0%";
+const med = a => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };
+const medZ = a => { const v = [...a].sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return Math.round(v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2); };   // też ujemne
+const sr = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
+const dt = iso => new Date(iso + "T12:00");
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const plusDni = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
+const roznicaDni = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const dataPL = s => { const d = dt(s); return `${d.getDate()} ${MG[d.getMonth()]} ${d.getFullYear()} r.`; };
+const dKr = s => { const d = dt(s); return `${d.getDate()} ${MGS[d.getMonth()]}`; };
+const dDl = s => { const d = dt(s); return `${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}`; };
+const dd = s => { const d = dt(s); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const dM = s => { const d = dt(s); return `${d.getDate()} ${MG[d.getMonth()]}`; };
+const odNocy = n => `od ${n} ${n === 1 ? "nocy" : "nocy"}`;
+const ocTxt = v => (+v).toLocaleString("pl-PL", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const opTxt = n => n === 1 ? "opinia" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "opinie" : "opinii";
+const obTxt = n => n === 1 ? "obiekt" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "obiekty" : "obiektów";
+const dzTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
+const nocTxt = n => n === 1 ? "1 noc" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? `${n} noce` : `${n} nocy`;
+const kmTxt = km => km == null ? "" : km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString("pl-PL", {maximumFractionDigits: 1})} km`;
+const nazwaKr = n => String(n || "").split(/ [-–] /)[0];
+const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
+const kod = () => localStorage.getItem("sp_kod") || "";
+const czytaj = (k, dom) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? dom; } catch (e) { return dom; } };
+const zapisz = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+async function api(path, body){
+  const r = await fetch(POSREDNIK + path, {method: body ? "POST" : "GET", headers: {"Content-Type": "application/json", "X-Kod": kod()},
+                                          body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({blad: "Brak odpowiedzi serwera."}));
+  if (j.kod_wymagany) { localStorage.removeItem("sp_kod"); pokazKod(j.blad); }
+  if (!r.ok) throw new Error(j.blad || "Błąd serwera.");
+  return j;
+}
+
+// ===== sezon, terminy kontrolne i święta =====
+const DZIS = iso(new Date());
+// rok sezonu: od września pokazujemy już następne lato
+const ROK = (() => { const d = new Date(); return d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear(); })();
+function wielkanoc(y){ const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+  g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+  m = Math.floor((a + 11 * h + 22 * l) / 451), mies = Math.floor((h + l - 7 * m + 114) / 31), dz = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(mies).padStart(2, "0")}-${String(dz).padStart(2, "0")}`; }
+// święta w Polsce (dni wolne) i długie weekendy
+function swieta(y){
+  const w = wielkanoc(y), o = {};
+  [[`${y}-01-01`, "Nowy Rok"], [`${y}-01-06`, "Trzech Króli"], [w, "Wielkanoc"], [plusDni(w, 1), "Poniedziałek Wielkanocny"],
+   [`${y}-05-01`, "Święto Pracy"], [`${y}-05-03`, "Święto Konstytucji 3 Maja"], [plusDni(w, 49), "Zielone Świątki"], [plusDni(w, 60), "Boże Ciało"],
+   [`${y}-08-15`, "Wniebowzięcie NMP"], [`${y}-11-01`, "Wszystkich Świętych"], [`${y}-11-11`, "Święto Niepodległości"],
+   [`${y}-12-24`, "Wigilia"], [`${y}-12-25`, "Boże Narodzenie"], [`${y}-12-26`, "Boże Narodzenie"]].forEach(([d, n]) => o[d] = n);
+  return o;
+}
+const SWIETA = {...swieta(ROK - 1), ...swieta(ROK), ...swieta(ROK + 1)};
+// dzień przyjazdu w długi weekend: dzień wolny albo piątek/czwartek przed nim, gdy święto wypada w pn/pt
+const dlugiWeekend = d => { for (let k = 0; k <= 3; k++) { const x = plusDni(d, k); if (SWIETA[x] && ![0, 6].includes(dt(x).getDay())) return SWIETA[x]; } return null; };
+const najblizszaSobota = s => { const d = dt(s), wd = d.getDay(); const plus = (6 - wd + 7) % 7, minus = (wd + 1) % 7; return plusDni(s, plus <= minus ? plus : -minus); };
+// terminy kontrolne sezonu: majówka, połowa czerwca, lipca i sierpnia, początek września
+const TERMINY = y => [
+  {id: "maj", nazwa: "Majówka", d: `${y}-04-30`},
+  {id: "cze", nazwa: "Połowa czerwca", d: najblizszaSobota(`${y}-06-15`)},
+  {id: "lip", nazwa: "Połowa lipca", d: najblizszaSobota(`${y}-07-15`)},
+  {id: "sie", nazwa: "Połowa sierpnia", d: najblizszaSobota(`${y}-08-14`)},
+  {id: "wrz", nazwa: "Początek września", d: najblizszaSobota(`${y}-09-04`)}];
+
+// ===== kod dostępu i wybór obiektu (wspólny dla narzędzi: pamiętamy wybór w tej przeglądarce) =====
+function pokazKod(msg){ if (!$("kodCard")) return; $("kodCard").hidden = false; if (msg) { $("kodErr").textContent = msg; $("kodErr").hidden = false; } $("kod").focus(); }
+const KARTA_KOD = `<div class="card" id="kodCard" hidden><h2>Kod dostępu</h2>
+  <p class="sub">Wersja demonstracyjna działa z kodem, który od nas otrzymasz. Wpisz go raz, zapamiętamy go w tej przeglądarce.</p>
+  <div class="go"><input id="kod" inputmode="numeric" autocomplete="off" style="max-width:220px;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px"><button class="btn btn-dark" id="kodBtn">Dalej</button></div>
+  <p class="warn" id="kodErr" hidden></p></div>`;
+function podpowiedzi(input, box, naWybor, filtr = () => true){
+  let t = null, nr = 0;
+  input.oninput = () => { clearTimeout(t); const q = input.value.trim();
+    if (q.length < 3) { box.innerHTML = ""; box.classList.remove("on"); return; }
+    t = setTimeout(async () => { const n = ++nr;
+      box.innerHTML = `<button type="button" disabled><small>Szukamy na Booking.com…</small></button>`; box.classList.add("on");
+      try { const j = await api("/szukaj?q=" + encodeURIComponent(q)); if (n !== nr) return;
+        const lis = j.obiekty.filter(filtr);
+        box.innerHTML = lis.length ? lis.map((o, i) => `<button type="button" class="it" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}${o.ogloszenia > 1 ? ` · ${o.ogloszenia} ogłoszenia na Booking.com, liczymy je razem` : ""}</small></span></button>`).join("")
+          : `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość. Booking.com nie podpowiada obiektów, które nic nie sprzedają.</small></button>`;
+        box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { box.classList.remove("on"); naWybor(lis[+el.dataset.i]); });
+      } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
+}
+// rysuje karty „kod” i „Twój obiekt” w elemencie #form; start(ob) uruchamia narzędzie
+function wyborObiektu(start){
+  $("form").innerHTML = KARTA_KOD + `<div class="card" id="obCard"><h2>Twój obiekt</h2>
+    <p class="sub">Wpisz nazwę obiektu tak, jak na Booking.com, np. „Mikroklimat Jastarnia”, i wybierz go z listy.</p>
+    <div class="search"><input id="obInput" placeholder="Nazwa obiektu i miejscowość" autocomplete="off"><div class="sugg" id="obSugg"></div></div></div>`;
+  $("kodBtn").onclick = async () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k);
+    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); } catch (e) { /* błąd już pokazany */ } };
+  $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
+  if (!kod()) pokazKod();
+  podpowiedzi($("obInput"), $("obSugg"), o => { zapisz("sp_ob", o); uruchom(o); });
+  const uruchom = o => { S.ob = o; $("form").hidden = true; start(o); };
+  const zap = czytaj("sp_ob", null);
+  if (zap && zap.id && kod()) uruchom(zap);
+}
+// pasek z wybranym obiektem i przyciskiem zmiany
+const pasekObiektu = (ob, extra = "") => `<div class="fresh"><span>${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:10px">` : ""}<b style="color:var(--ink)">${esc(nazwaKr(ob.nazwa))}</b> · ${esc(ob.miasto || "")}${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}${extra}</span><button class="btn btn-ghost-dark" onclick="localStorage.removeItem('sp_ob');location.reload()">Zmień obiekt</button></div>`;
+
+// ===== nawigacja między narzędziami =====
+const NARZEDZIA = [
+  {nr: 1, sciezka: "obiekt", nazwa: "Twój obiekt w 30 sekund", krotko: "Twój obiekt"},
+  {nr: 2, sciezka: "konkurencja", nazwa: "Kto jest Twoją konkurencją", krotko: "Konkurencja"},
+  {nr: 3, sciezka: "cennik", nazwa: "Cennik na tle rynku", krotko: "Cennik"},
+  {nr: 4, sciezka: "porownanie", nazwa: "Porównanie obiektów", krotko: "Porównanie"}];
+const kroki = aktywny => `<nav class="kroki" aria-label="Narzędzia">${NARZEDZIA.map(n => `<a href="../${n.sciezka}/"${n.nr === aktywny ? ' class="on" aria-current="page"' : ""}><b>${n.nr}</b>${n.krotko}</a>`).join("")}<a href="../narzedzia/"><small>Wszystkie narzędzia</small></a></nav>`;
+const dalej = (nr, tytul, opis) => { const n = NARZEDZIA.find(x => x.nr === nr);
+  return `<div class="dalej"><div><b>${esc(tytul)}</b><p>${esc(opis)}</p></div><a class="btn" href="../${n.sciezka}/">${n.nr}. ${esc(n.nazwa)} →</a></div>`; };
+
+// ===== ikony =====
+const IK = {
+  cena: '<path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+  noc: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  kal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  rabat: '<path d="m5 19 14-14"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  wykres: '<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+  weekend: '<path d="M3 18h18M5 18V9l7-5 7 5v9"/><path d="M10 18v-5h4v5"/>',
+  rynek: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
+  dom: '<path d="M4 20V10l8-6 8 6v10z"/><path d="M9 20v-6h6v6"/>',
+  konk: '<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M14 15.2c.9-.5 1.9-.7 3-.7 2.3 0 4 1.8 4.5 4.5"/>',
+  gwiazda: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  hotel: '<path d="M4 21V5l8-2v18M12 21V9l8 2v10M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
+  osoby: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-6 6-6s5.5 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.6.1 4.6 2.4 5 5.7"/>',
+  zarowka: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
+const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+const kafelki = w => w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("");
+const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && roznicaDni(l[1], d) === 1) l[1] = d; else r.push([d, d]); });
+  return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
+const dniOkresu = (od, doo) => { const w = []; for (let d = od; d <= doo; d = plusDni(d, 1)) w.push(d); return w; };
+
+// ===== wykres cen dzień po dniu: oś Y w zł, oś X z datami, dni bez oferty jako szare pasy =====
+// serie: [{nazwa, kolor, szer, kropki?, przer?, ceny: {dzień: cena}}]; pasmo: {dzień: [min, max]}; znaczniki: {dzień: opis}
+function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270} = {}){
+  const W = 900, L = 64, R = 14, T = 16, B = 46, n = dni.length;
+  const vals = [...serie.flatMap(s => Object.values(s.ceny)), ...(pasmo ? Object.values(pasmo).flat() : [])].filter(v => v > 0);
+  if (!vals.length) return "";
+  let ymin = Math.min(...vals), ymax = Math.max(...vals);
+  const krokY = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(k => (ymax - ymin) / k <= 5) || 2000;
+  ymin = Math.max(0, Math.floor(ymin * .97 / krokY) * krokY); ymax = Math.ceil(ymax * 1.02 / krokY) * krokY; if (ymax === ymin) ymax += krokY;
+  const kol = (W - L - R) / n, x = i => L + kol * (i + .5), y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+  const siatka = []; for (let v = ymin; v <= ymax + .1; v += krokY) siatka.push(v);
+  const tla = dni.map((d, i) => {
+    const wd = dt(d).getDay(), bez = !(serie[0].ceny[d] > 0);
+    if (bez) return `<rect x="${(L + kol * i).toFixed(1)}" y="${T}" width="${kol.toFixed(1)}" height="${H - T - B}" fill="url(#szare)"/>`;
+    if (wd === 5 || wd === 6) return `<rect x="${(L + kol * i).toFixed(1)}" y="${T}" width="${kol.toFixed(1)}" height="${H - T - B}" fill="#FBF3E6"/>`;
+    return "";
+  }).join("");
+  const zakr = []; dni.forEach((d, i) => { if (serie[0].ceny[d] > 0) return; const l = zakr[zakr.length - 1]; if (l && l[1] === i - 1) l[1] = i; else zakr.push([i, i]); });
+  const podpZakr = zakr.filter(([a, b]) => (b - a + 1) * kol >= 110).map(([a, b]) =>
+    `<text x="${(L + kol * (a + b + 1) / 2).toFixed(1)}" y="${T + 18}" text-anchor="middle" class="bez">${serie.length > 1 ? "Ty: " : ""}brak oferty</text>`).join("");
+  const xs = dni.map((d, i) => i).filter(i => n <= 16 || (n <= 70 ? dt(dni[i]).getDay() === 1 : n <= 200 ? dt(dni[i]).getDate() === 1 || dt(dni[i]).getDate() === 15 : dt(dni[i]).getDate() === 1));
+  const etykX = xs.map(i => { const d = dt(dni[i]);
+    const t = n <= 16 ? `${WD[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}` : n <= 70 ? `pn ${d.getDate()} ${MGS[d.getMonth()]}` : n <= 200 ? `${d.getDate()} ${MGS[d.getMonth()]}` : MGS[d.getMonth()];
+    return `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${H - B}" y2="${H - B + 5}" stroke="#BBB"/><text x="${x(i).toFixed(1)}" y="${H - B + 19}" text-anchor="middle">${t}</text>`; }).join("");
+  let pasmoSVG = "";
+  if (pasmo) { let gora = [], dol = [], segs = [];
+    dni.forEach((d, i) => { const p = pasmo[d]; if (p && p[0] > 0) { gora.push([x(i), y(p[1])]); dol.push([x(i), y(p[0])]); } else if (gora.length) { segs.push([gora, dol]); gora = []; dol = []; } });
+    if (gora.length) segs.push([gora, dol]);
+    pasmoSVG = segs.map(([g, dl]) => `<path d="M${g.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}L${dl.reverse().map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}Z" fill="#DC2626" fill-opacity=".08"/>`).join(""); }
+  const znacz = znaczniki ? dni.map((d, i) => znaczniki[d] ? `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="#9B5DE5" stroke-width="1" stroke-dasharray="2 3"><title>${esc(dDl(d))}: ${esc(znaczniki[d])}</title></line>` : "").join("") : "";
+  const linie = serie.map(s => {
+    let p = "", on = false; dni.forEach((d, i) => { const v = s.ceny[d]; if (v > 0) { p += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); on = true; } else on = false; });
+    const kropki = s.kropki && n <= 120 ? dni.map((d, i) => s.ceny[d] > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(s.ceny[d]).toFixed(1)}" r="2.4" fill="${s.kolor}"><title>${dDl(d)}: ${zl(s.ceny[d])} (${esc(s.nazwa)})</title></circle>` : "").join("") : "";
+    return `<path d="${p}" fill="none" stroke="${s.kolor}" stroke-width="${s.szer || 2}" stroke-linejoin="round" stroke-linecap="round"${s.przer ? ' stroke-dasharray="5 4"' : ""}/>${kropki}`; }).join("");
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opis)}">
+    <defs><pattern id="szare" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F4F3EF"/><rect width="3" height="8" fill="#E4E2DC"/></pattern></defs>
+    ${tla}
+    ${siatka.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#E9E7E2"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString("pl-PL")} zł</text>`).join("")}
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#BBB"/>
+    ${pasmoSVG}${znacz}${etykX}${podpZakr}${linie}
+    <text x="${W - R}" y="${H - 6}" text-anchor="end" class="os">dzień przyjazdu</text></svg></div>`;
+}
+const legWykresu = (serie, {zBez = true, pasmo = false, znaczniki = false} = {}) => `<div class="leg">${serie.map(s => `<span><span class="sw" style="background:${s.kolor}${s.przer ? ";background:repeating-linear-gradient(90deg," + s.kolor + " 0 5px,transparent 5px 9px)" : ""}"></span>${esc(s.nazwa)}</span>`).join("")}
+  ${pasmo ? `<span><i style="background:rgba(220,38,38,.1)"></i>od najtańszego do najdroższego konkurenta</span>` : ""}
+  ${znaczniki ? `<span><span class="sw" style="background:repeating-linear-gradient(90deg,#9B5DE5 0 2px,transparent 2px 5px);height:2px"></span>święto lub długi weekend</span>` : ""}
+  <span><i style="background:#FBF3E6"></i>przyjazd w piątek lub sobotę</span>${zBez ? `<span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty Twojego obiektu (zajęte albo zamknięte)</span>` : ""}</div>`;
+// znaczniki świąt w okresie (tylko dni przyjazdu w długi weekend, każde święto raz)
+function znacznikiSwiat(dni){ const o = {}, byly = new Set(); dni.forEach(d => { const s = dlugiWeekend(d); if (s && !byly.has(s + d.slice(0, 4))) { o[d] = s; byly.add(s + d.slice(0, 4)); } }); return o; }
+
+// ===== histogram cen całego pobytu w miejscowości (oś Y: liczba obiektów; czarny słupek: Twój pobyt) =====
+function histogram(r, pobyt, {W = 560, Hh = 150} = {}){
+  const Hs = r.ceny.histogram, n = Hs.length, a = r.ceny.od, b = r.ceny.do, krok = (b - a) / n;
+  const L = 34, T = 10, mxH = Math.max(...Hs, 1), bw = (W - L) / n;
+  const krokY = [1, 2, 5, 10, 20, 25, 50, 100].find(k => mxH / k <= 4) || 100, gora = Math.ceil(mxH / krokY) * krokY;
+  const yy = v => T + Hh - v / gora * Hh;
+  const kosz = pobyt ? Math.max(0, Math.min(n - 1, Math.floor((pobyt - a) / krok))) : -1;
+  const siatka = []; for (let v = 0; v <= gora; v += krokY) siatka.push(v);
+  const ticki = [0, .5, 1].map(t => ({x: L + t * (W - L), v: a + t * (b - a)}));
+  return `<div class="hist"><svg viewBox="0 0 ${W} ${Hh + T + 40}" role="img" aria-label="Rozkład cen wolnych obiektów">
+    ${siatka.map(v => `<line x1="${L}" x2="${W}" y1="${yy(v).toFixed(1)}" y2="${yy(v).toFixed(1)}" stroke="#ECEAE5"/><text x="${L - 6}" y="${(yy(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join("")}
+    ${Hs.map((v, i) => `<rect x="${(L + i * bw + 1).toFixed(1)}" y="${yy(v).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${(v / gora * Hh).toFixed(1)}" rx="2" fill="${i === kosz ? "#0F1115" : "#F2C98A"}"><title>${zl(a + i * krok)}–${zl(a + (i + 1) * krok)}: ${v} ${obTxt(v)}</title></rect>`).join("")}
+    ${ticki.map((t, i) => `<line x1="${t.x.toFixed(1)}" x2="${t.x.toFixed(1)}" y1="${T + Hh}" y2="${T + Hh + 5}" stroke="#BBB"/><text x="${t.x.toFixed(1)}" y="${T + Hh + 19}" text-anchor="${i === 0 ? "start" : i === 2 ? "end" : "middle"}">${zl(t.v)}${i === 2 ? "+" : ""}</text>`).join("")}
+    ${kosz >= 0 ? `<text x="${(L + kosz * bw + bw / 2).toFixed(1)}" y="${Math.max(10, yy(Hs[kosz]) - 6).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" style="fill:#0F1115">Ty</text>` : ""}
+    <text x="${L}" y="${T + Hh + 36}" class="os">cena całego pobytu</text><text x="2" y="${T + 2}" class="os" style="dominant-baseline:hanging">liczba obiektów</text></svg></div>`;
+}
+// odsetek wolnych obiektów tańszych od podanej ceny pobytu (z histogramu)
+function tanszychProc(r, cena){ const Hs = r.ceny.histogram, a = r.ceny.od, krok = (r.ceny.do - a) / Hs.length, tot = Hs.reduce((x, y) => x + y, 0);
+  const k = Math.max(0, Math.min(Hs.length - 1, Math.floor((cena - a) / krok)));
+  return Math.round(100 * (Hs.slice(0, k).reduce((x, y) => x + y, 0) + Hs[k] / 2) / (tot || 1)); }
+
+// ===== profil obiektu i podobieństwo konkurenta =====
+// Wagi (7.12.2026, po teście na Jastarni): położenie 25, lokal 20, cena tego samego pobytu 20, ocena 15, udogodnienia 12,
+// zasady 8. Cena weszła do podobieństwa, bo bez niej apartament za 13 tys. zł wychodził „bezpośrednim konkurentem” obiektu
+// za 6,5 tys. Odległość: 0 przy 1,5 km (miejscowość wypoczynkowa jest mała). Brakujące grupy pomijamy (wagi się przeskalowują).
+const UDOG_NAZWY = {klimatyzacja: "Klimatyzacja", parking: "Parking", basen: "Basen", zmywarka: "Zmywarka", pralka: "Pralka",
+  balkon: "Balkon lub taras", morze: "Widok na morze", plac: "Plac zabaw"};
+const CALY_LOKAL = ["apartament", "studio", "dom"];
+const TYP_TXT = {apartament: "apartament", studio: "studio", dom: "dom", pokoj: "pokój", hotel: "hotel", kemping: "przyczepa lub kemping"};
+// przyczepy, domki kempingowe i namioty Booking.com opisuje jak domy, więc rozpoznajemy je po nazwie
+const typObiektu = o => /przyczep|kemping|camping|camper|glamp|namiot|holiday park/i.test(o.nazwa || "") ? "kemping" : o.typ;
+function podobienstwo(ja, o){
+  const g = [], pw = [], typ = typObiektu(o);
+  if (o.km != null) { g.push([25, Math.max(0, 1 - o.km / 1.5)]); pw.push(kmTxt(o.km)); }
+  const lok = [];
+  if (ja.typ && typ) lok.push([.4, ja.typ === typ ? 1 : CALY_LOKAL.includes(ja.typ) && CALY_LOKAL.includes(typ) ? .6 : 0]);
+  if (ja.m2 && o.m2) lok.push([.4, Math.max(0, 1 - 1.5 * Math.abs(ja.m2 - o.m2) / Math.max(ja.m2, o.m2))]);
+  if (ja.sypialni != null && o.sypialni != null) lok.push([.2, ja.sypialni === o.sypialni ? 1 : .4]);
+  if (lok.length) { const w = lok.reduce((a, x) => a + x[0], 0); g.push([20, lok.reduce((a, x) => a + x[0] * x[1], 0) / w]);
+    pw.push([typ ? TYP_TXT[typ] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" ")); }
+  const cena = o.cena_pobyt || o.cena;
+  if (ja.cena && cena) g.push([20, Math.max(0, 1 - Math.abs(Math.log(cena / ja.cena)) / Math.log(1.8))]);
+  if (ja.ocena && o.ocena) { g.push([15, Math.max(0, 1 - Math.abs(ja.ocena - o.ocena) / 2)]); pw.push(`ocena ${ocTxt(o.ocena)}`); }
+  if (ja.udog && o.udog) { const k = Object.keys(UDOG_NAZWY); g.push([12, k.filter(x => !!ja.udog[x] === !!o.udog[x]).length / k.length]); }
+  const zas = [];
+  if (ja.min && o.min) zas.push([.6, 1 - Math.abs(ja.min - o.min) / Math.max(ja.min, o.min)]);
+  if (ja.odwolanie != null && o.odwolanie != null) zas.push([.4, ja.odwolanie === o.odwolanie ? 1 : 0]);
+  if (zas.length) { const w = zas.reduce((a, x) => a + x[0], 0); g.push([8, zas.reduce((a, x) => a + x[0] * x[1], 0) / w]); }
+  const W = g.reduce((a, x) => a + x[0], 0);
+  const wynik = W ? Math.round(100 * g.reduce((a, x) => a + x[0] * x[1], 0) / W) : null;
+  const klasa = typ === "hotel" ? "punkt odniesienia" : wynik == null ? "" : wynik >= 70 ? "bezpośredni konkurent" : wynik >= 50 ? "pośredni konkurent" : "mało podobny";
+  return {wynik, klasa, powody: pw.filter(Boolean).slice(0, 3)};
+}
+// powody podobieństwa w zdaniu (dla kart konkurentów)
+function powodyTxt(ja, o){
+  const p = [];
+  if (o.km != null && o.km <= .5) p.push(`blisko (${kmTxt(o.km)})`);
+  if (ja.typ && typObiektu(o) === ja.typ) p.push(`też ${TYP_TXT[ja.typ]}`);
+  if (ja.m2 && o.m2 && Math.abs(ja.m2 - o.m2) / ja.m2 <= .2) p.push(`podobny metraż (${o.m2} m²)`);
+  if (ja.ocena && o.ocena && Math.abs(ja.ocena - o.ocena) <= .3) p.push(`podobna ocena (${ocTxt(o.ocena)})`);
+  if (ja.cena && o.cena_pobyt && Math.abs(o.cena_pobyt / ja.cena - 1) <= .2) p.push("podobna cena");
+  return p.slice(0, 3);
+}
+const najczestszy = a => { const c = {}; a.forEach(x => c[x] = (c[x] || 0) + 1); const e = Object.entries(c).sort((p, q) => q[1] - p[1]); return e.length ? +e[0][0] : null; };
+// profil: {typ, m2, sypialni, ocena, udog, zwierzeta, min, odwolanie, km}
+function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, typ = null}){
+  return {km, typ: typ || etykieta.typ || "apartament", m2: pobyt.m2 || etykieta.m2 || null, sypialni: pobyt.sypialni ?? etykieta.sypialni ?? null,
+    ocena: profil.ocena || etykieta.ocena || null, udog: profil.udog || pobyt.udog ? {...(profil.udog || {}), ...(pobyt.udog || {})} : null,
+    zwierzeta: (profil.zasady || {}).zwierzeta ?? null, min: najczestszy(dni.filter(x => x.cena).map(x => x.min)), odwolanie: pobyt.odwolanie ?? null,
+    cena: pobyt.razem || null};
+}
+const etykietyHTML = o => [o.zostalo ? `<span class="et pilne">${o.zostalo_cena ? `Tylko ${o.zostalo} w tej cenie` : `Zostało: ${o.zostalo}`}</span>` : "", o.preferowany ? `<span class="et">${o.preferowany}</span>` : "",
+  o.mobilna ? `<span class="et">Cena mobilna</span>` : "", o.darmowe_odwolanie ? `<span class="et">Darmowe odwołanie</span>` : ""].join("");
+const odl = (a, b) => { const q = Math.PI / 180, x = (b.lon - a.lon) * q * Math.cos((a.lat + b.lat) * q / 2), y = (b.lat - a.lat) * q; return Math.round(6371 * Math.hypot(x, y) * 100) / 100; };
+
+// ===== dane wspólne: kalendarz sezonu, termin odniesienia, konkurenci zapisani w narzędziu 2 =====
+// kalendarz na 12 miesięcy od dziś (albo od 1 kwietnia sezonu, jeśli jest bliżej) — 12 zapytań na ogłoszenie, pamięć 6 h
+const okresRoku = () => ({od: DZIS, do: plusDni(DZIS, 364)});
+const okresSezonu = () => ({od: `${ROK}-04-25`, do: `${ROK}-09-30`});
+// termin odniesienia: połowa lipca, jeśli wtedy masz ofertę; inaczej najbliższy dzień z ofertą w lipcu–sierpniu, potem w sezonie
+function terminOdniesienia(dni){
+  const z = dni.filter(x => x.cena && x.min), cel = TERMINY(ROK)[2].d;
+  if (!z.length) return null;
+  const wLecie = z.filter(x => x.d >= `${ROK}-07-01` && x.d <= `${ROK}-08-31`), pula = wLecie.length ? wLecie : z;
+  const t = pula.reduce((p, q) => Math.abs(roznicaDni(cel, q.d)) < Math.abs(roznicaDni(cel, p.d)) ? q : p);
+  return {przyjazd: t.d, noce: t.min};
+}
+const kluczKonk = ob => "sp_konk_" + ob.id;
+// konkurenci wybrani w narzędziu 2: [{id, nazwa, zdjecie, km, lat, lon, typ, m2, ocena, opinii, ...}], hotel odniesienia osobno
+const konkurenciZapisani = ob => { const ids = czytaj(kluczKonk(ob), null), info = czytaj(kluczKonk(ob) + "_info", {});
+  return ids ? ids.map(id => info[id] || {id, nazwa: id}) : null; };
+const hotelZapisany = ob => czytaj("sp_hotel_" + ob.id, null);
+function zapiszKonkurentow(ob, lista, hotel){
+  const info = czytaj(kluczKonk(ob) + "_info", {}); lista.forEach(o => info[o.id] = o);
+  zapisz(kluczKonk(ob), lista.map(o => o.id)); zapisz(kluczKonk(ob) + "_info", info);
+  if (hotel !== undefined) zapisz("sp_hotel_" + ob.id, hotel);
+}
+// automatyczny wybór (gdy klient nie przeszedł narzędzia 2): kandydaci z wyszukiwarki, podobieństwo, 5 najlepszych z tej samej półki cenowej
+async function kandydaciOcenieni(ob, termin, ja){
+  const j = await api("/szybko/kandydaci", {miasto_id: ob.miasto_id, przyjazd: termin.przyjazd, noce: termin.noce, lat: ob.lat, lon: ob.lon});
+  const moje = ob.id.split(",");
+  const etykieta = j.obiekty.find(o => moje.includes(o.id)) || null;
+  const lista = j.obiekty.filter(o => !moje.includes(o.id)).map(o => ({...o, pod: podobienstwo(ja, o)}));
+  const polka = o => !ja.cena || !o.cena_pobyt || (o.cena_pobyt >= ja.cena / 2 && o.cena_pobyt <= ja.cena * 2);
+  lista.forEach(o => { if (o.cena_pobyt && !polka(o)) o.innaPolka = true; });
+  lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
+  // hotel odniesienia: duży hotel w okolicy (do 5 km) z największą liczbą opinii
+  const hotele = lista.filter(o => o.typ === "hotel" && (o.km == null || o.km <= 5)).sort((a, b) => (b.opinii || 0) - (a.opinii || 0));
+  return {wolnych: j.wolnych, etykieta, lista, hotel: hotele[0] || null, polka};
+}
+const domyslni = (k, ile = 5) => k.lista.filter(o => o.cena_pobyt && o.typ !== "hotel" && !o.innaPolka).slice(0, ile);
+const doZapisu = o => ({id: o.id, nazwa: nazwaKr(o.nazwa), zdjecie: o.zdjecie, km: o.km, lat: o.lat, lon: o.lon, typ: o.typ, m2: o.m2, sypialni: o.sypialni,
+  ocena: o.ocena, opinii: o.opinii, pod: o.pod, preferowany: o.preferowany, mobilna: o.mobilna, darmowe_odwolanie: o.darmowe_odwolanie, uklad: o.uklad});
+
+// ===== opinie gości (karta) =====
+const slowoOceny = v => v >= 9 ? "Znakomity" : v >= 8 ? "Bardzo dobry" : v >= 7 ? "Dobry" : "Przeciętny";
+function kartaOpinii(j, ob){
+  if (!j || !j.ocena) return "";
+  const plus = j.najnowsze.filter(x => x.plusy && x.plusy.length > 12).slice(0, 3), minus = j.najnowsze.filter(x => x.minusy && x.minusy.length > 12).slice(0, 3);
+  const kat = [...j.kategorie].sort((a, b) => b.ocena - a.ocena);
+  const opn = x => `<div class="op"><div class="op-g"><span class="nota mala">${ocTxt(x.ocena)}</span><small>${dataPL(x.data)}${x.pobyt ? ` · ${nocTxt(x.pobyt)}` : ""}</small></div>`;
+  return `<div class="card"><h2>${ik("gwiazda")} Opinie gości</h2>
+    <p class="sub">Ocena z Booking.com${ob.ogloszenia > 1 ? " (średnia z ogłoszeń, ważona liczbą opinii)" : ""} i najnowsze komentarze, bez imion gości. Pełną analizę opinii Twoich i konkurencji przygotujemy w narzędziu „Opinie gości”.</p>
+    <div class="opinie"><div><div class="ocena-duza"><span class="nota duza">${ocTxt(j.ocena)}</span><div><b>${slowoOceny(j.ocena)}</b><small>${j.opinii} ${opTxt(j.opinii)}</small></div></div>
+      <div class="kat">${kat.map(k => `<div><span>${esc(k.nazwa)}</span><i><b style="width:${k.ocena * 10}%"></b></i><em>${ocTxt(k.ocena)}</em></div>`).join("")}</div></div>
+      <div><h4 class="plus">Co chwalą</h4>${plus.length ? plus.map(x => opn(x) + `<p>${esc(x.plusy)}</p></div>`).join("") : `<p class="hint">Brak nowych komentarzy z zaletami.</p>`}</div>
+      <div><h4 class="minus">Na co zwracają uwagę</h4>${minus.length ? minus.map(x => opn(x) + `<p>${esc(x.minusy)}</p></div>`).join("") : `<p class="hint">W najnowszych opiniach goście nie wskazali wad.</p>`}</div></div></div>`;
+}
+
+// ===== postęp =====
+function postep(tytul, kroki){
+  $("prog").hidden = false; $("prog").innerHTML = `<h2>${esc(tytul)}</h2><ol>${kroki.map((k, i) => `<li id="pk${i}"${i === 0 ? ' class="now"' : ""}>${esc(k)}</li>`).join("")}</ol>`;
+  return i => { for (let k = 0; k < kroki.length; k++) { const el = $("pk" + k); if (el) el.className = k < i ? "done" : k === i ? "now" : ""; } };
+}
+
+// ===== pomocnicze do wielu obiektów =====
+// wykonuje fn dla każdego elementu, najwyżej n naraz (limit zapytań na sekundę w RapidAPI)
+async function poKolei(lista, n, fn){ const wyn = new Array(lista.length); let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, lista.length)}, async () => { while (i < lista.length) { const k = i++; wyn[k] = await fn(lista[k], k); } }));
+  return wyn; }
+const percentyl = (a, p) => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null; const k = (v.length - 1) * p, f = Math.floor(k); return v[f] + (v[Math.min(f + 1, v.length - 1)] - v[f]) * (k - f); };
+const PAL = ["#E0892B", "#3E7CB1", "#2E9E6B", "#9B5DE5", "#C2410C", "#0E7490", "#B45309", "#6B7280", "#BE185D", "#4D7C0F"];
+// lista konkurentów do narzędzi 3 i 4: zapisani w narzędziu 2, a jeśli ich nie ma, wybrani automatycznie
+async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
+  let lista = konkurenciZapisani(ob), hotel = hotelZapisany(ob), auto = false;
+  if (!lista || !lista.length) {
+    const termin = terminOdniesienia(dniJa) || {przyjazd: TERMINY(ROK)[2].d, noce: 7};
+    const ja = profilZ({pobyt: pobytJa || {}, profil: profilJa || {}, dni: dniJa});
+    const k = await kandydaciOcenieni(ob, termin, ja);
+    lista = domyslni(k).map(doZapisu); hotel = k.hotel ? doZapisu(k.hotel) : null; auto = true;
+    zapiszKonkurentow(ob, lista, hotel);
+  }
+  return {lista: lista.slice(0, 10), hotel, auto};
+}
+const pasekKonkurentow = (lista, hotel, auto) => `<div class="fresh"><span>${auto ? "Konkurenci wybrani automatycznie (najbardziej podobni): " : "Twoi konkurenci: "}${lista.map(o => `<b style="color:var(--ink)">${esc(nazwaKr(o.nazwa))}</b>`).join(", ")}${hotel ? ` · punkt odniesienia: ${esc(nazwaKr(hotel.nazwa))}` : ""}</span><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>`;
+
+// poziomy cennika: ceny, które trzymają się co najmniej 7 dni (cena dnia to średnia nocy przy minimalnym pobycie,
+// więc na przełomach poziomów pojawiają się ceny pośrednie: tych nie liczymy jako osobnych poziomów)
+function poziomyCen(z){
+  const c = {}; z.forEach(x => c[x.cena] = (c[x.cena] || 0) + 1);
+  const poz = Object.entries(c).filter(([, n]) => n >= 7).map(([v, n]) => ({v: +v, n})).sort((a, b) => a.v - b.v);
+  const pokrycie = poz.reduce((a, x) => a + x.n, 0) / (z.length || 1);
+  let zmian = 0; for (let i = 1; i < z.length; i++) if (z[i].cena !== z[i - 1].cena) zmian++;
+  return {poz, pokrycie, roznych: Object.keys(c).length, zmian};
+}
+const miesiaceTxt = ms => { const n = ms.map(m => wMies(m).replace(/^we? /, "")); const t = n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; return (ms[0] === 8 ? "we " : "w ") + t; };
+
+
+// ===== Narzędzie 2: Kto jest Twoją konkurencją =====
+const MAKS = 10;
+$("kroki").innerHTML = kroki(2);
+wyborObiektu(start);
+
+async function start(ob){
+  const krok = postep(`Szukamy konkurencji: ${nazwaKr(ob.nazwa)}`, ["Twój kalendarz i termin porównania", "Wolne obiekty w miejscowości", "Udogodnienia i oceny najbardziej podobnych"]);
+  try {
+    const {od, do: doo} = okresRoku();
+    const [j, pr] = await Promise.all([api("/szybko", {id: ob.id, od, do: doo}), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
+    let termin = terminOdniesienia(j.dni), bezOferty = false;
+    if (!termin) { termin = {przyjazd: TERMINY(ROK)[2].d, noce: 7}; bezOferty = true; }
+    const pobyt = bezOferty ? null : await api("/szybko/pobyty", {id: ob.id, przyjazd: termin.przyjazd, noce: [termin.noce]}).then(x => x.pobyty[0]).catch(() => null);
+    krok(1);
+    let ja = profilZ({pobyt: pobyt || {}, profil: pr || {}, dni: j.dni});
+    const k = await kandydaciOcenieni(ob, termin, ja);
+    if (k.etykieta) { ja = profilZ({pobyt: pobyt || {}, etykieta: k.etykieta, profil: pr || {}, dni: j.dni}); k.lista.forEach(o => o.pod = podobienstwo(ja, o)); }
+    krok(2);
+    // udogodnienia i zasady dla 12 najbardziej podobnych (bez hoteli) — doliczamy je do podobieństwa
+    const top = k.lista.filter(o => o.typ !== "hotel").sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1)).slice(0, 12);
+    await Promise.all(top.map(async o => { o.profil = await api("/szybko/profil", {id: o.id}).catch(() => null); }));
+    k.lista.forEach(o => { o.prof = {km: o.km, typ: o.typ, nazwa: o.nazwa, cena_pobyt: o.cena_pobyt, m2: o.m2, sypialni: o.sypialni, ocena: o.ocena, udog: o.profil ? o.profil.udog || {} : null,
+      zwierzeta: o.profil ? (o.profil.zasady || {}).zwierzeta ?? null : null, odwolanie: o.darmowe_odwolanie ? true : null};
+      o.pod = podobienstwo({...ja, odwolanie: ja.odwolanie ? true : null}, o.prof); });
+    k.lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
+    S.k = k; S.ja = ja; S.termin = termin; S.bezOferty = bezOferty; S.pobyt = pobyt; S.j = j;
+    const zap = konkurenciZapisani(ob);
+    S.wybrane = new Set(zap ? zap.map(o => o.id) : domyslni(k).map(o => o.id));
+    S.dodane = zap ? zap.filter(o => !k.lista.some(x => x.id === o.id)) : [];
+    S.hotel = hotelZapisany(ob) || (k.hotel ? doZapisu(k.hotel) : null);
+    $("prog").hidden = true;
+    rysuj(ob);
+  } catch (e) { $("prog").innerHTML = `<h2>Nie udało się sprawdzić konkurencji</h2><p class="warn">${esc(e.message)}</p><button class="btn btn-dark" onclick="location.reload()">Spróbuj jeszcze raz</button>`; }
+}
+
+const KOLOR = o => o.typ === "hotel" ? "#3E7CB1" : o.pod.wynik >= 70 ? "#17603F" : o.pod.wynik >= 50 ? "#E0892B" : "#A6A39B";
+function roznice(ja, o){
+  if (!o.profil || !o.profil.udog || !ja.udog) return "";
+  const ma = Object.entries(UDOG_NAZWY).filter(([k]) => o.profil.udog[k] && !ja.udog[k]).map(([, n]) => n.toLowerCase());
+  const nie = Object.entries(UDOG_NAZWY).filter(([k]) => !o.profil.udog[k] && ja.udog[k]).map(([, n]) => n.toLowerCase());
+  return [ma.length ? `<b>ma, a Ty nie: ${esc(ma.join(", "))}</b>` : "", nie.length ? `<i>Ty masz, a on nie: ${esc(nie.join(", "))}</i>` : ""].filter(Boolean).join(" · ");
+}
+function karta(o){
+  const ja = S.ja, on = S.wybrane.has(o.id), pw = powodyTxt(ja, o), rz = roznice(ja, o);
+  return `<label class="kand${on ? " on" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${on ? " checked" : ""}>
+    ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}
+    <span>${o.pod && o.pod.wynik != null ? `<em class="pod${o.pod.wynik >= 70 ? " wys" : ""}"><span class="kropka" style="background:${KOLOR(o)}"></span>${o.typ === "hotel" ? "hotel · punkt odniesienia" : `${o.pod.wynik}% podobny`}</em>` : ""}<b>${esc(nazwaKr(o.nazwa))}</b>
+      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [typObiektu(o) ? TYP_TXT[typObiektu(o)] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
+      <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(S.termin.noce)}${o.innaPolka ? " (inna półka cenowa)" : ""}` : ""}</small>
+      ${pw.length ? `<span class="pow">✔ ${esc(pw.join(", "))}</span>` : ""}${rz ? `<span class="roz">${rz}</span>` : ""}
+      ${etykietyHTML(o) ? `<span class="ets">${etykietyHTML(o)}</span>` : ""}</span></label>`;
+}
+
+function rysuj(ob){
+  const k = S.k, ja = S.ja, t = S.termin, nazwa = nazwaKr(ob.nazwa);
+  const bezp = k.lista.filter(o => o.typ !== "hotel" && o.pod.wynik >= 70), posr = k.lista.filter(o => o.typ !== "hotel" && o.pod.wynik >= 50 && o.pod.wynik < 70);
+  const hotele = k.lista.filter(o => o.typ === "hotel").sort((a, b) => (b.opinii || 0) - (a.opinii || 0)).slice(0, 3);
+  const reszta = k.lista.filter(o => !bezp.includes(o) && !posr.includes(o) && !hotele.includes(o));
+  const naj = [...bezp, ...posr][0];
+  const prom = bezp.length ? Math.max(...bezp.map(o => o.km || 0)) : null;
+  const wniosek = bezp.length ? `Masz ${bezp.length} ${bezp.length === 1 ? "bezpośredniego konkurenta" : "bezpośrednich konkurentów"}${prom != null ? ` w promieniu ${kmTxt(Math.max(prom, .1))}` : ""}. Najbardziej podobny: ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}%).`
+    : naj ? `Nie widać obiektu bardzo podobnego do Twojego. Najbliżej jest ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}% podobieństwa).` : "Na ten termin nie widać wolnych obiektów podobnych do Twojego.";
+  $("res").innerHTML = `${pasekObiektu(ob)}
+    <div class="wniosek">${esc(wniosek)}<small>Porównujemy obiekty wolne ${dataPL(t.przyjazd)} na ${nocTxt(t.noce)} (2 osoby)${S.bezOferty ? ". U Ciebie nie widać oferty na najbliższy rok, więc bierzemy połowę lipca" : ", czyli w terminie, w którym Ty też masz ofertę"}. Na ten termin w miejscowości ${esc(ob.miasto)} wolnych jest ${k.wolnych ?? k.lista.length} ${obTxt(k.wolnych ?? k.lista.length)}.</small></div>
+    <div class="card"><h2>${ik("rynek")} Mapa</h2><p class="sub">Ty i wolne obiekty w okolicy. Kolor: jak bardzo są podobne do Twojego.</p>
+      <div id="mapa" class="mapa-ob"></div>
+      <div class="leg"><span><span class="kropka" style="background:#0F1115"></span>Ty</span><span><span class="kropka" style="background:#17603F"></span>bezpośredni konkurent (od 70%)</span>
+        <span><span class="kropka" style="background:#E0892B"></span>pośredni (50–69%)</span><span><span class="kropka" style="background:#3E7CB1"></span>hotel: punkt odniesienia</span><span><span class="kropka" style="background:#A6A39B"></span>mało podobny</span></div></div>
+    <div class="card"><h2>${ik("konk")} Twoja konkurencja</h2>
+      <p class="sub">Podobieństwo liczymy z sześciu rzeczy: położenie (25%), rodzaj i metraż lokalu (20%), cena tego samego pobytu (20%), ocena gości (15%), kluczowe udogodnienia (12%) i zasady sprzedaży (8%). Zaznacz obiekty, z którymi chcesz się porównywać w kolejnych narzędziach; możesz też dopisać dowolny obiekt.</p>
+      <div class="search" style="margin-bottom:6px"><input id="dodajInput" placeholder="Dopisz obiekt z Booking.com, np. nazwa sąsiada" autocomplete="off"><div class="sugg" id="dodajSugg"></div></div>
+      <div id="grupy"></div></div>
+    <div class="card"><h2>${ik("kal")} Obiekty, których tu nie widać</h2>
+      <p class="sub">Booking.com pokazuje tylko obiekty z wolnym terminem. Ogłoszeń w miejscowości jest więcej, ale te, które na ${dM(t.przyjazd)} są już zajęte albo jeszcze nie otworzyły sprzedaży na ${ROK} rok, z zewnątrz wyglądają tak samo: po prostu ich nie ma. Jeśli znasz takiego sąsiada, dopisz go wyżej z nazwy (jeśli ma ogłoszenie z ofertą) albo daj nam znać: w wersji płatnej dodamy go do codziennej obserwacji i zobaczymy, kiedy otworzy sprzedaż.</p></div>
+    <div class="wybor"><div><b id="ileWyb"></b><small>${S.hotel ? `Plus punkt odniesienia: ${esc(nazwaKr(S.hotel.nazwa))} (hotel, nie liczymy go do średniej konkurencji).` : "Wybierz od 1 do 10 obiektów."}</small></div>
+      <button class="btn" id="dalejBtn">Dodaj mój obiekt i porównaj ceny →</button></div>`;
+  $("res").hidden = false;
+  rysujGrupy(bezp, posr, hotele, reszta);
+  podpowiedzi($("dodajInput"), $("dodajSugg"), o => { if (!S.k.lista.some(x => x.id === o.id) && !S.dodane.some(x => x.id === o.id))
+      S.dodane.unshift({id: o.id, nazwa: nazwaKr(o.nazwa), zdjecie: o.zdjecie, lat: o.lat, lon: o.lon, km: o.lat != null && ob.lat != null ? odl(ob, o) : null, recznie: true, pod: {wynik: null}});
+    if (S.wybrane.size < MAKS) S.wybrane.add(o.id); $("dodajInput").value = ""; rysujGrupy(bezp, posr, hotele, reszta); }, o => !ob.id.split(",").includes(o.id));
+  $("dalejBtn").onclick = () => {
+    const wszystkie = [...S.dodane, ...S.k.lista];
+    zapiszKonkurentow(ob, [...S.wybrane].map(id => doZapisu(wszystkie.find(o => o.id === id))), S.hotel);
+    location.href = "../cennik/";
+  };
+  mapa(ob, [...bezp, ...posr, ...hotele, ...reszta]);
+}
+function rysujGrupy(bezp, posr, hotele, reszta){
+  const g = (tyt, opis, lista) => lista.length ? `<div class="grupa"><h3>${tyt} <span class="pill">${lista.length}</span></h3><p>${opis}</p><div class="kandydaci">${lista.map(karta).join("")}</div></div>` : "";
+  $("grupy").innerHTML = g("Dodane przez Ciebie", "Sprawdzimy je w kolejnych narzędziach.", S.dodane)
+    + g("Bezpośredni konkurenci", "Podobieństwo od 70%: ci goście najczęściej wybierają między Tobą a nimi.", bezp)
+    + g("Pośredni konkurenci", "Podobieństwo 50–69%: różnią się lokalem, oceną albo ceną, ale biorą część Twoich gości.", posr)
+    + g("Punkt odniesienia: hotele w okolicy", "Duże hotele zmieniają ceny prawie codziennie. W narzędziu „Cennik na tle rynku” pokażemy ich cenę obok Twojej, żeby było widać, kiedy rynek drożeje. Nie liczymy ich do średniej konkurencji.", hotele)
+    + (reszta.length ? `<details class="reszta"><summary>Pozostałe wolne obiekty (${reszta.length}), mało podobne</summary><div class="kandydaci">${reszta.map(karta).join("")}</div></details>` : "");
+  $("grupy").querySelectorAll("input[data-id]").forEach(el => el.onchange = () => {
+    const o = [...S.dodane, ...S.k.lista].find(x => x.id === el.dataset.id);
+    if (o && o.typ === "hotel") { S.hotel = el.checked ? doZapisu(o) : null; el.checked && S.wybrane.delete(o.id); licznik(); return rysujGrupy(bezp, posr, hotele, reszta); }
+    if (el.checked && S.wybrane.size >= MAKS) { el.checked = false; return; }
+    el.checked ? S.wybrane.add(el.dataset.id) : S.wybrane.delete(el.dataset.id);
+    el.closest(".kand").classList.toggle("on", el.checked); licznik(); });
+  // hotel odniesienia zaznaczony osobno
+  $("grupy").querySelectorAll("input[data-id]").forEach(el => { const o = S.k.lista.find(x => x.id === el.dataset.id);
+    if (o && o.typ === "hotel") { el.checked = !!(S.hotel && S.hotel.id === o.id); el.closest(".kand").classList.toggle("on", el.checked); } });
+  licznik();
+}
+function licznik(){ const n = S.wybrane.size; $("ileWyb").textContent = n ? `Wybrano ${n} ${n === 1 ? "konkurenta" : "konkurentów"}` : "Nie wybrano konkurentów";
+  $("dalejBtn").disabled = !n; }
+
+function mapa(ob, lista){
+  if (!window.L || ob.lat == null) { $("mapa").innerHTML = `<p class="hint" style="padding:16px">Mapa jest niedostępna.</p>`; return; }
+  const m = L.map("mapa", {scrollWheelZoom: false}).setView([ob.lat, ob.lon], 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© autorzy OpenStreetMap"}).addTo(m);
+  const pkt = [[ob.lat, ob.lon]];
+  lista.filter(o => o.lat != null).forEach(o => {
+    pkt.push([o.lat, o.lon]);
+    L.circleMarker([o.lat, o.lon], {radius: o.pod.wynik >= 70 || o.typ === "hotel" ? 8 : 6, color: "#fff", weight: 1.5, fillColor: KOLOR(o), fillOpacity: .95})
+      .bindTooltip(`${esc(nazwaKr(o.nazwa))}<br>${o.typ === "hotel" ? "hotel" : `${o.pod.wynik}% podobny`} · ${kmTxt(o.km)}${o.cena_pobyt ? ` · ${zl(o.cena_pobyt)}` : ""}`).addTo(m);
+  });
+  L.circleMarker([ob.lat, ob.lon], {radius: 10, color: "#F2A33A", weight: 3, fillColor: "#0F1115", fillOpacity: 1}).bindTooltip(`Ty: ${esc(nazwaKr(ob.nazwa))}`, {permanent: true, direction: "top"}).addTo(m);
+  const bliskie = lista.filter(o => o.lat != null && (o.km == null || o.km <= 1.5)).map(o => [o.lat, o.lon]);
+  m.fitBounds(L.latLngBounds([[ob.lat, ob.lon], ...bliskie]).pad(.15));
+}
+</script>
+</body>
+</html>
