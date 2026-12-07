@@ -533,9 +533,14 @@ async function opinie(env, req) {
 
 // Lista wolnych obiektów w miejscowości dla pobytu (searchHotels, 20 na stronę). Pierwsza strona podaje też liczbę
 // „N obiektów” dokładnie taką, jak Booking.com w wynikach wyszukiwania (sprawdzone 7/7 razy 7.12.2026).
-const wyszukaj = (env, miasto_id, przyjazd, noce, strona) => dcGet(env, "searchHotels", {dest_id: miasto_id, search_type: "CITY",
+const wyszukaj = (env, miasto_id, przyjazd, noce, strona, ttl = 6 * 3600, sort = null) => dcGet(env, "searchHotels", {dest_id: miasto_id, search_type: "CITY",
   arrival_date: przyjazd, departure_date: dodajDni(przyjazd, noce), adults: 2, room_qty: 1, page_number: strona,
-  currency_code: "PLN", languagecode: "pl"}, 6 * 3600);
+  currency_code: "PLN", languagecode: "pl", ...(sort ? {sort_by: sort} : {})}, ttl);
+// pierwsza strona wyników z liczbą wolnych obiektów; gdy w pamięci jest odpowiedź bez tej liczby (Sopot 4.09.2027: „–”), pytamy jeszcze raz bez pamięci
+async function wyszukajZLiczba(env, miasto_id, przyjazd, noce) {
+  const j = await wyszukaj(env, miasto_id, przyjazd, noce, 1);
+  return liczbaZMeta(j) != null ? j : await wyszukaj(env, miasto_id, przyjazd, noce, 1, 0).catch(() => j);
+}
 const liczbaZMeta = j => { const t = ((j && j.data && j.data.meta) || []).map(x => x.title).join(" "); const m = t.replace(/\s/g, "").match(/(\d+)obiekt/); return m ? +m[1] : null; };
 
 // Etykiety z wyników wyszukiwania: typ i metraż lokalu, odznaki i komunikaty widoczne dla gościa.
@@ -558,7 +563,9 @@ async function kandydaci(env, req) {
   const przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null, noce = Math.max(1, Math.min(28, +b.noce || 0));
   if (!/^-?\d{1,12}$/.test(String(b.miasto_id || "")) || !przyjazd || !noce) return json(env, req, {blad: "Złe parametry."}, 400);
   const wyklucz = new Set(listaId(b.wyklucz).split(","));
-  const strony = await Promise.all([1, 2, 3].map(s => wyszukaj(env, String(b.miasto_id), przyjazd, noce, s).catch(() => null)));
+  // 3 strony wyników jak w wyszukiwarce + 1 strona hoteli od największej liczby gwiazdek (hotele konkurują głównie standardem)
+  const strony = await Promise.all([...[1, 2, 3].map(s => (s === 1 ? wyszukajZLiczba(env, String(b.miasto_id), przyjazd, noce) : wyszukaj(env, String(b.miasto_id), przyjazd, noce, s)).catch(() => null)),
+    wyszukaj(env, String(b.miasto_id), przyjazd, noce, 1, 6 * 3600, "class_descending").catch(() => null)]);
   const ja = b.lat != null && b.lon != null ? {lat: +b.lat, lon: +b.lon} : null;
   const widziane = new Set(), obiekty = [];
   for (const j of strony) for (const h of (j && j.data && j.data.hotels) || []) {
@@ -569,7 +576,7 @@ async function kandydaci(env, req) {
       km: ja && p.latitude != null ? Math.round(odlKm(ja, {lat: p.latitude, lon: p.longitude}) * 100) / 100 : null,
       ocena: p.reviewScore || null, opinii: p.reviewCount || 0, zdjecie: (p.photoUrls || [])[0] || null,
       uklad: String(p.recommendedUnitsConfigurationLabel || "").replace(/<[^>]+>/g, "").trim(),
-      gwiazdki: p.propertyClass || p.qualityClass || 0, cena_pobyt: cena, cena_noc: cena ? Math.round(cena / noce) : null,
+      gwiazdki: p.accuratePropertyClass || p.propertyClass || 0, cena_pobyt: cena, cena_noc: cena ? Math.round(cena / noce) : null,
       ...etykiety(h, p)});
   }
   obiekty.sort((p, q) => (p.km ?? 99) - (q.km ?? 99));
@@ -590,7 +597,7 @@ async function rynekTerminy(env, req) {
     ...terminy.map(async t => {
       const noce = +t.noce;
       try {
-        const [sh, f] = await Promise.all([wyszukaj(env, miasto_id, t.przyjazd, noce, 1),
+        const [sh, f] = await Promise.all([wyszukajZLiczba(env, miasto_id, t.przyjazd, noce),
           b.histogram ? dcGet(env, "getFilter", {dest_id: miasto_id, search_type: "city", arrival_date: t.przyjazd,
             departure_date: dodajDni(t.przyjazd, noce), adults: 2, room_qty: 1}, 6 * 3600).catch(() => null) : Promise.resolve(null)]);
         const cen = f ? ((f.data || {}).filters || []).find(x => x.field === "price") || {} : {};
