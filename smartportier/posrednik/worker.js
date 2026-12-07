@@ -2,6 +2,9 @@
 //
 // Strona jest statyczna, a analiza działa w GitHub Actions w prywatnym repozytorium. Pośrednik trzyma token
 // GitHub (sekret GH_TOKEN) i robi tylko te rzeczy:
+//   GET  /szukaj?q=nazwa     podpowiedzi obiektów z Booking.com (DataCrawler)
+//   POST /szybko             {id, od, do, miasto?, miasto_id?} → kalendarz obiektu + rynek miejscowości (kilka sekund)
+//   POST /szybko/pobyty      {id, przyjazd, noce[]} → cena za noc i wolne pokoje dla konkretnych pobytów (rabaty)
 //   GET  /dc/<ścieżka>       test DataCrawler (RapidAPI, sekret RAPIDAPI_KEY), np. /dc/searchDestination?query=…
 //   POST /analiza            {obiekt, konkurenci[], od, do, tryb?, nowe?}  → uruchamia workflow „Analiza na żądanie”,
 //                            zwraca id; jeśli ta sama analiza ma dane młodsze niż SWIEZE_GODZIN (24), zwraca ją od
@@ -242,6 +245,103 @@ async function dataCrawler(env, req, sciezka, query) {
               r.ok ? 200 : 502);
 }
 
+// ===== DataCrawler (RapidAPI booking-com15): szybka analiza jednego obiektu, bez GitHub Actions =====
+const DC_HOST = env => env.RAPIDAPI_HOST || "booking-com15.p.rapidapi.com";
+
+// Zapytanie do DataCrawlera z pamięcią podręczną Cloudflare (te same parametry = ta sama odpowiedź przez `ttl` sekund).
+async function dcGet(env, sciezka, params, ttl = 0) {
+  const q = new URLSearchParams(params).toString();
+  const url = `https://${DC_HOST(env)}/api/v1/hotels/${sciezka}?${q}`;
+  const klucz = new Request(`https://cache.smartportier/dc/${sciezka}?${q}`);
+  const cache = caches.default;
+  if (ttl) { const hit = await cache.match(klucz); if (hit) return await hit.json(); }
+  const r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}});
+  if (!r.ok) throw new Error(`DataCrawler ${sciezka}: ${r.status}`);
+  const j = await r.json();
+  if (j.status === false) throw new Error(`DataCrawler ${sciezka}: ${j.message || "błąd"}`);
+  if (ttl) await cache.put(klucz, new Response(JSON.stringify(j), {headers: {"Cache-Control": `max-age=${ttl}`}}));
+  return j;
+}
+
+// GET /szukaj?q=nazwa → obiekty z Booking.com (podpowiedzi przy wpisywaniu)
+async function szukaj(env, req, q) {
+  q = String(q || "").trim().slice(0, 80);
+  if (q.length < 3) return json(env, req, {obiekty: []});
+  const j = await dcGet(env, "searchDestination", {query: q}, 7 * 86400);
+  const obiekty = (j.data || []).filter(x => x.dest_type === "hotel").slice(0, 8).map(x => ({
+    id: String(x.dest_id), nazwa: x.name, miejsce: [x.city_name, x.region].filter(Boolean).join(", "),
+    miasto: x.city_name, miasto_id: String(x.city_ufi || ""), lat: x.latitude, lon: x.longitude, zdjecie: x.image_url}));
+  return json(env, req, {obiekty});
+}
+
+const dodajDni = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dniMiedzy = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
+
+// POST /szybko {id, od, do, miasto?, miasto_id?} → kalendarz obiektu (cena za noc przy minimalnym pobycie, minimalny
+// pobyt, wolne dni) + rynek miejscowości w typowym terminie (ile obiektów wolnych, rozkład cen). Kilka sekund.
+async function szybko(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.id || "");
+  const od = DATE_RE.test(b.od || "") ? b.od : null, doo = DATE_RE.test(b.do || "") ? b.do : null;
+  if (!/^\d{3,12}$/.test(id) || !od || !doo || doo < od) return json(env, req, {blad: "Wybierz obiekt z listy i poprawny okres."}, 400);
+  if (dniMiedzy(od, doo) > 184) return json(env, req, {blad: "Najdłuższy okres to pół roku."}, 400);
+  const t0 = Date.now();
+  // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
+  const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 31)) kawalki.push([a, [dodajDni(a, 30), doo].sort()[0]]);
+  const odp = await Promise.all(kawalki.map(([a, z]) => dcGet(env, "getAvailability",
+    {hotel_id: id, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)));
+  const ceny = {}, minp = {};
+  for (const j of odp) {
+    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) ceny[d] = Math.round(v);
+    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) minp[d] = v;
+  }
+  const dni = []; for (let d = od; d <= doo; d = dodajDni(d, 1)) dni.push({d, cena: ceny[d] || null, min: minp[d] || null});
+  // rynek: termin w środku okresu (najbliższy dzień z ofertą), pobyt = najczęstszy minimalny pobyt obiektu
+  let rynek = null;
+  const zOferta = dni.filter(x => x.cena);
+  if (b.miasto_id && zOferta.length) {
+    const czeste = {}; zOferta.forEach(x => czeste[x.min] = (czeste[x.min] || 0) + 1);
+    const noce = +Object.entries(czeste).sort((p, q) => q[1] - p[1])[0][0] || 3;
+    const srodek = dodajDni(od, Math.floor(dniMiedzy(od, doo) / 2));
+    const t = zOferta.reduce((p, q) => Math.abs(dniMiedzy(srodek, q.d)) < Math.abs(dniMiedzy(srodek, p.d)) ? q : p);
+    try {
+      const [f, m] = await Promise.all([
+        dcGet(env, "getFilter", {dest_id: b.miasto_id, search_type: "city", arrival_date: t.d, departure_date: dodajDni(t.d, noce),
+                                 adults: 2, room_qty: 1}, 6 * 3600),
+        b.miasto ? dcGet(env, "searchDestination", {query: b.miasto}, 7 * 86400) : Promise.resolve(null)]);
+      const fd = f.data || {}, cen = (fd.filters || []).find(x => x.field === "price") || {};
+      const miasto = m && (m.data || []).find(x => String(x.dest_id) === String(b.miasto_id));
+      rynek = {przyjazd: t.d, noce, wolnych: (fd.availabilityInfo || {}).totalAvailableNotAutoextended ?? null,
+               wszystkich: miasto ? (miasto.nr_hotels || miasto.hotels || null) : null,
+               ceny: cen.histogram ? {od: +cen.min, do: +cen.max, histogram: cen.histogram, waluta: cen.currency} : null,
+               cena_obiektu: t.cena};
+    } catch (e) { rynek = {blad: e.message}; }
+  }
+  return json(env, req, {id, od, do: doo, dni, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
+}
+
+// POST /szybko/pobyty {id, przyjazd, noce: [n…]} → cena za noc i wolne pokoje dla konkretnych pobytów (rabaty).
+// Zapytanie jest wolne (do ~30 s), dlatego strona woła je po pokazaniu wyniku.
+async function pobyty(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.id || ""), przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null;
+  const noce = [...new Set((Array.isArray(b.noce) ? b.noce : []).map(Number).filter(n => n >= 1 && n <= 28))].slice(0, 4);
+  if (!/^\d{3,12}$/.test(id) || !przyjazd || !noce.length) return json(env, req, {blad: "Złe parametry."}, 400);
+  const wyn = await Promise.all(noce.map(async n => {
+    try {
+      const j = await dcGet(env, "getHotelDetails", {hotel_id: id, arrival_date: przyjazd, departure_date: dodajDni(przyjazd, n),
+                                                    adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600);
+      const d = j.data || {}, cp = d.composite_price_breakdown || {};
+      const noc = cp.gross_amount_per_night ? Math.round(cp.gross_amount_per_night.value) : null;
+      return {noce: n, cena: d.soldout ? null : noc, wolnych: d.available_rooms ?? null,
+              oplaty: cp.excluded_amount ? Math.round(cp.excluded_amount.value) : null};
+    } catch (e) { return {noce: n, blad: e.message}; }
+  }));
+  return json(env, req, {id, przyjazd, pobyty: wyn});
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
@@ -262,6 +362,9 @@ export default {
       if (req.method === "GET" && p[0] === "monitoring" && !p[1]) return await monitoringLista(env, req);
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+      if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
+      if (req.method === "POST" && p[0] === "szybko" && !p[1]) return await szybko(env, req);
+      if (req.method === "POST" && p[0] === "szybko" && p[1] === "pobyty") return await pobyty(env, req);
       if (req.method === "GET" && p[0] === "dc" && p[1]) return await dataCrawler(env, req, p[1], url.searchParams.toString());
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
       if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);

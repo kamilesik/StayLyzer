@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analiza obiektu: ceny, wolne terminy i konkurencja · SmartPortier</title>
+<meta name="description" content="Wpisz nazwę obiektu, a sprawdzimy ceny konkurencji w okolicy i zaproponujemy cenę na każdą noc sezonu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%23F2A33A%22/%3E%3Cpath%20d%3D%22M10%2033a14%2014%200%200%201%2028%200z%22%20fill%3D%22%230F1115%22/%3E%3Crect%20x%3D%228%22%20y%3D%2234.5%22%20width%3D%2232%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%230F1115%22/%3E%3Cpath%20d%3D%22M15%2028l6-5%204%203%207-7%22%20fill%3D%22none%22%20stroke%3D%22%23F2A33A%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2215%22%20r%3D%222.2%22%20fill%3D%22%230F1115%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.nav.solid{position:relative;background:var(--ink)}
+.tool-hero{background:var(--ink);color:#fff;padding:36px 0 64px}
+.tool-hero .lead{color:var(--muted-dark)}
+.an-main{background:var(--mist);padding:48px 0 96px}
+.an-main .wrap{max-width:980px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.card .sub{margin:0 0 18px;color:var(--muted);font-size:15.5px}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:10px;vertical-align:2px}
+.search{position:relative;max-width:620px}
+.search input{width:100%;font:inherit;font-size:18px;padding:15px 18px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--ink)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:30;overflow:hidden;display:none}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:left;font:inherit;border:0;background:#fff;padding:11px 16px;cursor:pointer;border-bottom:1px solid #F2F0EB}
+.sugg button:hover,.sugg button.act{background:#FAF6EE}
+.sugg b{font-weight:600;font-size:16px}
+.sugg small{display:block;color:var(--muted);font-size:13.5px}
+.picked{display:flex;align-items:center;gap:14px;border:1.5px solid var(--ink);border-radius:14px;padding:14px 18px;max-width:620px;background:#FAF9F6}
+.picked b{font-size:17px}
+.picked small{display:block;color:var(--muted);font-size:14px}
+.picked button{margin-left:auto;font:inherit;font-size:14px;border:0;background:none;color:var(--amber-ink);font-weight:600;cursor:pointer}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:14px}
+.comp{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;user-select:none;background:#fff}
+.comp input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.comp.on{border-color:var(--ink);background:#FAF9F6}
+.comp b{font-weight:600;font-size:15.5px;display:block;line-height:1.3}
+.comp small{color:var(--muted);font-size:13px}
+.comp .sim{color:var(--amber-ink);font-weight:700}
+.comp .sprz{display:block;margin-top:3px;color:var(--muted)}.comp .sprz.ok{color:var(--green);font-weight:600}
+.proba{margin:4px 0 14px;font-size:15px}.proba .spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;animation:pulse 1.2s infinite}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--mist);border-radius:18px;padding:4px;gap:2px}
+.seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.warn{color:var(--red);font-size:15px;margin-top:12px}
+.go{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.go .btn{font-size:18px;padding:16px 36px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.progress{text-align:center;padding:48px 28px}
+.bar{height:10px;background:var(--mist);border-radius:999px;overflow:hidden;max-width:460px;margin:22px auto 0}
+.bar i{display:block;height:100%;background:var(--amber);width:5%;transition:width .8s ease}
+.progress ol{list-style:none;padding:0;margin:22px auto 0;max-width:460px;text-align:left}
+.progress li{padding:7px 0;color:var(--muted);font-size:16px}
+.progress li.done{color:var(--ink)}
+.progress li.done:before{content:"✓  ";color:var(--green);font-weight:700}
+.progress li.now{color:var(--ink);font-weight:600}
+.progress li.now:before{content:"●  ";color:var(--amber);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.headline{border-left:5px solid var(--amber);background:#fff;border-radius:var(--r-md);padding:20px 24px;margin-bottom:16px;font-size:20px;font-weight:600;line-height:1.45}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.tile .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile small{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+table.pr{width:100%;border-collapse:collapse;font-size:15.5px}
+table.pr th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.pr td{padding:12px 10px;border-bottom:1px solid #F0EEE9}
+table.pr td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{font-weight:700}.pos.lo,.pos.hi{color:var(--amber-ink)}
+ul.zd{margin:0;padding-left:20px}ul.zd li{margin:6px 0}
+.done-box{background:var(--green-bg);color:#17603F;border-radius:var(--r-md);padding:14px 18px;font-weight:600;margin-top:14px}
+.fresh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line, #e6e3dc);border-radius:var(--r-md);padding:12px 18px;margin-bottom:12px;font-size:14px;color:var(--muted, #555)}
+.fresh .btn{padding:8px 16px;font-size:14px}
+.tryby{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tryby button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-lg);padding:20px 22px;cursor:pointer;color:var(--ink)}
+.tryby button b{display:block;font-size:18px;margin-bottom:6px}.tryby button small{color:var(--muted);font-size:14.5px;line-height:1.45}
+.tryby button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:#FAF9F6}
+.daty{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.daty label,.ank-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.daty input,.ank select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ank{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#FCFBF8}
+.ank summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.ank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.ank-grid .mies{display:flex;gap:8px;align-items:center;font-weight:400}.ank-grid .mies select{flex:1;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.ctl > span{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ctl select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.seg.sm button{font-size:14px;padding:7px 14px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:720px}
+.kal .wd{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.kal .d{border-radius:10px;padding:6px 4px;min-height:54px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid transparent;background:var(--mist)}
+.kal .d small{display:block;font-size:11.5px;color:var(--muted)}
+.kal .d b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.kal .d.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 5px,#ECEAE4 5px,#ECEAE4 10px)}
+.kal .d.off{background:#fff;border:2px dashed var(--line)}
+.kal .d.mn{border-color:var(--green)}.kal .d.mx{border-color:var(--amber-ink)}
+.kal .d.e{background:transparent}
+.liczby{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.liczby .tile{padding:16px 18px;min-width:0}
+.liczby .ttl{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ik{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#FBEBD3;color:#8A4F06}
+.ik svg{width:19px;height:19px}
+.liczby .big{font-size:26px;margin-top:10px}
+.liczby small{font-size:13.5px;line-height:1.45}
+.mm{display:flex;gap:8px;margin-top:10px;font-size:13px}.mm span{flex:1;background:var(--mist);border-radius:8px;padding:6px 8px}.mm b{display:block;font-size:15px}
+.pas{display:flex;gap:2px;margin-top:10px}.pas i{flex:1;height:12px;border-radius:2px}
+.pille{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pille span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mist)}
+.pille span.tak{background:#E6F4EC;color:#17603F}
+.widzimy{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:8px 0 6px}
+.widzimy div.w{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:#fff}
+.widzimy b{display:block;font-size:15.5px}.widzimy p{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.grad{display:inline-block;width:70px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,rgba(242,163,58,.12),rgba(242,163,58,.9))}
+@media(max-width:900px){.liczby{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.liczby{grid-template-columns:1fr}}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid transparent}
+.obok{display:grid;grid-template-columns:1fr 1fr;gap:18px}.obok h4{margin:0 0 8px;font-size:15px}
+.obok .kal .d{min-height:44px;padding:4px 2px}.obok .kal .d b{font-size:12.5px}
+.kal .d small + b + small{margin-top:1px;font-size:10.5px}
+table.mapa{border-collapse:separate;border-spacing:2px;font-size:12px}table.mapa th{font-weight:500;color:var(--muted);min-width:18px}
+table.mapa td{height:20px;min-width:18px;border-radius:4px}table.mapa td:first-child{background:none!important;white-space:nowrap;padding-right:10px;font-size:13.5px;min-width:0}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font:12px var(--font);fill:var(--muted)}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.kod input{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;width:180px;letter-spacing:.2em}
+@media(max-width:720px){.tryby{grid-template-columns:1fr}.obok{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.kal .d{min-height:44px;padding:4px 2px}.kal .d b{font-size:12px}.card{padding:20px}table.pr th:nth-child(6),table.pr td:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="SmartPortier, strona główna">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#F2A33A"/><path d="M10 33a14 14 0 0 1 28 0z" fill="#0F1115"/><rect x="8" y="34.5" width="32" height="4" rx="2" fill="#0F1115"/><path d="M15 28l6-5 4 3 7-7" fill="none" stroke="#F2A33A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="2.2" fill="#0F1115"/></svg>
+      <span><span>Smart</span><b>Portier</b></span>
+    </a>
+    <nav class="menu" aria-label="Menu główne">
+      <a href="./#narzedzia">Narzędzia</a>
+      <a href="./#ceny-dynamiczne">Dynamiczne ceny</a>
+      <a href="./#pytania">Pytania</a>
+      <a class="btn btn-light" href="./">Strona główna</a>
+    </nav>
+    <button class="burger" aria-label="Otwórz menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<section class="tool-hero">
+  <div class="wrap">
+    <span class="eyebrow">Bezpłatna analiza obiektu</span>
+    <h1 class="h2">Twój obiekt na Booking.com, dzień po dniu.<span class="lt">Wpisz nazwę obiektu, resztą zajmiemy się my.</span></h1>
+    <p class="lead">Sprawdzamy ceny, wolne apartamenty i minimalny pobyt Twojego obiektu na każdy dzień wybranego okresu. Jeśli chcesz, porównamy je z obiektami w okolicy i zaproponujemy cenę na każdą noc, z uzasadnieniem.</p>
+  </div>
+</section>
+
+<main class="an-main">
+  <div class="wrap">
+    <div id="form">
+      <div class="tryby" id="tryby">
+        <button type="button" data-t="sam" aria-pressed="true"><b>Tylko mój obiekt</b><small>Ceny dzień po dniu, wolne apartamenty, minimalny pobyt i rabaty. Bez wybierania konkurencji.</small></button>
+        <button type="button" data-t="konkurencja" aria-pressed="false"><b>Mój obiekt na tle konkurencji</b><small>To samo plus porównanie z podobnymi obiektami w okolicy i propozycja ceny na każdą noc.</small></button>
+      </div>
+      <div class="card">
+        <h2><span class="num">1</span>Twój obiekt</h2>
+        <p class="sub">Wpisz nazwę obiektu i miejscowość, np. „Willa Art Jastarnia”, albo wklej link do obiektu z Booking.com, Tripadvisora lub Map Google.</p>
+        <div id="ownBox"></div>
+      </div>
+      <div class="card" id="okresCard" hidden>
+        <h2><span class="num">2</span>Okres</h2>
+        <p class="sub">Dla jakich dni przyjazdu sprawdzić ceny? Wybierz gotowy termin albo wpisz własne daty. Krótszy okres to szybsza analiza.</p>
+        <div class="seg" id="period"></div>
+        <div class="daty">
+          <label>Pierwszy dzień przyjazdu<input type="date" id="dOd"></label>
+          <label>Ostatni dzień przyjazdu<input type="date" id="dDo"></label>
+        </div>
+        <p class="hint" id="okresInfo"></p>
+        <details class="ank" id="ank">
+          <summary>Opowiedz nam o swoim obiekcie (opcjonalnie, 4 pytania)</summary>
+          <p class="hint" style="margin-top:4px">Dzięki odpowiedziom wynik będzie dokładniejszy: pokażemy ceny dla Twojej liczby gości, nie potraktujemy zamknięcia jako braku oferty i sprawdzimy, czy dane z Booking.com zgadzają się z Twoimi ustawieniami.</p>
+          <div class="ank-grid">
+            <label>Ile apartamentów (pokoi) wynajmujesz w tym obiekcie?
+              <select id="aAp"><option value="">Nie podaję</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="10">10 lub więcej</option></select></label>
+            <label>Ile osób mieści typowy apartament (pokój)?
+              <select id="aOsoby"><option value="">Nie podaję</option><option value="2">2 osoby</option><option value="3">3 osoby</option><option value="4">4 osoby</option><option value="5">5 osób lub więcej</option></select></label>
+            <label>Czy wymagasz minimalnej długości pobytu?
+              <select id="aMin"><option value="">Nie podaję</option><option value="1">Nie, od 1 nocy</option><option value="2">2 noce</option><option value="3">3 noce</option><option value="5">5 nocy</option><option value="7">7 nocy</option></select></label>
+            <label>Kiedy przyjmujesz gości?
+              <span class="mies"><select id="aOd"></select><span>do</span><select id="aDo"></select></span></label>
+          </div>
+        </details>
+      </div>
+      <div class="card" id="compCard" hidden>
+        <h2><span class="num">3</span>Konkurencja</h2>
+        <p class="sub">Zaznaczyliśmy obiekty najbardziej podobne do Twojego: położenie, rodzaj obiektu, popularność i ocena gości. Odznacz te, które nie są dla Ciebie konkurencją, albo dodaj inne.</p>
+        <div id="probaBox" class="proba"></div>
+        <div class="comps" id="comps"></div>
+        <div class="search"><input id="addInput" placeholder="Dodaj inny obiekt: wpisz nazwę" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
+        <p class="hint" id="compHint"></p>
+      </div>
+      <div class="card" id="goCard" hidden>
+        <h2><span class="num" id="numStart">4</span>Uruchom analizę</h2>
+        <div id="kodBox" class="kod" style="margin-top:12px">
+          <label for="kod" style="display:block;font-weight:600;margin-bottom:8px">Kod dostępu do wersji demonstracyjnej</label>
+          <input id="kod" inputmode="numeric" autocomplete="off" enterkeyhint="go">
+        </div>
+        <div class="go" style="margin-top:18px">
+          <button class="btn btn-dark" id="goBtn">Analizuj</button>
+          <span class="hint" style="margin:0" id="czasInfo">Strona pokaże postęp; można ją zamknąć i wrócić później.</span>
+        </div>
+        <p class="warn" id="err" hidden></p>
+      </div>
+    </div>
+
+    <div id="prog" class="card progress" hidden>
+      <h2 id="progTitle">Analizujemy…</h2>
+      <p class="sub" id="progSub"></p>
+      <div class="bar"><i id="barFill"></i></div>
+      <ol id="steps"></ol>
+      <p class="hint" id="progLink"></p>
+    </div>
+
+    <div id="res" hidden></div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="logo" href="./"><span><span>Smart</span><b>Portier</b></span></a>
+    <span>Technologia dla hotelarstwa wspierana przez AI · © 2026</span>
+    <nav><a href="./">Polityka prywatności</a><a href="./">Regulamin</a><a href="./#newsletter">Kontakt</a></nav>
+  </div>
+</footer>
+<script>
+const INDEKS = "https://kamilesik.github.io/StayLyzer/indeks/obiekty.json";
+const POSREDNIK = "https://smartportier.kamilesik.workers.dev";
+const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+const OKRESY = [
+  {id:"majowka", label:"Majówka", od:"2027-04-30", do:"2027-05-03"},
+  {id:"bc", label:"Boże Ciało", od:"2027-05-27", do:"2027-05-30"},
+  {id:"cze", label:"Czerwiec", od:"2027-06-01", do:"2027-06-30"},
+  {id:"lip", label:"Lipiec", od:"2027-07-01", do:"2027-07-31"},
+  {id:"sie", label:"Sierpień", od:"2027-08-01", do:"2027-08-31"},
+  {id:"wrz", label:"Wrzesień", od:"2027-09-01", do:"2027-09-30"},
+  {id:"lato", label:"Cały sezon: czerwiec – wrzesień", od:"2027-06-01", do:"2027-09-30"},
+];
+const KROTKI = 62;          // do tylu dni: każdy dzień i kalendarz dzień po dniu (jak staylyzer.analiza.KROTKI_OKRES)
+const ROWNOLEGLE = 6;       // obiekty skanowane jednocześnie (max-parallel w analiza.yml)
+const S = {idx:null, own:null, comps:[], on:new Set(), okres:"lip", od:"2027-07-01", do:"2027-07-31",
+           tryb: new URLSearchParams(location.search).get("tryb") === "konkurencja" ? "konkurencja" : "sam"};
+const sam = () => S.tryb === "sam";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s||"").replace(/ł/g,"l").replace(/Ł/g,"L").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const TYP = {"Hotel":"hotel","Small Hotel":"mały hotel","Specialty Hotel":"hotel butikowy","Resort":"ośrodek wypoczynkowy",
+  "Condominium":"apartament","Villa":"willa","Cottage":"domek","Cabin/Campground":"domki i kemping","Lodge":"domki",
+  "Bed and Breakfast":"pensjonat","Pension (B&B)":"pensjonat","Specialty B&B":"pensjonat","Guest house":"pokoje gościnne",
+  "Inn":"zajazd","Specialty Inn":"zajazd","Limited Service Property":"obiekt noclegowy","Hostel":"hostel"};
+// grupy rodzajów do automatycznej propozycji konkurencji. Rodzaje z Tripadvisora są niedokładne dla małych obiektów
+// (apartamenty bywają opisane jako pensjonat albo „obiekt noclegowy”), więc rozróżniamy tylko: hotele, hostele, reszta.
+const GRUPA = {"Hotel":"h","Small Hotel":"h","Specialty Hotel":"h","Resort":"h","Hostel":"s"};
+const grupa = t => GRUPA[t] || "m";
+const typ = t => TYP[t] || (t ? t.toLowerCase() : "obiekt");
+const km = d => d == null ? "" : d < 1 ? `${Math.round(d*1000/10)*10} m` : `${d.toFixed(1).replace(".",",")} km`;
+const dataPL = iso => { const [y,m,d] = iso.split("-"); return `${+d} ${MG[+m-1]} ${y} r.`; };
+const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} zł`;
+
+function hav(a, b){ if(a.lat==null||b.lat==null) return null; const R=6371, r=x=>x*Math.PI/180;
+  const h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lon-a.lon)/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+
+async function loadIdx(){
+  if (S.idx) return S.idx;
+  const r = await fetch(INDEKS); const d = await r.json();
+  const T = d.miejscowosci;
+  S.idx = d.obiekty.map(o => ({name:o[0], key:o[1], town:T[o[2]][1], ti:o[2], typ:o[3], ocena:o[4], opinie:o[5]||0, lat:o[6], lon:o[7],
+                               h:norm(o[0]+" "+T[o[2]][1])}));
+  return S.idx;
+}
+
+function search(q, exclude){
+  const fromLink = S.idx ? zLinku(q) : null;
+  if (fromLink) return fromLink.filter(o => !exclude.has(o.key));
+  const w = norm(q).split(/\s+/).filter(Boolean);
+  if (!w.length || !S.idx) return [];
+  const out = [], seen = new Set();
+  for (const o of S.idx) {
+    if (exclude.has(o.key) || seen.has(o.key) || !w.every(x => o.h.includes(x))) continue;
+    seen.add(o.key);
+    // słowa spoza nazwy miejscowości mają pasować do początku nazwy obiektu („willa art jastarnia” → Willa Art)
+    const t = norm(o.town), n = norm(o.name);
+    const rest = w.filter(x => !t.includes(x)).join(" ");
+    const sc = (rest && n === rest ? 4 : rest && n.startsWith(rest) ? 3 : n.startsWith(w[0]) ? 1 : 0) + (rest.length < w.join(" ").length ? 1 : 0);
+    out.push([o, sc, o.opinie]);
+  }
+  return out.sort((a,b) => b[1]-a[1] || b[2]-a[2]).slice(0, 8).map(x => x[0]);
+}
+
+function autocomplete(input, box, exclude, onPick){
+  let items = [], act = -1;
+  const show = () => {
+    box.innerHTML = items.map((o,i) => `<button type="button" data-i="${i}" class="${i===act?"act":""}"><b>${esc(o.name)}</b>
+      <small>${esc(o.town)} · ${esc(typ(o.typ))}${o.ocena ? ` · ocena ${String(o.ocena).replace(".",",")}/5 (${o.opinie} opinii)` : ""}</small></button>`).join("")
+      || (input.value.trim().length > 2 ? `<button type="button" disabled><small>${/^https?:/i.test(input.value.trim()) ? "Nie rozpoznaliśmy obiektu z tego linku. Wpisz jego nazwę i miejscowość." : "Nie znaleźliśmy takiego obiektu. Spróbuj wpisać samą nazwę albo nazwę miejscowości."}</small></button>` : "");
+    box.classList.toggle("on", !!box.innerHTML);
+  };
+  input.addEventListener("focus", async () => { if (!S.idx) { box.innerHTML = `<button type="button" disabled><small>Wczytujemy listę obiektów…</small></button>`; box.classList.add("on"); await loadIdx(); } items = search(input.value, exclude()); show(); });
+  input.addEventListener("input", () => {
+    items = search(input.value, exclude()); act = -1;
+    // wklejony link, który wskazuje jeden obiekt: wybieramy od razu
+    if (items.length === 1 && /^https?:/i.test(input.value.trim())) { onPick(items[0]); box.classList.remove("on"); return; }
+    show(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { act = Math.min(items.length-1, act+1); show(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { act = Math.max(0, act-1); show(); e.preventDefault(); }
+    else if (e.key === "Enter" && items.length) { onPick(items[Math.max(0,act)]); box.classList.remove("on"); e.preventDefault(); }
+  });
+  box.addEventListener("mousedown", e => { const b = e.target.closest("button[data-i]"); if (b) { e.preventDefault(); onPick(items[+b.dataset.i]); box.classList.remove("on"); } });
+  input.addEventListener("blur", () => setTimeout(() => box.classList.remove("on"), 150));
+}
+
+function renderOwn(){
+  const box = $("ownBox");
+  if (!S.own) {
+    box.innerHTML = `<div class="search"><input id="ownInput" placeholder="Nazwa obiektu albo link" autocomplete="off"><div class="sugg" id="ownSugg"></div></div>`;
+    autocomplete($("ownInput"), $("ownSugg"), () => new Set(), pickOwn);
+    $("compCard").hidden = $("goCard").hidden = true;
+    return;
+  }
+  const o = S.own;
+  box.innerHTML = `<div class="picked"><div><b>${esc(o.name)}</b><small>${esc(o.town)} · ${esc(typ(o.typ))}</small></div><button type="button" id="chg">Zmień</button></div>`;
+  $("chg").onclick = () => { S.own = null; renderOwn(); };
+}
+
+// Ocena podobieństwa v1 (0–100) z danych indeksu: odległość 40, rodzaj obiektu 25, popularność (liczba opinii) 20,
+// ocena gości 15. Brak danych (np. 0 opinii) = połowa punktów, żeby nie karać małych obiektów bez opinii.
+function podobienstwo(o, x, d){
+  const pkt = [], why = [];
+  const pd = Math.exp(-d / 0.8);                                      // 100 m → 0,88; 500 m → 0,54; 1 km → 0,29
+  pkt.push(40 * pd);
+  if (d <= 0.5) why.push(`${km(d)} od Ciebie`); else if (d <= 1.5) why.push(`blisko (${km(d)})`);
+  const same = grupa(o.typ) === grupa(x.typ);
+  pkt.push(same ? 25 : 0);
+  if (same) why.push(o.typ === x.typ ? "ten sam rodzaj obiektu" : "podobny rodzaj obiektu");
+  const la = Math.log10(1 + (o.opinie || 0)), lb = Math.log10(1 + (x.opinie || 0));
+  const pp = (!o.opinie && !x.opinie) ? 1 : (!o.opinie || !x.opinie) ? 0.5 : Math.max(0, 1 - Math.abs(la - lb) / 2);
+  pkt.push(20 * pp);
+  if (pp >= 0.8 && (o.opinie || 0) > 0) why.push("podobnie znany");
+  const pr = (o.ocena && x.ocena) ? Math.max(0, 1 - Math.abs(o.ocena - x.ocena) / 1.5) : 0.5;
+  pkt.push(15 * pr);
+  if (o.ocena && x.ocena && pr >= 0.8) why.push("podobna ocena gości");
+  return {wynik: Math.round(pkt.reduce((a, b) => a + b, 0)), why};
+}
+
+function pickOwn(o){
+  S.own = o;
+  // propozycja konkurencji: obiekty do 3 km, posortowane po ocenie podobieństwa
+  const near = S.idx.filter(x => x.key !== o.key).map(x => ({...x, d: hav(o, x)}))
+    .filter(x => x.d != null && x.d <= 3)
+    .map(x => ({...x, ...podobienstwo(o, x, x.d)}))
+    .sort((a, b) => b.wynik - a.wynik || a.d - b.d);
+  S.comps = near.slice(0, 14);
+  S.on = new Set(near.filter(x => x.wynik >= 60).slice(0, 6).map(x => x.key));
+  if (S.on.size < 3) near.slice(0, 6).forEach(x => S.on.add(x.key));
+  renderOwn(); renderComps();
+  $("okresCard").hidden = $("goCard").hidden = false;
+  S.proba = null; renderProba();
+  ustawTryb();
+}
+
+// Wklejony link: Tripadvisor (numer obiektu), Booking.com (nazwa w adresie), Google Maps (nazwa i położenie)
+function zLinku(text){
+  const t = String(text || "").trim();
+  if (!/^https?:\/\//i.test(t) && !/(tripadvisor|booking\.com|google\.|goo\.gl)/i.test(t)) return null;
+  const ta = t.match(/-d(\d+)/);
+  if (/tripadvisor/i.test(t) && ta) {
+    const o = S.idx.find(x => x.key.endsWith("-d" + ta[1]));
+    return o ? [o] : [];
+  }
+  let name = null, pos = null;
+  const bk = t.match(/booking\.com\/hotel\/[a-z]{2}\/([^.?#/]+)/i);
+  if (bk) name = bk[1].replace(/-/g, " ");
+  const gm = t.match(/\/maps\/place\/([^/@?]+)/i);
+  if (gm) name = decodeURIComponent(gm[1].replace(/\+/g, " "));
+  const at = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (at) pos = {lat: +at[1], lon: +at[2]};
+  if (!name) return [];
+  const STOP = ["apartamenty","apartament","apartments","hotel","willa","villa","pokoje","dom","pensjonat","resort","spa","pl","com"];
+  const words = norm(name).split(/[^a-z0-9]+/).filter(x => x.length > 1);
+  const cand = S.idx.map(o => {
+    const nt = new Set(norm(o.name).split(/[^a-z0-9]+/)), tt = new Set(norm(o.town).split(/[^a-z0-9]+/));
+    const q = words.filter(x => !tt.has(x));                    // słowa nazwy obiektu (bez miejscowości)
+    const key = q.filter(x => !STOP.includes(x));
+    const hit = q.filter(x => nt.has(x)).length, keyHit = key.filter(x => nt.has(x)).length;
+    if (!keyHit && key.length) return null;                      // musi pasować choć jedno słowo poza „willa”, „hotel”…
+    const d = pos ? hav(pos, o) : null;
+    const town = words.some(x => tt.has(x));
+    return [o, hit / Math.max(1, q.length) + (town ? 0.3 : 0) + (d != null && d < 1 ? 0.5 : 0) - Math.max(0, nt.size - q.length) * 0.02, d];
+  }).filter(c => c && c[1] >= 0.5 && (c[2] == null || c[2] < 5));
+  return cand.sort((a, b) => b[1] - a[1] || (b[0].opinie - a[0].opinie)).slice(0, 5).map(c => c[0]);
+}
+
+function renderComps(){
+  $("comps").innerHTML = S.comps.map(c => `<label class="comp ${S.on.has(c.key)?"on":""}"><input type="checkbox" data-k="${c.key}" ${S.on.has(c.key)?"checked":""}>
+    <span><b>${esc(c.name)}</b><small>${c.wynik!=null?`<b class="sim">${c.wynikC ?? c.wynik}% podobieństwa</b>`:""}${esc(c.why && c.why.length ? c.why.join(", ") : typ(c.typ) + (c.d!=null?` · ${km(c.d)} od Ciebie`:""))}</small>${c.sprz ? (c.sprz.ofert
+      ? `<small class="sprz ok">✓ sprzedaje ten termin · ok. ${zl(c.sprz.cena)} za noc</small>`
+      : `<small class="sprz">jeszcze nie sprzedaje tego terminu</small>`) : ""}</span></label>`).join("")
+    || `<p class="hint">Nie znaleźliśmy obiektów w pobliżu. Dodaj konkurencję, wpisując nazwy poniżej.</p>`;
+  $("comps").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? S.on.add(i.dataset.k) : S.on.delete(i.dataset.k); renderComps(); });
+  const n = S.on.size;
+  $("compHint").textContent = n < 3 ? "Wybierz co najmniej 3 obiekty, żeby porównanie było wiarygodne." :
+    n > 10 ? "Najwyżej 10 obiektów: analiza będzie wtedy szybsza i czytelniejsza." : `Wybrane obiekty: ${n}.`;
+  $("goBtn").disabled = !sam() && (n < 3 || n > 10);
+  renderPeriod();
+}
+
+const isoD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dniMiedzy = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5) + 1;
+function okresBlad(){
+  const jutro = isoD(new Date(Date.now() + 864e5));
+  if (!S.od || !S.do) return "Wybierz pierwszy i ostatni dzień przyjazdu.";
+  if (S.od < jutro) return "Pierwszy dzień przyjazdu musi być w przyszłości.";
+  if (S.do < S.od) return "Ostatni dzień przyjazdu nie może być przed pierwszym.";
+  if (dniMiedzy(S.od, S.do) > 184) return "Wybierz okres krótszy niż pół roku.";
+  return "";
+}
+function czasMin(){
+  const n = dniMiedzy(S.od, S.do), obj = sam() ? 1 : S.on.size + 1;
+  const zap = n <= KROTKI ? n * (sam() ? 11 : 8) : Math.ceil(n / 2) * 4;                  // zapytań na obiekt (5 cen + 3 sondy wolnych)
+  const sek = sam() ? 45 + 25 + zap * 1.1 / 4 + 30                         // jeden obiekt: skan w 4 równoległych częściach
+    : 60 + Math.ceil(obj / ROWNOLEGLE) * (25 + zap * 1.1) + 70;           // start + skan + raport
+  return Math.max(3, Math.round(sek / 60));
+}
+function renderPeriod(){
+  $("period").innerHTML = OKRESY.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id===S.okres}">${p.label}</button>`).join("");
+  $("period").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const p = OKRESY.find(x => x.id === b.dataset.p); Object.assign(S, {okres: p.id, od: p.od, do: p.do}); renderPeriod(); });
+  $("dOd").value = S.od; $("dDo").value = S.do;
+  const bl = okresBlad();
+  if (bl) { $("okresInfo").innerHTML = `<span class="warn">${bl}</span>`; $("czasInfo").textContent = ""; }
+  else {
+    const n = dniMiedzy(S.od, S.do);
+    $("okresInfo").textContent = `${dataPL(S.od)} – ${dataPL(S.do)}, czyli ${n} ${n === 1 ? "dzień" : "dni"} przyjazdu. ` + (n <= KROTKI
+      ? (sam() ? "Sprawdzimy każdy dzień: pobyty na 1, 2, 3, 5, 7 i 14 nocy dla 2 osób, 3 i 7 nocy dla 4 osób oraz liczbę wolnych apartamentów."
+         : "Sprawdzimy każdy dzień (pobyty na 2, 3 i 7 nocy oraz liczbę wolnych apartamentów) i pokażemy kalendarz cen dzień po dniu.")
+      : "Przy tak długim okresie sprawdzamy co drugi dzień (pobyty na 3 i 7 nocy), bez kalendarza dzień po dniu.");
+    $("czasInfo").textContent = `Analiza potrwa około ${czasMin()} minut. Strona pokaże postęp; można ją zamknąć i wrócić później.`;
+  }
+}
+["dOd","dDo"].forEach(id => $(id).addEventListener("change", () => {
+  S.od = $("dOd").value; S.do = $("dDo").value; S.okres = (OKRESY.find(p => p.od === S.od && p.do === S.do) || {}).id || ""; renderPeriod(); }));
+$("dOd").min = isoD(new Date(Date.now() + 864e5)); $("dDo").min = $("dOd").min;
+const MIES_M = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+$("aOd").innerHTML = `<option value="">od…</option>` + MIES_M.map((m, i) => `<option value="${i+1}">${m}</option>`).join("");
+$("aDo").innerHTML = `<option value="">…do</option>` + MIES_M.map((m, i) => `<option value="${i+1}">${m}</option>`).join("");
+const ankieta = () => ({ap: +$("aAp").value || null, osoby: +$("aOsoby").value || null, min: +$("aMin").value || null,
+                        od: +$("aOd").value || null, do: +$("aDo").value || null});
+
+autocomplete($("addInput"), $("addSugg"), () => new Set([S.own?.key, ...S.comps.map(c => c.key)]), o => {
+  S.comps.push({...o, d: S.own ? hav(S.own, o) : null}); S.on.add(o.key); $("addInput").value = ""; renderComps();
+});
+
+// ---------------------------------------------------------------- pośrednik
+const czystyKod = v => String(v || "").replace(/\s+/g, "");
+const kod = () => czystyKod($("kod").value) || localStorage.getItem("sp_kod") || "";
+$("kod").value = localStorage.getItem("sp_kod") || "";
+$("kod").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("goBtn").click(); } });
+async function api(path, body){
+  const r = await fetch(POSREDNIK + path, {method: body ? "POST" : "GET", headers: {"Content-Type":"application/json", "X-Kod": kod()},
+                                          body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({blad: "Brak odpowiedzi serwera."}));
+  if (j.kod_wymagany) { localStorage.removeItem("sp_kod"); $("kod").focus(); }
+  if (!r.ok) throw new Error(j.blad || "Błąd serwera.");
+  return j;
+}
+
+$("goBtn").onclick = async () => {
+  $("err").hidden = true;
+  const k = czystyKod($("kod").value);
+  $("kod").value = k;
+  if (!k) { $("err").textContent = "Wpisz kod dostępu otrzymany od nas."; $("err").hidden = false; $("kod").focus(); return; }
+  localStorage.setItem("sp_kod", k);
+  if (!POSREDNIK || POSREDNIK.startsWith("__")) {
+    $("err").textContent = "W tej wersji podglądu analiza nie jest jeszcze podłączona do serwera."; $("err").hidden = false; return;
+  }
+  const bl = okresBlad();
+  if (bl) { $("err").textContent = bl; $("err").hidden = false; return; }
+  const p = {od: S.od, do: S.do};
+  $("goBtn").disabled = true;
+  try {
+    await uruchom(sam() ? {obiekt: S.own.key, konkurenci: [], od: p.od, do: p.do, tryb: "sam"}
+                        : {obiekt: S.own.key, konkurenci: [...S.on], od: p.od, do: p.do},
+                  {nazwa: S.own.name, ankieta: ankieta(), szac: czasMin(), tryb: S.tryb});
+  } catch (e) {
+    $("err").textContent = e.message; $("err").hidden = false; $("goBtn").disabled = false;
+  }
+};
+
+// Uruchamia analizę. Jeśli ta sama analiza ma świeże dane (do 24 godzin), pośrednik oddaje ją od razu.
+async function uruchom(body, extra){
+  const j = await api("/analiza", body);
+  const job = {...extra, id: j.id, run: j.run, n: j.obiektow, od: body.od, do: body.do, start: Date.now(), req: body};
+  localStorage.setItem("sp_analiza", JSON.stringify(job));
+  location.hash = `a=${j.id}` + (j.run ? `&r=${j.run}` : "");
+  follow(job);
+}
+
+// „Dane zebrane dziś o 6:30” + przycisk „Sprawdź na nowo” (pełny skan bez danych z pamięci)
+function kiedyPL(iso){
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const tz = {timeZone: "Europe/Warsaw"};
+  const dz = x => x.toLocaleDateString("sv-SE", tz);
+  const godz = d.toLocaleTimeString("pl-PL", {...tz, hour: "numeric", minute: "2-digit"});
+  const bezGodziny = /T00:00:00(\.0+)?Z$/.test(iso);
+  const dzien = dz(d) === dz(new Date()) ? "dziś" : dz(d) === dz(new Date(Date.now() - 864e5)) ? "wczoraj"
+    : dataPL(dz(d));
+  return bezGodziny ? dzien : `${dzien} o ${godz}`;
+}
+function swiezoscHTML(job, s){
+  if (!s.czas) return "";
+  const stare = Date.now() - new Date(s.czas) > 3600e3;
+  return `<div class="fresh"><span>Ceny z Booking.com zebrane ${esc(kiedyPL(s.czas))}.${stare ? " Wynik pokazaliśmy od razu z zapisanych danych." : ""}</span>
+    ${stare && job.req ? `<button class="btn btn-ghost-dark" id="againBtn">Sprawdź na nowo</button>` : ""}</div>`;
+}
+function podepnijSwiezosc(job){
+  if (!$("againBtn")) return;
+  $("againBtn").onclick = async () => {
+    $("againBtn").disabled = true;
+    try { await uruchom({...job.req, nowe: true}, {nazwa: job.nazwa, ankieta: job.ankieta, szac: job.szac, tryb: job.tryb}); }
+    catch (e) { $("againBtn").disabled = false; $("againBtn").insertAdjacentHTML("afterend", `<p class="warn">${esc(e.message)}</p>`); }
+  };
+}
+
+const ETAPY = [["kolejka","Uruchamiamy analizę"],["obiekty","Sprawdzamy wybrane obiekty"],["skan","Zbieramy ceny z Booking.com"],["raport","Liczymy propozycję cen"]];
+function showProgress(job, st){
+  $("form").hidden = true; $("res").hidden = true; $("prog").hidden = false;
+  $("progTitle").textContent = `Analizujemy: ${job.nazwa || "Twój obiekt"}`;
+  $("progSub").textContent = job.od ? `Przyjazdy od ${dataPL(job.od)} do ${dataPL(job.do)}` : "";
+  const cur = ETAPY.findIndex(e => e[0] === (st.etap || "kolejka"));
+  $("steps").innerHTML = ETAPY.map((e, i) => {
+    let t = e[1]; if (e[0] === "skan" && st.obiektow) t += job.tryb === "sam" ? ` (gotowe ${st.zeskanowano || 0} z ${st.obiektow} części)` : ` (${st.zeskanowano || 0} z ${st.obiektow} obiektów)`;
+    if (e[0] === "raport" && job.tryb === "sam") t = "Przygotowujemy wynik";
+    if (e[0] === "obiekty" && job.tryb === "sam") t = "Sprawdzamy Twój obiekt";
+    return `<li class="${i < cur ? "done" : i === cur ? "now" : ""}">${t}</li>`; }).join("");
+  const frac = cur <= 0 ? .05 : cur === 1 ? .12 : cur === 2 ? .15 + .7 * ((st.zeskanowano||0) / (st.obiektow||1)) : .92;
+  $("barFill").style.width = Math.round(frac * 100) + "%";
+  $("progLink").textContent = (job.szac ? `Analiza potrwa około ${job.szac} minut. ` : "") + "Można zamknąć tę stronę: po powrocie pokażemy wynik.";
+}
+
+async function follow(job){
+  showProgress(job, {etap: "kolejka"});
+  for (;;) {
+    let st;
+    try { st = await api(`/status/${job.id}` + (job.run ? `?run=${job.run}` : "")); }
+    catch (e) { st = {stan: "w_toku", etap: "kolejka"}; }
+    if (st.stan === "gotowe") return showResult(job, st.podsumowanie);
+    if (st.stan === "blad") { $("prog").hidden = true; $("form").hidden = false; $("err").textContent = st.blad; $("err").hidden = false; $("goBtn").disabled = false; return; }
+    showProgress(job, st);
+    await new Promise(r => setTimeout(r, 8000));
+  }
+}
+
+function showResult(job, s){
+  $("prog").hidden = true; $("form").hidden = true;
+  if (s.tryb === "sam") return showResultSam(job, s);
+  const ms = s.miesiace || [];
+  const kon = q => { if (!q) return "–"; const p = q.pozycja_proc;
+    const t = Math.abs(p) < 5 ? "na poziomie" : `Ty ${p > 0 ? "+" : "−"}${Math.abs(p)}%`;
+    return `${zl(q.rynek)} <span class="pos ${Math.abs(p) < 5 ? "" : "hi"}">${t}</span>`; };
+  const rows = ms.map(m => `<tr><td><b>${m.nazwa[0].toUpperCase() + m.nazwa.slice(1)}</b>${m.noce_pobytu ? `<br><small class="hint">pobyt ${m.noce_pobytu} nocy</small>` : ""}</td>
+      <td class="n">${zl(m.cena)}</td><td class="n">${kon(m.os2)}</td><td class="n">${kon(m.os4)}</td>
+      <td class="n">${zl(m.propozycja)}</td><td class="n">${m.w_gore} ↑ · ${m.w_dol} ↓</td></tr>`).join("");
+  const z = s.zdania || [];
+  $("res").innerHTML = `
+    ${swiezoscHTML(job, s)}
+    <div class="headline">${esc(z[0] || "Analiza gotowa.")}</div>
+    ${s.aktywni.length < 3 ? `<div class="card" style="border-color:var(--amber)"><h2>Za mało konkurencji z cenami</h2>
+      <p class="sub" style="margin:0">Tylko ${s.aktywni.length} z ${s.konkurenci} wybranych obiektów ma w tym okresie oferty na Booking.com, a do porównania potrzebujemy co najmniej trzech. Najczęściej obiekty nie otworzyły jeszcze sprzedaży na ten sezon. Uruchom nową analizę i dodaj obiekty, które już sprzedają, albo wybierz bliższy termin.</p></div>` : ""}
+    <div class="tiles">
+      <div class="tile"><div class="big">${s.aktywni.length}</div><small>obiektów konkurencji z cenami na Booking.com (z ${s.konkurenci} wybranych)</small></div>
+      <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.nocy, 0)}</div><small>nocy z Twoją ceną na Booking.com</small></div>
+      <div class="tile"><div class="big">${ms.reduce((a,m) => a + m.w_gore + m.w_dol, 0)}</div><small>nocy z propozycją zmiany ceny</small></div>
+    </div>
+    <div class="card"><h2>${esc(s.obiekt)}: cena za noc na tle konkurencji</h2>
+      <p class="sub">Typowa (środkowa) cena za noc na Booking.com. Porównujemy te same dni przyjazdu i tę samą długość pobytu co Twój minimalny pobyt, osobno dla 2 i 4 osób. Propozycja: profil zrównoważony; zmiany od 3%.</p>
+      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Twoja cena</th><th>Konkurencja, 2 osoby</th><th>Konkurencja, 4 osoby</th><th>Propozycja</th><th>Noce do zmiany</th></tr></thead><tbody>${rows || `<tr><td colspan="6">Obiekt nie ma jeszcze cen na Booking.com w tym okresie.</td></tr>`}</tbody></table></div>
+    </div>
+    ${z.length > 1 ? `<div class="card"><h2>Najważniejsze wnioski</h2><ul class="zd">${z.slice(1).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${s.szczegoly && s.szczegoly.dni <= KROTKI ? `<div class="card" id="szcz"></div>` : ""}
+    <div class="card"><h2>Co dalej?</h2>
+      <p class="sub">Pełny raport pokazuje propozycję ceny na każdą noc z uzasadnieniem. Stały monitoring codziennie zbiera ceny tych obiektów, więc propozycje będą coraz dokładniejsze.</p>
+      <div class="go"><a class="btn btn-dark" target="_blank" rel="noopener" href="${POSREDNIK}/raport/${job.id}">Otwórz pełny raport</a>
+        <button class="btn btn-ghost-dark" id="monBtn">Dodaj do stałego monitoringu</button>
+        <button class="btn btn-ghost-dark" id="newBtn">Nowa analiza</button></div>
+      <div id="monMsg"></div>
+      <p class="hint">Wszystkie obiekty w stałym monitoringu włączysz i wyłączysz na stronie <a href="../monitoring/">Monitoring cen</a>.</p>
+    </div>`;
+  $("res").hidden = false;
+  podepnijSwiezosc(job);
+  if ($("szcz")) szczegoly(s.szczegoly, job.ankieta || {});
+  $("newBtn").onclick = () => { localStorage.removeItem("sp_analiza"); location.hash = ""; location.reload(); };
+  const monKey = `sp_mon_${job.id}`;
+  const monStan = () => {
+    const on = localStorage.getItem(monKey) === "1";
+    $("monBtn").textContent = on ? "Wyłącz stały monitoring" : "Dodaj do stałego monitoringu";
+    $("monBtn").disabled = false;
+    if (on && !$("monMsg").innerHTML) $("monMsg").innerHTML = `<div class="done-box">Codziennie zbieramy ceny tych obiektów. Możesz to wyłączyć tym samym przyciskiem.</div>`;
+  };
+  $("monBtn").onclick = async () => {
+    const on = localStorage.getItem(monKey) === "1";
+    $("monBtn").disabled = true;
+    try {
+      const j = await api(`/monitoring/${job.id}`, on ? {usun: true} : {});
+      if (on) { localStorage.removeItem(monKey); $("monMsg").innerHTML = `<div class="done-box">Wyłączone. Od jutra nie zbieramy już cen obiektów dodanych z tej analizy.</div>`; }
+      else { localStorage.setItem(monKey, "1"); $("monMsg").innerHTML = `<div class="done-box">Gotowe. Od jutra codziennie zbieramy ceny ${j.obiektow} obiektów. Obiekty, które już są w monitoringu, nie są dodawane drugi raz.</div>`; }
+    } catch (e) { $("monMsg").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+    monStan();
+  };
+  monStan();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+// ---------------------------------------------------------------- tryb: tylko mój obiekt albo z konkurencją
+function ustawTryb(){
+  $("tryby").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === S.tryb)));
+  $("compCard").hidden = sam() || !S.own;
+  $("numStart").textContent = sam() ? "3" : "4";
+  renderComps();
+  if (!sam() && S.own && !S.proba && kod() && !okresBlad() && POSREDNIK && !POSREDNIK.startsWith("__")) startProba();
+}
+$("tryby").querySelectorAll("button").forEach(b => b.onclick = () => { S.tryb = b.dataset.t; ustawTryb(); });
+
+// ---------------------------------------------------------------- szybka próba: kto już sprzedaje ten termin
+// Przed analizą sprawdzamy 4 dni przyjazdu (3 noce, 2 osoby) u własnego obiektu i kandydatów. Obiekty bez ofert
+// odznaczamy (najczęściej nie otworzyły jeszcze sprzedaży), a podobieństwo uzupełniamy o podobieństwo ceny.
+function renderProba(){
+  const b = $("probaBox"); if (!b) return;
+  const P = S.proba;
+  const btn = `<button type="button" class="btn btn-ghost-dark" id="probaBtn" style="font-size:15px;padding:10px 18px">${P && P.stan === "gotowe" ? "Sprawdź ponownie dla wybranego terminu" : "Sprawdź, kto już sprzedaje ten termin"}</button>`;
+  if (!P) b.innerHTML = `<p class="hint" style="margin:0 0 10px">Sprawdzimy w około 2 minuty, które z tych obiektów mają już oferty na Booking.com w wybranym terminie i w jakiej cenie. Obiekty, które jeszcze nie sprzedają, odznaczymy.</p>${btn}`;
+  else if (P.stan === "w_toku") b.innerHTML = `<p style="margin:0"><span class="spin"></span>Sprawdzamy, które obiekty już sprzedają ten termin. To potrwa około 2 minut; można w tym czasie przejrzeć listę.</p>`;
+  else if (P.stan === "blad") b.innerHTML = `<p class="warn" style="margin:0 0 10px">${esc(P.blad)}</p>${btn}`;
+  else {
+    const n = S.comps.filter(c => c.sprz && c.sprz.ofert).length;
+    const own = P.wynik.obiekty[S.own.key];
+    b.innerHTML = `<div class="done-box" style="margin:0 0 10px;font-weight:500">${n} z ${S.comps.length} obiektów ma już oferty w wybranym terminie. `
+      + (own && own.ofert ? `Twój obiekt: ok. ${zl(own.cena)} za noc (3 noce, 2 osoby). ` : "Twojego obiektu nie widać jeszcze w sprzedaży w tym terminie. ")
+      + (n >= 3 ? "Zaznaczyliśmy najbardziej podobne obiekty, które już sprzedają." : "To za mało do porównania: dodaj inne obiekty albo wybierz bliższy termin.") + `</div>${btn}`;
+  }
+  const x = $("probaBtn"); if (x) x.onclick = startProba;
+}
+async function startProba(){
+  const bl = okresBlad();
+  if (bl) { S.proba = {stan: "blad", blad: bl}; return renderProba(); }
+  if (!kod()) { S.proba = {stan: "blad", blad: "Najpierw wpisz kod dostępu w kroku 4."}; renderProba(); $("kod").focus(); return; }
+  if (!POSREDNIK || POSREDNIK.startsWith("__")) { S.proba = {stan: "blad", blad: "W tej wersji podglądu sprawdzenie nie jest podłączone do serwera."}; return renderProba(); }
+  const own = S.own.key, od = S.od, doo = S.do;
+  S.proba = {stan: "w_toku"}; renderProba();
+  try {
+    const j = await api("/proba", {obiekt: own, kandydaci: S.comps.map(c => c.key), od, do: doo});
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, i < 5 ? 15000 : 6000));
+      if (!S.own || S.own.key !== own) return;                     // użytkownik zmienił obiekt
+      const st = await api(`/proba/${j.id}`);
+      if (st.stan === "gotowe") return zastosujProbe(st.wynik);
+    }
+    throw new Error("Sprawdzenie trwa dłużej niż zwykle. Można od razu uruchomić analizę.");
+  } catch (e) { S.proba = {stan: "blad", blad: e.message}; renderProba(); }
+}
+function zastosujProbe(w){
+  const own = w.obiekty[S.own.key], oc = own && own.ofert ? own.cena : null;
+  S.comps.forEach(c => {
+    const p = w.obiekty[c.key]; c.sprz = p || null; if (!p) return;
+    const pc = oc && p.cena ? Math.max(0, 1 - Math.abs(Math.log(p.cena / oc)) / Math.log(2)) : .5;
+    c.wynikC = Math.round(.75 * (c.wynik ?? 50) + 25 * pc);
+    c.why = (c.why || []).filter(x => x !== "podobna cena");
+    if (oc && p.cena && pc >= .7) c.why.push("podobna cena");
+  });
+  const sc = c => (c.sprz && c.sprz.ofert ? 1000 : 0) + (c.wynikC ?? c.wynik ?? 0);
+  S.comps.sort((a, b) => sc(b) - sc(a));
+  const sell = S.comps.filter(c => c.sprz && c.sprz.ofert);
+  S.on = new Set(sell.filter(c => c.wynikC >= 50).slice(0, 6).map(c => c.key));
+  if (S.on.size < 3) sell.slice(0, 6).forEach(c => S.on.add(c.key));
+  S.proba = {stan: "gotowe", wynik: w};
+  renderComps(); renderProba();
+}
+
+// ---------------------------------------------------------------- szczegóły dzień po dniu
+// Zasady: porównujemy tylko ten sam dzień przyjazdu, tę samą długość pobytu i liczbę osób; „brak oferty” to nie „zajęte”;
+// przy przełomie miesięcy typową cenę liczymy osobno dla każdego miesiąca; podajemy liczbę dni (n).
+const WD = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+const WDL = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
+const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const NOCE_TXT = {1:"1 noc", 2:"2 noce", 3:"3 noce", 4:"4 noce", 5:"5 nocy", 7:"7 nocy", 14:"14 nocy"};
+const med = a => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null;
+  const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };
+const pct = (a, b) => Math.round((a / b - 1) * 100);
+const znak = p => p > 0 ? `+${p}%` : p < 0 ? `−${-p}%` : "0%";
+const dzien = (od, i) => { const d = new Date(od + "T12:00"); d.setDate(d.getDate() + i); return d; };
+const dKr = d => `${d.getDate()} ${MGS[d.getMonth()]}`;
+const dDl = d => `${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}`;
+
+function szczegoly(sz, ank){
+  const own = sz.obiekty.find(o => o.wlasny) || sz.obiekty[0];
+  const comps = sz.obiekty.filter(o => o !== own);
+  const ileDni = sz.dni;
+  const V = {osoby: String(sz.osoby.includes(2) ? 2 : sz.osoby[0] || 2), noce: null,
+             rival: (comps.find(c => Object.values(c.ceny).some(x => Object.values(x).some(a => a.some(v => v > 0)))) || comps[0] || {}).klucz};
+  const ceny = (o, os, n) => ((o.ceny[os] || {})[n]) || Array(ileDni).fill(null);
+  const poza = i => { if (!ank.od || !ank.do) return false; const m = dzien(sz.od, i).getMonth() + 1;
+    return ank.od <= ank.do ? (m < ank.od || m > ank.do) : (m < ank.od && m > ank.do); };
+  // minimalny pobyt widoczny w danych: najkrótszy pobyt, który ma ofertę w co najmniej 3 dniach (2 osoby)
+  const WOLNE_TXT = {0: "brak wolnych", 1: "1 wolny", 2: "2–3 wolne", 4: "4–7 wolnych", 8: "8+ wolnych"};
+  const WOLNE_KR = {0: "0", 1: "1", 2: "2+", 4: "4+", 8: "8+"};
+  const innyPobyt = (o, i) => sz.noce.some(n => ceny(o, V.osoby, n)[i] > 0 || ceny(o, sz.osoby[0], n)[i] > 0);
+  const minPobyt = o => { for (const n of sz.noce) { if (ceny(o, sz.osoby[0], n).filter(v => v > 0).length >= 3) return n; } return null; };
+  // typowa cena osobno w każdym miesiącu (przełom miesięcy)
+  const mies = a => { const g = {}; a.forEach((v, i) => { const d = dzien(sz.od, i); const k = d.getFullYear() * 12 + d.getMonth();
+    (g[k] = g[k] || {m: d.getMonth(), v: []}).v.push(v); }); return Object.values(g); };
+  const typowa = a => { const g = mies(a).map(x => ({m: x.m, c: med(x.v), n: x.v.filter(v => v > 0).length})).filter(x => x.c);
+    return g.length ? g.map(x => (g.length > 1 ? `${MGS[x.m]} ` : "") + zl(x.c)).join(" · ") : "–"; };
+
+  // „Twój obiekt w liczbach” i „Co widzimy” (tryb bez konkurencji), jak w pierwszym narzędziu
+  const IK = {
+    cena: '<path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+    noc: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    kal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    rabat: '<path d="m5 19 14-14"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    wykres: '<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+    weekend: '<path d="M3 18h18M5 18V9l7-5 7 5v9"/><path d="M10 18v-5h4v5"/>',
+    dom: '<path d="M4 20V10l8-6 8 6v10z"/><path d="M9 20v-6h6v6"/>'};
+  const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+  const dd = i => { const d = dzien(sz.od, i); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const zakresy = ix => { const r = []; ix.forEach(i => { const l = r[r.length - 1]; if (l && l[1] === i - 1) l[1] = i; else r.push([i, i]); });
+    return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
+  const nocTxt = n => NOCE_TXT[n] || n + " nocy";
+  function liczby(o, a){
+    const os2 = String(sz.osoby.includes(2) ? 2 : sz.osoby[0]);
+    const dni = a.map((_, i) => i).filter(i => !poza(i));
+    const minDzien = i => sz.noce.find(n => ceny(o, os2, n)[i] > 0) || null;
+    const zOf = dni.filter(i => a[i] > 0), bez = dni.filter(i => !sz.noce.some(n => ceny(o, os2, n)[i] > 0));
+    // średnia osobno w każdym miesiącu
+    const sr = v => v.length ? v.reduce((p, q) => p + q, 0) / v.length : null;
+    const msr = mies(a.map((v, i) => poza(i) ? null : v)).map(x => ({m: x.m, c: sr(x.v.filter(v => v > 0))})).filter(x => x.c);
+    const srTxt = msr.length ? msr.map(x => (msr.length > 1 ? `${MGS[x.m]} ` : "") + zl(x.c)).join(" · ") : "brak oferty";
+    const iMn = zOf.length ? zOf.reduce((p, q) => a[q] < a[p] ? q : p) : -1, iMx = zOf.length ? zOf.reduce((p, q) => a[q] > a[p] ? q : p) : -1;
+    // minimalny pobyt: odcinki dni z tym samym najkrótszym pobytem
+    const seg = []; dni.forEach(i => { const m = minDzien(i); if (!m) return; const l = seg[seg.length - 1];
+      if (l && l.m === m) l.ix.push(i); else seg.push({m, ix: [i]}); });
+    const mins = [...new Set(seg.map(x => x.m))];
+    const minBig = !mins.length ? "brak danych" : mins.length === 1 ? (mins[0] === 1 ? "od 1 nocy" : nocTxt(mins[0])) : `${Math.min(...mins)}–${Math.max(...mins)} ${Math.max(...mins) >= 5 ? "nocy" : "noce"}`;
+    const minSub = !mins.length ? "W tym okresie nie widać żadnej oferty." : mins.length === 1 ? "Tyle samo w całym okresie z ofertą."
+      : "Zmienia się w okresie: " + seg.map(x => `${nocTxt(x.m)} (${zakresy(x.ix)})`).join(", ") + ".";
+    // rabaty: cena za noc przy dłuższym pobycie wobec pobytu minimalnego tego samego dnia
+    const rab = sz.noce.map(n => { const r = dni.filter(i => { const m = minDzien(i); return m && n > m && ceny(o, os2, n)[i] > 0; })
+        .map(i => pct(ceny(o, os2, n)[i], ceny(o, os2, minDzien(i))[i]));
+      return r.length >= 3 ? {n, p: Math.round(med(r.map(x => x + 1000)) - 1000)} : null; }).filter(Boolean);
+    const najl = rab.length ? Math.min(...rab.map(x => x.p)) : null;
+    const rabBig = najl == null ? "za mało danych" : najl <= -3 ? `do −${-najl}%` : "brak rabatu";
+    const pas = dni.map(i => `<i title="${dDl(dzien(sz.od, i))}: ${a[i] > 0 ? "jest oferta na " + nocTxt(V.noce) : minDzien(i) ? "oferta tylko na inny pobyt" : "brak oferty"}" style="background:${a[i] > 0 ? "#2E9E6B" : minDzien(i) ? "#F2C98A" : "#E4E2DC"}"></i>`).join("");
+    const tiles = `<h2>Twój obiekt w liczbach</h2>
+      <p class="sub">Dane z Booking.com dla ${V.osoby} osób, pobyt ${nocTxt(V.noce)}. Długość pobytu i liczbę osób zmienisz niżej.</p>
+      <div class="liczby">
+        <div class="tile"><div class="ttl">${ik("cena")}Średnia cena za noc</div><div class="big">${srTxt}</div>
+          ${iMn >= 0 ? `<div class="mm"><span>▼ najtaniej<b>${zl(a[iMn])}</b>${dd(iMn)}</span><span>▲ najdrożej<b>${zl(a[iMx])}</b>${dd(iMx)}</span></div>` : `<small>Na ${nocTxt(V.noce)} nie ma oferty w tym okresie.</small>`}</div>
+        <div class="tile"><div class="ttl">${ik("noc")}Minimalny pobyt</div><div class="big">${minBig}</div><small>${minSub}</small></div>
+        <div class="tile"><div class="ttl">${ik("kal")}Dostępne terminy</div><div class="big">${zOf.length} z ${dni.length} dni</div>
+          <div class="pas">${pas}</div><small>Dni przyjazdu z ofertą na ${nocTxt(V.noce)}. Zielone: jest oferta, jasne: tylko inny pobyt, szare: brak.</small></div>
+        <div class="tile"><div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big">${rabBig}</div>
+          ${rab.length ? `<div class="pille">${rab.map(x => `<span class="${x.p <= -3 ? "tak" : ""}">${nocTxt(x.n)}: ${x.p <= -3 ? "−" + -x.p + "%" : x.p >= 3 ? "+" + x.p + "%" : "bez rabatu"}</span>`).join("")}</div>` : ""}
+          <small>Cena za noc wobec najkrótszego pobytu w ten sam dzień.</small></div>
+      </div>`;
+    // co widzimy
+    const w = [];
+    if (bez.length) w.push(["kal", `Brak oferty: ${bez.length} z ${dni.length} dni`, `${zakresy(bez)}. To najpewniej dni już zarezerwowane albo zamknięte: Booking.com nie pokazuje, które to które.`]);
+    else if (dni.length) w.push(["kal", "Każdy dzień przyjazdu ma ofertę", "W całym okresie gość może zarezerwować przyjazd w dowolny dzień."]);
+    if (iMn >= 0 && a[iMn] > 0) { const sp = pct(a[iMx], a[iMn]);
+      w.push(["wykres", sp <= 3 ? "Cena prawie stała" : `Cena zmienia się o ${sp}%`, sp <= 3 ? `Różnica między najtańszym a najdroższym dniem to ${zl(a[iMx] - a[iMn])}. Porównanie z konkurencją pokaże, czy rynek w tym czasie się różnicuje.` : `Od ${zl(a[iMn])} (${dd(iMn)}) do ${zl(a[iMx])} (${dd(iMx)}).`]); }
+    const we = zOf.filter(i => [5, 6].includes(dzien(sz.od, i).getDay())), tyg = zOf.filter(i => ![5, 6].includes(dzien(sz.od, i).getDay()));
+    if (we.length >= 2 && tyg.length >= 2) { const r = pct(med(we.map(i => a[i])), med(tyg.map(i => a[i])));
+      w.push(["weekend", Math.abs(r) < 3 ? "Weekend w tej samej cenie" : r > 0 ? `Weekend drożej o ${r}%` : `Weekend taniej o ${-r}%`, `Przyjazd w piątek lub sobotę wobec pozostałych dni tygodnia (${nocTxt(V.noce)}).`]); }
+    if (mins.length) w.push(["noc", mins.length > 1 ? "Minimalny pobyt zmienia się w okresie" : `Minimalny pobyt: ${minBig}`, mins.length > 1 ? seg.map(x => `${nocTxt(x.m)} (${zakresy(x.ix)})`).join(", ") + "." : mins[0] >= 5 ? "Krótsze pobyty nie mają oferty. Długie minimum zawęża grono gości, więc sprawdź, czy to celowe w tym okresie." : "Krótsze pobyty nie mają oferty w tym okresie."]);
+    if (najl != null) w.push(["rabat", najl <= -3 ? "Masz rabaty za dłuższy pobyt" : "Brak rabatów za dłuższy pobyt", najl <= -3 ? rab.filter(x => x.p <= -3).map(x => `${nocTxt(x.n)}: −${-x.p}%`).join(", ") + " wobec najkrótszego pobytu." : "Przy dłuższym pobycie cena za noc jest taka sama lub wyższa. Rabat tygodniowy to częsta praktyka, którą warto rozważyć."]);
+    if (o.wolne) { const ww = dni.map(i => o.wolne[i]).filter(x => x != null); if (ww.length) { const t = [...ww].sort((p, q) => p - q)[ww.length >> 1];
+      w.push(["dom", `Typowo ${WOLNE_TXT[t]}`, `Tyle apartamentów naraz da się zarezerwować na Booking.com (pobyt ${NOCE_TXT[3]}, po 2 osoby). Widać to w kalendarzu pod ceną.`]); } }
+    return tiles + `<h2 style="margin-top:6px">Co widzimy</h2><div class="widzimy">${w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("")}</div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">`;
+  }
+
+  function rysuj(){
+    const nocOs = sz.noce.filter(n => (own.ceny[V.osoby] || {})[n] || comps.some(c => (c.ceny[V.osoby] || {})[n]));
+    if (!nocOs.includes(V.noce)) {     // domyślnie 2 noce; gdy na 2 noce prawie nie ma ofert, najkrótszy pobyt z ofertą
+      const zOferta = n => ceny(own, V.osoby, n).filter(v => v > 0).length >= 3;
+      V.noce = nocOs.includes(ank.min) ? ank.min : [2, 3].find(n => nocOs.includes(n) && zOferta(n)) || nocOs.find(zOferta) || nocOs[0];
+    }
+    const a = ceny(own, V.osoby, V.noce);
+    const rv = comps.find(c => c.klucz === V.rival);
+    const b = rv ? ceny(rv, V.osoby, V.noce) : [];
+    const rynek = a.map((_, i) => { const v = comps.map(c => ceny(c, V.osoby, V.noce)[i]).filter(x => x > 0);
+      return v.length >= 3 ? med(v) : null; });
+    const ok = a.map((v, i) => v > 0 && !poza(i));
+    const idx = a.map((v, i) => i).filter(i => ok[i]);
+    const iMn = idx.length ? idx.reduce((x, y) => a[y] < a[x] ? y : x) : -1;
+    const iMx = idx.length ? idx.reduce((x, y) => a[y] > a[x] ? y : x) : -1;
+    const lo = iMn >= 0 ? a[iMn] : 0, hi = iMx >= 0 ? a[iMx] : 0;
+    const kolor = v => { const t = hi > lo ? (v - lo) / (hi - lo) : .5; return `rgba(242,163,58,${(.12 + .78 * t).toFixed(2)})`; };
+    const mp = minPobyt(own);
+    // kalendarz
+    const pierwszy = (dzien(sz.od, 0).getDay() + 6) % 7;
+    const kal = (vals, cell) => `<div class="kal">${WD.map(w => `<div class="wd">${w}</div>`).join("")}${"<div class='d e'></div>".repeat(pierwszy)}${vals.map((v, i) => cell(v, i)).join("")}</div>`;
+    const kalObiektu = (o, v, lo, hi, oznacz) => { const kol = x => { const t = hi > lo ? (x - lo) / (hi - lo) : .5; return `rgba(242,163,58,${(.12 + .78 * Math.max(0, Math.min(1, t))).toFixed(2)})`; };
+      const ix = v.map((x, i) => i).filter(i => v[i] > 0 && !(o === own && poza(i)));
+      const mn = ix.length ? ix.reduce((p, q) => v[q] < v[p] ? q : p) : -1, mx = ix.length ? ix.reduce((p, q) => v[q] > v[p] ? q : p) : -1;
+      return kal(v, (x, i) => { const d = dzien(sz.od, i), wl = o.wolne ? o.wolne[i] : null;
+        const wlTxt = wl != null && x > 0 ? `<small>${WOLNE_KR[wl] ?? wl} wol.</small>` : "";
+        if (o === own && poza(i)) return `<div class="d off" title="${dDl(d)}: poza Twoim sezonem"><small>${dKr(d)}</small><b>–</b></div>`;
+        if (!(x > 0)) { const ln = sz.noce.filter(n => ceny(o, V.osoby, n)[i] > 0), dl = ln.filter(n => n > V.noce), kr = ln.filter(n => n < V.noce);
+          const [txt, tip] = x == null ? ["–", "nie sprawdzano"]
+            : dl.length ? [`od ${dl[0]} n.`, `na ${NOCE_TXT[V.noce]} nie ma oferty, najkrótszy pobyt od tego dnia to ${NOCE_TXT[dl[0]] || dl[0] + " nocy"}`]
+            : kr.length ? ["krócej", `jest oferta tylko na krótszy pobyt (do ${NOCE_TXT[kr[kr.length - 1]]}): dalsze noce są zajęte albo zamknięte`]
+            : innyPobyt(o, i) ? ["inne os.", "jest oferta tylko dla innej liczby osób"] : ["–", "brak oferty na Booking.com: termin zajęty albo zamknięty"];
+          return `<div class="d no" title="${dDl(d)}: ${tip}"><small>${dKr(d)}</small><b>${txt}</b></div>`; }
+        const st = oznacz && i === mn ? "▼ " : oznacz && i === mx ? "▲ " : "";
+        return `<div class="d" style="background:${kol(x)}" title="${dDl(d)}: ${zl(x)} za noc${st ? (i === mn ? " (najtaniej)" : " (najdrożej)") : ""}${wl != null ? ", " + WOLNE_TXT[wl] : ""}"><small>${dKr(d)}</small><b>${st}${Math.round(x)}</b>${wlTxt}</div>`; }); };
+    const kalCen = kalObiektu(own, a, lo, hi, true);
+    const wspolna = [...a, ...b].filter(x => x > 0); if (!wspolna.length) wspolna.push(0, 1);
+    const kalObok = !rv ? "" : `<div class="obok"><div><h4>${esc(own.nazwa)}</h4>${kalObiektu(own, a, Math.min(...wspolna), Math.max(...wspolna), true)}</div>
+      <div><h4>${esc(rv.nazwa)}</h4>${kalObiektu(rv, b, Math.min(...wspolna), Math.max(...wspolna), true)}</div></div>`;
+    const kalRoz = !rv ? "" : kal(a, (v, i) => { const d = dzien(sz.od, i), w = b[i];
+      if (!(v > 0) && !(w > 0)) return `<div class="d no"><small>${dKr(d)}</small><b>–</b></div>`;
+      if (!(v > 0)) return `<div class="d" style="background:#fff;border-color:var(--line)" title="${dDl(d)}: tylko ${esc(rv.nazwa)} ma ofertę"><small>${dKr(d)}</small><b>tylko on</b></div>`;
+      if (!(w > 0)) return `<div class="d" style="background:#fff;border-color:var(--ink)" title="${dDl(d)}: tylko Ty masz ofertę"><small>${dKr(d)}</small><b>tylko Ty</b></div>`;
+      const p = pct(v, w), bg = Math.abs(p) < 3 ? "var(--mist)" : p > 0 ? `rgba(242,163,58,${Math.min(.9, .2 + Math.abs(p) / 60).toFixed(2)})` : `rgba(46,158,107,${Math.min(.7, .15 + Math.abs(p) / 60).toFixed(2)})`;
+      return `<div class="d" style="background:${bg}" title="${dDl(d)}: Ty ${zl(v)}, ${esc(rv.nazwa)} ${zl(w)}"><small>${dKr(d)}</small><b>${znak(p)}</b></div>`; });
+    // wykres
+    const W = 900, H = 260, L = 52, R = 12, T = 14, B = 34;
+    const all = [...a, ...b, ...rynek].filter(v => v > 0);
+    const ymin = all.length ? Math.min(...all) * .92 : 0, ymax = all.length ? Math.max(...all) * 1.05 : 1;
+    const x = i => L + (ileDni > 1 ? i * (W - L - R) / (ileDni - 1) : (W - L - R) / 2), y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin || 1));
+    const linia = (v, c, w, dash) => { let d = "", on = false; v.forEach((p, i) => { if (p > 0) { d += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(p).toFixed(1); on = true; } else on = false; });
+      return d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>` : ""; };
+    const kropki = (v, c) => v.map((p, i) => p > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="2.6" fill="${c}"/>` : "").join("");
+    const ticks = [0, .25, .5, .75, 1].map(t => ymin + t * (ymax - ymin));
+    const xs = a.map((_, i) => i).filter(i => ileDni <= 16 || dzien(sz.od, i).getDay() === 1 || i === 0);
+    const wykres = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cena za noc dzień po dniu">
+      ${ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEE"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join("")}
+      ${xs.map(i => `<text x="${x(i)}" y="${H-12}" text-anchor="middle">${dKr(dzien(sz.od, i))}</text>`).join("")}
+      ${linia(rynek, "#A3A8B3", 2, "5 4")}${linia(b, "#2E9E6B", 2.2)}${kropki(b, "#2E9E6B")}${linia(a, "#0F1115", 2.6)}${kropki(a, "#0F1115")}</svg>`;
+    // porównanie: te same dni z ofertą u obu
+    const wsp = a.map((v, i) => i).filter(i => a[i] > 0 && b[i] > 0);
+    const wspR = a.map((v, i) => i).filter(i => a[i] > 0 && rynek[i] > 0);
+    const roz = wsp.length >= 3 ? Math.round(med(wsp.map(i => pct(a[i], b[i]) + 1000)) - 1000) : null;
+    const rozR = wspR.length >= 3 ? Math.round(med(wspR.map(i => pct(a[i], rynek[i]) + 1000)) - 1000) : null;
+    const zd = [];
+    if (rozR != null) zd.push(`Na tle typowej ceny konkurencji masz ${Math.abs(rozR) < 3 ? "podobnie" : rozR > 0 ? `zwykle o ${rozR}% drożej` : `zwykle o ${-rozR}% taniej`} (porównanie z ${wspR.length} dni, ${NOCE_TXT[V.noce] || V.noce + " nocy"}, ${V.osoby} osoby).`);
+    if (rv && roz != null) zd.push(`W porównaniu z obiektem ${rv.nazwa} masz ${Math.abs(roz) < 3 ? "podobne ceny" : roz > 0 ? `zwykle o ${roz}% drożej` : `zwykle o ${-roz}% taniej`} (${wsp.length} wspólnych dni).`);
+    else if (rv) zd.push(`Z obiektem ${rv.nazwa} mamy mniej niż 3 wspólne dni z ofertą, więc nie liczymy różnicy.`);
+    const brak = a.filter((v, i) => v === 0 && !poza(i)).length;
+    if (brak) zd.push(`W ${brak} z ${ileDni} dni nie widać Twojej oferty na Booking.com dla tego pobytu. To nie musi oznaczać rezerwacji: termin mógł zostać zamknięty albo pobyt jest krótszy niż Twój minimalny.`);
+    if (ank.min && mp && ank.min !== mp) zd.push(`Podajesz minimalny pobyt ${NOCE_TXT[ank.min] || ank.min + " nocy"}, a na Booking.com najkrótszy pobyt z ofertą to ${NOCE_TXT[mp] || mp + " nocy"}. Warto sprawdzić ustawienia w panelu Booking.com.`);
+    // wskaźniki: Ty i konkurent (te same dni z ofertą u obu do różnicy cen)
+    const typ1 = v => med(v.filter(x => x > 0));
+    const wolneTyp = o => { const w = (o.wolne || []).filter(x => x != null); if (!w.length) return null; const s2 = [...w].sort((p, q) => p - q); return s2[s2.length >> 1]; };
+    const rabat = o => { const k3 = ceny(o, sz.osoby[0], 3), k7 = ceny(o, sz.osoby[0], 7), ww = k3.map((_, i) => i).filter(i => k3[i] > 0 && k7[i] > 0);
+      return ww.length >= 3 ? Math.round(med(ww.map(i => pct(k7[i], k3[i]) + 1000)) - 1000) : null; };
+    const wskazniki = !rv ? "" : (() => {
+      const ta = typ1(a), tb = typ1(b), za = a.filter(x => x > 0), zb = b.filter(x => x > 0);
+      const rd = (x, y) => x && y ? `<span class="pos ${Math.abs(pct(x, y)) < 3 ? "" : "hi"}">${znak(pct(x, y))}</span>` : "–";
+      const r = [
+        ["Typowa cena za noc", zl(ta), zl(tb), roz != null ? `<span class="pos ${Math.abs(roz) < 3 ? "" : "hi"}">${znak(roz)}</span><br><small class="hint">te same dni (${wsp.length})</small>` : "–"],
+        ["Najniższa cena", za.length ? zl(Math.min(...za)) : "–", zb.length ? zl(Math.min(...zb)) : "–", rd(za.length && Math.min(...za), zb.length && Math.min(...zb))],
+        ["Najwyższa cena", za.length ? zl(Math.max(...za)) : "–", zb.length ? zl(Math.max(...zb)) : "–", rd(za.length && Math.max(...za), zb.length && Math.max(...zb))],
+        ["Dni z ofertą", `${za.length} z ${ileDni}`, `${zb.length} z ${ileDni}`, ""],
+        ["Najkrótszy pobyt", (m => m ? NOCE_TXT[m] || m + " nocy" : "–")(minPobyt(own)), (m => m ? NOCE_TXT[m] || m + " nocy" : "–")(minPobyt(rv)), ""],
+        ["Tydzień wobec 3 nocy", (x => x == null ? "–" : Math.abs(x) < 3 ? "brak rabatu" : znak(x))(rabat(own)), (x => x == null ? "–" : Math.abs(x) < 3 ? "brak rabatu" : znak(x))(rabat(rv)), ""],
+      ];
+      if (own.wolne || rv.wolne) r.push(["Typowo wolnych apartamentów", own.wolne ? WOLNE_TXT[wolneTyp(own)] : "–", rv.wolne ? WOLNE_TXT[wolneTyp(rv)] : "–", ""]);
+      return `<div style="overflow-x:auto"><table class="pr"><thead><tr><th>Wskaźnik</th><th>Ty</th><th>${esc(rv.nazwa)}</th><th>Różnica</th></tr></thead>
+        <tbody>${r.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="n">${x[3]}</td></tr>`).join("")}</tbody></table></div>`; })();
+    // mapa wolnych apartamentów: wiersz = obiekt, kolumna = dzień przyjazdu (pobyt 3 noce, po 2 osoby)
+    const zWolnymi = [own, ...comps].filter(o => o.wolne);
+    const WK = {0: "#E9E6DF", 1: "#F7D9AE", 2: "#F2B866", 4: "#8CCBA8", 8: "#2E9E6B"};
+    const mapa = !zWolnymi.length ? "" : `<div style="overflow-x:auto"><table class="mapa"><thead><tr><th></th>${a.map((_, i) => { const d = dzien(sz.od, i); return `<th>${d.getDate()}</th>`; }).join("")}</tr></thead>
+      <tbody>${zWolnymi.map(o => `<tr><td>${esc(o.nazwa)}${o === own ? " (Ty)" : ""}</td>${o.wolne.map((w, i) => `<td title="${dDl(dzien(sz.od, i))}: ${w == null ? "nie sprawdzano" : WOLNE_TXT[w]}" style="background:${w == null ? "#fff" : WK[w]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="leg">${[0, 1, 2, 4, 8].map(w => `<span><i style="background:${WK[w]}"></i>${WOLNE_TXT[w]}</span>`).join("")}</div>
+      <p class="hint">Sprawdzamy, ile apartamentów naraz da się zarezerwować na Booking.com (pobyt 3 noce, po 2 osoby). „Brak wolnych” nie musi oznaczać rezerwacji: termin może być zamknięty.${ank.ap ? ` Masz ${ank.ap} ${ank.ap === 1 ? "apartament" : ank.ap < 5 ? "apartamenty" : "apartamentów"}: gdy widać mniej wolnych, reszta jest zajęta albo zamknięta.` : ""}</p>`;
+    // tabela obiektów
+    const wiersz = o => { const v = ceny(o, V.osoby, V.noce), z = v.filter(x => x > 0), m2 = minPobyt(o);
+      const k3 = ceny(o, sz.osoby[0], 3), k7 = ceny(o, sz.osoby[0], 7), wsp7 = k3.map((_, i) => i).filter(i => k3[i] > 0 && k7[i] > 0);
+      const rab = wsp7.length >= 3 ? Math.round(med(wsp7.map(i => pct(k7[i], k3[i]) + 1000)) - 1000) : null;
+      return `<tr${o === own ? ' style="background:#FAF6EE"' : ""}><td><b>${esc(o.nazwa)}</b>${o === own ? "<br><small class='hint'>Twój obiekt</small>" : ""}</td>
+        <td class="n">${typowa(v)}</td><td class="n">${z.length ? `${zl(Math.min(...z))} – ${zl(Math.max(...z))}` : "–"}</td>
+        <td class="n">${v.filter(x => x > 0).length} z ${ileDni}</td><td class="n">${m2 ? NOCE_TXT[m2] || m2 + " nocy" : "–"}</td>
+        <td class="n">${rab == null ? "–" : Math.abs(rab) < 3 ? "brak" : znak(rab)}</td><td class="n">${o.wolne ? WOLNE_TXT[wolneTyp(o)] : "–"}</td></tr>`; };
+    const seg = (id, opts, cur) => `<div class="seg sm" id="${id}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${String(o[0]) === String(cur)}">${o[1]}</button>`).join("")}</div>`;
+    const liczbyHTML = comps.length ? "" : liczby(own, a);
+    $("szcz").innerHTML = `${liczbyHTML}<h2>Ceny dzień po dniu</h2>
+      <p class="sub">Cena za noc na Booking.com dla każdego dnia przyjazdu od ${dataPL(sz.od)} do ${dataPL(sz.do)} Przy dłuższym pobycie to średnia cena za noc z całego pobytu.</p>
+      <div class="ctl"><span>Osoby</span>${seg("vOs", sz.osoby.map(o => [o, `${o} osoby`]), V.osoby)}
+        <span>Pobyt</span>${seg("vNoce", nocOs.map(n => [n, NOCE_TXT[n] || n + " nocy"]), V.noce)}</div>
+      ${comps.length ? `      <div class="tiles">
+        <div class="tile"><div class="big">${typowa(a)}</div><small>typowa cena za noc (${a.filter(v => v > 0).length} z ${ileDni} dni z ofertą)</small></div>
+        <div class="tile"><div class="big" style="color:var(--green)">${iMn >= 0 ? zl(lo) : "–"}</div><small>najniższa cena${iMn >= 0 ? `: ${dDl(dzien(sz.od, iMn))}` : ""}</small></div>
+        <div class="tile"><div class="big" style="color:var(--amber-ink)">${iMx >= 0 ? zl(hi) : "–"}</div><small>najwyższa cena${iMx >= 0 ? `: ${dDl(dzien(sz.od, iMx))}` : ""}</small></div>
+      </div>` : ""}
+      <h3 style="margin:22px 0 10px">Kalendarz cen: ${esc(own.nazwa)}</h3>
+      ${kalCen}
+      <div class="leg"><span>taniej<span class="grad"></span>drożej</span><span>▼ najtaniej · ▲ najdrożej</span>
+        <span><i class="no" style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty na ten pobyt</span></div>
+      <p class="hint" style="margin:6px 0 0">W pustym dniu „od 7 n.” znaczy, że tego dnia da się zarezerwować dopiero pobyt od 7 nocy. „Krócej”: jest oferta tylko na krótszy pobyt, bo dalsze noce są zajęte albo zamknięte.${own.wolne ? " „4+ wol.”: tyle apartamentów można zarezerwować naraz." : ""}${ank.od ? " Dni z przerywaną ramką są poza Twoim sezonem." : ""}</p>
+      ${zd.length ? `<ul class="zd" style="margin-top:18px">${zd.map(z => `<li>${esc(z)}</li>`).join("")}</ul>` : ""}
+      <h3 style="margin:28px 0 10px">${comps.length ? "Porównanie z konkurentem" : "Cena za noc dzień po dniu"}</h3>
+      ${comps.length ? "" : "<!--"}<div class="ctl"><span>Konkurent</span><select id="vRival">${comps.map(c => `<option value="${c.klucz}" ${c.klucz === V.rival ? "selected" : ""}>${esc(c.nazwa)}</option>`).join("")}</select></div>${comps.length ? "" : "-->"}
+      <div class="chart">${wykres}</div>
+      <div class="leg"><span><i class="sw" style="background:#0F1115"></i>${esc(own.nazwa)}</span>${rv ? `<span><i class="sw" style="background:#2E9E6B"></i>${esc(rv.nazwa)}</span>` : ""}
+        ${comps.length ? `<span><i class="sw" style="background:#A3A8B3"></i>typowa cena konkurencji (gdy ofertę ma co najmniej 3 obiekty)</span>` : ""}</div>
+      ${rv ? `<h3 style="margin:24px 0 10px">Ty i ${esc(rv.nazwa)}: najważniejsze wskaźniki</h3>${wskazniki}
+        <h3 style="margin:24px 0 6px">Kalendarze cen obok siebie</h3><p class="hint" style="margin:0 0 10px">Ta sama skala kolorów dla obu obiektów: im ciemniej, tym drożej.</p>${kalObok}` : ""}
+      ${rv ? `<h3 style="margin:24px 0 6px">Kalendarz różnic: Ty wobec obiektu ${esc(rv.nazwa)}</h3>
+        <p class="hint" style="margin:0 0 10px">O ile Twoja cena za noc jest wyższa (+) albo niższa (−) tego samego dnia. Różnica poniżej 3% to podobna cena.</p>${kalRoz}
+        <div class="leg"><span><i style="background:rgba(46,158,107,.4)"></i>taniej niż konkurent</span><span><i style="background:var(--mist)"></i>podobnie</span><span><i style="background:rgba(242,163,58,.6)"></i>drożej niż konkurent</span></div>` : ""}
+      ${mapa ? `<h3 style="margin:28px 0 10px">Mapa wolnych apartamentów</h3>${mapa}` : ""}
+      <h3 style="margin:28px 0 10px">${comps.length ? "Obiekty w skrócie" : "Twój obiekt w skrócie"}</h3>
+      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Obiekt</th><th>Typowa cena za noc</th><th>Od – do</th><th>Dni z ofertą</th><th>Najkrótszy pobyt</th><th>Tydzień wobec 3 nocy</th><th>Typowo wolnych</th></tr></thead>
+        <tbody>${[own, ...comps].map(wiersz).join("")}</tbody></table></div>
+      <p class="hint">Ceny dla: ${V.osoby} osoby, ${NOCE_TXT[V.noce] || V.noce + " nocy"}. „Najkrótszy pobyt” to najkrótszy pobyt z ofertą w co najmniej 3 dniach. „Tydzień wobec 3 nocy” pokazuje, o ile cena za noc przy pobycie tygodniowym różni się od ceny przy 3 nocach (te same dni przyjazdu).</p>`;
+    $("vOs").querySelectorAll("button").forEach(x => x.onclick = () => { V.osoby = x.dataset.v; rysuj(); });
+    $("vNoce").querySelectorAll("button").forEach(x => x.onclick = () => { V.noce = +x.dataset.v; rysuj(); });
+    if ($("vRival")) $("vRival").onchange = e => { V.rival = e.target.value; rysuj(); };
+  }
+  rysuj();
+}
+
+function showResultSam(job, s){
+  const z = s.zdania || [];
+  $("res").innerHTML = `
+    ${swiezoscHTML(job, s)}
+    <div class="headline">${esc(s.obiekt)}: ${esc(z[0] || "analiza gotowa.")}</div>
+    ${s.szczegoly ? `<div class="card" id="szcz"></div>` : ""}
+    <div class="card"><h2>Co dalej?</h2>
+      <p class="sub">Porównanie z konkurencją pokaże, czy Twoje ceny są wyższe czy niższe niż w okolicy, i zaproponuje cenę na każdą noc.</p>
+      <div class="go"><button class="btn btn-dark" id="vsBtn">Porównaj z konkurencją</button>
+        <button class="btn btn-ghost-dark" id="monBtn">Dodaj do stałego monitoringu</button>
+        <button class="btn btn-ghost-dark" id="newBtn">Nowa analiza</button></div>
+      <div id="monMsg"></div>
+      <p class="hint">Wszystkie obiekty w stałym monitoringu włączysz i wyłączysz na stronie <a href="../monitoring/">Monitoring cen</a>.</p>
+    </div>`;
+  $("res").hidden = false;
+  podepnijSwiezosc(job);
+  if ($("szcz")) szczegoly(s.szczegoly, job.ankieta || {});
+  $("newBtn").onclick = () => { localStorage.removeItem("sp_analiza"); location.hash = ""; location.reload(); };
+  $("vsBtn").onclick = () => { localStorage.removeItem("sp_analiza"); location.href = location.pathname + "?tryb=konkurencja"; };
+  $("monBtn").onclick = async () => {
+    $("monBtn").disabled = true;
+    try { await api(`/monitoring/${job.id}`, {}); $("monMsg").innerHTML = `<div class="done-box">Gotowe. Od jutra codziennie zbieramy ceny tego obiektu.</div>`; }
+    catch (e) { $("monMsg").innerHTML = `<p class="warn">${esc(e.message)}</p>`; $("monBtn").disabled = false; }
+  };
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+// start: wznowienie analizy z adresu (#a=id&r=run) albo z pamięci przeglądarki
+renderOwn(); renderPeriod(); ustawTryb();
+const h = new URLSearchParams(location.hash.slice(1));
+const saved = JSON.parse(localStorage.getItem("sp_analiza") || "null");
+if (h.get("a")) follow(saved && saved.id === h.get("a") ? saved : {id: h.get("a"), run: h.get("r")});
+else if (saved && Date.now() - saved.start < 6 * 3600e3) follow(saved);
+</script>
+</body>
+</html>
