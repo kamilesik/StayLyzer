@@ -94,7 +94,7 @@ function karta(o){
   return `<label class="kand${on ? " on" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${on ? " checked" : ""}>
     ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}
     <span>${o.pod && o.pod.wynik != null ? `<em class="pod${o.pod.wynik >= 70 ? " wys" : ""}"><span class="kropka" style="background:${KOLOR(o)}"></span>${odniesienie(S.ja, o) ? "hotel · punkt odniesienia" : `${o.pod.wynik}% podobny`}</em>` : ""}<b>${esc(nazwaKr(o.nazwa))}</b>
-      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [typObiektu(o) ? TYP_TXT[typObiektu(o)] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
+      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [typObiektu(o) ? TYP_TXT[typObiektu(o)] : "", o.gwiazdki ? `${"★".repeat(o.gwiazdki)}` : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
       <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(S.termin.noce)}${o.innaPolka ? " (inna półka cenowa)" : ""}` : ""}</small>
       ${pw.length ? `<span class="pow">✔ ${esc(pw.join(", "))}</span>` : ""}${rz ? `<span class="roz">${rz}</span>` : ""}
       ${etykietyHTML(o) ? `<span class="ets">${etykietyHTML(o)}</span>` : ""}</span></label>`;

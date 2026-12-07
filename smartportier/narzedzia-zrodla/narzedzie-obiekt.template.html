@@ -162,7 +162,7 @@ function rysuj(ob, j, op, pr){
       ${skoki.length ? `<h3 style="margin:18px 0 8px;font-size:16px">Największe skoki ceny</h3>
         <div class="tabwrap"><table class="pr skoki"><thead><tr><th>Dzień przyjazdu</th><th>Cena za noc</th><th>Typowo w tych 2 tygodniach</th><th>Prawdopodobny powód</th></tr></thead><tbody>
         ${skoki.map(k => `<tr><td><b>${esc(dDl(k.d))}</b></td><td class="n"><b>${zl(k.cena)}</b></td><td class="n">${zl(k.typowa)} <small style="color:#B42318;font-weight:700">${znak(k.r)}</small></td>
-          <td class="pow">${esc(powodSkoku(k.d) || "nie wynika z kalendarza świąt; najpewniej wydarzenie w okolicy (koncert, festiwal, konferencja)")}</td></tr>`).join("")}</tbody></table></div>
+          <td class="pow">${esc(powodSkoku(k.d, k.r) || "nie wynika z kalendarza świąt; najpewniej wydarzenie w okolicy (koncert, festiwal, konferencja)")}</td></tr>`).join("")}</tbody></table></div>
         <p class="hint">Następny krok: kalendarz wydarzeń w miejscowości, żeby skoki bez widocznego powodu miały nazwę.</p>` : ""}</div>` : ""}
     <div class="card" id="rynekCard"><h2>${ik("rynek")} ${esc(ob.miasto || "Twoja miejscowość")} w liczbach</h2>
       <p class="sub">Ile obiektów ma wolny termin w trzech kluczowych momentach sezonu ${ROK} i ile kosztują. Liczby są takie, jak widzi je gość w wyszukiwarce Booking.com (2 osoby).</p>

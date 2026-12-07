@@ -516,7 +516,10 @@ function skokiCen(ceny, ile = 5){
   return wyn.sort((a, b) => a.d < b.d ? -1 : 1);
 }
 // prawdopodobny powód skoku: święto, długi weekend, weekend; inaczej wydarzenie, którego jeszcze nie znamy
-const powodSkoku = d => SWIETA[d] || dlugiWeekend(d) ? `${SWIETA[d] || dlugiWeekend(d)}${SWIETA[d] ? "" : " (długi weekend)"}` : [5, 6].includes(dt(d).getDay()) ? `przyjazd w ${dt(d).getDay() === 5 ? "piątek" : "sobotę"}` : null;
+const powodSkoku = (d, r = 0) => { if (d.slice(5) === "12-31" || d.slice(5) === "12-30") return "Sylwester";
+  if (SWIETA[d]) return SWIETA[d]; if (dlugiWeekend(d)) return `${dlugiWeekend(d)} (długi weekend)`;
+  const we = [5, 6].includes(dt(d).getDay()) ? `przyjazd w ${dt(d).getDay() === 5 ? "piątek" : "sobotę"}` : null;
+  return we && r < 60 ? we : we ? `${we}, ale to za duży skok jak na zwykły weekend: najpewniej wydarzenie w okolicy` : null; };
 // dymek po najechaniu na dzień wykresu (jeden na stronę)
 function dymekWykresu(){
   if (window.__dymek) return; window.__dymek = true;
