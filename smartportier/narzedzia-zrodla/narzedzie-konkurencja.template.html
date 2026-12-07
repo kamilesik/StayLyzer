@@ -53,7 +53,7 @@ async function start(ob){
   const krok = postep(`Szukamy konkurencji: ${nazwaKr(ob.nazwa)}`, ["Twój kalendarz i termin porównania", "Wolne obiekty w miejscowości", "Udogodnienia i oceny najbardziej podobnych"]);
   try {
     const {od, do: doo} = okresRoku();
-    const [j, pr] = await Promise.all([api("/szybko", {id: ob.id, od, do: doo}), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
+    const [j, pr] = await Promise.all([kalendarz(ob.id, od, doo), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
     let termin = terminOdniesienia(j.dni), bezOferty = false;
     if (!termin) { termin = {przyjazd: TERMINY(ROK)[2].d, noce: 7}; bezOferty = true; }
     const pobyt = bezOferty ? null : await api("/szybko/pobyty", {id: ob.id, przyjazd: termin.przyjazd, noce: [termin.noce]}).then(x => x.pobyty[0]).catch(() => null);

@@ -625,6 +625,17 @@ function poziomyCen(z){
 }
 const miesiaceTxt = ms => { const n = ms.map(m => wMies(m).replace(/^we? /, "")); const t = n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; return (ms[0] === 8 ? "we " : "w ") + t; };
 
+// Kalendarz obiektu dla dowolnego okresu: pośrednik (darmowy plan Cloudflare) może wykonać najwyżej 50 zapytań
+// zewnętrznych na jedno wywołanie, więc dłuższy okres dzielimy na kawałki po 2 miesiące i sklejamy.
+async function kalendarz(id, od, doo){
+  const kaw = []; for (let a = od; a <= doo; a = plusDni(a, 62)) kaw.push([a, [plusDni(a, 61), doo].sort()[0]]);
+  const cz = await poKolei(kaw, 2, ([a, z]) => api("/szybko", {id, od: a, do: z}));
+  const vat = (cz.find(x => x.vat) || {}).vat || null;
+  // każdy kawałek ma własną stawkę VAT z pierwszego terminu z ofertą; ujednolicamy do jednej
+  const dni = cz.flatMap(x => x.dni.map(d => d.cena && vat && !x.vat ? {...d, cena_cennik: d.cena, cena: Math.round(d.cena * (1 + vat))} : d));
+  return {id, od, do: doo, dni, vat, narzut: (cz.find(x => x.narzut) || {}).narzut || null, czas: cz[0].czas};
+}
+
 
 // ===== Narzędzie 1: Twój obiekt w 30 sekund =====
 $("kroki").innerHTML = kroki(1);
@@ -635,7 +646,7 @@ async function start(ob){
   const {od, do: doo} = okresRoku();
   const opP = api("/szybko/opinie", {id: ob.id}).catch(() => null), prP = api("/szybko/profil", {id: ob.id}).catch(() => null);
   let j;
-  try { j = await api("/szybko", {id: ob.id, od, do: doo}); }
+  try { j = await kalendarz(ob.id, od, doo); }
   catch (e) { $("prog").innerHTML = `<h2>Nie udało się pobrać danych</h2><p class="warn">${esc(e.message)}</p><button class="btn btn-dark" onclick="location.reload()">Spróbuj jeszcze raz</button>`; return; }
   krok(1);
   const [op, pr] = await Promise.all([opP, prP]);
