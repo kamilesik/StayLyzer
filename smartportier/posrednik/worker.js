@@ -324,19 +324,28 @@ async function szybko(env, req) {
     dni.push(dz);
   }
   // Kalendarz API to cena bazowa z cennika właściciela (przed promocjami, bez VAT i opłaty klimatycznej; sprawdzone
-  // 7.12.2026: 898 zł = cena bazowa w rozbiciu getRoomList). Booking.com w swoim kalendarzu dolicza podatki
-  // (977 zł = 898 zł × 1,088). Narzut liczymy z wyceny pierwszego terminu z ofertą i zwracamy obok, cen nie zmieniamy.
+  // 7.12.2026: 898 zł = cena z cennika w rozbiciu getRoomList). Kamil: pokazujemy ją z VAT, bo VAT płaci gość.
+  // Stawkę VAT bierzemy z wyceny pierwszego terminu z ofertą (pozycja „VAT” / cena po promocjach). Cena bez VAT: cena_cennik.
+  // narzut = wszystkie podatki i opłaty (VAT + opłata klimatyczna), tyle dolicza Booking.com w swoim kalendarzu.
   const pierwszy = dni.find(x => x.cena && x.min);
-  let narzut = null;
+  let narzut = null, vat = null;
   if (pierwszy) {
     try {
       const listy = await Promise.all(ids.map(h => dcGet(env, "getRoomList", {hotel_id: h, arrival_date: pierwszy.d,
         departure_date: dodajDni(pierwszy.d, pierwszy.min), adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
-      const pary = listy.flatMap(j => ((j.data && j.data.block) || []).map(bl => bl.product_price_breakdown || {})
-        .map(pb => [kwota(pb.all_inclusive_amount), kwota(pb.gross_amount)]).filter(([r, g]) => r && g));
-      if (pary.length) { const [r, g] = pary.sort((p, q) => p[0] - q[0])[0]; const n = r / g; if (n >= 1 && n < 1.5) narzut = Math.round(n * 1000) / 1000; }
-    } catch (e) { /* bez narzutu: kalendarz zostaje bez opłat */ }
+      const pb = listy.flatMap(j => ((j.data && j.data.block) || []).map(bl => bl.product_price_breakdown || {}))
+        .filter(x => kwota(x.all_inclusive_amount) && kwota(x.gross_amount))
+        .sort((p, q) => kwota(p.all_inclusive_amount) - kwota(q.all_inclusive_amount))[0];
+      if (pb) {
+        const g = kwota(pb.gross_amount), n = kwota(pb.all_inclusive_amount) / g;
+        if (n >= 1 && n < 1.5) narzut = Math.round(n * 1000) / 1000;
+        const v = (pb.items || []).filter(x => x.kind === "charge" && /VAT/i.test(`${x.name} ${x.details}`))
+          .reduce((a, x) => a + (kwota(x.item_amount) || 0), 0) / g;
+        if (v > 0 && v < 0.3) vat = Math.round(v * 1000) / 1000;
+      }
+    } catch (e) { /* bez VAT: kalendarz zostaje w cenach z cennika */ }
   }
+  if (vat) dni.forEach(x => { if (x.cena) { x.cena_cennik = x.cena; x.cena = Math.round(x.cena * (1 + vat)); } });
   // rynek: termin w środku okresu (najbliższy dzień z ofertą), pobyt = najczęstszy minimalny pobyt obiektu
   let rynek = null;
   const zOferta = dni.filter(x => x.cena);
@@ -358,7 +367,7 @@ async function szybko(env, req) {
                cena_obiektu: t.cena};
     } catch (e) { rynek = {blad: e.message}; }
   }
-  return json(env, req, {id, od, do: doo, dni, narzut, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
+  return json(env, req, {id, od, do: doo, dni, narzut, vat, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
 }
 
 // POST /szybko/pobyty {id, przyjazd, noce: [n…]} → dla każdego pobytu: wszystkie wolne apartamenty (getRoomList, ~1–2 s)
