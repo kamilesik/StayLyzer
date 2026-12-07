@@ -397,7 +397,11 @@ async function pobyty(env, req) {
         if (razem == null) return;
         const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
         if (apt[k]) apt[k].sztuk = Math.max(apt[k].sztuk, sztuk);
+        const pokoj = (j.data && j.data.rooms && j.data.rooms[bl.room_id]) || {};
         if (!apt[k] || razem < apt[k].razem) apt[k] = {nazwa: String(bl.room_name || bl.name_without_policy || "Apartament").trim(), sztuk: apt[k] ? apt[k].sztuk : sztuk,
+          m2: +bl.room_surface_in_m2 || null, sypialni: ((pokoj.apartment_configuration || []).flatMap(c => c.room_details || [])
+            .filter(r => r.room_type === "Bedroom").length) || null, odwolanie: !!bl.refundable,
+          udog: udogZListy((pokoj.facilities || []).map(f => f.name)),
           ogloszenie: ids[i], razem: Math.round(razem), bez_oplat: Math.round(bez), osob: bl.max_occupancy || null,
           baza: Math.round(kwota(pb.strikethrough_amount) ?? bez),
           // promocje właściciela (np. „Wczesna rezerwacja”) i podatki/opłaty (VAT, opłata klimatyczna)
@@ -410,10 +414,61 @@ async function pobyty(env, req) {
       return {noce: n, wolnych: lista.reduce((a, x) => a + x.sztuk, 0), rodzajow: lista.length, apartamenty: lista,
               razem: t ? t.razem : null, cena: t ? Math.round(t.bez_oplat / n) : null, cena_gosc: t ? Math.round(t.razem / n) : null,
               oplaty: t ? t.razem - t.bez_oplat : null, baza: t ? t.baza : null, promocje: t ? t.promocje : [],
-              podatki: t ? t.podatki : [], genius: t ? t.genius : null};
+              podatki: t ? t.podatki : [], genius: t ? t.genius : null,
+              m2: t ? t.m2 : null, osob: t ? t.osob : null, sypialni: t ? t.sypialni : null, odwolanie: t ? t.odwolanie : null,
+              udog: t ? t.udog : {}};
     } catch (e) { return {noce: n, blad: e.message}; }
   }));
   return json(env, req, {id, przyjazd, pobyty: wyn});
+}
+
+// Kluczowe udogodnienia (Kamil, 7.12.2026: Jastarnia). Rozpoznajemy je po polskich nazwach z Booking.com
+// (languagecode=pl; identyfikatory udogodnień powtarzają się między grupami, więc nazwy są pewniejsze).
+const UDOG = [
+  ["klimatyzacja", "Klimatyzacja", /klimatyzac/i], ["parking", "Parking", /parking/i], ["basen", "Basen", /basen/i],
+  ["zmywarka", "Zmywarka", /zmywark/i], ["pralka", "Pralka", /pralk/i], ["balkon", "Balkon lub taras", /balkon|taras/i],
+  ["morze", "Widok na morze", /widok na morze/i], ["plac", "Plac zabaw", /plac zabaw/i]];
+const udogZListy = nazwy => { const o = {}; for (const [k, , re] of UDOG) if (nazwy.some(n => re.test(n) && !/^brak/i.test(n))) o[k] = true; return o; };
+
+// POST /szybko/profil {id} → profil obiektu z Booking.com: kluczowe udogodnienia, zasady (zwierzęta, dzieci, parking),
+// oceny w kategoriach i według typu gościa. Kilka ogłoszeń: udogodnienia sumujemy, oceny ważymy liczbą opinii.
+// 3 zapytania na ogłoszenie, pamięć 30 dni (oceny 1 dzień, te same klucze co /szybko/opinie).
+const TYPY = {family_with_young_children: "Rodziny z małymi dziećmi", family: "Rodziny", couple: "Pary", young_couple: "Młode pary",
+  solo_traveller: "Osoby podróżujące samotnie", group: "Grupy", with_friends: "Grupy znajomych"};
+async function profil(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const id = listaId(b.id), ids = id.split(",");
+  if (!ID_RE.test(id)) return json(env, req, {blad: "Złe parametry."}, 400);
+  const miesiac = 30 * 86400;
+  const dane = await Promise.all(ids.map(h => Promise.all([
+    dcGet(env, "getHotelFacilities", {hotel_id: h, languagecode: "pl"}, miesiac).catch(() => null),
+    dcGet(env, "getHotelPolicies", {hotel_id: h, languagecode: "pl"}, miesiac).catch(() => null),
+    dcGet(env, "getHotelReviewScores", {hotel_id: h, languagecode: "pl"}, 86400).catch(() => null)])));
+  const nazwy = [], zasady = {}; let wszystkich = 0;
+  const typy = {}, kat = {}; let suma = 0, opinii = 0;
+  for (const [f, p, o] of dane) {
+    const t = ((f && f.data && f.data.facilities) || []).flatMap(x => (x.instances || []).map(i => i.title));
+    nazwy.push(...t); wszystkich = Math.max(wszystkich, t.length);
+    for (const x of (p && p.data && p.data.policy) || []) {
+      const tekst = ((x.content || []).find(c => c.languagecode === "pl") || (x.content || [])[0] || {}).text || "";
+      if (x.type === "POLICY_HOTEL_PETS") zasady.zwierzeta = /nie są akceptowane|niedozwolone|nie są dozwolone/i.test(tekst) ? false : /akceptowane|dozwolone/i.test(tekst) ? true : null;
+      if (x.type === "POLICY_CHILDREN") { const m = tekst.match(/całkowita liczba gości to (\d+)/i); if (m) zasady.max_gosci = Math.max(zasady.max_gosci || 0, +m[1]); }
+      if (x.type === "POLICY_HOTEL_PARKING") zasady.parking = tekst.trim().slice(0, 160);
+    }
+    for (const s of (o && o.data && o.data[0] && o.data[0].score_breakdown) || []) {
+      const n = +s.count || 0; if (!n) continue;
+      if (s.customer_type === "total") {
+        suma += +s.average_score * n; opinii += n;
+        for (const q of s.question || []) if (q.localized_question !== "WiFi") { const k = q.localized_question; (kat[k] = kat[k] || {s: 0, n: 0}); kat[k].s += +q.score * n; kat[k].n += n; }
+      } else if (TYPY[s.customer_type]) { const k = TYPY[s.customer_type]; (typy[k] = typy[k] || {s: 0, n: 0}); typy[k].s += +s.average_score * n; typy[k].n += n; }
+    }
+  }
+  const sr = o => Math.round(o.s / o.n * 10) / 10;
+  return json(env, req, {udog: udogZListy(nazwy), udogodnien: wszystkich, zasady,
+    ocena: opinii ? Math.round(suma / opinii * 10) / 10 : null, opinii,
+    kategorie: Object.entries(kat).map(([nazwa, v]) => ({nazwa, ocena: sr(v)})),
+    typy: Object.entries(typy).filter(([, v]) => v.n >= 3).map(([nazwa, v]) => ({nazwa, ocena: sr(v), opinii: v.n}))});
 }
 
 // POST /szybko/opinie {id} → ocena z Booking.com (ogólna i w kategoriach), najnowsze opinie i zdjęcia obiektu.
@@ -457,6 +512,18 @@ const wyszukaj = (env, miasto_id, przyjazd, noce, strona) => dcGet(env, "searchH
   currency_code: "PLN", languagecode: "pl"}, 6 * 3600);
 const liczbaZMeta = j => { const t = ((j && j.data && j.data.meta) || []).map(x => x.title).join(" "); const m = t.replace(/\s/g, "").match(/(\d+)obiekt/); return m ? +m[1] : null; };
 
+// Etykiety z wyników wyszukiwania: typ i metraż lokalu, odznaki i komunikaty widoczne dla gościa.
+function etykiety(h, p) {
+  const uklad = String(p.recommendedUnitsConfigurationLabel || "").replace(/<[^>]+>/g, ""), opis = String(h.accessibilityLabel || "");
+  const m2 = uklad.match(/(\d+)\s*m²/), zost = opis.match(/(?:Już tylko|Zostało tylko|Tylko)\s+(\d+)/i);
+  const typ = /pokój hotelowy|hotel/i.test(uklad) ? "hotel" : /prywatny pokój|pokój/i.test(uklad) ? "pokoj" : /studio/i.test(uklad) ? "studio"
+    : /dom|domek|willa/i.test(uklad) ? "dom" : /apartament/i.test(uklad) ? "apartament" : null;
+  const sypialni = uklad.match(/(\d+)\s*sypial/);
+  return {typ, m2: m2 ? +m2[1] : null, sypialni: sypialni ? +sypialni[1] : null, preferowany: p.isPreferredPlus ? "Preferowany Plus" : p.isPreferred ? "Preferowany" : null,
+    mobilna: ((p.priceBreakdown && p.priceBreakdown.benefitBadges) || []).some(x => /mobile/i.test(x.identifier || "")),
+    zostalo: zost ? +zost[1] : null, darmowe_odwolanie: /bezpłatne odwołanie/i.test(opis)};
+}
+
 // POST /szybko/kandydaci {miasto_id, przyjazd, noce, lat?, lon?, wyklucz?} → wolne obiekty w miejscowości do porównania,
 // od najbliższych (3 strony = do 60 obiektów, 3 zapytania).
 async function kandydaci(env, req) {
@@ -476,7 +543,8 @@ async function kandydaci(env, req) {
       km: ja && p.latitude != null ? Math.round(odlKm(ja, {lat: p.latitude, lon: p.longitude}) * 100) / 100 : null,
       ocena: p.reviewScore || null, opinii: p.reviewCount || 0, zdjecie: (p.photoUrls || [])[0] || null,
       uklad: String(p.recommendedUnitsConfigurationLabel || "").replace(/<[^>]+>/g, "").trim(),
-      gwiazdki: p.propertyClass || p.qualityClass || 0, cena_pobyt: cena, cena_noc: cena ? Math.round(cena / noce) : null});
+      gwiazdki: p.propertyClass || p.qualityClass || 0, cena_pobyt: cena, cena_noc: cena ? Math.round(cena / noce) : null,
+      ...etykiety(h, p)});
   }
   obiekty.sort((p, q) => (p.km ?? 99) - (q.km ?? 99));
   return json(env, req, {przyjazd, noce, wolnych: liczbaZMeta(strony[0]), obiekty});
@@ -506,6 +574,7 @@ export default {
       if (req.method === "POST" && p[0] === "szybko" && !p[1]) return await szybko(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "pobyty") return await pobyty(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "opinie") return await opinie(env, req);
+      if (req.method === "POST" && p[0] === "szybko" && p[1] === "profil") return await profil(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "kandydaci") return await kandydaci(env, req);
       if (req.method === "GET" && p[0] === "dc" && p[1]) return await dataCrawler(env, req, p[1], url.searchParams.toString());
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
