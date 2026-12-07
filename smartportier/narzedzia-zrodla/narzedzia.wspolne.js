@@ -91,7 +91,7 @@ function podpowiedzi(input, box, naWybor, filtr = () => true){
       try { const j = await api("/szukaj?q=" + encodeURIComponent(q)); if (n !== nr) return;
         const lis = j.obiekty.filter(filtr);
         box.innerHTML = lis.length ? lis.map((o, i) => `<button type="button" class="it" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}${o.ogloszenia > 1 ? ` · ${o.ogloszenia} ogłoszenia na Booking.com, liczymy je razem` : ""}</small></span></button>`).join("")
-          : `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość. Booking.com nie podpowiada obiektów, które nic nie sprzedają.</small></button>`;
+          : `<button type="button" disabled><small>${(j.miasta || []).length && !j.obiekty.length ? `„${esc(j.miasta[0].nazwa)}” to miejscowość${j.miasta[0].obiektow ? ` (${j.miasta[0].obiektow} ${obTxt(j.miasta[0].obiektow)} na Booking.com)` : ""}. Wpisz nazwę obiektu i dopisz miejscowość.` : "Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość. Booking.com nie podpowiada obiektów, które nic nie sprzedają."}</small></button>`;
         box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { box.classList.remove("on"); naWybor(lis[+el.dataset.i]); });
       } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
 }
@@ -375,7 +375,13 @@ async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
   }
   return {lista: lista.slice(0, 10), hotel, auto};
 }
-const pasekKonkurentow = (lista, hotel, auto) => `<div class="fresh"><span>${auto ? "Konkurenci wybrani automatycznie (najbardziej podobni): " : "Twoi konkurenci: "}${lista.map(o => `<b style="color:var(--ink)">${esc(nazwaKr(o.nazwa))}</b>`).join(", ")}${hotel ? ` · punkt odniesienia: ${esc(nazwaKr(hotel.nazwa))}` : ""}</span><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>`;
+// konkurenci jako kafelki ze zdjęciem; opisy: {id: {txt, kl}} (np. różnica cen), kl = "drozej" | "taniej" | ""
+const pasekKonkurentow = (lista, hotel, auto, opisy = {}) => { const kafel = (o, h) => { const op = opisy[o.id];
+    return `<div class="kk${h ? " hotel" : ""}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}<div>
+      <small>${h ? "hotel · punkt odniesienia" : o.pod && o.pod.wynik != null ? `${o.pod.wynik}% podobny` : o.km != null ? `${kmTxt(o.km)} od Ciebie` : "konkurent"}</small>
+      <b title="${esc(nazwaKr(o.nazwa))}">${esc(nazwaKr(o.nazwa))}</b>${op ? `<span class="kk-op ${op.kl || ""}">${esc(op.txt)}</span>` : ""}</div></div>`; };
+  return `<div class="konk-pasek"><div class="kp-nag"><b>${auto ? "Konkurenci wybrani automatycznie" : "Twoi konkurenci"} (${lista.length})</b><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>
+    <div class="kk-lista">${lista.map(o => kafel(o, false)).join("")}${hotel ? kafel(hotel, true) : ""}</div></div>`; };
 
 // poziomy cennika: ceny, które trzymają się co najmniej 7 dni (cena dnia to średnia nocy przy minimalnym pobycie,
 // więc na przełomach poziomów pojawiają się ceny pośrednie: tych nie liczymy jako osobnych poziomów)
