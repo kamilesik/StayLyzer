@@ -325,3 +325,24 @@ function postep(tytul, kroki){
   $("prog").hidden = false; $("prog").innerHTML = `<h2>${esc(tytul)}</h2><ol>${kroki.map((k, i) => `<li id="pk${i}"${i === 0 ? ' class="now"' : ""}>${esc(k)}</li>`).join("")}</ol>`;
   return i => { for (let k = 0; k < kroki.length; k++) { const el = $("pk" + k); if (el) el.className = k < i ? "done" : k === i ? "now" : ""; } };
 }
+
+// ===== pomocnicze do wielu obiektów =====
+// wykonuje fn dla każdego elementu, najwyżej n naraz (limit zapytań na sekundę w RapidAPI)
+async function poKolei(lista, n, fn){ const wyn = new Array(lista.length); let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, lista.length)}, async () => { while (i < lista.length) { const k = i++; wyn[k] = await fn(lista[k], k); } }));
+  return wyn; }
+const percentyl = (a, p) => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null; const k = (v.length - 1) * p, f = Math.floor(k); return v[f] + (v[Math.min(f + 1, v.length - 1)] - v[f]) * (k - f); };
+const PAL = ["#E0892B", "#3E7CB1", "#2E9E6B", "#9B5DE5", "#C2410C", "#0E7490", "#B45309", "#6B7280", "#BE185D", "#4D7C0F"];
+// lista konkurentów do narzędzi 3 i 4: zapisani w narzędziu 2, a jeśli ich nie ma, wybrani automatycznie
+async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
+  let lista = konkurenciZapisani(ob), hotel = hotelZapisany(ob), auto = false;
+  if (!lista || !lista.length) {
+    const termin = terminOdniesienia(dniJa) || {przyjazd: TERMINY(ROK)[2].d, noce: 7};
+    const ja = profilZ({pobyt: pobytJa || {}, profil: profilJa || {}, dni: dniJa});
+    const k = await kandydaciOcenieni(ob, termin, ja);
+    lista = domyslni(k).map(doZapisu); hotel = k.hotel ? doZapisu(k.hotel) : null; auto = true;
+    zapiszKonkurentow(ob, lista, hotel);
+  }
+  return {lista: lista.slice(0, 10), hotel, auto};
+}
+const pasekKonkurentow = (lista, hotel, auto) => `<div class="fresh"><span>${auto ? "Konkurenci wybrani automatycznie (najbardziej podobni): " : "Twoi konkurenci: "}${lista.map(o => `<b style="color:var(--ink)">${esc(nazwaKr(o.nazwa))}</b>`).join(", ")}${hotel ? ` · punkt odniesienia: ${esc(nazwaKr(hotel.nazwa))}` : ""}</span><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>`;
