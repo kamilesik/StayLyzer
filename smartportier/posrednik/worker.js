@@ -389,9 +389,10 @@ async function pobyty(env, req) {
       // sztuk tego rodzaju (= lista „Select an Apartment” i „We have N left” na Booking.com, sprawdzone 7.12.2026).
       // Wyjątek: pierwszy blok odpowiedzi ma room_count zawyżony o 1 (5 z 5 sprawdzonych obiektów), więc go korygujemy.
       // Z kilku taryf bierzemy najtańszą.
+      // Korekta dotyczy rodzaju z pierwszego bloku we wszystkich jego taryfach (16.07.2027 mikroKlimat II: dwie taryfy, obie room_count 2, wolny 1).
       const apt = {};
-      listy.forEach((j, i) => ((j.data && j.data.block) || []).forEach((bl, nr) => {
-        const sztuk = Math.max(1, (+bl.room_count || 1) - (nr === 0 ? 1 : 0));
+      listy.forEach((j, i) => { const bloki = (j.data && j.data.block) || [], pierwszy = bloki.length ? bloki[0].room_id : null; bloki.forEach(bl => {
+        const sztuk = Math.max(1, (+bl.room_count || 1) - (bl.room_id === pierwszy ? 1 : 0));
         const pb = bl.product_price_breakdown || {}, razem = kwota(pb.all_inclusive_amount) ?? kwota(pb.gross_amount);
         if (razem == null) return;
         const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
@@ -403,7 +404,7 @@ async function pobyty(env, req) {
           promocje: (pb.items || []).filter(x => x.kind === "discount").map(x => ({nazwa: x.name, kwota: Math.round(kwota(x.item_amount) || 0)})),
           podatki: (pb.items || []).filter(x => x.kind === "charge").map(x => ({nazwa: x.details || x.name, kwota: Math.round(kwota(x.item_amount) || 0)})),
           genius: bl.genius_discount_percentage || 0};
-      }));
+      }); });
       const lista = Object.values(apt).sort((p, q) => p.razem - q.razem);
       const t = lista[0];
       return {noce: n, wolnych: lista.reduce((a, x) => a + x.sztuk, 0), rodzajow: lista.length, apartamenty: lista,
@@ -418,7 +419,8 @@ async function pobyty(env, req) {
 // POST /szybko/opinie {id} → ocena z Booking.com (ogólna i w kategoriach), najnowsze opinie i zdjęcia obiektu.
 // Kilka ogłoszeń jednego obiektu: ocena = średnia ważona liczbą opinii, opinie ze wszystkich ogłoszeń. 2–3 zapytania, pamięć 1 dzień.
 // Opinie: average_score w API jest w skali 0–4 (4 = 10 na Booking.com), więc mnożymy przez 2,5. Bez imion autorów.
-const puste = t => !t || /^[\s\-–.,!]*$|^(nic|brak|nie ma|none|nothing|n\/a|-+)[\s.!]*$/i.test(String(t).trim());
+const puste = t => !t || /^[\s\-–.,!]*$|^(nic|brak|nie ma|none|nothing|n\/a|-+)[\s.!]*$/i.test(String(t).trim()) ||
+  /^(nothing|nic |nic$|nie było|nie mam|wszystko|wszytko|naprawdę wszystko|brak uwag|brak minus|bez zarzutu|alles|all good|no complaints|everything was)/i.test(String(t).trim());
 async function opinie(env, req) {
   if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
   const b = await req.json().catch(() => ({}));
