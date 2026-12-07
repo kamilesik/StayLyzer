@@ -137,19 +137,19 @@ function rysuj(ob, j, op, pr){
   if (pr && pr.udog) { const ma = Object.entries(UDOG_NAZWY).filter(([k]) => pr.udog[k]).map(([, n]) => n.toLowerCase()), nie = Object.entries(UDOG_NAZWY).filter(([k]) => !pr.udog[k]).map(([, n]) => n.toLowerCase());
     w.push(["dom", `Z kluczowych udogodnień masz: ${ma.length ? ma.join(", ") : "żadnego"}. Na Booking.com nie widać: ${nie.join(", ")}.`]); }
   const zN = z.length, mn = zN ? Math.min(...z.map(x => x.cena)) : null, mx = zN ? Math.max(...z.map(x => x.cena)) : null;
-  const wniosek = zN ? `${nazwa}: sprzedajesz ${zN} z ${dni.length} dni przyjazdu w najbliższym roku, za ${mn === mx ? zl(mn) : `${zl(mn)} – ${zl(mx)}`} za noc.`
-    : `${nazwa}: na najbliższe 12 miesięcy nie widać oferty na Booking.com.`;
+  const wniosek = zN ? `W najbliższym roku goście mogą zarezerwować u Ciebie przyjazd w ${zN} z ${dni.length} dni. Noc kosztuje ${mn === mx ? zl(mn) : `od ${Math.round(mn).toLocaleString("pl-PL")} do ${zl(mx)}`}.`
+    : `Na najbliższe 12 miesięcy nie widać Twojej oferty na Booking.com.`;
   const serie = [{nazwa, kolor: "#0F1115", szer: 2.2, ceny: Object.fromEntries(z.map(x => [x.d, x.cena]))}];
   const kiedy = new Date(j.czas).toLocaleString("pl-PL", {timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit"});
   $("res").innerHTML = `${pasekObiektu(ob, ` · ceny sprawdzone dziś o ${kiedy}`)}
     <div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
       <div class="nag-tresc"><div class="nag-miejsce">${esc(ob.miasto || "")} · Booking.com${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}</div>
         <h2>${esc(nazwa)}</h2><div id="ocenaNag" class="ocena-nag"></div><div id="cechyNag" class="cechy"></div>
-        ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${zl(mn)}–${Math.round(mx).toLocaleString("pl-PL")}`}</b><span>w najbliższym roku</span></div>
+        ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${Math.round(mn).toLocaleString("pl-PL")}–${zl(mx)}`}</b><span>w najbliższym roku</span></div>
           <div><small>Minimalny pobyt</small><b>${(() => { const m = [...new Set(z.map(x => x.min))].sort((a, b) => a - b); return m.length === 1 ? nocTxt(m[0]) : `${m[0]}–${m[m.length - 1]} nocy`; })()}</b><span>zależnie od terminu</span></div>
-          <div><small>Dni z ofertą</small><b>${zN} z ${dni.length}</b><span>najbliższe 12 miesięcy</span></div></div>` : ""}
+          <div><small>Można zarezerwować</small><b>${dzTxt(zN)}</b><span>z ${dni.length} w najbliższym roku</span></div></div>` : ""}
         <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami, przy najkrótszym pobycie, jaki da się zarezerwować.</p></div></div>
-    <div class="wniosek">${esc(wniosek)}<small>Wszystko poniżej pochodzi z Booking.com i widzi to każdy gość. Nic nie musisz wpisywać.</small></div>
+    <div class="wniosek">${esc(wniosek)}</div>
     <div class="card"><h2>Co o Tobie wiemy</h2><p class="sub">Najważniejsze fakty o Twoim obiekcie, wyliczone z kalendarza i opinii.</p>
       <ul class="wiemy">${w.map(x => `<li>${ik(x[0])}<span>${esc(x[1])}</span></li>`).join("")}</ul></div>
     ${zN ? `<div class="card"><h2>${ik("kal")} Twój rok w jednym rzucie oka</h2>

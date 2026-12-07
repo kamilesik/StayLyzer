@@ -175,10 +175,10 @@ table.konk td small{display:block;color:var(--muted);font-size:12.5px}table.konk
 table.udog td.u{text-align:center;font-weight:700}table.udog td.tak{color:#17603F}table.udog td.nie{color:#B9B6AE}table.udog th{text-transform:none;letter-spacing:0;font-size:12px;text-align:center}
 table.udog tr.wsz td{font-size:13px;color:var(--muted)}
 .porown{display:grid;grid-template-columns:1fr 1fr;gap:22px}.porown h4{margin:0 0 8px;font-size:15px}.porown h4 small{font-weight:500;color:var(--muted);margin-left:6px}
-.pk{display:grid;grid-template-columns:1fr 110px 32px 32px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.pk{display:grid;grid-template-columns:1fr 100px 36px 40px 52px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
 .pk i{position:relative;height:8px;background:var(--mist);border-radius:4px}.pk i b{display:block;height:100%;background:#003B95;border-radius:4px}
 .pk i u{position:absolute;top:-4px;width:2px;height:16px;background:#DC2626;margin-left:-1px}.pk em{font-style:normal;font-weight:700;text-align:right}.pk em.k{color:#DC2626}
-@media(max-width:720px){.porown{grid-template-columns:1fr}.pk{grid-template-columns:1fr 70px 30px 30px}}
+@media(max-width:720px){.porown{grid-template-columns:1fr}.pk{grid-template-columns:1fr 60px 32px 38px 48px}}
 /* ===== wspólne dla narzędzi 1–4 ===== */
 .kroki{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
 .kroki a{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted-dark);text-decoration:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06)}
@@ -223,13 +223,41 @@ table.cieplo td.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3p
 .k4 img,.k4 .brakfoto{display:block;width:100%;height:120px;object-fit:cover;background:var(--mist)}
 .k4 div{padding:12px 14px}.k4 b{display:block;font-size:15px;line-height:1.3}.k4 small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
 
+/* przewagi w udogodnieniach (karty konkurentów) */
+.prz{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.prz small{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:2px;width:100%}
+.prz i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.prz.minus i{background:#FDF0E1;color:#8A4B0F}.prz.minus i::before{content:"− "}
+.prz.plus i{background:#E6F4EC;color:#17603F}.prz.plus i::before{content:"+ "}
+/* podsumowanie konkurencji (narzędzie 2) */
+.konk-sum{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:16px}
+.konk-staty{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#fff;border-radius:var(--r-md);border-left:5px solid var(--amber);padding:18px}
+.konk-staty div b{display:block;font-size:40px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.konk-staty div span{display:block;font-size:14px;font-weight:600;margin-top:6px;line-height:1.3}.konk-staty small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.konk-naj{display:flex;gap:14px;align-items:center;background:#fff;border-radius:var(--r-md);padding:14px}
+.konk-naj img{width:96px;height:96px;border-radius:12px;object-fit:cover;flex:none}
+.konk-naj small{display:block;color:var(--muted);font-size:12.5px}.konk-naj b{display:block;font-size:17px;line-height:1.3;margin:2px 0 6px}.konk-naj span{font-size:13px;color:var(--muted)}
+@media (max-width:760px){.konk-sum{grid-template-columns:1fr}.konk-staty div b{font-size:32px}}
+.konk-naj em.pod{font-style:normal;font-weight:700;color:#17603F}
+.pill{color:var(--ink)}
+
 .k4.ja{border:2px solid var(--ink)}
 .k4 .pod{display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}.k4 .pod.wys{color:#17603F}
 .sezon{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;align-items:center;font-size:13.5px}
 .sezon .os{position:relative;height:16px;background:var(--mist);border-radius:4px}
 .sezon .os b{position:absolute;top:0;height:100%;background:#2E9E6B;border-radius:4px}
 .sezon .nz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sezon .nz.ja{font-weight:700}
-.sezon .mies{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.sezon .mies{position:relative;height:16px;font-size:11.5px;color:var(--muted)}.sezon .mies span{position:absolute;top:0;padding-left:3px;border-left:1px solid #D8D5CE}
+.sezon .os i{position:absolute;top:-3px;bottom:-3px;width:1px;background:#D8D5CE}
+.atuty{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.atuty>div{background:#fff;border-radius:var(--r-md);padding:18px 20px;border-top:5px solid #2E9E6B}.atuty>div.minus{border-top-color:var(--amber)}
+.atuty h3{margin:0 0 10px;font-size:17px}.atuty ul{list-style:none;margin:0;padding:0}.atuty li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.atuty li:first-child{border-top:0}.atuty li::before{content:"✔";color:#17603F;font-weight:800;flex:none}.atuty .minus li::before{content:"!";color:#B45309;width:10px;text-align:center}
+.atuty li small{display:block;color:var(--muted);font-size:12.5px}
+.oc-leg{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:-4px 0 12px}.oc-leg span{display:inline-flex;align-items:center;gap:6px}
+.oc-leg i{display:inline-block;width:22px;height:8px;border-radius:4px;background:#003B95}.oc-leg u{display:inline-block;width:2px;height:14px;background:#DC2626}
+.pk.nag{color:var(--muted);font-size:12px;font-weight:600;margin-bottom:2px}.pk.nag em{font-weight:600;color:var(--muted)}
+.pk em.d.plus{color:#17603F}.pk em.d.minus{color:#B45309}
+@media(max-width:720px){.atuty{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -368,17 +396,43 @@ function podpowiedzi(input, box, naWybor, filtr = () => true){
         box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { box.classList.remove("on"); naWybor(lis[+el.dataset.i]); });
       } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
 }
+// ===== jeden obiekt w kilku ogłoszeniach =====
+// Właściciel bywa wystawiony na Booking.com w kilku ogłoszeniach (np. z powodów księgowych). Liczymy je jako jeden obiekt
+// i nigdy nie pokazujemy drugiego ogłoszenia jako konkurenta. Rozpoznajemy je po tym samym słowie w nazwie i położeniu do 100 m.
+const OGOLNE = new Set(["apartamenty","apartament","apartments","apartment","apart","pokoje","pokoj","pokoje goscinne","villa","willa","vila","dom","domy","domki","domek",
+  "hotel","pensjonat","resort","rezydencja","osrodek","house","guest","studio","the","noclegi","kwatery","ii","iii"]);
+const normN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").trim();
+const slowoNazwy = t => normN(nazwaKr(t)).split(" ").find(w => w.length >= 4 && !OGOLNE.has(w)) || null;
+const siostra = (ob, o) => { if (!ob || !o || ob.lat == null || o.lat == null) return false;
+  const a = slowoNazwy(ob.nazwa), b = slowoNazwy(o.nazwa);
+  return !!a && a === b && odl(ob, o) <= 0.1; };
+const mojeId = ob => String(ob.id).split(",");
+const toMoje = (ob, o) => mojeId(ob).includes(String(o.id)) || siostra(ob, o);
+async function dolaczOgloszenia(ob){
+  if (ob.ogl_spr || !ob.miasto) return ob;
+  const slowo = slowoNazwy(ob.nazwa); let nowe = [];
+  if (slowo) try { const j = await api("/szukaj?q=" + encodeURIComponent(slowo + " " + ob.miasto));
+    for (const o of j.obiekty) for (const id of String(o.id).split(",")) if (!mojeId(ob).includes(id) && siostra(ob, o)) nowe.push(id); } catch (e) { return ob; }
+  nowe = [...new Set(nowe)];
+  const wyn = {...ob, ogl_spr: 1};
+  if (nowe.length) { wyn.id = [...mojeId(ob), ...nowe].join(","); wyn.ogloszenia = mojeId(wyn).length; }
+  zapisz("sp_ob", wyn);
+  return wyn;
+}
 // rysuje karty „kod” i „Twój obiekt” w elemencie #form; start(ob) uruchamia narzędzie
 function wyborObiektu(start){
   $("form").innerHTML = KARTA_KOD + `<div class="card" id="obCard"><h2>Twój obiekt</h2>
     <p class="sub">Wpisz nazwę obiektu tak, jak na Booking.com, np. „Mikroklimat Jastarnia”, i wybierz go z listy.</p>
     <div class="search"><input id="obInput" placeholder="Nazwa obiektu i miejscowość" autocomplete="off"><div class="sugg" id="obSugg"></div></div></div>`;
   $("kodBtn").onclick = async () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k);
-    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); } catch (e) { /* błąd już pokazany */ } };
+    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); if ($("obInput") && $("obInput").value) $("obInput").oninput(); } catch (e) { /* błąd już pokazany */ } };
   $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
   if (!kod()) pokazKod();
   podpowiedzi($("obInput"), $("obSugg"), o => { zapisz("sp_ob", o); uruchom(o); });
-  const uruchom = o => { S.ob = o; $("form").hidden = true; start(o); };
+  const uruchom = async o => { $("form").hidden = true; o = await dolaczOgloszenia(o); S.ob = o; start(o); };
+  // ?q=nazwa (np. z wyszukiwarki na stronie głównej): wpisujemy nazwę i od razu pokazujemy podpowiedzi
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { $("obInput").value = q.slice(0, 80); if (kod()) $("obInput").oninput(); return; }
   const zap = czytaj("sp_ob", null);
   if (zap && zap.id && kod()) uruchom(zap);
 }
@@ -536,6 +590,9 @@ function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, t
     zwierzeta: (profil.zasady || {}).zwierzeta ?? null, min: najczestszy(dni.filter(x => x.cena).map(x => x.min)), odwolanie: pobyt.odwolanie ?? null,
     cena: pobyt.razem || null};
 }
+// przewagi w udogodnieniach: ma = konkurent ma, a Ty nie; nie = Ty masz, a konkurent nie (nazwy z UDOG_NAZWY)
+const przewagi = (ma, nie, kto = "Ich") => [ma.length ? `<span class="prz minus"><small>${kto} przewaga</small>${ma.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : "",
+  nie.length ? `<span class="prz plus"><small>Twoja przewaga</small>${nie.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : ""].join("");
 const etykietyHTML = o => [o.zostalo ? `<span class="et pilne">${o.zostalo_cena ? `Tylko ${o.zostalo} w tej cenie` : `Zostało: ${o.zostalo}`}</span>` : "", o.preferowany ? `<span class="et">${o.preferowany}</span>` : "",
   o.mobilna ? `<span class="et">Cena mobilna</span>` : "", o.darmowe_odwolanie ? `<span class="et">Darmowe odwołanie</span>` : ""].join("");
 const odl = (a, b) => { const q = Math.PI / 180, x = (b.lon - a.lon) * q * Math.cos((a.lat + b.lat) * q / 2), y = (b.lat - a.lat) * q; return Math.round(6371 * Math.hypot(x, y) * 100) / 100; };
@@ -555,7 +612,7 @@ function terminOdniesienia(dni){
 const kluczKonk = ob => "sp_konk_" + ob.id;
 // konkurenci wybrani w narzędziu 2: [{id, nazwa, zdjecie, km, lat, lon, typ, m2, ocena, opinii, ...}], hotel odniesienia osobno
 const konkurenciZapisani = ob => { const ids = czytaj(kluczKonk(ob), null), info = czytaj(kluczKonk(ob) + "_info", {});
-  return ids ? ids.map(id => info[id] || {id, nazwa: id}) : null; };
+  return ids ? ids.map(id => info[id] || {id, nazwa: id}).filter(o => !toMoje(ob, o)) : null; };
 const hotelZapisany = ob => czytaj("sp_hotel_" + ob.id, null);
 function zapiszKonkurentow(ob, lista, hotel){
   const info = czytaj(kluczKonk(ob) + "_info", {}); lista.forEach(o => info[o.id] = o);
@@ -567,7 +624,7 @@ async function kandydaciOcenieni(ob, termin, ja){
   const j = await api("/szybko/kandydaci", {miasto_id: ob.miasto_id, przyjazd: termin.przyjazd, noce: termin.noce, lat: ob.lat, lon: ob.lon});
   const moje = ob.id.split(",");
   const etykieta = j.obiekty.find(o => moje.includes(o.id)) || null;
-  const lista = j.obiekty.filter(o => !moje.includes(o.id)).map(o => ({...o, pod: podobienstwo(ja, o)}));
+  const lista = j.obiekty.filter(o => !moje.includes(o.id) && !siostra(ob, o)).map(o => ({...o, pod: podobienstwo(ja, o)}));
   const polka = o => !ja.cena || !o.cena_pobyt || (o.cena_pobyt >= ja.cena / 2 && o.cena_pobyt <= ja.cena * 2);
   lista.forEach(o => { if (o.cena_pobyt && !polka(o)) o.innaPolka = true; });
   lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
@@ -699,17 +756,21 @@ function rysuj(ob){
   // sezon: pierwszy i ostatni dzień z ofertą
   const {od, do: doo} = okresSezonu(), dlug = roznicaDni(od, doo) + 1;
   const sez = kol.map(c => { const z = ((c.kal && c.kal.dni) || []).filter(x => x.cena); return {c, n: z.length, a: z.length ? z[0].d : null, b: z.length ? z[z.length - 1].d : null, dni: new Set(z.map(x => x.d))}; });
-  const pasekSez = s => { if (!s.n) return `<div class="os"></div>`;
+  const pasekSez = s => { if (!s.n) return `<div class="os">${mStart.map(([, x]) => `<i style="left:${x.toFixed(2)}%"></i>`).join("")}</div>`;
     const seg = []; let st = null; dniOkresu(od, doo).forEach((d, i) => { if (s.dni.has(d)) { if (st == null) st = i; } else if (st != null) { seg.push([st, i]); st = null; } }); if (st != null) seg.push([st, dlug]);
-    return `<div class="os" title="${dzTxt(s.n)} z ofertą, od ${dM(s.a)} do ${dM(s.b)}">${seg.map(([a, b]) => `<b style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * (b - a) / dlug).toFixed(2)}%"></b>`).join("")}</div>`; };
-  const miesOs = [...new Set(dniOkresu(od, doo).map(d => dt(d).getMonth()))];
+    return `<div class="os" title="${dzTxt(s.n)} z ofertą, od ${dM(s.a)} do ${dM(s.b)}">${mStart.map(([, x]) => `<i style="left:${x.toFixed(2)}%"></i>`).join("")}${seg.map(([a, b]) => `<b style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * (b - a) / dlug).toFixed(2)}%"></b>`).join("")}</div>`; };
+  // początki miesięcy na osi (w % szerokości), żeby podpisy stały dokładnie nad 1. dniem miesiąca
+  const mStart = dniOkresu(od, doo).map((d, i) => [d, i]).filter(([d, i]) => dt(d).getDate() === 1).map(([d, i]) => [dt(d).getMonth(), 100 * i / dlug]);
   // 2 a 4 osoby
   const osoby = kol.map(c => ({c, a: c.p2 && c.p2.razem, b: c.p4 && c.p4.razem})).map(x => ({...x, r: x.a && x.b ? pct(x.b, x.a) : null}));
   const rK = osoby.slice(1).filter(x => x.r != null).map(x => x.r), mojeR = osoby[0].r;
   // oceny
   const mojeKat = (pr && pr.kategorie) || (op && op.kategorie) || [];
   const katK = n => { const v = kon.map(o => ((o.profil && o.profil.kategorie) || []).find(k => k.nazwa === n)).filter(Boolean).map(k => k.ocena); return v.length >= 2 ? Math.round(med(v) * 10) / 10 : null; };
-  const pasek = (n, a, b) => `<div class="pk"><span>${esc(n)}</span><i><b style="width:${a * 10}%"></b>${b != null ? `<u style="left:${b * 10}%"></u>` : ""}</i><em>${ocTxt(a)}</em><em class="k">${b != null ? ocTxt(b) : "–"}</em></div>`;
+  const roznOc = (a, b) => { if (b == null) return `<em class="d">–</em>`; const r = Math.round((a - b) * 10) / 10;
+    return `<em class="d${r >= .2 ? " plus" : r <= -.2 ? " minus" : ""}">${r > 0 ? "+" : r < 0 ? "−" : ""}${ocTxt(Math.abs(r))}</em>`; };
+  const pasek = (n, a, b) => `<div class="pk"><span>${esc(n)}</span><i><b style="width:${a * 10}%"></b>${b != null ? `<u style="left:${b * 10}%"></u>` : ""}</i><em>${ocTxt(a)}</em><em class="k">${b != null ? ocTxt(b) : "–"}</em>${roznOc(a, b)}</div>`;
+  const nagOc = t => `<h4>${t}</h4><div class="pk nag"><span></span><i style="background:none"></i><em>Ty</em><em>Konk.</em><em>Różnica</em></div>`;
   const katW = mojeKat.map(k => ({n: k.nazwa, a: k.ocena, b: katK(k.nazwa)})).filter(x => x.b != null);
   const typW = ((pr && pr.typy) || []).map(t => { const v = kon.map(o => ((o.profil && o.profil.typy) || []).find(x => x.nazwa === t.nazwa)).filter(Boolean).map(x => x.ocena);
     return {n: `${t.nazwa} (${t.opinii})`, a: t.ocena, b: v.length >= 2 ? Math.round(med(v) * 10) / 10 : null}; });
@@ -722,10 +783,22 @@ function rysuj(ob){
   else if (mojeMiejsce) czesci.push(`Twoja ocena jest ${mojeMiejsce}. na ${oceny.length} (liczymy obiekty z co najmniej 5 opiniami)`);
   if (m2Ja && m2K.length && m2Ja[1] >= Math.max(...m2K)) czesci.push("największy lokal");
   const wn = `${czesci.join(" i ")}.${brakuje.length ? ` Brakuje Ci: ${brakuje.map(x => `${x.n.toLowerCase()} (ma ${x.ile} z ${zProf.length})`).join(", ")}.` : ""}${przewaga.length ? ` Twoja przewaga: ${przewaga.map(x => x.n.toLowerCase()).join(", ")}.` : ""}`;
+  // atuty i braki w dwóch kolumnach
+  const atuty = [], braki = [];
+  if (mojeMiejsce === 1 && oceny.length > 1) atuty.push(["Najwyższa ocena gości w zestawie", `${ocTxt(kol[0].ocena)}${kol[0].opinii ? ` (${kol[0].opinii} ${opTxt(kol[0].opinii)})` : ""}`]);
+  else if (mojeMiejsce > 1) (mojeMiejsce <= Math.ceil(oceny.length / 2) ? atuty : braki).push([`Ocena gości: ${mojeMiejsce}. miejsce na ${oceny.length}`, "liczymy obiekty z co najmniej 5 opiniami"]);
+  if (m2Ja && m2K.length && m2Ja[1] >= Math.max(...m2K)) atuty.push(["Największy lokal w zestawie", `do ${m2Ja[1]} m²`]);
+  przewaga.forEach(x => atuty.push([x.n, `ma to tylko ${x.ile} z ${zProf.length} konkurentów`]));
+  const zakres = a => { const r = a.map(x => Math.round(Math.abs(x.a - x.b) * 10) / 10), mn = Math.min(...r), mx = Math.max(...r); return mn === mx ? ocTxt(mn) : `${ocTxt(mn)}–${ocTxt(mx)}`; };
+  if (lepsze.length) atuty.push([`Goście oceniają Cię lepiej: ${lepsze.map(x => x.n.toLowerCase()).join(", ")}`, `o ${zakres(lepsze)} pkt więcej niż typowo u konkurencji`]);
+  brakuje.forEach(x => braki.push([`Brak: ${x.n.toLowerCase()}`, `ma ${x.ile} z ${zProf.length} konkurentów${wspomina(x.n) ? "; goście piszą o tym w Twoich opiniach" : ""}`]));
+  if (gorsze.length) braki.push([`Goście oceniają Cię słabiej: ${gorsze.map(x => x.n.toLowerCase()).join(", ")}`, `o ${zakres(gorsze)} pkt mniej niż typowo u konkurencji`]);
+  const lista = (a, pusto) => `<ul>${a.length ? a.map(([t, d]) => `<li><span>${esc(t)}<small>${esc(d)}</small></span></li>`).join("") : `<li><span>${pusto}</span></li>`}</ul>`;
   const genius = kol.filter(c => c.p2 && c.p2.genius > 0);
   const vis = kol.map(c => ({c, et: [c.preferowany, c.mobilna ? "Cena mobilna" : "", c.p2 && c.p2.genius ? `Genius −${c.p2.genius}%` : "", (c.p2 && c.p2.promocje || []).map(p => p.nazwa.replace(/^Oferta /, "")).join(", ")].filter(Boolean)}));
   $("res").innerHTML = `${pasekObiektu(ob)}${pasekKonkurentow(K.lista, null, K.auto)}
-    <div class="wniosek">${esc(wn)}<small>Dane z Booking.com: udogodnienia obiektu i lokalu, zasady, oceny gości. Lokale i ceny: przyjazd ${dataPL(ref.przyjazd)}, ${nocTxt(ref.noce)}.</small></div>
+    <div class="atuty"><div><h3>Twoje atuty</h3>${lista(atuty, "Nic nie wyróżnia Cię wyraźnie na tle tych konkurentów.")}</div>
+      <div class="minus"><h3>Czego Ci brakuje</h3>${lista(braki, "Nie widać ważnych braków wobec tych konkurentów.")}</div></div>
     <div class="card"><h2>${ik("konk")} Ty i konkurencja</h2><p class="sub">Podobieństwo do Twojego obiektu i najważniejsze dane z Booking.com.</p>
       <div class="karty4">${kol.map(c => `<div class="k4${c.ja ? " ja" : ""}">${c.zdjecie ? `<img src="${esc(c.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}<div>
         ${c.ja ? `<span class="pod wys">Twój obiekt</span>` : c.pod.wynik != null ? `<span class="pod${c.pod.wynik >= 70 ? " wys" : ""}">${c.pod.wynik}% podobny · ${esc(c.pod.klasa)}</span>` : ""}
@@ -744,8 +817,8 @@ function rysuj(ob){
       <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Wolne lokale</th><th>Metraż</th><th>Maks. osób</th><th>Sypialnie</th></tr></thead><tbody>
       ${lokale.map(l => `<tr${l.c.ja ? ' class="ja"' : ""}><td>${l.c.ja ? "<b>Ty</b>" : esc(l.c.nazwa)}</td><td class="n">${l.wolnych != null ? `${l.wolnych}${l.rodz > 1 ? ` (${l.rodz} ${l.rodz % 10 >= 2 && l.rodz % 10 <= 4 && (l.rodz % 100 < 10 || l.rodz % 100 >= 20) ? "rodzaje" : "rodzajów"})` : ""}` : "brak oferty"}</td>
         <td class="n">${l.m2 ? (l.m2[0] === l.m2[1] ? `${l.m2[0]} m²` : `${l.m2[0]}–${l.m2[1]} m²`) : "–"}</td><td class="n">${l.os || "–"}</td><td class="n">${l.syp || "–"}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="card"><h2>${ik("kal")} Start sezonu ${ROK}</h2><p class="sub">Dni przyjazdu z ofertą na Booking.com od ${dM(od)} do ${dataPL(doo)} Zielone: można zarezerwować. Przerwy to terminy zajęte albo zamknięte.</p>
-      <div class="sezon"><span></span><div class="mies">${miesOs.map(m => `<span>${MGS[m]}</span>`).join("")}</div>
+    <div class="card"><h2>${ik("kal")} Kiedy można u kogo rezerwować w sezonie ${ROK}</h2><p class="sub">Zielony pasek: dni, w które gość może przyjechać (sprawdzamy od ${dM(od)} do ${dataPL(doo)}). Przerwy to terminy zajęte albo zamknięte. Pod nazwą: pierwszy i ostatni dzień z ofertą.</p>
+      <div class="sezon"><span></span><div class="mies">${mStart.map(([m, x]) => `<span style="left:${x.toFixed(2)}%">${MGS[m]}</span>`).join("")}</div>
       ${sez.map(s => `<span class="nz${s.c.ja ? " ja" : ""}" title="${esc(s.c.pelna)}">${s.c.ja ? "Ty" : esc(s.c.nazwa)}<small style="display:block;color:var(--muted);font-weight:400">${s.n ? `od ${dM(s.a)} do ${dM(s.b)}` : "jeszcze nie sprzedaje"}</small></span>${pasekSez(s)}`).join("")}</div></div>
     <div class="card"><h2>${ik("osoby")} Cena dla 2 i 4 osób</h2><p class="sub">Ten sam pobyt (${dM(ref.przyjazd)}, ${nocTxt(ref.noce)}), cena dla gościa z promocjami i opłatami. Rodziny z dziećmi często szukają dla 4 osób.</p>
       <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>2 osoby</th><th>4 osoby</th><th>Różnica</th></tr></thead><tbody>
@@ -753,12 +826,13 @@ function rysuj(ob){
       ${mojeR != null && rK.length ? `<div class="widzimy" style="margin-top:14px">${kafelki([["osoby", Math.abs(mojeR) <= 3 && medZ(rK) >= 8 ? "Za 4 osoby bierzesz tyle samo co za 2" : `Dopłata za 4 osoby: Ty ${znak(mojeR)}, konkurencja ${znak(medZ(rK))}`,
         Math.abs(mojeR) <= 3 && medZ(rK) >= 8 ? `Konkurencja bierze za 4 osoby typowo ${znak(medZ(rK))} więcej (w tym wyższa opłata klimatyczna). Cena zależna od liczby osób to prosty sposób, żeby zarobić więcej na rodzinach, nie tracąc par.` : "Różnica ceny tego samego pobytu dla 4 i 2 osób (z opłatą klimatyczną, która zależy od liczby osób)."]])}</div>` : ""}</div>
     ${katW.length ? `<div class="card"><h2>${ik("gwiazda")} Oceny gości</h2>
-      <p class="sub">Oceny z Booking.com w skali 1–10. Pasek: Twoja ocena, czerwona kreska: mediana konkurencji.${lepsze.length ? ` Lepiej niż konkurencja: ${esc(lepsze.map(x => x.n.toLowerCase()).join(", "))}.` : ""}${gorsze.length ? ` Słabiej: ${esc(gorsze.map(x => x.n.toLowerCase()).join(", "))}.` : ""}</p>
-      <div class="porown"><div><h4>Kategorie <small>Ty · konkurencja</small></h4>${katW.map(x => pasek(x.n, x.a, x.b)).join("")}</div>
-        ${typW.some(x => x.b != null) ? `<div><h4>Według typu gościa <small>Ty · konkurencja</small></h4>${typW.filter(x => x.b != null).map(x => pasek(x.n, x.a, x.b)).join("")}</div>` : ""}</div></div>` : ""}
+      <p class="sub">Oceny z Booking.com w skali 1–10. „Konk.” to typowa ocena konkurencji (mediana). Różnica na zielono: oceniają Cię lepiej, na pomarańczowo: gorzej.</p>
+      <div class="oc-leg"><span><i></i>Twoja ocena</span><span><u></u>typowa ocena konkurencji</span></div>
+      <div class="porown"><div>${nagOc("Kategorie")}${katW.map(x => pasek(x.n, x.a, x.b)).join("")}</div>
+        ${typW.some(x => x.b != null) ? `<div>${nagOc("Według rodzaju gości")}${typW.filter(x => x.b != null).map(x => pasek(x.n, x.a, x.b)).join("")}</div>` : ""}</div></div>` : ""}
     <div class="card"><h2>${ik("zarowka")} Widoczność na Booking.com</h2><p class="sub">Odznaki i promocje, które gość widzi w wynikach wyszukiwania i przy cenie (${dM(ref.przyjazd)}, ${nocTxt(ref.noce)}).</p>
       <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Odznaki i promocje</th><th>Opinie</th></tr></thead><tbody>
-      ${vis.map(v => `<tr${v.c.ja ? ' class="ja"' : ""}><td>${v.c.ja ? "<b>Ty</b>" : esc(v.c.nazwa)}</td><td>${v.et.length ? v.et.map(e => `<span class="pill">${esc(e)}</span>`).join(" ") : `<span class="hint" style="margin:0">brak</span>`}</td><td class="n">${v.c.opinii || "–"}</td></tr>`).join("")}</tbody></table></div>
+      ${vis.map(v => `<tr${v.c.ja ? ' class="ja"' : ""}><td>${v.c.ja ? "<b>Ty</b>" : esc(v.c.nazwa)}</td><td>${v.et.length ? `<span class="ets" style="margin:0">${v.et.map(e => `<span class="et">${esc(e)}</span>`).join("")}</span>` : `<span class="hint" style="margin:0">brak</span>`}</td><td class="n">${v.c.opinii || "–"}</td></tr>`).join("")}</tbody></table></div>
       ${genius.length && !genius.some(c => c.ja) ? `<p class="hint">${genius.length} z ${kol.length - 1} konkurentów daje zniżkę Genius dla zalogowanych gości. Booking.com pokazuje takie obiekty wyżej.</p>` : ""}</div>
     <div class="dalej"><div><b>Chcesz to wszystko w jednym raporcie PDF?</b><p>Pełny raport łączy narzędzia 1–4 i dodaje 5–10 konkretnych zmian w cenach, minimalnym pobycie i ofercie, każdą z uzasadnieniem.</p></div><a class="btn" href="../narzedzia/">Zobacz wszystkie narzędzia →</a></div>`;
   $("res").hidden = false;

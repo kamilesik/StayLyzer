@@ -175,10 +175,10 @@ table.konk td small{display:block;color:var(--muted);font-size:12.5px}table.konk
 table.udog td.u{text-align:center;font-weight:700}table.udog td.tak{color:#17603F}table.udog td.nie{color:#B9B6AE}table.udog th{text-transform:none;letter-spacing:0;font-size:12px;text-align:center}
 table.udog tr.wsz td{font-size:13px;color:var(--muted)}
 .porown{display:grid;grid-template-columns:1fr 1fr;gap:22px}.porown h4{margin:0 0 8px;font-size:15px}.porown h4 small{font-weight:500;color:var(--muted);margin-left:6px}
-.pk{display:grid;grid-template-columns:1fr 110px 32px 32px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.pk{display:grid;grid-template-columns:1fr 100px 36px 40px 52px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
 .pk i{position:relative;height:8px;background:var(--mist);border-radius:4px}.pk i b{display:block;height:100%;background:#003B95;border-radius:4px}
 .pk i u{position:absolute;top:-4px;width:2px;height:16px;background:#DC2626;margin-left:-1px}.pk em{font-style:normal;font-weight:700;text-align:right}.pk em.k{color:#DC2626}
-@media(max-width:720px){.porown{grid-template-columns:1fr}.pk{grid-template-columns:1fr 70px 30px 30px}}
+@media(max-width:720px){.porown{grid-template-columns:1fr}.pk{grid-template-columns:1fr 60px 32px 38px 48px}}
 /* ===== wspólne dla narzędzi 1–4 ===== */
 .kroki{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
 .kroki a{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted-dark);text-decoration:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06)}
@@ -222,6 +222,23 @@ table.cieplo td.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3p
 .k4{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff}
 .k4 img,.k4 .brakfoto{display:block;width:100%;height:120px;object-fit:cover;background:var(--mist)}
 .k4 div{padding:12px 14px}.k4 b{display:block;font-size:15px;line-height:1.3}.k4 small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+
+/* przewagi w udogodnieniach (karty konkurentów) */
+.prz{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.prz small{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:2px;width:100%}
+.prz i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.prz.minus i{background:#FDF0E1;color:#8A4B0F}.prz.minus i::before{content:"− "}
+.prz.plus i{background:#E6F4EC;color:#17603F}.prz.plus i::before{content:"+ "}
+/* podsumowanie konkurencji (narzędzie 2) */
+.konk-sum{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:16px}
+.konk-staty{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#fff;border-radius:var(--r-md);border-left:5px solid var(--amber);padding:18px}
+.konk-staty div b{display:block;font-size:40px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.konk-staty div span{display:block;font-size:14px;font-weight:600;margin-top:6px;line-height:1.3}.konk-staty small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.konk-naj{display:flex;gap:14px;align-items:center;background:#fff;border-radius:var(--r-md);padding:14px}
+.konk-naj img{width:96px;height:96px;border-radius:12px;object-fit:cover;flex:none}
+.konk-naj small{display:block;color:var(--muted);font-size:12.5px}.konk-naj b{display:block;font-size:17px;line-height:1.3;margin:2px 0 6px}.konk-naj span{font-size:13px;color:var(--muted)}
+@media (max-width:760px){.konk-sum{grid-template-columns:1fr}.konk-staty div b{font-size:32px}}
+.konk-naj em.pod{font-style:normal;font-weight:700;color:#17603F}
+.pill{color:var(--ink)}
 
 </style>
 </head>
@@ -361,17 +378,43 @@ function podpowiedzi(input, box, naWybor, filtr = () => true){
         box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { box.classList.remove("on"); naWybor(lis[+el.dataset.i]); });
       } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
 }
+// ===== jeden obiekt w kilku ogłoszeniach =====
+// Właściciel bywa wystawiony na Booking.com w kilku ogłoszeniach (np. z powodów księgowych). Liczymy je jako jeden obiekt
+// i nigdy nie pokazujemy drugiego ogłoszenia jako konkurenta. Rozpoznajemy je po tym samym słowie w nazwie i położeniu do 100 m.
+const OGOLNE = new Set(["apartamenty","apartament","apartments","apartment","apart","pokoje","pokoj","pokoje goscinne","villa","willa","vila","dom","domy","domki","domek",
+  "hotel","pensjonat","resort","rezydencja","osrodek","house","guest","studio","the","noclegi","kwatery","ii","iii"]);
+const normN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").trim();
+const slowoNazwy = t => normN(nazwaKr(t)).split(" ").find(w => w.length >= 4 && !OGOLNE.has(w)) || null;
+const siostra = (ob, o) => { if (!ob || !o || ob.lat == null || o.lat == null) return false;
+  const a = slowoNazwy(ob.nazwa), b = slowoNazwy(o.nazwa);
+  return !!a && a === b && odl(ob, o) <= 0.1; };
+const mojeId = ob => String(ob.id).split(",");
+const toMoje = (ob, o) => mojeId(ob).includes(String(o.id)) || siostra(ob, o);
+async function dolaczOgloszenia(ob){
+  if (ob.ogl_spr || !ob.miasto) return ob;
+  const slowo = slowoNazwy(ob.nazwa); let nowe = [];
+  if (slowo) try { const j = await api("/szukaj?q=" + encodeURIComponent(slowo + " " + ob.miasto));
+    for (const o of j.obiekty) for (const id of String(o.id).split(",")) if (!mojeId(ob).includes(id) && siostra(ob, o)) nowe.push(id); } catch (e) { return ob; }
+  nowe = [...new Set(nowe)];
+  const wyn = {...ob, ogl_spr: 1};
+  if (nowe.length) { wyn.id = [...mojeId(ob), ...nowe].join(","); wyn.ogloszenia = mojeId(wyn).length; }
+  zapisz("sp_ob", wyn);
+  return wyn;
+}
 // rysuje karty „kod” i „Twój obiekt” w elemencie #form; start(ob) uruchamia narzędzie
 function wyborObiektu(start){
   $("form").innerHTML = KARTA_KOD + `<div class="card" id="obCard"><h2>Twój obiekt</h2>
     <p class="sub">Wpisz nazwę obiektu tak, jak na Booking.com, np. „Mikroklimat Jastarnia”, i wybierz go z listy.</p>
     <div class="search"><input id="obInput" placeholder="Nazwa obiektu i miejscowość" autocomplete="off"><div class="sugg" id="obSugg"></div></div></div>`;
   $("kodBtn").onclick = async () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k);
-    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); } catch (e) { /* błąd już pokazany */ } };
+    try { await api("/kod"); $("kodCard").hidden = true; $("kodErr").hidden = true; $("obInput") && $("obInput").focus(); if ($("obInput") && $("obInput").value) $("obInput").oninput(); } catch (e) { /* błąd już pokazany */ } };
   $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
   if (!kod()) pokazKod();
   podpowiedzi($("obInput"), $("obSugg"), o => { zapisz("sp_ob", o); uruchom(o); });
-  const uruchom = o => { S.ob = o; $("form").hidden = true; start(o); };
+  const uruchom = async o => { $("form").hidden = true; o = await dolaczOgloszenia(o); S.ob = o; start(o); };
+  // ?q=nazwa (np. z wyszukiwarki na stronie głównej): wpisujemy nazwę i od razu pokazujemy podpowiedzi
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { $("obInput").value = q.slice(0, 80); if (kod()) $("obInput").oninput(); return; }
   const zap = czytaj("sp_ob", null);
   if (zap && zap.id && kod()) uruchom(zap);
 }
@@ -529,6 +572,9 @@ function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, t
     zwierzeta: (profil.zasady || {}).zwierzeta ?? null, min: najczestszy(dni.filter(x => x.cena).map(x => x.min)), odwolanie: pobyt.odwolanie ?? null,
     cena: pobyt.razem || null};
 }
+// przewagi w udogodnieniach: ma = konkurent ma, a Ty nie; nie = Ty masz, a konkurent nie (nazwy z UDOG_NAZWY)
+const przewagi = (ma, nie, kto = "Ich") => [ma.length ? `<span class="prz minus"><small>${kto} przewaga</small>${ma.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : "",
+  nie.length ? `<span class="prz plus"><small>Twoja przewaga</small>${nie.map(x => `<i>${esc(x)}</i>`).join("")}</span>` : ""].join("");
 const etykietyHTML = o => [o.zostalo ? `<span class="et pilne">${o.zostalo_cena ? `Tylko ${o.zostalo} w tej cenie` : `Zostało: ${o.zostalo}`}</span>` : "", o.preferowany ? `<span class="et">${o.preferowany}</span>` : "",
   o.mobilna ? `<span class="et">Cena mobilna</span>` : "", o.darmowe_odwolanie ? `<span class="et">Darmowe odwołanie</span>` : ""].join("");
 const odl = (a, b) => { const q = Math.PI / 180, x = (b.lon - a.lon) * q * Math.cos((a.lat + b.lat) * q / 2), y = (b.lat - a.lat) * q; return Math.round(6371 * Math.hypot(x, y) * 100) / 100; };
@@ -548,7 +594,7 @@ function terminOdniesienia(dni){
 const kluczKonk = ob => "sp_konk_" + ob.id;
 // konkurenci wybrani w narzędziu 2: [{id, nazwa, zdjecie, km, lat, lon, typ, m2, ocena, opinii, ...}], hotel odniesienia osobno
 const konkurenciZapisani = ob => { const ids = czytaj(kluczKonk(ob), null), info = czytaj(kluczKonk(ob) + "_info", {});
-  return ids ? ids.map(id => info[id] || {id, nazwa: id}) : null; };
+  return ids ? ids.map(id => info[id] || {id, nazwa: id}).filter(o => !toMoje(ob, o)) : null; };
 const hotelZapisany = ob => czytaj("sp_hotel_" + ob.id, null);
 function zapiszKonkurentow(ob, lista, hotel){
   const info = czytaj(kluczKonk(ob) + "_info", {}); lista.forEach(o => info[o.id] = o);
@@ -560,7 +606,7 @@ async function kandydaciOcenieni(ob, termin, ja){
   const j = await api("/szybko/kandydaci", {miasto_id: ob.miasto_id, przyjazd: termin.przyjazd, noce: termin.noce, lat: ob.lat, lon: ob.lon});
   const moje = ob.id.split(",");
   const etykieta = j.obiekty.find(o => moje.includes(o.id)) || null;
-  const lista = j.obiekty.filter(o => !moje.includes(o.id)).map(o => ({...o, pod: podobienstwo(ja, o)}));
+  const lista = j.obiekty.filter(o => !moje.includes(o.id) && !siostra(ob, o)).map(o => ({...o, pod: podobienstwo(ja, o)}));
   const polka = o => !ja.cena || !o.cena_pobyt || (o.cena_pobyt >= ja.cena / 2 && o.cena_pobyt <= ja.cena * 2);
   lista.forEach(o => { if (o.cena_pobyt && !polka(o)) o.innaPolka = true; });
   lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
@@ -740,19 +786,19 @@ function rysuj(ob, j, op, pr){
   if (pr && pr.udog) { const ma = Object.entries(UDOG_NAZWY).filter(([k]) => pr.udog[k]).map(([, n]) => n.toLowerCase()), nie = Object.entries(UDOG_NAZWY).filter(([k]) => !pr.udog[k]).map(([, n]) => n.toLowerCase());
     w.push(["dom", `Z kluczowych udogodnień masz: ${ma.length ? ma.join(", ") : "żadnego"}. Na Booking.com nie widać: ${nie.join(", ")}.`]); }
   const zN = z.length, mn = zN ? Math.min(...z.map(x => x.cena)) : null, mx = zN ? Math.max(...z.map(x => x.cena)) : null;
-  const wniosek = zN ? `${nazwa}: sprzedajesz ${zN} z ${dni.length} dni przyjazdu w najbliższym roku, za ${mn === mx ? zl(mn) : `${zl(mn)} – ${zl(mx)}`} za noc.`
-    : `${nazwa}: na najbliższe 12 miesięcy nie widać oferty na Booking.com.`;
+  const wniosek = zN ? `W najbliższym roku goście mogą zarezerwować u Ciebie przyjazd w ${zN} z ${dni.length} dni. Noc kosztuje ${mn === mx ? zl(mn) : `od ${Math.round(mn).toLocaleString("pl-PL")} do ${zl(mx)}`}.`
+    : `Na najbliższe 12 miesięcy nie widać Twojej oferty na Booking.com.`;
   const serie = [{nazwa, kolor: "#0F1115", szer: 2.2, ceny: Object.fromEntries(z.map(x => [x.d, x.cena]))}];
   const kiedy = new Date(j.czas).toLocaleString("pl-PL", {timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit"});
   $("res").innerHTML = `${pasekObiektu(ob, ` · ceny sprawdzone dziś o ${kiedy}`)}
     <div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
       <div class="nag-tresc"><div class="nag-miejsce">${esc(ob.miasto || "")} · Booking.com${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}</div>
         <h2>${esc(nazwa)}</h2><div id="ocenaNag" class="ocena-nag"></div><div id="cechyNag" class="cechy"></div>
-        ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${zl(mn)}–${Math.round(mx).toLocaleString("pl-PL")}`}</b><span>w najbliższym roku</span></div>
+        ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${Math.round(mn).toLocaleString("pl-PL")}–${zl(mx)}`}</b><span>w najbliższym roku</span></div>
           <div><small>Minimalny pobyt</small><b>${(() => { const m = [...new Set(z.map(x => x.min))].sort((a, b) => a - b); return m.length === 1 ? nocTxt(m[0]) : `${m[0]}–${m[m.length - 1]} nocy`; })()}</b><span>zależnie od terminu</span></div>
-          <div><small>Dni z ofertą</small><b>${zN} z ${dni.length}</b><span>najbliższe 12 miesięcy</span></div></div>` : ""}
+          <div><small>Można zarezerwować</small><b>${dzTxt(zN)}</b><span>z ${dni.length} w najbliższym roku</span></div></div>` : ""}
         <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami, przy najkrótszym pobycie, jaki da się zarezerwować.</p></div></div>
-    <div class="wniosek">${esc(wniosek)}<small>Wszystko poniżej pochodzi z Booking.com i widzi to każdy gość. Nic nie musisz wpisywać.</small></div>
+    <div class="wniosek">${esc(wniosek)}</div>
     <div class="card"><h2>Co o Tobie wiemy</h2><p class="sub">Najważniejsze fakty o Twoim obiekcie, wyliczone z kalendarza i opinii.</p>
       <ul class="wiemy">${w.map(x => `<li>${ik(x[0])}<span>${esc(x[1])}</span></li>`).join("")}</ul></div>
     ${zN ? `<div class="card"><h2>${ik("kal")} Twój rok w jednym rzucie oka</h2>

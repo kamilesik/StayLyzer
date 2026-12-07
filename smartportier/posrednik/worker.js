@@ -416,6 +416,9 @@ async function pobyty(env, req) {
         const sztuk = Math.max(1, (+bl.room_count || 1) - (bl.room_id === pierwszy ? 1 : 0));
         const pb = bl.product_price_breakdown || {}, razem = kwota(pb.all_inclusive_amount) ?? kwota(pb.gross_amount);
         if (razem == null) return;
+        // taryfy dla mniejszej liczby osób (np. cena dla 1 osoby) API zwraca także przy zapytaniu o 4 dorosłych:
+        // gość nie może ich zarezerwować, więc je pomijamy (Białe Piaski 21.07.2027: „pokój dwuosobowy” 4109 zł przy 4 osobach)
+        if (+bl.max_occupancy && +bl.max_occupancy < osob) return;
         const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
         if (apt[k]) apt[k].sztuk = Math.max(apt[k].sztuk, sztuk);
         const pokoj = (j.data && j.data.rooms && j.data.rooms[bl.room_id]) || {};

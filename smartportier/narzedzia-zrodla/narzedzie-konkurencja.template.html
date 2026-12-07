@@ -82,9 +82,9 @@ async function start(ob){
 const KOLOR = o => o.typ === "hotel" ? "#3E7CB1" : o.pod.wynik >= 70 ? "#17603F" : o.pod.wynik >= 50 ? "#E0892B" : "#A6A39B";
 function roznice(ja, o){
   if (!o.profil || !o.profil.udog || !ja.udog) return "";
-  const ma = Object.entries(UDOG_NAZWY).filter(([k]) => o.profil.udog[k] && !ja.udog[k]).map(([, n]) => n.toLowerCase());
-  const nie = Object.entries(UDOG_NAZWY).filter(([k]) => !o.profil.udog[k] && ja.udog[k]).map(([, n]) => n.toLowerCase());
-  return [ma.length ? `<b>ma, a Ty nie: ${esc(ma.join(", "))}</b>` : "", nie.length ? `<i>Ty masz, a on nie: ${esc(nie.join(", "))}</i>` : ""].filter(Boolean).join(" · ");
+  const ma = Object.entries(UDOG_NAZWY).filter(([k]) => o.profil.udog[k] && !ja.udog[k]).map(([, n]) => n);
+  const nie = Object.entries(UDOG_NAZWY).filter(([k]) => !o.profil.udog[k] && ja.udog[k]).map(([, n]) => n);
+  return przewagi(ma, nie);
 }
 function karta(o){
   const ja = S.ja, on = S.wybrane.has(o.id), pw = powodyTxt(ja, o), rz = roznice(ja, o);
@@ -106,8 +106,16 @@ function rysuj(ob){
   const prom = bezp.length ? Math.max(...bezp.map(o => o.km || 0)) : null;
   const wniosek = bezp.length ? `Masz ${bezp.length} ${bezp.length === 1 ? "bezpośredniego konkurenta" : "bezpośrednich konkurentów"}${prom != null ? ` w promieniu ${kmTxt(Math.max(prom, .1))}` : ""}. Najbardziej podobny: ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}%).`
     : naj ? `Nie widać obiektu bardzo podobnego do Twojego. Najbliżej jest ${nazwaKr(naj.nazwa)} (${naj.pod.wynik}% podobieństwa).` : "Na ten termin nie widać wolnych obiektów podobnych do Twojego.";
+  const stat = (l, opis) => `<div><b>${l}</b><span>${opis}</span></div>`;
   $("res").innerHTML = `${pasekObiektu(ob)}
-    <div class="wniosek">${esc(wniosek)}<small>Porównujemy obiekty wolne ${dataPL(t.przyjazd)} na ${nocTxt(t.noce)} (2 osoby)${S.bezOferty ? ". U Ciebie nie widać oferty na najbliższy rok, więc bierzemy połowę lipca" : ", czyli w terminie, w którym Ty też masz ofertę"}. Na ten termin w miejscowości ${esc(ob.miasto)} wolnych jest ${k.wolnych ?? k.lista.length} ${obTxt(k.wolnych ?? k.lista.length)}.</small></div>
+    <div class="konk-sum">
+      <div class="konk-staty">${stat(bezp.length, `${bezp.length === 1 ? "bezpośredni konkurent" : bezp.length % 10 >= 2 && bezp.length % 10 <= 4 && (bezp.length % 100 < 10 || bezp.length % 100 >= 20) ? "bezpośredni konkurenci" : "bezpośrednich konkurentów"}${prom != null && bezp.length ? `<small>w promieniu ${kmTxt(Math.max(prom, .1))}</small>` : ""}`)}
+        ${stat(posr.length, `${posr.length === 1 ? "pośredni konkurent" : posr.length % 10 >= 2 && posr.length % 10 <= 4 && (posr.length % 100 < 10 || posr.length % 100 >= 20) ? "pośredni konkurenci" : "pośrednich konkurentów"}<small>biorą część Twoich gości</small>`)}
+        ${stat(k.wolnych ?? k.lista.length, `${{obiekt: "wolny obiekt", obiekty: "wolne obiekty", "obiektów": "wolnych obiektów"}[obTxt(k.wolnych ?? k.lista.length)]}<small>w miejscowości ${esc(ob.miasto)}</small>`)}</div>
+      ${naj ? `<div class="konk-naj">${naj.zdjecie ? `<img src="${esc(naj.zdjecie)}" alt="">` : ""}<div><small>Najbardziej podobny do Ciebie</small><b>${esc(nazwaKr(naj.nazwa))}</b>
+        <span><em class="pod wys">${naj.pod.wynik}% podobny</em>${naj.km != null ? ` · ${kmTxt(naj.km)} od Ciebie` : ""}${naj.cena_pobyt ? ` · ${zl(naj.cena_pobyt)} za ${nocTxt(t.noce)}` : ""}</span></div></div>` : ""}
+    </div>
+    <div class="wniosek" hidden>${esc(wniosek)}<small>Porównujemy obiekty wolne ${dataPL(t.przyjazd)} na ${nocTxt(t.noce)} (2 osoby)${S.bezOferty ? ". U Ciebie nie widać oferty na najbliższy rok, więc bierzemy połowę lipca" : ", czyli w terminie, w którym Ty też masz ofertę"}. Na ten termin w miejscowości ${esc(ob.miasto)} wolnych jest ${k.wolnych ?? k.lista.length} ${obTxt(k.wolnych ?? k.lista.length)}.</small></div>
     <div class="card"><h2>${ik("rynek")} Mapa</h2><p class="sub">Ty i wolne obiekty w okolicy. Kolor: jak bardzo są podobne do Twojego.</p>
       <div id="mapa" class="mapa-ob"></div>
       <div class="leg"><span><span class="kropka" style="background:#0F1115"></span>Ty</span><span><span class="kropka" style="background:#17603F"></span>bezpośredni konkurent (od 70%)</span>
@@ -124,7 +132,7 @@ function rysuj(ob){
   rysujGrupy(bezp, posr, hotele, reszta);
   podpowiedzi($("dodajInput"), $("dodajSugg"), o => { if (!S.k.lista.some(x => x.id === o.id) && !S.dodane.some(x => x.id === o.id))
       S.dodane.unshift({id: o.id, nazwa: nazwaKr(o.nazwa), zdjecie: o.zdjecie, lat: o.lat, lon: o.lon, km: o.lat != null && ob.lat != null ? odl(ob, o) : null, recznie: true, pod: {wynik: null}});
-    if (S.wybrane.size < MAKS) S.wybrane.add(o.id); $("dodajInput").value = ""; rysujGrupy(bezp, posr, hotele, reszta); }, o => !ob.id.split(",").includes(o.id));
+    if (S.wybrane.size < MAKS) S.wybrane.add(o.id); $("dodajInput").value = ""; rysujGrupy(bezp, posr, hotele, reszta); }, o => !toMoje(ob, o));
   $("dalejBtn").onclick = () => {
     const wszystkie = [...S.dodane, ...S.k.lista];
     zapiszKonkurentow(ob, [...S.wybrane].map(id => doZapisu(wszystkie.find(o => o.id === id))), S.hotel);
