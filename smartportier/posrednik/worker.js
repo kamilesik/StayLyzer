@@ -521,7 +521,7 @@ function etykiety(h, p) {
   const sypialni = uklad.match(/(\d+)\s*sypial/);
   return {typ, m2: m2 ? +m2[1] : null, sypialni: sypialni ? +sypialni[1] : null, preferowany: p.isPreferredPlus ? "Preferowany Plus" : p.isPreferred ? "Preferowany" : null,
     mobilna: ((p.priceBreakdown && p.priceBreakdown.benefitBadges) || []).some(x => /mobile/i.test(x.identifier || "")),
-    zostalo: zost ? +zost[1] : null, darmowe_odwolanie: /bezpłatne odwołanie/i.test(opis)};
+    zostalo: zost ? +zost[1] : null, zostalo_cena: /w tej cenie/i.test(opis), darmowe_odwolanie: /bezpłatne odwołanie/i.test(opis)};
 }
 
 // POST /szybko/kandydaci {miasto_id, przyjazd, noce, lat?, lon?, wyklucz?} → wolne obiekty w miejscowości do porównania,
