@@ -209,6 +209,41 @@ async function monitoringZmiana(env, req) {
   return json(env, req, {ok: true});
 }
 
+// ---- Konsola administratora: monitoring Booking.com (dane prywatne w smartportier-dane) ----
+async function konsolaMonitoring(env, req) {
+  const [txt, r] = await Promise.all([
+    plik(env, "monitoring/panel.json"),
+    gh(env, `repos/${DANE}/actions/workflows/monitoring-booking.yml/runs?per_page=5`)]);
+  if (!txt) return json(env, req, {blad: "Brak danych monitoringu. Pierwszy odczyt jeszcze się nie zapisał."}, 404);
+  const przebiegi = r.ok ? (await r.json()).workflow_runs.map(w => ({
+    kiedy: w.created_at, status: w.status, wynik: w.conclusion, tryb: (w.display_title || "").slice(0, 80)})) : [];
+  return json(env, req, {...JSON.parse(txt), przebiegi});
+}
+
+async function konsolaZmiana(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const czysc = (x, n) => String(x || "").replace(/[\n\r]/g, " ").trim().slice(0, n);
+  let inputs;
+  if (b.tryb === "przelacz") {
+    const id = String(b.booking_id || "");
+    if (!/^\d{3,10}(,\d{3,10})*$/.test(id)) return json(env, req, {blad: "Zły identyfikator obiektu."}, 400);
+    inputs = {tryb: "przelacz", booking_id: id, aktywny: b.aktywny ? "true" : "false"};
+  } else if (b.tryb === "dodaj") {
+    const miejscowosc = czysc(b.miejscowosc, 40).toLowerCase();
+    if (!/^[a-z0-9_-]{2,40}$/.test(miejscowosc)) return json(env, req, {blad: "Zły identyfikator miejscowości."}, 400);
+    const nazwy = czysc(b.nazwy, 600);
+    if (!nazwy) return json(env, req, {blad: "Podaj nazwy obiektów."}, 400);
+    const rola = ["konkurent", "wlasny", "odniesienie"].includes(b.rola) ? b.rola : "konkurent";
+    inputs = {tryb: "dodaj", miejscowosc, nazwy, rola, nazwa_miejscowosci: czysc(b.nazwa_miejscowosci, 60)};
+  } else if (b.tryb === "panel") {
+    inputs = {tryb: "panel"};
+  } else return json(env, req, {blad: "Nieznana operacja."}, 400);
+  const r = await gh(env, `repos/${DANE}/actions/workflows/monitoring-booking.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ref: "main", inputs})});
+  if (!r.ok && r.status !== 204) return json(env, req, {blad: "Nie udało się zlecić zmiany.", kod: r.status}, 502);
+  return json(env, req, {ok: true});
+}
+
 async function proba(env, req) {
   const b = await req.json().catch(() => ({}));
   const keys = [String(b.obiekt || ""), ...(Array.isArray(b.kandydaci) ? b.kandydaci : []).map(String)]
@@ -695,6 +730,8 @@ export default {
       if (req.method === "GET" && p[0] === "monitoring" && !p[1]) return await monitoringLista(env, req);
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+      if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
+      if (req.method === "POST" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaZmiana(env, req);
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
       if (req.method === "POST" && p[0] === "szybko" && !p[1]) return await szybko(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "pobyty") return await pobyty(env, req);
