@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sprawdź składnię
         run: cp smartportier/posrednik/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
+      - name: Test logowania zbieracza (token OIDC)
+        run: cd smartportier/posrednik && node test_zbieracz.mjs
       - name: Wdróż
         uses: cloudflare/wrangler-action@v3
         with:

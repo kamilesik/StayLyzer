@@ -17,6 +17,8 @@
 //   POST /monitoring         {wlacz[], wylacz[], dodaj[{klucz, nazwa}]} → zmiana listy (workflow monitoring.yml)
 //   POST /proba              {obiekt, kandydaci[], od, do} → szybka próba: kto już sprzedaje ten termin i za ile
 //   GET  /proba/<id>         wynik próby albo {stan: "w_toku"}
+//   GET  /zbieracz/<ścieżka> dostęp do DataCrawlera dla codziennego zbieracza w GitHub Actions (bez kodu dostępu:
+//                            token OIDC GitHuba z repozytorium smartportier-dane, nagłówek Authorization: Bearer …)
 // Ochrona: kod dostępu (sekret KOD, nagłówek X-Kod), dzienny limit analiz (zmienna LIMIT_DZIENNY),
 // dozwolone pochodzenie strony (zmienna ORIGINS, po przecinku; puste = każde).
 
@@ -609,12 +611,76 @@ async function rynekTerminy(env, req) {
   return json(env, req, {miasto_id, wszystkich: miasto ? (miasto.nr_hotels || miasto.hotels || null) : null, terminy: wyn});
 }
 
+// ===== Zbieracz w GitHub Actions: logowanie tokenem OIDC GitHuba (bez dodatkowych sekretów) =====
+// Workflow z uprawnieniem id-token: write prosi GitHuba o podpisany token (JWT) z odbiorcą "smartportier".
+// Sprawdzamy podpis kluczem publicznym GitHuba, wystawcę, odbiorcę, termin ważności i repozytorium.
+const OIDC_ISS = "https://token.actions.githubusercontent.com";
+const OIDC_AUD = "smartportier";
+const OIDC_REPO = [DANE, KOD_REPO];
+const ZBIERACZ_SCIEZKI = ["getAvailability", "searchDestination", "searchHotels", "getFilter", "getRoomList"];
+
+const b64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), c => c.charCodeAt(0));
+
+async function kluczeGithuba(odswiez = false) {
+  const klucz = new Request("https://cache.smartportier/oidc/jwks");
+  if (!odswiez) { const hit = await caches.default.match(klucz); if (hit) return await hit.json(); }
+  const r = await fetch(OIDC_ISS + "/.well-known/jwks", {headers: {"User-Agent": "smartportier-posrednik"}});
+  if (!r.ok) throw new Error("Brak kluczy GitHub OIDC: " + r.status);
+  const j = await r.json();
+  await caches.default.put(klucz, new Response(JSON.stringify(j), {headers: {"Cache-Control": "max-age=3600"}}));
+  return j;
+}
+
+// Zwraca dane tokenu (claims) albo rzuca błąd. teraz = sekundy (do testów).
+export async function sprawdzTokenGithuba(token, teraz = Math.floor(Date.now() / 1000), pobierzKlucze = kluczeGithuba) {
+  const czesci = String(token || "").split(".");
+  if (czesci.length !== 3) throw new Error("zły format tokenu");
+  const naglowek = JSON.parse(new TextDecoder().decode(b64url(czesci[0])));
+  const dane = JSON.parse(new TextDecoder().decode(b64url(czesci[1])));
+  if (naglowek.alg !== "RS256") throw new Error("zły algorytm");
+  let jwk = ((await pobierzKlucze()).keys || []).find(k => k.kid === naglowek.kid);
+  if (!jwk) jwk = ((await pobierzKlucze(true)).keys || []).find(k => k.kid === naglowek.kid);
+  if (!jwk) throw new Error("nieznany klucz");
+  const klucz = await crypto.subtle.importKey("jwk", {kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true},
+    {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", klucz, b64url(czesci[2]),
+    new TextEncoder().encode(czesci[0] + "." + czesci[1]));
+  if (!ok) throw new Error("zły podpis");
+  if (dane.iss !== OIDC_ISS) throw new Error("zły wystawca");
+  if ((Array.isArray(dane.aud) ? !dane.aud.includes(OIDC_AUD) : dane.aud !== OIDC_AUD)) throw new Error("zły odbiorca");
+  if (!(dane.exp > teraz) || (dane.nbf && dane.nbf > teraz + 60)) throw new Error("token wygasł");
+  if (!OIDC_REPO.includes(dane.repository)) throw new Error("obce repozytorium");
+  return dane;
+}
+
+// GET /zbieracz/<ścieżka>?… → odpowiedź DataCrawlera bez zmian (+ ile zapytań zostało w planie).
+async function zbieracz(env, req, sciezka, query) {
+  const auth = req.headers.get("Authorization") || "";
+  try { await sprawdzTokenGithuba(auth.replace(/^Bearer\s+/i, "")); }
+  catch (e) { return json(env, req, {blad: "Brak dostępu: " + e.message}, 401); }
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak sekretu RAPIDAPI_KEY w Cloudflare."}, 501);
+  if (!ZBIERACZ_SCIEZKI.includes(sciezka)) return json(env, req, {blad: "Niedozwolona ścieżka"}, 400);
+  const host = DC_HOST(env);
+  let r;
+  for (let proba = 0; ; proba++) {
+    r = await fetch(`https://${host}/api/v1/hotels/${sciezka}?${query}`,
+      {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": host}});
+    if (r.status !== 429 || proba >= 4) break;
+    await new Promise(ok => setTimeout(ok, 700 * (proba + 1) + Math.random() * 400));
+  }
+  const body = await r.text();
+  return new Response(body, {status: r.status, headers: {"Content-Type": "application/json; charset=utf-8",
+    "X-Pozostalo": r.headers.get("x-ratelimit-requests-remaining") || "",
+    "X-Limit": r.headers.get("x-ratelimit-requests-limit") || ""}});
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
     if (p[0] === "raport" && p[1]) return raport(env, req, p[1]);   // link otwierany w nowej karcie
+    if (req.method === "GET" && p[0] === "zbieracz" && p[1]) return zbieracz(env, req, p[1], url.searchParams.toString());
     if (env.KOD) {
       const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
       const podany = czysty(req.headers.get("X-Kod"));
