@@ -226,3 +226,32 @@ table.cieplo td.no{background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3p
 @media (max-width:760px){.konk-sum{grid-template-columns:1fr}.konk-staty div b{font-size:32px}}
 .konk-naj em.pod{font-style:normal;font-weight:700;color:#17603F}
 .pill{color:var(--ink)}
+/* konkurenci jako kafelki (narzędzia 3 i 4) */
+.konk-pasek{background:#fff;border-radius:var(--r-md);padding:16px 18px;margin-bottom:16px}
+.kp-nag{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.kp-nag b{font-size:16px}
+.kk-lista{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:10px;overflow-x:auto;padding-bottom:6px}
+.kk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.kk.hotel{border-style:dashed}
+.kk img,.kk .brakfoto{display:block;width:100%;height:84px;object-fit:cover;background:var(--mist)}
+.kk div{padding:8px 10px 10px}.kk small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.kk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.3;margin-top:2px}
+.kk-op{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--mist)}
+.kk-op.drozej{background:#FDF0E1;color:#8A4B0F}.kk-op.taniej{background:#E3EEF8;color:#1F4E79}
+/* wnioski miesiąc po miesiącu jako kafelki */
+.mies-kafle{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 4px}
+.mk{border-radius:12px;padding:12px 14px;background:var(--mist)}.mk small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mk b{display:block;font-size:26px;font-weight:800;line-height:1.1;margin:4px 0 2px}.mk span{font-size:12.5px;color:var(--muted)}
+.mk.drozej{background:#FDF0E1}.mk.drozej b{color:#8A4B0F}.mk.taniej{background:#E3EEF8}.mk.taniej b{color:#1F4E79}
+/* jednolity wygląd tabel: nagłówek na beżowym tle, pasy wierszy, wyróżniony wiersz albo kolumna „Ty” */
+.tabwrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:#fff}
+table.pr{font-size:15px}
+table.pr thead th{background:#F4F1EA;color:#5E5A52;border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:bottom}
+table.pr td{padding:11px 12px;border-bottom:1px solid #F0EEE9;vertical-align:top}
+table.pr tbody tr:last-child td{border-bottom:0}
+table.pr tbody tr:nth-child(even) td{background:#FBFAF7}
+table.pr tbody tr:hover td{background:#F7F3EA}
+table.pr tr.ja td{background:#FDF0DC!important;font-weight:600}table.pr tr.ja td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+table.pr.kol-ty td:nth-child(2),table.pr.kol-ty th:nth-child(2){background:#FDF0DC!important;font-weight:700}
+table.pr.kol-ty th:nth-child(2){color:#8A4B0F}
+table.udog td:first-child{font-weight:600;background:#FBFAF7;position:sticky;left:0;z-index:1}
+table.udog th:nth-child(2),table.udog td:nth-child(2){background:#FDF0DC!important;color:#8A4B0F}
+table.udog tbody tr:nth-child(even) td:not(:first-child):not(:nth-child(2)){background:#FBFAF7}

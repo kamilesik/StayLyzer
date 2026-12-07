@@ -11,10 +11,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-.hero-szukaj{margin-top:30px;max-width:620px}.hero-szukaj label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
-.hero-szukaj div{display:flex;gap:8px;background:rgba(255,255,255,.1);padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.25)}
-.hero-szukaj input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:0;border-radius:12px;background:#fff;color:#0F1115}
-@media(max-width:600px){.hero-szukaj div{flex-direction:column}}
+.gl-szukaj{margin-top:8px;max-width:640px}.gl-szukaj label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
+.gl-pole{position:relative;display:flex;gap:8px;background:#fff;padding:6px;border-radius:16px;border:1.5px solid #E4E2DC}
+.gl-pole:focus-within{border-color:#0F1115}
+.gl-pole input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 12px;border:0;border-radius:12px;background:#fff;color:#0F1115;outline:none}
+.gl-dop{font-size:13.5px;color:#6B6F78;margin:8px 0 0}.gl-dop a{color:inherit}
+.gl-sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #E4E2DC;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:30;overflow:hidden;display:none;text-align:left}
+.gl-sugg.on{display:block}.gl-sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;border:0;background:#fff;padding:10px 14px;cursor:pointer;border-bottom:1px solid #F2F0EB;color:#0F1115}
+.gl-sugg button:hover{background:#FAF6EE}.gl-sugg img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.gl-sugg b{display:block;font-weight:600;font-size:15px}.gl-sugg small{display:block;color:#6B6F78;font-size:13px}
+@media(max-width:600px){.gl-pole{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -109,12 +115,11 @@
       <span class="pill"><span class="dot"></span>Technologia dla hotelarstwa wspierana przez AI</span>
       <h1 class="h1" style="margin-top:22px">Pełny kalendarz.<span class="lt">Bez zgadywania cen.</span></h1>
       <p class="lead">Rozwiązania AI, które dbają o ceny, rezerwacje i kontakt z gośćmi.</p>
-      <form class="hero-szukaj" action="obiekt/" method="get" role="search">
-        <label for="heroQ">Sprawdź swój obiekt w 30 sekund</label>
-        <div><input id="heroQ" name="q" placeholder="Nazwa obiektu i miejscowość, np. Mikroklimat Jastarnia" autocomplete="off" required minlength="3">
-        <button class="btn btn-light" type="submit">Sprawdź bezpłatnie</button></div>
-      </form>
-      <p class="micro">Bezpłatnie · bez karty płatniczej · bez logowania do Booking.com · <a href="narzedzia/" style="color:inherit">wszystkie narzędzia</a></p>
+      <div class="ctas">
+        <a class="btn btn-light" href="#analiza">Bezpłatna analiza obiektu</a>
+        <a class="btn btn-ghost" href="narzedzia/">Wszystkie narzędzia</a>
+      </div>
+      <p class="micro">Bezpłatnie · bez karty płatniczej · bez logowania do Booking.com</p>
     </div>
     <div class="app" role="img" aria-label="Przykładowe propozycje cen z uzasadnieniem">
       <div class="app-head"><b>Propozycje cen</b><small>Apartament 4-os. · cena bazowa 440 zł</small></div>
@@ -140,10 +145,12 @@
         <li>Wolne apartamenty i najkrótszy pobyt do zarezerwowania</li>
         <li>Porównanie z konkurencją, gdy go potrzebujesz</li>
       </ul>
-      <div style="display:flex;flex-wrap:wrap;gap:12px">
-        <a class="btn btn-dark" href="obiekt/">Bezpłatna analiza obiektu</a>
-        <a class="btn btn-ghost-dark" href="narzedzia/">Wszystkie narzędzia</a>
-      </div>
+      <form class="gl-szukaj" action="obiekt/" method="get" role="search" autocomplete="off">
+        <label for="glQ">Sprawdź swój obiekt w 30 sekund</label>
+        <div class="gl-pole"><input id="glQ" name="q" placeholder="Nazwa obiektu i miejscowość, np. Mikroklimat Jastarnia" required minlength="3">
+          <button class="btn btn-dark" type="submit">Sprawdź bezpłatnie</button><div class="gl-sugg" id="glSugg"></div></div>
+        <p class="gl-dop">Wybierz obiekt z listy. <a href="narzedzia/">Zobacz wszystkie narzędzia</a></p>
+      </form>
     </div>
     <div class="report">
       <span class="cap">Przykładowy raport · Jastarnia, sezon 2027</span>
@@ -335,5 +342,27 @@
 
 <script src="assets/modules.js"></script>
 <script src="assets/app.js"></script>
+<script>
+// wyszukiwarka obiektu na stronie głównej: podpowiedzi z Booking.com (przez pośrednika, z kodem wersji demonstracyjnej);
+// wybór zapisujemy jak w narzędziach (sp_ob) i przechodzimy do narzędzia 1. Bez kodu: narzędzie 1 z wpisaną nazwą poprosi o kod.
+(() => {
+  const P = "https://smartportier.kamilesik.workers.dev", q = document.getElementById("glQ"), box = document.getElementById("glSugg");
+  if (!q) return;
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const kod = () => localStorage.getItem("sp_kod") || "";
+  let t = null, nr = 0;
+  q.addEventListener("input", () => { clearTimeout(t); const v = q.value.trim();
+    if (v.length < 3 || !kod()) { box.classList.remove("on"); return; }
+    t = setTimeout(async () => { const n = ++nr;
+      box.innerHTML = `<button type="button" disabled><span><small>Szukamy na Booking.com…</small></span></button>`; box.classList.add("on");
+      try { const j = await fetch(P + "/szukaj?q=" + encodeURIComponent(v), {headers: {"X-Kod": kod()}}).then(r => r.json()); if (n !== nr) return;
+        const lis = j.obiekty || [];
+        box.innerHTML = lis.length ? lis.map((o, i) => `<button type="button" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}${o.ogloszenia > 1 ? ` · ${o.ogloszenia} ogłoszenia, liczymy je razem` : ""}</small></span></button>`).join("")
+          : `<button type="button" disabled><span><small>${(j.miasta || []).length ? `„${esc(j.miasta[0].nazwa)}” to miejscowość. Wpisz nazwę obiektu i dopisz miejscowość.` : "Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość."}</small></span></button>`;
+        box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { localStorage.setItem("sp_ob", JSON.stringify(lis[+el.dataset.i])); location.href = "obiekt/"; });
+      } catch (e) { box.classList.remove("on"); } }, 350); });
+  document.addEventListener("click", e => { if (!e.target.closest(".gl-pole")) box.classList.remove("on"); });
+})();
+</script>
 </body>
 </html>

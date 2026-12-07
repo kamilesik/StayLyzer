@@ -298,7 +298,9 @@ async function szukaj(env, req, q) {
   const obiekty = polaczOgloszenia((j.data || []).filter(x => x.dest_type === "hotel").slice(0, 10).map(x => ({
     id: String(x.dest_id), nazwa: x.name, miejsce: [x.city_name, x.region].filter(Boolean).join(", "),
     miasto: x.city_name, miasto_id: String(x.city_ufi || ""), lat: x.latitude, lon: x.longitude, zdjecie: x.image_url}))).slice(0, 8);
-  return json(env, req, {obiekty});
+  // wpisana sama miejscowość: Booking.com zwraca wtedy miasto zamiast obiektów, więc podpowiadamy, co dopisać
+  const miasta = (j.data || []).filter(x => x.dest_type === "city").slice(0, 3).map(x => ({nazwa: x.name, obiektow: x.nr_hotels || x.hotels || null}));
+  return json(env, req, {obiekty, miasta});
 }
 
 const kwota = x => x && x.value != null ? +x.value : null;
