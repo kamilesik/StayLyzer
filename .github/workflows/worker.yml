@@ -25,7 +25,7 @@ jobs:
       - name: Sprawdź składnię
         run: cp smartportier/posrednik/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
       - name: Test logowania zbieracza (token OIDC)
-        run: cd smartportier/posrednik && node test_zbieracz.mjs
+        run: cd smartportier/posrednik && node test_zbieracz.mjs && node test_panel.mjs
       - name: Wdróż
         uses: cloudflare/wrangler-action@v3
         with:
