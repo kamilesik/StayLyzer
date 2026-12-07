@@ -321,15 +321,20 @@ async function szybko(env, req) {
   if (dniMiedzy(od, doo) > 366) return json(env, req, {blad: "Najdłuższy okres to rok."}, 400);
   const t0 = Date.now();
   // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
-  const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 31)) kawalki.push([a, [dodajDni(a, 30), doo].sort()[0]]);
+  // Kawałki = pełne miesiące kalendarzowe (od 1. do ostatniego dnia), potem obcinamy do okresu. Dłuższe zakresy API
+  // potrafi zwrócić niepełne (7.12.2026: mikroKlimat II maj–wrzesień w jednym zapytaniu bez lipca), a okna zaczynające
+  // się w środku miesiąca dawały inne wyniki niż pełny miesiąc. Pełne miesiące są też wspólne w pamięci podręcznej dla
+  // wszystkich narzędzi.
+  const kawalki = [];
+  for (let m = od.slice(0, 7) + "-01"; m <= doo; ) { const nast = dodajDni(m.slice(0, 7) + "-28", 4).slice(0, 7) + "-01"; kawalki.push([m < od ? od : m, dodajDni(nast, -1)]); m = nast; }
   // przy kilku ogłoszeniach jednego obiektu: dzień ma ofertę, jeśli ma ją którekolwiek ogłoszenie; cena = najtańsze z nich
   const zadania = ids.flatMap(h => kawalki.map(([a, z]) => [h, a, z]));
   const odp = await poKolei(zadania, 4, async ([h, a, z]) => ({h, j: await dcGet(env, "getAvailability",
     {hotel_id: h, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)}));
   const ceny = {}, minp = {};   // [dzień][ogłoszenie]
   for (const {h, j} of odp) {
-    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) (ceny[d] = ceny[d] || {})[h] = Math.round(v);
-    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) (minp[d] = minp[d] || {})[h] = v;
+    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo && v > 0) (ceny[d] = ceny[d] || {})[h] = Math.round(v);
+    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo && v) (minp[d] = minp[d] || {})[h] = v;
   }
   const dni = [];
   for (let d = od; d <= doo; d = dodajDni(d, 1)) {

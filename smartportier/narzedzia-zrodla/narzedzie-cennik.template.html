@@ -47,7 +47,7 @@ async function start(ob){
   const krok = postep(`Porównujemy cennik: ${nazwaKr(ob.nazwa)}`, ["Twój cennik na cały sezon", "Konkurenci", "Cenniki konkurencji i hotelu", "Ten sam pobyt w terminach kontrolnych"]);
   try {
     const {od, do: doo} = okresSezonu();
-    const [ja, pr] = await Promise.all([api("/szybko", {id: ob.id, od, do: doo}), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
+    const [ja, pr] = await Promise.all([kalendarz(ob.id, od, doo), api("/szybko/profil", {id: ob.id}).catch(() => null)]);
     krok(1);
     const ref = terminOdniesienia(ja.dni);
     const pobytRef = ref ? await api("/szybko/pobyty", {id: ob.id, przyjazd: ref.przyjazd, noce: [ref.noce]}).then(x => x.pobyty[0]).catch(() => null) : null;
@@ -56,7 +56,7 @@ async function start(ob){
     // skrót: najbardziej podobny konkurent; pełna wersja: wszyscy (do 10)
     const konk = S.pelna ? K.lista : K.lista.slice(0, 1);
     const obiekty = [...konk, ...(K.hotel ? [{...K.hotel, hotel: true}] : [])];
-    const kal = await poKolei(obiekty, 3, o => api("/szybko", {id: o.id, od, do: doo}).catch(e => ({blad: e.message, dni: []})));
+    const kal = await poKolei(obiekty, 3, o => kalendarz(o.id, od, doo).catch(e => ({blad: e.message, dni: []})));
     obiekty.forEach((o, i) => o.kal = kal[i]);
     krok(3);
     // terminy kontrolne: skrót = połowa lipca (albo Twój termin odniesienia), pełna = 5 terminów; pobyt = Twój minimalny pobyt w tym dniu

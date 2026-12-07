@@ -633,6 +633,18 @@ function poziomyCen(z){
 }
 const miesiaceTxt = ms => { const n = ms.map(m => wMies(m).replace(/^we? /, "")); const t = n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; return (ms[0] === 8 ? "we " : "w ") + t; };
 
+// Kalendarz obiektu dla dowolnego okresu: pośrednik (darmowy plan Cloudflare) może wykonać najwyżej 50 zapytań
+// zewnętrznych na jedno wywołanie, więc dłuższy okres dzielimy na kawałki po 2 miesiące i sklejamy.
+async function kalendarz(id, od, doo){
+  // kawałki = po 2 pełne miesiące kalendarzowe (pośrednik pyta API o pełne miesiące, więc tak samo dzielimy tu)
+  const kaw = []; for (let a = od; a <= doo; ) { const d = dt(a), kon = iso(new Date(d.getFullYear(), d.getMonth() + 2, 0)); kaw.push([a, kon < doo ? kon : doo]); a = plusDni(kon, 1); }
+  const cz = await poKolei(kaw, 2, ([a, z]) => api("/szybko", {id, od: a, do: z}));
+  const vat = (cz.find(x => x.vat) || {}).vat || null;
+  // każdy kawałek ma własną stawkę VAT z pierwszego terminu z ofertą; ujednolicamy do jednej
+  const dni = cz.flatMap(x => x.dni.map(d => d.cena && vat && !x.vat ? {...d, cena_cennik: d.cena, cena: Math.round(d.cena * (1 + vat))} : d));
+  return {id, od, do: doo, dni, vat, narzut: (cz.find(x => x.narzut) || {}).narzut || null, czas: cz[0].czas};
+}
+
 
 $("kroki").innerHTML = kroki(0);
 const OPISY = [
