@@ -2,6 +2,7 @@
 //
 // Strona jest statyczna, a analiza działa w GitHub Actions w prywatnym repozytorium. Pośrednik trzyma token
 // GitHub (sekret GH_TOKEN) i robi tylko te rzeczy:
+//   GET  /dc/<ścieżka>       test DataCrawler (RapidAPI, sekret RAPIDAPI_KEY), np. /dc/searchDestination?query=…
 //   POST /analiza            {obiekt, konkurenci[], od, do, tryb?, nowe?}  → uruchamia workflow „Analiza na żądanie”,
 //                            zwraca id; jeśli ta sama analiza ma dane młodsze niż SWIEZE_GODZIN (24), zwraca ją od
 //                            razu ({gotowe: true, czas}); nowe: true = zawsze sprawdź na nowo
@@ -226,6 +227,21 @@ async function probaWynik(env, req, id) {
   return t ? json(env, req, {stan: "gotowe", wynik: JSON.parse(t)}) : json(env, req, {stan: "w_toku"});
 }
 
+// Test DataCrawler (RapidAPI booking-com15): GET /dc/<ścieżka>?<parametry> → api/v1/hotels/<ścieżka>.
+// Tylko odczyt i tylko z kodem dostępu; klucz w sekrecie RAPIDAPI_KEY (nie trafia do przeglądarki).
+async function dataCrawler(env, req, sciezka, query) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak sekretu RAPIDAPI_KEY w Cloudflare."}, 501);
+  if (!/^[A-Za-z]{3,40}$/.test(sciezka)) return json(env, req, {blad: "Zła ścieżka"}, 400);
+  const host = env.RAPIDAPI_HOST || "booking-com15.p.rapidapi.com";
+  const t0 = Date.now();
+  const r = await fetch(`https://${host}/api/v1/hotels/${sciezka}?${query}`,
+    {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": host}});
+  const body = await r.text();
+  let dane; try { dane = JSON.parse(body); } catch (e) { dane = body.slice(0, 2000); }
+  return json(env, req, {status: r.status, ms: Date.now() - t0, limit: r.headers.get("x-ratelimit-requests-remaining"), dane},
+              r.ok ? 200 : 502);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
@@ -246,6 +262,7 @@ export default {
       if (req.method === "GET" && p[0] === "monitoring" && !p[1]) return await monitoringLista(env, req);
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+      if (req.method === "GET" && p[0] === "dc" && p[1]) return await dataCrawler(env, req, p[1], url.searchParams.toString());
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
       if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);
     } catch (e) {
