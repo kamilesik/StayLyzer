@@ -27,7 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from urllib import parse
 
 import yaml
@@ -185,18 +185,74 @@ def plan(od, do, co, noce, osoby):
 
 KROTKI_OKRES = 62           # do tylu dni przyjazdu skanujemy każdy dzień i więcej długości pobytu
 ZESTAW_KROTKI = {2: [2, 3, 7], 4: [3, 7]}   # osoby: długości pobytu (szczegółowy raport dzień po dniu)
+ZESTAW_SAM = {2: [1, 2, 3, 5, 7, 14], 4: [3, 7]}   # tryb „tylko mój obiekt”: jeden obiekt, więc więcej długości pobytu
 WOLNE_POKOJE = [2, 4, 8]    # krótki okres: ile jednostek naraz (po 2 osoby, 3 noce) → ile apartamentów jest wolnych
 WOLNE_NOCE = 3
 
 
-def zestaw(od, do, co, noce, osoby):
+def zestaw(od, do, co, noce, osoby, sam=False):
     """(co ile dni, {osoby: [noce]}). co="auto": krótki okres = każdy dzień i ZESTAW_KROTKI,
     długi (sezon) = co 2 dni, noce × osoby z parametrów."""
     if str(co) == "auto":
         if (do - od).days + 1 <= KROTKI_OKRES:
-            return 1, {k: list(v) for k, v in ZESTAW_KROTKI.items()}
+            return 1, {k: list(v) for k, v in (ZESTAW_SAM if sam else ZESTAW_KROTKI).items()}
         co = 2
     return int(co), {ad: list(noce) for ad in osoby}
+
+
+SWIEZE_GODZIN = 24           # wyniki zapytań młodsze niż tyle godzin używamy ponownie (zamiast pytać Xotelo)
+
+
+def teraz():
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def czas_pliku(j):
+    """Kiedy zebrano dane pliku skanu: pole czas (ISO, UTC) albo sama data skanu (północ UTC)."""
+    try:
+        if j.get("czas"):
+            return datetime.fromisoformat(j["czas"].replace("Z", "+00:00"))
+        return datetime.combine(date.fromisoformat(j["scanned"]), datetime.min.time(), timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def pamiec(klucz, katalogi, godzin, now=None):
+    """Świeże wyniki zapytań dla obiektu: z wcześniejszych analiz (katalog/*/skany/*.json) i z codziennego
+    zbierania cen (data/obs/*.csv, tylko dzisiejsze). Zwraca {(check_in, noce, osoby, pokoje): (wiersz, czas)}.
+    Błędy zapytań nie wchodzą do pamięci; nowszy wynik wygrywa."""
+    now = now or teraz()
+    granica = now - timedelta(hours=godzin)
+    out = {}
+
+    def dodaj(k, row, t):
+        if t is None or t < granica or row[4] not in ("ok", "empty"):
+            return
+        if k not in out or out[k][1] < t:
+            out[k] = (row, t)
+
+    for kat in katalogi:
+        for p in glob.glob(os.path.join(kat, "*", "skany", klucz + ".json")):
+            try:
+                j = json.load(open(p, encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            t = czas_pliku(j)
+            for r in j.get("rows", []):
+                r = list(r) + [1] * (9 - len(r))
+                dodaj((r[1], int(r[2]), int(r[3]), int(r[8] or 1)), r, t)
+    import csv
+    dzis = now.date().isoformat()
+    for p in glob.glob(os.path.join(ROOT, "data", "obs", "*.csv")):
+        with open(p, encoding="utf-8") as f:
+            for o in csv.DictReader(f):
+                if o["hotel_key"] != klucz or o["obs_date"] != dzis:
+                    continue
+                r = [klucz, o["check_in"], int(o["nights"]), int(o["adults"]), o["status"],
+                     float(o["best_eur"]) if o["best_eur"] else None, o["offers"], o["err"], 1]
+                # codzienne zbieranie ma tylko datę: liczymy je jako zebrane o 6:00 czasu polskiego (5:00 UTC)
+                dodaj((r[1], r[2], r[3], 1), r, datetime.fromisoformat(dzis + "T05:00:00+00:00"))
+    return out
 
 
 def cmd_skan(a):
@@ -206,7 +262,7 @@ def cmd_skan(a):
         raise SystemExit("Koniec okresu jest przed początkiem.")
     noce = sorted({int(x) for x in a.noce.split(",")})
     osoby = sorted({int(x) for x in a.osoby.split(",")})
-    co, zs = zestaw(od, do, a.co, noce, osoby)
+    co, zs = zestaw(od, do, a.co, noce, osoby, sam=a.tryb == "sam")
     jobs = [j + (1,) for ad, nn in sorted(zs.items()) for j in plan(od, do, co, nn, [ad])]
     if str(a.co) == "auto" and co == 1:            # krótki okres: sonda wolnych apartamentów
         jobs += [(d, WOLNE_NOCE, 2 * r, r) for (d, _, _) in plan(od, do, 1, [WOLNE_NOCE], [2]) for r in WOLNE_POKOJE]
@@ -219,18 +275,30 @@ def cmd_skan(a):
         + (f", wolne apartamenty: {WOLNE_POKOJE})" if any(j[3] > 1 for j in jobs) else ")"))
     from concurrent.futures import ThreadPoolExecutor
 
+    now = teraz()
+    pam = pamiec(a.klucz, [x for x in (a.pamiec or "").split(",") if x], a.swieze, now) if a.swieze > 0 else {}
+    stary = [now]
+
     def one(j):
+        hit = pam.get((str(j[0]), j[1], j[2], j[3]))
+        if hit:
+            stary.append(hit[1])
+            return list(hit[0][:8]) + [j[3]]
         r = fetch_rates(cfg, limiter, a.klucz, j[0], j[1], j[2], j[3])
         return [a.klucz, str(j[0]), j[1], j[2], r["status"], r["best_eur"], r["offers"], r["err"], j[3]]
 
     with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
         rows = list(ex.map(one, jobs))
+    if len(stary) > 1:
+        log(f"{a.klucz}: {len(stary) - 1} z {len(jobs)} wyników wzięte z danych z ostatnich {a.swieze:g} h")
     ok = sum(1 for r in rows if r[4] == "ok")
     err = sum(1 for r in rows if r[4] == "error")
     log(f"{a.klucz}: z ofertą {ok}, bez oferty {len(rows) - ok - err}, błędów {err}")
     os.makedirs(a.out, exist_ok=True)
     rid = f"demo-{a.id}-{a.klucz}" if a.id else f"demo-{a.klucz}"
+    czas = min(stary)                       # najstarsze dane w pliku (ważne, gdy część wzięto z pamięci)
     json.dump({"id": rid, "from": a.od, "to": a.do, "scanned": str(date.today()),
+               "czas": czas.isoformat().replace("+00:00", "Z"), "z_pamieci": len(stary) - 1,
                "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
                "names": {}, "skipped": [], "rows": rows},
               open(os.path.join(a.out, a.klucz + ".json"), "w", encoding="utf-8"), ensure_ascii=False,
@@ -333,6 +401,41 @@ def szczegoly(skany, ob, od, do, fx):
                 o["wolne"] = by[k]["_wolne"]
             obiekty.append(o)
     return {"od": od, "do": do, "dni": n, "noce": sorted(noce), "osoby": sorted(osoby), "obiekty": obiekty}
+
+
+def podsumowanie_sam(ob, od, do, sz):
+    """Podsumowanie analizy bez konkurencji: najważniejsze liczby o własnym obiekcie (2 osoby)."""
+    o = sz["obiekty"][0] if sz["obiekty"] else {"ceny": {}}
+    c2 = o["ceny"].get("2", {})
+    n = sz["dni"]
+    zdania, z_oferta = [], 0
+    for nn in sorted(int(x) for x in c2):
+        v = [x for x in c2[str(nn)] if x]
+        z_oferta = max(z_oferta, len(v))
+    minp = next((int(nn) for nn in sorted(c2, key=int) if sum(1 for x in c2[nn] if x) >= 3), None)
+    ref = c2.get("3") or c2.get(str(minp)) if minp else None
+    if ref:
+        v = sorted(x for x in ref if x)
+        if v:
+            import statistics
+            nn = 3 if c2.get("3") else minp
+            d0 = date.fromisoformat(sz["od"])
+            mies = {}                        # mediana osobno w każdym miesiącu (zasada: przełom miesięcy liczymy osobno)
+            for i, x in enumerate(ref):
+                if x:
+                    mies.setdefault((d0 + timedelta(days=i)).month, []).append(x)
+            typ = [(m, round(statistics.median(xs))) for m, xs in sorted(mies.items(), key=lambda t: (t[0] < d0.month, t[0]))]
+            txt = f"{typ[0][1]} zł" if len(typ) == 1 else ", ".join(f"w {MLOC[m - 1]} {c} zł" for m, c in typ)
+            zdania.append(f"Przy pobycie {POBYT.get(nn, f'{nn}-nocnym')} dla 2 osób typowa cena za noc to {txt} "
+                          f"(od {v[0]} do {v[-1]} zł, oferta w {len(v)} z {n} dni).")
+    if minp:
+        zdania.append(f"Najkrótszy pobyt, który da się zarezerwować na Booking.com: {minp} "
+                      f"{_ile(minp, 'noc', 'noce', 'nocy')}.")
+    if not z_oferta:
+        zdania.append("W tym okresie nie widać ofert obiektu na Booking.com. Najczęściej sprzedaż nie jest jeszcze otwarta "
+                      "albo terminy są zamknięte.")
+    return {"tryb": "sam", "obiekt": ob["wlasny"]["name"], "od": od, "do": do, "skan": str(date.today()),
+            "konkurenci": 0, "aktywni": [], "miesiace": [], "zdania": zdania, "szczegoly": sz}
 
 
 def town_file(ob, path, kalendarz=True):
@@ -454,6 +557,16 @@ def cmd_raport(a):
     skany = sorted(glob.glob(os.path.join(a.skany or os.path.join(d, "skany"), "*.json")))
     if not skany:
         raise SystemExit("Brak plików skanu.")
+    czasy = [t for t in (czas_pliku(json.load(open(p, encoding="utf-8"))) for p in skany) if t]
+    czas = min(czasy).isoformat().replace("+00:00", "Z") if czasy else None
+    if not ob["konkurenci"]:                 # tryb „tylko mój obiekt”: bez silnika cen, tylko dane obiektu
+        fx = a.fx or float(open(os.path.join(ROOT, "data", "fx.csv"), encoding="utf-8").read().strip().splitlines()[-1].split(",")[1])
+        sz = szczegoly(skany, ob, a.od, a.do, fx)
+        json.dump(dict(podsumowanie_sam(ob, a.od, a.do, sz), czas=czas), open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, separators=(",", ":"))
+        shutil.rmtree(tmp, ignore_errors=True)
+        log("gotowe (tylko własny obiekt)")
+        return
     for p in skany:
         shutil.copy(p, os.path.join(root, "data", "monthscan", os.path.basename(p)))
     shutil.copy(os.path.join(ROOT, "data", "fx.csv"), os.path.join(root, "data", "fx.csv"))
@@ -503,11 +616,38 @@ def cmd_raport(a):
     con.close()
     out = summary(res, ob, a.od, a.do, a.profil, poz)
     out["szczegoly"] = szczegoly(skany, ob, a.od, a.do, fx)
+    out["czas"] = czas
     json.dump(out, open(os.path.join(d, "podsumowanie.json"), "w", encoding="utf-8"), ensure_ascii=False,
               separators=(",", ":"))
     if not a.zostaw:
         shutil.rmtree(tmp, ignore_errors=True)
     log(f"gotowe: {os.path.join(d, 'raport.html')}")
+
+
+def cmd_indeks(a):
+    """analizy/indeks.json: lista gotowych analiz (obiekt, konkurencja, okres, tryb, czas danych), najnowsze
+    pierwsze. Pośrednik szuka w niej świeżego wyniku, żeby pokazać go od razu zamiast skanować od nowa."""
+    out = []
+    for p in glob.glob(os.path.join(a.dir, "*", "podsumowanie.json")):
+        d = os.path.dirname(p)
+        try:
+            pods = json.load(open(p, encoding="utf-8"))
+            ob = json.load(open(os.path.join(d, "obiekty.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        czas = pods.get("czas")
+        if not czas:
+            ts = [t for t in (czas_pliku(json.load(open(f, encoding="utf-8")))
+                              for f in glob.glob(os.path.join(d, "skany", "*.json"))) if t]
+            czas = min(ts).isoformat().replace("+00:00", "Z") if ts else None
+        if not czas:
+            continue
+        out.append({"id": os.path.basename(d), "obiekt": ob["wlasny"]["key"],
+                    "konkurenci": sorted(c["key"] for c in ob.get("konkurenci", [])),
+                    "od": pods.get("od"), "do": pods.get("do"), "tryb": pods.get("tryb") or "", "czas": czas})
+    out.sort(key=lambda x: x["czas"], reverse=True)
+    json.dump(out, open(os.path.join(a.dir, "indeks.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    log(f"indeks analiz: {len(out)}")
 
 
 def main(argv=None):
@@ -540,7 +680,13 @@ def main(argv=None):
                    f"i więcej długości pobytu do {KROTKI_OKRES} dni, dłużej co 2 dni")
     s.add_argument("--noce", default="3,7")
     s.add_argument("--osoby", default="2,4")
+    s.add_argument("--tryb", default="", help="sam = analiza tylko własnego obiektu (więcej długości pobytu)")
     s.add_argument("--out", required=True)
+    s.add_argument("--pamiec", default="", help="foldery wcześniejszych analiz (np. ../dane/analizy), po przecinku")
+    s.add_argument("--swieze", type=float, default=0,
+                   help=f"użyj wyników zapytań młodszych niż tyle godzin (0 = pytaj o wszystko; zwykle {SWIEZE_GODZIN})")
+    ix = sub.add_parser("indeks")
+    ix.add_argument("--dir", required=True, help="folder analiz (np. ../dane/analizy)")
     pr = sub.add_parser("proba")
     pr.add_argument("--klucze", required=True, help="klucze albo linki (pierwszy = własny obiekt)")
     pr.add_argument("--od", required=True)
@@ -548,7 +694,8 @@ def main(argv=None):
     pr.add_argument("--fx", type=float)
     pr.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport, "proba": cmd_proba}[a.cmd](a)
+    {"obiekty": cmd_obiekty, "skan": cmd_skan, "raport": cmd_raport, "proba": cmd_proba,
+     "indeks": cmd_indeks}[a.cmd](a)
 
 
 if __name__ == "__main__":

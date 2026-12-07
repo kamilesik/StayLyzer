@@ -13,7 +13,7 @@ window.SP_AREAS = [
 
 window.SP_MODULES = [
   { id: "analiza-konkurencji", area: "ceny", name: "Analiza konkurencji", status: "live", home: true, featured: true,
-    desc: "Twoje ceny na tle obiektów z okolicy na każdą noc sezonu, z propozycją ceny i uzasadnieniem.",
+    desc: "Ceny Twojego obiektu dzień po dniu, wolne apartamenty i minimalny pobyt. Na życzenie porównanie z okolicą i propozycja ceny.",
     href: "analiza/", cta: "Bezpłatna analiza obiektu" },
   { id: "dynamiczne-ceny", area: "ceny", name: "Dynamiczne ceny", status: "build", home: true,
     desc: "Propozycja ceny na każdą noc z uzasadnieniem. Ty zatwierdzasz jednym kliknięciem.",

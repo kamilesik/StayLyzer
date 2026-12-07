@@ -180,3 +180,55 @@ def test_wlacz_wylacz_monitoring(tmp_path):
     assert add(str(p), [comp]) == [comp]                              # dodanie wyłączonego = włączenie
     assert len(aktywne(yaml.safe_load(p.read_text(encoding="utf-8")))) == n
     assert set_active(str(p), {comp}, True) == []                     # już włączony: bez zmian
+
+
+def test_tylko_moj_obiekt(tmp_path):
+    d = str(tmp_path)
+    run("staylyzer.analiza", "obiekty", "--wlasny", "g815488-d1", "--konkurenci", "", "--auto", "0",
+        "--out", d, "--github-output", os.path.join(d, "gho"))
+    ob = json.load(open(os.path.join(d, "obiekty.json"), encoding="utf-8"))
+    assert ob["konkurenci"] == []
+    run("staylyzer.analiza", "skan", "--klucz", "g815488-d1", "--id", "t", "--od", "2027-07-05", "--do", "2027-07-11",
+        "--co", "auto", "--tryb", "sam", "--out", os.path.join(d, "skany"))
+    sk = json.load(open(os.path.join(d, "skany", "g815488-d1.json"), encoding="utf-8"))
+    assert len(sk["rows"]) == 7 * (8 + 3)
+    run("staylyzer.analiza", "raport", "--dir", d, "--id", "t", "--od", "2027-07-05", "--do", "2027-07-11")
+    s = json.load(open(os.path.join(d, "podsumowanie.json"), encoding="utf-8"))
+    assert s["tryb"] == "sam" and s["konkurenci"] == 0 and s["zdania"]
+    assert s["szczegoly"]["noce"] == [1, 2, 3, 5, 7, 14] and "wolne" in s["szczegoly"]["obiekty"][0]
+    assert not os.path.exists(os.path.join(d, "raport.html"))
+    assert s["czas"]
+
+
+def test_swieze_dane_i_indeks(tmp_path):
+    """Druga analiza tego samego obiektu bierze świeże wyniki z pierwszej (bez zapytań), a stare pomija.
+    Indeks analiz zapisuje obiekt, okres, tryb i czas danych."""
+    an = tmp_path / "analizy"
+    a1 = an / "a1"
+    run("staylyzer.analiza", "obiekty", "--wlasny", "g815488-d1", "--konkurenci", "", "--auto", "0",
+        "--out", str(a1), "--github-output", str(tmp_path / "gho"))
+    run("staylyzer.analiza", "skan", "--klucz", "g815488-d1", "--id", "a1", "--od", "2027-07-05", "--do",
+        "2027-07-11", "--co", "auto", "--tryb", "sam", "--out", str(a1 / "skany"))
+    run("staylyzer.analiza", "raport", "--dir", str(a1), "--id", "a1", "--od", "2027-07-05", "--do", "2027-07-11")
+    first = json.load(open(a1 / "skany" / "g815488-d1.json", encoding="utf-8"))
+    assert first["z_pamieci"] == 0
+    # druga analiza, dłuższy okres: 7 dni z pamięci, reszta pytana
+    out = tmp_path / "s2"
+    p = run("staylyzer.analiza", "skan", "--klucz", "g815488-d1", "--id", "a2", "--od", "2027-07-05", "--do",
+            "2027-07-14", "--co", "auto", "--tryb", "sam", "--pamiec", str(an), "--swieze", "24", "--out", str(out))
+    sk = json.load(open(out / "g815488-d1.json", encoding="utf-8"))
+    assert sk["z_pamieci"] == 7 * 11 and "z danych z ostatnich 24 h" in p.stderr + p.stdout
+    stare = {tuple(r[1:4]) + (r[8],): r for r in first["rows"]}
+    for r in sk["rows"]:
+        if r[1] <= "2027-07-11":
+            assert r == stare[tuple(r[1:4]) + (r[8],)]
+    # dane sprzed 2 dni: nieświeże
+    first["czas"] = "2000-01-01T00:00:00Z"
+    json.dump(first, open(a1 / "skany" / "g815488-d1.json", "w", encoding="utf-8"))
+    run("staylyzer.analiza", "skan", "--klucz", "g815488-d1", "--od", "2027-07-05", "--do", "2027-07-11", "--co",
+        "auto", "--tryb", "sam", "--pamiec", str(an), "--swieze", "24", "--out", str(out))
+    assert json.load(open(out / "g815488-d1.json", encoding="utf-8"))["z_pamieci"] == 0
+    run("staylyzer.analiza", "indeks", "--dir", str(an))
+    ix = json.load(open(an / "indeks.json", encoding="utf-8"))
+    assert ix[0]["id"] == "a1" and ix[0]["obiekt"] == "g815488-d1" and ix[0]["tryb"] == "sam"
+    assert ix[0]["od"] == "2027-07-05" and ix[0]["konkurenci"] == [] and ix[0]["czas"].endswith("Z")
