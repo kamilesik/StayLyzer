@@ -220,6 +220,14 @@ async function konsolaMonitoring(env, req) {
   return json(env, req, {...JSON.parse(txt), przebiegi});
 }
 
+// Panel klienta: na razie z kodem administratora; logowanie klientów (Cloudflare Access) dojdzie przed udostępnieniem.
+async function panelKlienta(env, req, klient) {
+  if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
+  const txt = await plik(env, `klienci/${klient}/panel.json`);
+  if (!txt) return json(env, req, {blad: "Panel tego klienta jeszcze nie jest gotowy."}, 404);
+  return new Response(txt, {headers: {...cors(env, req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}});
+}
+
 async function konsolaZmiana(env, req) {
   const b = await req.json().catch(() => ({}));
   const czysc = (x, n) => String(x || "").replace(/[\n\r]/g, " ").trim().slice(0, n);
@@ -730,6 +738,7 @@ export default {
       if (req.method === "GET" && p[0] === "monitoring" && !p[1]) return await monitoringLista(env, req);
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
+      if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2]) return await panelKlienta(env, req, p[1]);
       if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
       if (req.method === "POST" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaZmiana(env, req);
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
