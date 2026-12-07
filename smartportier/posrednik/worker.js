@@ -383,13 +383,18 @@ async function pobyty(env, req) {
     try {
       const listy = await Promise.all(ids.map(h => dcGet(env, "getRoomList", {hotel_id: h, arrival_date: przyjazd,
         departure_date: dodajDni(przyjazd, n), adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
-      // jeden apartament (room_id) = jedna wolna jednostka; z kilku taryf bierzemy najtańszą
+      // room_id = rodzaj apartamentu (u małych obiektów zwykle jeden konkretny apartament), room_count = ile wolnych
+      // sztuk tego rodzaju (= lista „Select an Apartment” i „We have N left” na Booking.com, sprawdzone 7.12.2026).
+      // Wyjątek: pierwszy blok odpowiedzi ma room_count zawyżony o 1 (5 z 5 sprawdzonych obiektów), więc go korygujemy.
+      // Z kilku taryf bierzemy najtańszą.
       const apt = {};
-      listy.forEach((j, i) => ((j.data && j.data.block) || []).forEach(bl => {
+      listy.forEach((j, i) => ((j.data && j.data.block) || []).forEach((bl, nr) => {
+        const sztuk = Math.max(1, (+bl.room_count || 1) - (nr === 0 ? 1 : 0));
         const pb = bl.product_price_breakdown || {}, razem = kwota(pb.all_inclusive_amount) ?? kwota(pb.gross_amount);
         if (razem == null) return;
         const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
-        if (!apt[k] || razem < apt[k].razem) apt[k] = {nazwa: bl.room_name || bl.name_without_policy || "Apartament",
+        if (apt[k]) apt[k].sztuk = Math.max(apt[k].sztuk, sztuk);
+        if (!apt[k] || razem < apt[k].razem) apt[k] = {nazwa: String(bl.room_name || bl.name_without_policy || "Apartament").trim(), sztuk: apt[k] ? apt[k].sztuk : sztuk,
           ogloszenie: ids[i], razem: Math.round(razem), bez_oplat: Math.round(bez), osob: bl.max_occupancy || null,
           baza: Math.round(kwota(pb.strikethrough_amount) ?? bez),
           // promocje właściciela (np. „Wczesna rezerwacja”) i podatki/opłaty (VAT, opłata klimatyczna)
@@ -399,7 +404,7 @@ async function pobyty(env, req) {
       }));
       const lista = Object.values(apt).sort((p, q) => p.razem - q.razem);
       const t = lista[0];
-      return {noce: n, wolnych: lista.length, apartamenty: lista,
+      return {noce: n, wolnych: lista.reduce((a, x) => a + x.sztuk, 0), rodzajow: lista.length, apartamenty: lista,
               razem: t ? t.razem : null, cena: t ? Math.round(t.bez_oplat / n) : null, cena_gosc: t ? Math.round(t.razem / n) : null,
               oplaty: t ? t.razem - t.bez_oplat : null, baza: t ? t.baza : null, promocje: t ? t.promocje : [],
               podatki: t ? t.podatki : [], genius: t ? t.genius : null};

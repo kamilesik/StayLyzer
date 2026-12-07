@@ -449,8 +449,8 @@ async function rabaty(ob, z, mins){
         (b.genius ? ` Zalogowani członkowie programu Genius dostają dodatkowo −${b.genius}%.` : "")]);
       if (pr.length) w.push(["rabat", "Aktywne promocje", `${pr.join(", ").replace(/^./, c => c.toUpperCase())}. Promocje ustawia obiekt; widać je jako przekreśloną cenę na Booking.com.`]);
     }
-    if (wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = new Set(ap.map(a => a.razem)).size > 1;
-      w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
+    if (wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = ap.length > 1 && new Set(ap.map(a => a.razem)).size > 1;
+      w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}${a.sztuk > 1 ? ` (${a.sztuk} wolne)` : ""}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
     $("widzimy").insertAdjacentHTML("beforeend", w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join(""));
   } catch (e) { set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big" style="font-size:16px">nie udało się sprawdzić</div><small>${esc(e.message)}</small>`); }
 }
