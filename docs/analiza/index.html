@@ -790,7 +790,7 @@ function konkTabela(){
   const komorka = v => v === "tak" ? `<td class="u tak">✔</td>` : v === "nie" ? `<td class="u nie">–</td>` : `<td class="u">${esc(v)}</td>`;
   const udogHTML = zProfilem.length ? `<h3 style="margin:26px 0 4px">Udogodnienia i zasady: Ty a konkurencja</h3>
     <p class="sub" style="margin-bottom:10px">Według Booking.com: udogodnienia obiektu i wynajmowanego apartamentu. Pokazujemy tylko to, czym obiekty się różnią.</p>
-    <div class="widzimy">${brakuje.length ? `<div class="w">${ik("rabat")}<div><b>Brakuje Ci: ${esc(brakuje.map(x => x.n.toLowerCase()).join(", "))}</b><p>${esc(brakuje.map(x => `${x.n}: ma ${x.ile} z ${zProfilem.length} konkurentów`).join(". "))}.${brakuje.some(x => wspomina(x.n)) ? " Goście wspominają o tym w opiniach." : ""}</p></div></div>` : ""}
+    <div class="widzimy">${brakuje.length ? `<div class="w">${ik("rabat")}<div><b>Brakuje Ci: ${esc(brakuje.map(x => x.n.toLowerCase()).join(", "))}</b><p>${esc(brakuje.map(x => `${x.n}: ma ${x.ile} z ${zProfilem.length} konkurentów${wspomina(x.n) ? " (goście piszą o tym w Twoich opiniach)" : ""}`).join(". "))}.</p></div></div>` : ""}
       ${przewaga.length ? `<div class="w">${ik("gwiazda")}<div><b>Twoja przewaga: ${esc(przewaga.map(x => x.n.toLowerCase()).join(", "))}</b><p>Ma to najwyżej połowa porównywanych konkurentów. Warto to podkreślić w opisie i na zdjęciach.</p></div></div>` : ""}</div>
     <div class="tabwrap"><table class="pr udog"><thead><tr><th></th>${kolumny.map(c => `<th>${esc(c.nazwa.length > 22 ? c.nazwa.slice(0, 21) + "…" : c.nazwa)}</th>`).join("")}</tr></thead><tbody>
       ${wierszeU.filter(rozne).map(x => `<tr><td>${esc(x.n)}</td>${x.w.map(komorka).join("")}</tr>`).join("")}
