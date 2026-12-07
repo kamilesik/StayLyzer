@@ -694,7 +694,8 @@ function rysuj(ob){
   const rek = x => { if (!x.ty) return x.kMed ? `Nie sprzedajesz tego miesiąca. Mediana konkurencji: ${zl(x.kMed)}.` : "–";
     if (x.r == null) return `Za mało wspólnych dni do porównania. Mediana konkurencji: ${zl(x.kMed)}.`;
     const przedz = x.p25 != null ? ` Środkowa połowa cen konkurencji: ${zl(x.p25)}–${zl(x.p75)}.` : "";
-    if (x.r >= 15) return `Wyraźnie drożej niż typowy podobny obiekt.${przedz} Jeśli ten miesiąc dobrze się sprzedaje, to znak mocnej pozycji. Jeśli zostają wolne terminy, zejdź w stronę ${zl(x.p75 || x.kMed)}.`;
+    if (x.r >= 15) return x.p75 != null && x.ty > x.p75 ? `Wyraźnie drożej niż typowy podobny obiekt i powyżej 3/4 konkurencji.${przedz} Jeśli ten miesiąc dobrze się sprzedaje, to znak mocnej pozycji. Jeśli zostają wolne terminy, zejdź w stronę ${zl(x.p75)}.`
+      : `Wyraźnie drożej niż typowy podobny obiekt, ale w górnej części rynku.${przedz} Jeśli ten miesiąc dobrze się sprzedaje, cenę można zostawić; jeśli zostają wolne terminy, zacznij od krótszego minimalnego pobytu albo promocji, a nie od obniżki.`;
     if (x.r <= -15) return `Wyraźnie taniej niż typowy podobny obiekt.${przedz} Jest miejsce na podwyżkę w stronę ${zl(x.kMed)}, zwłaszcza w weekendy i długie weekendy.`;
     return `Na poziomie rynku.${przedz} Cenę bazową można zostawić.`; };
   // mapa cieplna tygodni: Ty, konkurenci, hotel; wartość = średnia różnica cen dnia wobec mediany konkurencji
