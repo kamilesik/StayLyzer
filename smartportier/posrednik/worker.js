@@ -248,6 +248,11 @@ async function dataCrawler(env, req, sciezka, query) {
 // ===== DataCrawler (RapidAPI booking-com15): szybka analiza jednego obiektu, bez GitHub Actions =====
 const DC_HOST = env => env.RAPIDAPI_HOST || "booking-com15.p.rapidapi.com";
 
+const DC_RAZEM = 4;
+let dcTrwa = 0; const dcKolejka = [];
+const dcMiejsce = () => dcTrwa < DC_RAZEM ? (dcTrwa++, Promise.resolve()) : new Promise(ok => dcKolejka.push(ok));
+const dcZwolnij = () => { const nast = dcKolejka.shift(); if (nast) nast(); else dcTrwa--; };
+
 // Zapytanie do DataCrawlera z pamięcią podręczną Cloudflare (te same parametry = ta sama odpowiedź przez `ttl` sekund).
 async function dcGet(env, sciezka, params, ttl = 0) {
   const q = new URLSearchParams(params).toString();
@@ -255,7 +260,15 @@ async function dcGet(env, sciezka, params, ttl = 0) {
   const klucz = new Request(`https://cache.smartportier/dc/${sciezka}?${q}`);
   const cache = caches.default;
   if (ttl) { const hit = await cache.match(klucz); if (hit) return await hit.json(); }
-  const r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}});
+  // limit zapytań na sekundę w RapidAPI: najwyżej DC_RAZEM zapytań naraz, a przy 429 ponawiamy po chwili (do 4 razy)
+  let r;
+  for (let proba = 0; ; proba++) {
+    await dcMiejsce();
+    try { r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}}); }
+    finally { dcZwolnij(); }
+    if (r.status !== 429 || proba >= 4) break;
+    await new Promise(ok => setTimeout(ok, 700 * (proba + 1) + Math.random() * 400));
+  }
   if (!r.ok) throw new Error(`DataCrawler ${sciezka}: ${r.status}`);
   const j = await r.json();
   if (j.status === false) throw new Error(`DataCrawler ${sciezka}: ${j.message || "błąd"}`);
