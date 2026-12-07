@@ -115,7 +115,7 @@ function rysuj(ob){
     const nz = s.c.ja ? "Ty" : esc(s.c.nazwa);
     return `<div class="os">${kreski}${seg.map(([a, b, m]) => { const p = D[a], k = D[b - 1], ile = b - a, zakres = a === b - 1 ? dM(p) : `${dM(p)} – ${dM(k)}`;
       const tip = m ? `<b>${nz}</b><br>Można przyjechać: ${zakres} (${dzTxt(ile)})`
-        : `<b>${nz}</b><br>Brak oferty: ${zakres} (${dzTxt(ile)})<br><span class="sw">${p < s.a ? "sprzedaż jeszcze nieotwarta" : k > s.b ? "sprzedaż na te dni zamknięta" : "najpewniej zarezerwowane albo zamknięte"}</span>`;
+        : `<b>${nz}</b><br>Brak oferty: ${zakres} (${dzTxt(ile)})<br><span style="color:#C9CBD1">${p < s.a ? "sprzedaż jeszcze nieotwarta" : k > s.b ? "sprzedaż na te dni zamknięta" : "najpewniej zarezerwowane albo zamknięte"}</span>`;
       return `<${m ? "b" : "u"} style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * ile / dlug).toFixed(2)}%" data-tip="${esc(tip)}"></${m ? "b" : "u"}>`; }).join("")}</div>`; };
   // początki miesięcy na osi (w % szerokości), żeby podpisy stały dokładnie nad 1. dniem miesiąca
   const mStart = dniOkresu(od, doo).map((d, i) => [d, i]).filter(([d, i]) => dt(d).getDate() === 1).map(([d, i]) => [dt(d).getMonth(), 100 * i / dlug]);

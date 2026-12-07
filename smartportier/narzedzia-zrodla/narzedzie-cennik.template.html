@@ -164,7 +164,7 @@ function rysuj(ob){
       mn.v <= -5 ? {ik: "cena", t: "Najtaniej na tle rynku", v: znak(mn.v), o: `Tydzień od ${dM(mn.t.pn)}. Tu cenę można podnieść.`, ton: "ok"} : null];
     const inni = wiersze.slice(1).filter(w => !/\(hotel\)$/.test(w.nazwa)).map(w => ({w, r: tygR(w)})).filter(x => x.r.length >= 3).map(x => ({...x, m: medZ(x.r.map(y => y.v))}));
     if (inni.length >= 2) { const dr = inni.reduce((a, b) => b.m > a.m ? b : a), ta = inni.reduce((a, b) => b.m < a.m ? b : a);
-      k.push({ik: "konk", t: "Najdroższy konkurent", v: znak(dr.m), o: dr.w.nazwa}, {ik: "konk", t: "Najtańszy konkurent", v: znak(ta.m), o: ta.w.nazwa}); }
+      k.push({ik: "konk", t: "Najdroższy konkurent", v: znak(dr.m), o: `${dr.w.nazwa}: typowy tydzień wobec mediany konkurencji.`}, {ik: "konk", t: "Najtańszy konkurent", v: znak(ta.m), o: `${ta.w.nazwa}: typowy tydzień wobec mediany konkurencji.`}); }
     return `<div class="prop">${czesc(wy, "#E0892B", "tygodni drożej")}${czesc(po, "#B9B6AE", "tygodni podobnie")}${czesc(ni, "#3E7CB1", "tygodni taniej")}</div>
       <div class="prop-leg"><span><i style="background:#E0892B"></i>drożej niż mediana: ${wy}</span><span><i style="background:#B9B6AE"></i>podobnie (do 5%): ${po}</span><span><i style="background:#3E7CB1"></i>taniej: ${ni}</span><span>z ${my.length} porównanych tygodni</span></div>
       ${kafleFakty(k)}`; })();
