@@ -321,11 +321,12 @@ async function szybko(env, req) {
   if (dniMiedzy(od, doo) > 366) return json(env, req, {blad: "Najdłuższy okres to rok."}, 400);
   const t0 = Date.now();
   // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
-  // Kawałki po 31 dni (dłuższe zakresy API ucina) zachodzące na siebie o 7 dni: API pokazuje ofertę tylko dla dni
-  // przyjazdu, których minimalny pobyt mieści się w zakresie zapytania, więc ostatnie (min − 1) dni każdego kawałka
-  // wychodziły jako „brak oferty” (7.12.2026: lipiec mikroKlimatu 17 zamiast 28 dni z ofertą przy cięciu na 1.07–31.07).
-  // Dzień ma ofertę, jeśli pokazuje ją którykolwiek kawałek. Zakładka 7 dni wystarcza dla minimalnego pobytu do 8 nocy.
-  const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 24)) kawalki.push([a, dodajDni(a, 30)]);
+  // Kawałki = pełne miesiące kalendarzowe (od 1. do ostatniego dnia), potem obcinamy do okresu. Dłuższe zakresy API
+  // potrafi zwrócić niepełne (7.12.2026: mikroKlimat II maj–wrzesień w jednym zapytaniu bez lipca), a okna zaczynające
+  // się w środku miesiąca dawały inne wyniki niż pełny miesiąc. Pełne miesiące są też wspólne w pamięci podręcznej dla
+  // wszystkich narzędzi.
+  const kawalki = [];
+  for (let m = od.slice(0, 7) + "-01"; m <= doo; ) { const nast = dodajDni(m.slice(0, 7) + "-28", 4).slice(0, 7) + "-01"; kawalki.push([m < od ? od : m, dodajDni(nast, -1)]); m = nast; }
   // przy kilku ogłoszeniach jednego obiektu: dzień ma ofertę, jeśli ma ją którekolwiek ogłoszenie; cena = najtańsze z nich
   const zadania = ids.flatMap(h => kawalki.map(([a, z]) => [h, a, z]));
   const odp = await poKolei(zadania, 4, async ([h, a, z]) => ({h, j: await dcGet(env, "getAvailability",
