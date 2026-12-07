@@ -54,7 +54,7 @@ properties:
   - {name: "Willa Art",                 key: g815488-d12535581, role: competitor}   # strategia 2026-12-05: lokal dla 4 osób, 440 m od mikroKlimatu
   - {name: "Blueapart Dom Zdrojowy Jastarnia", key: g815488-d23026353, role: competitor, grupa: "analiza-20261206-01d7a8a17e"}   # dodany 2026-12-06 z analizy na żądanie
   - {name: "Pestka", key: g815488-d17723272, role: competitor, grupa: "analiza-20261206-01d7a8a17e"}   # dodany 2026-12-06 z analizy na żądanie
-  - {name: "Blueapart Nadmorski Park Jastarnia", key: g815488-d28704453, role: competitor, grupa: "analiza-20261206-01d7a8a17e"}   # dodany 2026-12-06 z analizy na żądanie
+  - {name: "Blueapart Nadmorski Park Jastarnia", key: g815488-d28704453, role: competitor, grupa: "analiza-20261206-01d7a8a17e", aktywny: false}   # dodany 2026-12-06 z analizy na żądanie
 
 # Profil monitoringu: zakres dat przyjazdu x długości pobytu x liczba osób.
 # Sezon mikroKlimat (analiza nowego obiektu, 2026-12-04): 15 kwietnia - 15 października 2027.
