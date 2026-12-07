@@ -41,7 +41,7 @@ properties:
   - {name: "Wydma Las",                 key: g815488-d26578160, role: competitor}
   - {name: "Corka Rybaka",              key: g815488-d15661243, role: competitor}
   - {name: "Blue Apart",                key: g815488-d23791593, role: competitor}
-  - {name: "Sun & Sea",                 key: g815488-d21387813, role: competitor}
+  - {name: "Sun & Sea",                 key: g815488-d21387813, role: competitor, aktywny: false}
   - {name: "Marina Plaza",              key: g815488-d15734600, role: competitor}
   - {name: "Apartamenty Relax",         key: g815488-d21236696, role: competitor}
   - {name: "Dom Zdrojowy Resort & SPA",   key: g815488-d617599,  role: competitor}
