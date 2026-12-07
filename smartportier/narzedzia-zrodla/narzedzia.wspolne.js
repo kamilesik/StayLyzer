@@ -212,36 +212,43 @@ function tanszychProc(r, cena){ const Hs = r.ceny.histogram, a = r.ceny.od, krok
   const k = Math.max(0, Math.min(Hs.length - 1, Math.floor((cena - a) / krok)));
   return Math.round(100 * (Hs.slice(0, k).reduce((x, y) => x + y, 0) + Hs[k] / 2) / (tot || 1)); }
 
-// ===== profil obiektu i podobieństwo konkurenta (wagi: położenie 30, lokal 25, ocena 20, udogodnienia 15, zasady 10) =====
+// ===== profil obiektu i podobieństwo konkurenta =====
+// Wagi (7.12.2026, po teście na Jastarni): położenie 25, lokal 20, cena tego samego pobytu 20, ocena 15, udogodnienia 12,
+// zasady 8. Cena weszła do podobieństwa, bo bez niej apartament za 13 tys. zł wychodził „bezpośrednim konkurentem” obiektu
+// za 6,5 tys. Odległość: 0 przy 1,5 km (miejscowość wypoczynkowa jest mała). Brakujące grupy pomijamy (wagi się przeskalowują).
 const UDOG_NAZWY = {klimatyzacja: "Klimatyzacja", parking: "Parking", basen: "Basen", zmywarka: "Zmywarka", pralka: "Pralka",
   balkon: "Balkon lub taras", morze: "Widok na morze", plac: "Plac zabaw"};
 const CALY_LOKAL = ["apartament", "studio", "dom"];
-const TYP_TXT = {apartament: "apartament", studio: "studio", dom: "dom", pokoj: "pokój", hotel: "hotel"};
+const TYP_TXT = {apartament: "apartament", studio: "studio", dom: "dom", pokoj: "pokój", hotel: "hotel", kemping: "przyczepa lub kemping"};
+// przyczepy, domki kempingowe i namioty Booking.com opisuje jak domy, więc rozpoznajemy je po nazwie
+const typObiektu = o => /przyczep|kemping|camping|camper|glamp|namiot|holiday park/i.test(o.nazwa || "") ? "kemping" : o.typ;
 function podobienstwo(ja, o){
-  const g = [], pw = [];
-  if (o.km != null) { g.push([30, Math.max(0, 1 - o.km / 2)]); pw.push(kmTxt(o.km)); }
+  const g = [], pw = [], typ = typObiektu(o);
+  if (o.km != null) { g.push([25, Math.max(0, 1 - o.km / 1.5)]); pw.push(kmTxt(o.km)); }
   const lok = [];
-  if (ja.typ && o.typ) lok.push([.4, ja.typ === o.typ ? 1 : CALY_LOKAL.includes(ja.typ) && CALY_LOKAL.includes(o.typ) ? .7 : 0]);
-  if (ja.m2 && o.m2) lok.push([.4, 1 - Math.abs(ja.m2 - o.m2) / Math.max(ja.m2, o.m2)]);
+  if (ja.typ && typ) lok.push([.4, ja.typ === typ ? 1 : CALY_LOKAL.includes(ja.typ) && CALY_LOKAL.includes(typ) ? .6 : 0]);
+  if (ja.m2 && o.m2) lok.push([.4, Math.max(0, 1 - 1.5 * Math.abs(ja.m2 - o.m2) / Math.max(ja.m2, o.m2))]);
   if (ja.sypialni != null && o.sypialni != null) lok.push([.2, ja.sypialni === o.sypialni ? 1 : .4]);
-  if (lok.length) { const w = lok.reduce((a, x) => a + x[0], 0); g.push([25, lok.reduce((a, x) => a + x[0] * x[1], 0) / w]);
-    pw.push([o.typ ? TYP_TXT[o.typ] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" ")); }
-  if (ja.ocena && o.ocena) { g.push([20, Math.max(0, 1 - Math.abs(ja.ocena - o.ocena) / 3)]); pw.push(`ocena ${ocTxt(o.ocena)}`); }
-  if (ja.udog && o.udog) { const k = Object.keys(UDOG_NAZWY); g.push([15, k.filter(x => !!ja.udog[x] === !!o.udog[x]).length / k.length]); }
+  if (lok.length) { const w = lok.reduce((a, x) => a + x[0], 0); g.push([20, lok.reduce((a, x) => a + x[0] * x[1], 0) / w]);
+    pw.push([typ ? TYP_TXT[typ] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" ")); }
+  const cena = o.cena_pobyt || o.cena;
+  if (ja.cena && cena) g.push([20, Math.max(0, 1 - Math.abs(Math.log(cena / ja.cena)) / Math.log(1.8))]);
+  if (ja.ocena && o.ocena) { g.push([15, Math.max(0, 1 - Math.abs(ja.ocena - o.ocena) / 2)]); pw.push(`ocena ${ocTxt(o.ocena)}`); }
+  if (ja.udog && o.udog) { const k = Object.keys(UDOG_NAZWY); g.push([12, k.filter(x => !!ja.udog[x] === !!o.udog[x]).length / k.length]); }
   const zas = [];
   if (ja.min && o.min) zas.push([.6, 1 - Math.abs(ja.min - o.min) / Math.max(ja.min, o.min)]);
   if (ja.odwolanie != null && o.odwolanie != null) zas.push([.4, ja.odwolanie === o.odwolanie ? 1 : 0]);
-  if (zas.length) { const w = zas.reduce((a, x) => a + x[0], 0); g.push([10, zas.reduce((a, x) => a + x[0] * x[1], 0) / w]); }
+  if (zas.length) { const w = zas.reduce((a, x) => a + x[0], 0); g.push([8, zas.reduce((a, x) => a + x[0] * x[1], 0) / w]); }
   const W = g.reduce((a, x) => a + x[0], 0);
   const wynik = W ? Math.round(100 * g.reduce((a, x) => a + x[0] * x[1], 0) / W) : null;
-  const klasa = o.typ === "hotel" ? "punkt odniesienia" : wynik == null ? "" : wynik >= 70 ? "bezpośredni konkurent" : wynik >= 50 ? "pośredni konkurent" : "mało podobny";
+  const klasa = typ === "hotel" ? "punkt odniesienia" : wynik == null ? "" : wynik >= 70 ? "bezpośredni konkurent" : wynik >= 50 ? "pośredni konkurent" : "mało podobny";
   return {wynik, klasa, powody: pw.filter(Boolean).slice(0, 3)};
 }
 // powody podobieństwa w zdaniu (dla kart konkurentów)
 function powodyTxt(ja, o){
   const p = [];
   if (o.km != null && o.km <= .5) p.push(`blisko (${kmTxt(o.km)})`);
-  if (ja.typ && o.typ === ja.typ) p.push(`też ${TYP_TXT[o.typ]}`);
+  if (ja.typ && typObiektu(o) === ja.typ) p.push(`też ${TYP_TXT[ja.typ]}`);
   if (ja.m2 && o.m2 && Math.abs(ja.m2 - o.m2) / ja.m2 <= .2) p.push(`podobny metraż (${o.m2} m²)`);
   if (ja.ocena && o.ocena && Math.abs(ja.ocena - o.ocena) <= .3) p.push(`podobna ocena (${ocTxt(o.ocena)})`);
   if (ja.cena && o.cena_pobyt && Math.abs(o.cena_pobyt / ja.cena - 1) <= .2) p.push("podobna cena");

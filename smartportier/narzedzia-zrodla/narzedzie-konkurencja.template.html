@@ -65,7 +65,7 @@ async function start(ob){
     // udogodnienia i zasady dla 12 najbardziej podobnych (bez hoteli) — doliczamy je do podobieństwa
     const top = k.lista.filter(o => o.typ !== "hotel").sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1)).slice(0, 12);
     await Promise.all(top.map(async o => { o.profil = await api("/szybko/profil", {id: o.id}).catch(() => null); }));
-    k.lista.forEach(o => { o.prof = {km: o.km, typ: o.typ, m2: o.m2, sypialni: o.sypialni, ocena: o.ocena, udog: o.profil ? o.profil.udog || {} : null,
+    k.lista.forEach(o => { o.prof = {km: o.km, typ: o.typ, nazwa: o.nazwa, cena_pobyt: o.cena_pobyt, m2: o.m2, sypialni: o.sypialni, ocena: o.ocena, udog: o.profil ? o.profil.udog || {} : null,
       zwierzeta: o.profil ? (o.profil.zasady || {}).zwierzeta ?? null : null, odwolanie: o.darmowe_odwolanie ? true : null};
       o.pod = podobienstwo({...ja, odwolanie: ja.odwolanie ? true : null}, o.prof); });
     k.lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
@@ -91,7 +91,7 @@ function karta(o){
   return `<label class="kand${on ? " on" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${on ? " checked" : ""}>
     ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="brakfoto"></span>`}
     <span>${o.pod && o.pod.wynik != null ? `<em class="pod${o.pod.wynik >= 70 ? " wys" : ""}"><span class="kropka" style="background:${KOLOR(o)}"></span>${o.typ === "hotel" ? "hotel · punkt odniesienia" : `${o.pod.wynik}% podobny`}</em>` : ""}<b>${esc(nazwaKr(o.nazwa))}</b>
-      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [o.typ ? TYP_TXT[o.typ] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
+      <small>${[o.km != null ? `${kmTxt(o.km)} od Ciebie` : "dodany ręcznie", [typObiektu(o) ? TYP_TXT[typObiektu(o)] : "", o.m2 ? `${o.m2} m²` : ""].filter(Boolean).join(" "), o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii})` : ""].filter(Boolean).join(" · ")}</small>
       <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(S.termin.noce)}${o.innaPolka ? " (inna półka cenowa)" : ""}` : ""}</small>
       ${pw.length ? `<span class="pow">✔ ${esc(pw.join(", "))}</span>` : ""}${rz ? `<span class="roz">${rz}</span>` : ""}
       ${etykietyHTML(o) ? `<span class="ets">${etykietyHTML(o)}</span>` : ""}</span></label>`;
@@ -113,7 +113,7 @@ function rysuj(ob){
       <div class="leg"><span><span class="kropka" style="background:#0F1115"></span>Ty</span><span><span class="kropka" style="background:#17603F"></span>bezpośredni konkurent (od 70%)</span>
         <span><span class="kropka" style="background:#E0892B"></span>pośredni (50–69%)</span><span><span class="kropka" style="background:#3E7CB1"></span>hotel: punkt odniesienia</span><span><span class="kropka" style="background:#A6A39B"></span>mało podobny</span></div></div>
     <div class="card"><h2>${ik("konk")} Twoja konkurencja</h2>
-      <p class="sub">Podobieństwo liczymy z pięciu rzeczy: położenie (30%), rodzaj i metraż lokalu (25%), ocena gości (20%), kluczowe udogodnienia (15%) i zasady sprzedaży (10%). Zaznacz obiekty, z którymi chcesz się porównywać w kolejnych narzędziach; możesz też dopisać dowolny obiekt.</p>
+      <p class="sub">Podobieństwo liczymy z sześciu rzeczy: położenie (25%), rodzaj i metraż lokalu (20%), cena tego samego pobytu (20%), ocena gości (15%), kluczowe udogodnienia (12%) i zasady sprzedaży (8%). Zaznacz obiekty, z którymi chcesz się porównywać w kolejnych narzędziach; możesz też dopisać dowolny obiekt.</p>
       <div class="search" style="margin-bottom:6px"><input id="dodajInput" placeholder="Dopisz obiekt z Booking.com, np. nazwa sąsiada" autocomplete="off"><div class="sugg" id="dodajSugg"></div></div>
       <div id="grupy"></div></div>
     <div class="card"><h2>${ik("kal")} Obiekty, których tu nie widać</h2>
