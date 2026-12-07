@@ -275,6 +275,25 @@ table.udog tbody tr:nth-child(even) td:not(:first-child):not(:nth-child(2)){back
 .chart text.skok{font-size:11.5px;font-weight:700;fill:#B42318}
 table.skoki td.pow{color:var(--muted)}
 
+/* kafelki faktów i wyróżniona wskazówka */
+.fk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:6px 0 4px}
+.fk-k{position:relative;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px 14px;background:#fff}
+.fk-k .ik{position:absolute;top:12px;right:12px}
+.fk-k small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-right:34px}
+.fk-k b{display:block;font-size:22px;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.2}
+.fk-k p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.fk-k.ok{background:#EEF7F1;border-color:#CFE7D8}.fk-k.ok b{color:#1E7A4C}
+.fk-k.uw{background:#FFF5E8;border-color:#F6DDB8}.fk-k.uw b{color:#A55A00}
+.wsk{display:flex;gap:16px;align-items:center;background:#0F1115;color:#fff;border-radius:var(--r-md);padding:18px 22px;margin-top:16px}
+.wsk .ik{background:rgba(255,255,255,.12);color:#F2A33A;flex:none}
+.wsk-l{font-size:42px;font-weight:800;letter-spacing:-.03em;color:#F2A33A;line-height:1;flex:none}
+.wsk b{display:block;font-size:17px}.wsk p{margin:4px 0 0;font-size:14px;color:#C9CBD1;line-height:1.5}
+@media(max-width:520px){.wsk{flex-wrap:wrap}.wsk-l{font-size:34px}}
+/* pasek proporcji (tygodnie drożej / podobnie / taniej) */
+.prop{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 8px;font-size:13px;font-weight:700}
+.prop span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+.prop-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:14px}.prop-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
 .lista-n{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .nk{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;text-decoration:none;color:var(--ink)}
 .nk:hover{border-color:var(--ink)}
@@ -490,6 +509,10 @@ const IK = {
   osoby: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-6 6-6s5.5 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.6.1 4.6 2.4 5 5.7"/>',
   zarowka: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
 const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+// kafelki faktów: [{ik, t: etykieta, v: duża wartość, o: opis, ton: "ok" | "uw" | ""}]
+const kafleFakty = w => `<div class="fk">${w.filter(Boolean).map(x => `<div class="fk-k${x.ton ? " " + x.ton : ""}">${ik(x.ik)}<small>${esc(x.t)}</small><b>${esc(x.v)}</b>${x.o ? `<p>${esc(x.o)}</p>` : ""}</div>`).join("")}</div>`;
+// wyróżniona wskazówka: duża liczba + tytuł + opis
+const wskazowka = (liczba, tytul, opis, ikona = "zarowka") => `<div class="wsk">${ik(ikona)}<div class="wsk-l">${esc(liczba)}</div><div><b>${esc(tytul)}</b><p>${esc(opis)}</p></div></div>`;
 const kafelki = w => w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("");
 const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && roznicaDni(l[1], d) === 1) l[1] = d; else r.push([d, d]); });
   return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
@@ -514,7 +537,7 @@ const powodSkoku = (d, r = 0) => { if (d.slice(5) === "12-31" || d.slice(5) === 
 function dymekWykresu(){
   if (window.__dymek) return; window.__dymek = true;
   const tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip);
-  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("rect[data-tip]");
+  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("[data-tip]");
     if (!r) { tip.style.display = "none"; return; }
     tip.innerHTML = r.dataset.tip; tip.style.display = "block";
     const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });

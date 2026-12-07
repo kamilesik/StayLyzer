@@ -275,6 +275,25 @@ table.udog tbody tr:nth-child(even) td:not(:first-child):not(:nth-child(2)){back
 .chart text.skok{font-size:11.5px;font-weight:700;fill:#B42318}
 table.skoki td.pow{color:var(--muted)}
 
+/* kafelki faktów i wyróżniona wskazówka */
+.fk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:6px 0 4px}
+.fk-k{position:relative;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px 14px;background:#fff}
+.fk-k .ik{position:absolute;top:12px;right:12px}
+.fk-k small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-right:34px}
+.fk-k b{display:block;font-size:22px;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.2}
+.fk-k p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.fk-k.ok{background:#EEF7F1;border-color:#CFE7D8}.fk-k.ok b{color:#1E7A4C}
+.fk-k.uw{background:#FFF5E8;border-color:#F6DDB8}.fk-k.uw b{color:#A55A00}
+.wsk{display:flex;gap:16px;align-items:center;background:#0F1115;color:#fff;border-radius:var(--r-md);padding:18px 22px;margin-top:16px}
+.wsk .ik{background:rgba(255,255,255,.12);color:#F2A33A;flex:none}
+.wsk-l{font-size:42px;font-weight:800;letter-spacing:-.03em;color:#F2A33A;line-height:1;flex:none}
+.wsk b{display:block;font-size:17px}.wsk p{margin:4px 0 0;font-size:14px;color:#C9CBD1;line-height:1.5}
+@media(max-width:520px){.wsk{flex-wrap:wrap}.wsk-l{font-size:34px}}
+/* pasek proporcji (tygodnie drożej / podobnie / taniej) */
+.prop{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 8px;font-size:13px;font-weight:700}
+.prop span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+.prop-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:14px}.prop-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
 </style>
 </head>
 <body>
@@ -482,6 +501,10 @@ const IK = {
   osoby: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-6 6-6s5.5 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.6.1 4.6 2.4 5 5.7"/>',
   zarowka: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
 const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+// kafelki faktów: [{ik, t: etykieta, v: duża wartość, o: opis, ton: "ok" | "uw" | ""}]
+const kafleFakty = w => `<div class="fk">${w.filter(Boolean).map(x => `<div class="fk-k${x.ton ? " " + x.ton : ""}">${ik(x.ik)}<small>${esc(x.t)}</small><b>${esc(x.v)}</b>${x.o ? `<p>${esc(x.o)}</p>` : ""}</div>`).join("")}</div>`;
+// wyróżniona wskazówka: duża liczba + tytuł + opis
+const wskazowka = (liczba, tytul, opis, ikona = "zarowka") => `<div class="wsk">${ik(ikona)}<div class="wsk-l">${esc(liczba)}</div><div><b>${esc(tytul)}</b><p>${esc(opis)}</p></div></div>`;
 const kafelki = w => w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("");
 const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && roznicaDni(l[1], d) === 1) l[1] = d; else r.push([d, d]); });
   return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
@@ -506,7 +529,7 @@ const powodSkoku = (d, r = 0) => { if (d.slice(5) === "12-31" || d.slice(5) === 
 function dymekWykresu(){
   if (window.__dymek) return; window.__dymek = true;
   const tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip);
-  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("rect[data-tip]");
+  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("[data-tip]");
     if (!r) { tip.style.display = "none"; return; }
     tip.innerHTML = r.dataset.tip; tip.style.display = "block";
     const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
@@ -784,40 +807,44 @@ async function start(ob){
   rynek(ob, j);
 }
 
+// „Co o Tobie wiemy”: kafelki {ik, t, v, o, ton}
 function coWiemy(ob, j){
   const dni = j.dni, z = dni.filter(x => x.cena), w = [];
-  if (!z.length) { w.push(["kal", "Na najbliższe 12 miesięcy nie widać żadnej oferty na Booking.com. Najczęściej sprzedaż na kolejny sezon nie jest jeszcze otwarta albo obiekt sprzedaje tylko innymi kanałami."]); return w; }
+  if (!z.length) { w.push({ik: "kal", t: "Sprzedaż", v: "Brak oferty", o: "Na najbliższe 12 miesięcy nie widać oferty na Booking.com. Najczęściej sprzedaż nie jest jeszcze otwarta albo obiekt sprzedaje tylko innymi kanałami.", ton: "uw"}); return w; }
   const pierwszy = z[0].d, ostatni = z[z.length - 1].d;
   // 1) sprzedaż
   const mies = [...new Set(z.map(x => dt(x.d).getMonth() + 100 * dt(x.d).getFullYear()))].sort((a, b) => a - b).map(x => x % 100);
-  w.push(["kal", `Sprzedaż masz otwartą od ${dM(pierwszy)} do ${dataPL(ostatni)}: gość może przyjechać w ${z.length} z ${dni.length} dni najbliższego roku.${roznicaDni(DZIS, pierwszy) > 30 ? ` Do ${dM(pierwszy)} nie przyjmujesz rezerwacji przez Booking.com.` : ""}`]);
+  w.push({ik: "kal", t: "Sprzedaż otwarta", v: `${dM(pierwszy)} – ${dM(ostatni)}`, o: `Przyjazd możliwy w ${z.length} z ${dni.length} dni.${roznicaDni(DZIS, pierwszy) > 30 ? ` Do ${dM(pierwszy)} brak rezerwacji przez Booking.com.` : ""}`});
   // 2) minimalny pobyt według miesięcy
   const minM = {}; mies.forEach(m => { const v = z.filter(x => dt(x.d).getMonth() === m).map(x => x.min); const n = najczestszy(v); (minM[n] = minM[n] || []).push(m); });
-  const minE = Object.entries(minM).sort((a, b) => b[0] - a[0]);
-  w.push(["noc", minE.length === 1 ? `Minimalny pobyt: ${odNocy(+minE[0][0])} przez cały rok.` :
-    `Minimalny pobyt: ${minE.map(([n, ms]) => `${miesiaceTxt(ms)} ${odNocy(+n)}`).join(", ")}.`]);
+  const minE = Object.entries(minM).sort((a, b) => b[0] - a[0]), mins = minE.map(e => +e[0]);
+  w.push({ik: "noc", t: "Minimalny pobyt", v: mins.length === 1 ? nocTxt(mins[0]) : `${Math.min(...mins)}–${Math.max(...mins)} nocy`,
+    o: minE.length === 1 ? "Tak samo przez cały rok." : minE.map(([n, ms]) => `${ms.map(m => MMIA[m].toLowerCase()).join(", ")}: ${nocTxt(+n)}`).join(" · ")});
   // 3) cennik
   const {poz, pokrycie, roznych} = poziomyCen(z);
   const mnz = z.reduce((p, q) => q.cena < p.cena ? q : p), mxz = z.reduce((p, q) => q.cena > p.cena ? q : p);
-  if (roznych === 1) w.push(["cena", `Jedna cena przez cały rok: ${zl(mnz.cena)} za noc. Konkurencja i popyt zmieniają się z tygodnia na tydzień, a cena stoi w miejscu.`]);
-  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} za noc ${wMies(dt(mnz.d).getMonth())} do ${zl(mxz.cena)} ${wMies(dt(mxz.d).getMonth())}. W obrębie sezonu cena się nie zmienia.`]);
-  else w.push(["wykres", `Cena zmienia się często: ${roznych} różnych cen za noc, od ${zl(mnz.cena)} do ${zl(mxz.cena)}. Tak wyglądają ceny dynamiczne.`]);
+  if (roznych === 1) w.push({ik: "cena", t: "Cennik", v: "Jedna cena", o: `${zl(mnz.cena)} za noc przez cały rok, choć popyt i konkurencja zmieniają się co tydzień.`, ton: "uw"});
+  else if (pokrycie >= .7 && poz.length >= 1) w.push({ik: "cena", t: "Cennik sezonowy", v: poz.length === 1 ? "1 poziom ceny" : `${poz.length} poziomy cen`, o: `Od ${zl(mnz.cena)} (${MMIA[dt(mnz.d).getMonth()].toLowerCase()}) do ${zl(mxz.cena)} (${MMIA[dt(mxz.d).getMonth()].toLowerCase()}). W obrębie sezonu cena stoi w miejscu.`});
+  else w.push({ik: "wykres", t: "Ceny dynamiczne", v: `${roznych} różnych cen`, o: `Od ${zl(mnz.cena)} do ${zl(mxz.cena)} za noc. Cena zmienia się często.`, ton: "ok"});
   // 4) weekend a tydzień: w każdym miesiącu osobno, potem mediana
   const rr = mies.map(m => { const zm = z.filter(x => dt(x.d).getMonth() === m), we = zm.filter(x => [5, 6].includes(dt(x.d).getDay())), ty = zm.filter(x => ![5, 6].includes(dt(x.d).getDay()));
     return we.length >= 2 && ty.length >= 2 ? pct(med(we.map(x => x.cena)), med(ty.map(x => x.cena))) : null; }).filter(x => x != null);
-  if (rr.length) { const r = medZ(rr); w.push(["weekend", Math.abs(r) < 3 ? "W weekendy cena jest taka sama jak w tygodniu. Wiele obiektów bierze za przyjazd w piątek lub sobotę więcej." : r > 0 ? `Przyjazd w piątek lub sobotę jest droższy o ${r}% niż w pozostałe dni (typowy miesiąc).` : `Przyjazd w piątek lub sobotę jest tańszy o ${-r}% niż w pozostałe dni.`]); }
+  if (rr.length) { const r = medZ(rr);
+    w.push(Math.abs(r) < 3 ? {ik: "weekend", t: "Piątek i sobota", v: "Jak w tygodniu", o: "Wiele obiektów bierze za przyjazd na weekend więcej.", ton: "uw"}
+      : {ik: "weekend", t: "Piątek i sobota", v: znak(r), o: r > 0 ? "Przyjazd na weekend jest droższy niż w pozostałe dni." : "Przyjazd na weekend jest tańszy niż w pozostałe dni.", ton: r > 0 ? "ok" : "uw"}); }
   // 5) długie weekendy
   const dw = z.filter(x => dlugiWeekend(x.d)).map(x => { const m = dt(x.d).getMonth(), zw = z.filter(y => dt(y.d).getMonth() === m && !dlugiWeekend(y.d)).map(y => y.cena);
     return zw.length >= 5 ? {s: dlugiWeekend(x.d), r: pct(x.cena, med(zw))} : null; }).filter(Boolean);
   const dwS = {}; dw.forEach(x => (dwS[x.s] = dwS[x.s] || []).push(x.r));
   const dwE = Object.entries(dwS).map(([s, r]) => ({s, r: Math.max(...r)}));
   if (dwE.length) { const drozej = dwE.filter(x => x.r >= 5);
-    w.push(["kal", drozej.length ? `Długie weekendy masz droższe: ${drozej.map(x => `${x.s} ${znak(x.r)}`).join(", ")} wobec reszty miesiąca.` : `Na długie weekendy (${dwE.map(x => x.s).join(", ")}) cena jest taka sama jak w pozostałe dni miesiąca. W tych terminach popyt jest zwykle najwyższy.`]); }
+    w.push(drozej.length ? {ik: "kal", t: "Długie weekendy", v: znak(Math.max(...drozej.map(x => x.r))), o: `${drozej.map(x => `${x.s} ${znak(x.r)}`).join(", ")} wobec reszty miesiąca.`, ton: "ok"}
+      : {ik: "kal", t: "Długie weekendy", v: "Bez dopłaty", o: `${dwE.map(x => x.s).join(", ")}: cena jak w zwykłe dni, a popyt jest wtedy najwyższy.`, ton: "uw"}); }
   // 6) dni bez oferty w środku sprzedaży
   const bez = dni.filter(x => !x.cena && x.d > pierwszy && x.d < ostatni);
   if (bez.length) { const runs = []; bez.forEach(x => { const l = runs[runs.length - 1]; if (l && roznicaDni(l[1], x.d) === 1) l[1] = x.d; else runs.push([x.d, x.d]); });
     const top = runs.sort((a, b) => roznicaDni(b[0], b[1]) - roznicaDni(a[0], a[1])).slice(0, 3).sort((a, b) => a[0] < b[0] ? -1 : 1);
-    w.push(["dom", `W środku sprzedaży ${dzTxt(bez.length)} nie ma oferty${top.length ? `, najdłużej: ${top.map(([a, b]) => a === b ? dd(a) : `${dd(a)}–${dd(b)}`).join(", ")}` : ""}. To najpewniej terminy już zarezerwowane.`]); }
+    w.push({ik: "dom", t: "Dni bez oferty", v: dzTxt(bez.length), o: `Najpewniej już zarezerwowane. Najdłużej: ${top.map(([a, b]) => a === b ? dd(a) : `${dd(a)}–${dd(b)}`).join(", ")}.`}); }
   return w;
 }
 
@@ -862,9 +889,9 @@ function rysuj(ob, j, op, pr){
   const dni = j.dni, z = dni.filter(x => x.cena), nazwa = nazwaKr(ob.nazwa);
   const w = coWiemy(ob, j);
   if (op && op.ocena) { const kat = [...(op.kategorie || [])].sort((a, b) => b.ocena - a.ocena);
-    w.push(["gwiazda", `Goście oceniają Cię na ${ocTxt(op.ocena)} (${op.opinii} ${opTxt(op.opinii)})${kat.length > 1 ? `; najwyżej ${kat[0].nazwa.toLowerCase()} (${ocTxt(kat[0].ocena)}), najniżej ${kat[kat.length - 1].nazwa.toLowerCase()} (${ocTxt(kat[kat.length - 1].ocena)})` : ""}.`]); }
+    w.push({ik: "gwiazda", t: "Ocena gości", v: ocTxt(op.ocena), o: `${op.opinii} ${opTxt(op.opinii)}${kat.length > 1 ? ` · najwyżej: ${kat[0].nazwa.toLowerCase()} ${ocTxt(kat[0].ocena)} · najniżej: ${kat[kat.length - 1].nazwa.toLowerCase()} ${ocTxt(kat[kat.length - 1].ocena)}` : ""}`, ton: op.ocena >= 9 ? "ok" : op.ocena < 8 ? "uw" : ""}); }
   if (pr && pr.udog) { const ma = Object.entries(UDOG_NAZWY).filter(([k]) => pr.udog[k]).map(([, n]) => n.toLowerCase()), nie = Object.entries(UDOG_NAZWY).filter(([k]) => !pr.udog[k]).map(([, n]) => n.toLowerCase());
-    w.push(["dom", `Z kluczowych udogodnień masz: ${ma.length ? ma.join(", ") : "żadnego"}. Na Booking.com nie widać: ${nie.join(", ")}.`]); }
+    w.push({ik: "dom", t: "Kluczowe udogodnienia", v: `${ma.length} z ${ma.length + nie.length}`, o: `${ma.length ? `Masz: ${ma.join(", ")}.` : ""}${nie.length ? ` Na Booking.com nie widać: ${nie.join(", ")}.` : ""}`.trim()}); }
   const zN = z.length, mn = zN ? Math.min(...z.map(x => x.cena)) : null, mx = zN ? Math.max(...z.map(x => x.cena)) : null;
   const wniosek = zN ? `W najbliższym roku goście mogą zarezerwować u Ciebie przyjazd w ${zN} z ${dni.length} dni. Noc kosztuje ${mn === mx ? zl(mn) : `od ${Math.round(mn).toLocaleString("pl-PL")} do ${zl(mx)}`}.`
     : `Na najbliższe 12 miesięcy nie widać Twojej oferty na Booking.com.`;
@@ -878,10 +905,10 @@ function rysuj(ob, j, op, pr){
         ${zN ? `<div class="fakty"><div><small>Cena za noc</small><b>${mn === mx ? zl(mn) : `${Math.round(mn).toLocaleString("pl-PL")}–${zl(mx)}`}</b><span>w najbliższym roku</span></div>
           <div><small>Minimalny pobyt</small><b>${(() => { const m = [...new Set(z.map(x => x.min))].sort((a, b) => a - b); return m.length === 1 ? nocTxt(m[0]) : `${m[0]}–${m[m.length - 1]} nocy`; })()}</b><span>zależnie od terminu</span></div>
           <div><small>Można zarezerwować</small><b>${dzTxt(zN)}</b><span>z ${dni.length} w najbliższym roku</span></div></div>` : ""}
-        <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami, przy najkrótszym pobycie, jaki da się zarezerwować.</p></div></div>
-    <div class="wniosek">${esc(wniosek)}</div>
-    <div class="card"><h2>Co o Tobie wiemy</h2><p class="sub">Najważniejsze fakty o Twoim obiekcie, wyliczone z kalendarza i opinii.</p>
-      <ul class="wiemy">${w.map(x => `<li>${ik(x[0])}<span>${esc(x[1])}</span></li>`).join("")}</ul></div>
+        <p class="nag-dop">Ceny z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami, za najtańszy wolny lokal przy najkrótszym pobycie, jaki da się zarezerwować.</p></div></div>
+    ${zN ? "" : `<div class="wniosek">${esc(wniosek)}</div>`}
+    <div class="card"><h2>Co o Tobie wiemy</h2><p class="sub">Najważniejsze fakty z kalendarza i opinii. Zielone: Twoja mocna strona, pomarańczowe: warto się przyjrzeć.</p>
+      ${kafleFakty(w)}</div>
     ${zN ? `<div class="card"><h2>${ik("kal")} Twój rok w jednym rzucie oka</h2>
       <p class="sub">Każdy kwadrat to dzień przyjazdu. Kolor: cena za noc. Najedź na dzień, aby zobaczyć cenę i minimalny pobyt.</p>${rokSiatka(j)}</div>
     <div class="card"><h2>${ik("wykres")} Cena za noc przez cały rok</h2>

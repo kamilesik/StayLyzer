@@ -164,6 +164,10 @@ const IK = {
   osoby: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-6 6-6s5.5 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.6.1 4.6 2.4 5 5.7"/>',
   zarowka: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
 const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+// kafelki faktów: [{ik, t: etykieta, v: duża wartość, o: opis, ton: "ok" | "uw" | ""}]
+const kafleFakty = w => `<div class="fk">${w.filter(Boolean).map(x => `<div class="fk-k${x.ton ? " " + x.ton : ""}">${ik(x.ik)}<small>${esc(x.t)}</small><b>${esc(x.v)}</b>${x.o ? `<p>${esc(x.o)}</p>` : ""}</div>`).join("")}</div>`;
+// wyróżniona wskazówka: duża liczba + tytuł + opis
+const wskazowka = (liczba, tytul, opis, ikona = "zarowka") => `<div class="wsk">${ik(ikona)}<div class="wsk-l">${esc(liczba)}</div><div><b>${esc(tytul)}</b><p>${esc(opis)}</p></div></div>`;
 const kafelki = w => w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("");
 const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && roznicaDni(l[1], d) === 1) l[1] = d; else r.push([d, d]); });
   return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
@@ -188,7 +192,7 @@ const powodSkoku = (d, r = 0) => { if (d.slice(5) === "12-31" || d.slice(5) === 
 function dymekWykresu(){
   if (window.__dymek) return; window.__dymek = true;
   const tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip);
-  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("rect[data-tip]");
+  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("[data-tip]");
     if (!r) { tip.style.display = "none"; return; }
     tip.innerHTML = r.dataset.tip; tip.style.display = "block";
     const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
