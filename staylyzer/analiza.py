@@ -267,11 +267,16 @@ def cmd_skan(a):
     if str(a.co) == "auto" and co == 1:            # krótki okres: sonda wolnych apartamentów
         jobs += [(d, WOLNE_NOCE, 2 * r, r) for (d, _, _) in plan(od, do, 1, [WOLNE_NOCE], [2]) for r in WOLNE_POKOJE]
     jobs.sort()
+    czesc, czesci = (int(x) for x in (a.czesc or "1/1").split("/"))
+    if not 1 <= czesc <= czesci:
+        raise SystemExit("--czesc ma postać i/n, np. 2/4")
     if len(jobs) > MAX_QUERIES:
         raise SystemExit(f"{len(jobs)} zapytań dla jednego obiektu to za dużo (limit {MAX_QUERIES}): skróć zakres "
                          "albo zwiększ odstęp dni")
+    if czesci > 1:                           # równoległe części jednego obiektu: co n-te zapytanie (równe obciążenie)
+        jobs = jobs[czesc - 1::czesci]
     limiter = Limiter(float(cfg.get("rate_limit_sec", 0.35)))
-    log(f"{a.klucz}: {len(jobs)} zapytań ({od} – {do}, co {co} dni, osoby: noce {zs}"
+    log(f"{a.klucz}{f' (część {czesc}/{czesci})' if czesci > 1 else ''}: {len(jobs)} zapytań ({od} – {do}, co {co} dni, osoby: noce {zs}"
         + (f", wolne apartamenty: {WOLNE_POKOJE})" if any(j[3] > 1 for j in jobs) else ")"))
     from concurrent.futures import ThreadPoolExecutor
 
@@ -301,7 +306,8 @@ def cmd_skan(a):
                "czas": czas.isoformat().replace("+00:00", "Z"), "z_pamieci": len(stary) - 1,
                "fields": ["key", "check_in", "nights", "adults", "status", "best_eur", "offers", "err", "rooms"],
                "names": {}, "skipped": [], "rows": rows},
-              open(os.path.join(a.out, a.klucz + ".json"), "w", encoding="utf-8"), ensure_ascii=False,
+              open(os.path.join(a.out, a.klucz + (f"__{czesc}" if czesci > 1 else "") + ".json"), "w", encoding="utf-8"),
+              ensure_ascii=False,
               separators=(",", ":"))
     if rows and err == len(rows):
         raise SystemExit(f"{a.klucz}: wszystkie zapytania nieudane")
@@ -342,7 +348,7 @@ def cmd_proba(a):
     def one(j):
         r = fetch_rates(cfg, limiter, j[0], j[1], PROBA_NOCE, 2, 1)
         ok = r["status"] == "ok" and r["best_eur"] and "Booking.com=" in (r["offers"] or "")
-        return j[0], r["status"], (float(r["best_eur"]) * fx / PROBA_NOCE) if ok else None
+        return j[0], r["status"], float(r["best_eur"]) * fx if ok else None   # Xotelo podaje cenę za noc
 
     with ThreadPoolExecutor(max_workers=int(cfg.get("workers", 6))) as ex:
         rows = list(ex.map(one, jobs))
@@ -362,7 +368,7 @@ def szczegoly(skany, ob, od, do, fx):
     """Ceny za noc (zł, Booking.com) dzień po dniu dla szczegółowego raportu na stronie.
 
     ceny[osoby][noce] = lista po dniach przyjazdu od `od`: liczba = cena za noc, 0 = zapytano i brak oferty,
-    None = nie pytano. Cena za noc = cena całego pobytu / liczba nocy."""
+    None = nie pytano. Xotelo podaje już cenę za noc (średnią z pobytu), więc nie dzielimy jej przez noce."""
     od_d, do_d = date.fromisoformat(od), date.fromisoformat(do)
     n = (do_d - od_d).days + 1
     names = {ob["wlasny"]["key"]: ob["wlasny"]["name"], **{c["key"]: c["name"] for c in ob["konkurenci"]}}
@@ -390,7 +396,7 @@ def szczegoly(skany, ob, od, do, fx):
             osoby.add(ad)
             v = 0
             if r[f["status"]] == "ok" and r[f["best_eur"]] and "Booking.com=" in (r[f["offers"]] or ""):
-                v = round(float(r[f["best_eur"]]) * fx / nn)
+                v = round(float(r[f["best_eur"]]) * fx)          # Xotelo podaje cenę za noc (nie za cały pobyt)
             by.setdefault(k, {}).setdefault(str(ad), {}).setdefault(str(nn), [None] * n)[i] = v
     obiekty = []
     for k in order:
@@ -398,7 +404,12 @@ def szczegoly(skany, ob, od, do, fx):
             ceny = {a: v for a, v in by[k].items() if a != "_wolne"}
             o = {"klucz": k, "nazwa": names.get(k, k), "wlasny": k == order[0], "ceny": ceny}
             if k in sonda:                       # wolne apartamenty tylko, gdy pytaliśmy o kilka jednostek naraz
-                o["wolne"] = by[k]["_wolne"]
+                # sonda działa na pobycie WOLNE_NOCE: gdy tego dnia nie ma oferty nawet na 1 apartament (np. minimalny
+                # pobyt 7 nocy), liczba wolnych jest nieznana, a nie zero
+                baza = ceny.get("2", {}).get(str(WOLNE_NOCE)) or [None] * n
+                w = [x if baza[i] else None for i, x in enumerate(by[k]["_wolne"])]
+                if any(x is not None for x in w):
+                    o["wolne"] = w
             obiekty.append(o)
     return {"od": od, "do": do, "dni": n, "noce": sorted(noce), "osoby": sorted(osoby), "obiekty": obiekty}
 
@@ -413,20 +424,20 @@ def podsumowanie_sam(ob, od, do, sz):
         v = [x for x in c2[str(nn)] if x]
         z_oferta = max(z_oferta, len(v))
     minp = next((int(nn) for nn in sorted(c2, key=int) if sum(1 for x in c2[nn] if x) >= 3), None)
-    ref = c2.get("3") or c2.get(str(minp)) if minp else None
+    # pobyt do podsumowania: 2 noce (najczęstszy krótki pobyt), a gdy na 2 noce prawie nie ma ofert, najkrótszy z ofertą
+    nn = 2 if sum(1 for x in c2.get("2", []) if x) >= 3 else minp
+    ref = c2.get(str(nn)) if nn else None
     if ref:
         v = sorted(x for x in ref if x)
         if v:
-            import statistics
-            nn = 3 if c2.get("3") else minp
             d0 = date.fromisoformat(sz["od"])
             mies = {}                        # mediana osobno w każdym miesiącu (zasada: przełom miesięcy liczymy osobno)
             for i, x in enumerate(ref):
                 if x:
                     mies.setdefault((d0 + timedelta(days=i)).month, []).append(x)
-            typ = [(m, round(statistics.median(xs))) for m, xs in sorted(mies.items(), key=lambda t: (t[0] < d0.month, t[0]))]
+            typ = [(m, round(sum(xs) / len(xs))) for m, xs in sorted(mies.items(), key=lambda t: (t[0] < d0.month, t[0]))]
             txt = f"{typ[0][1]} zł" if len(typ) == 1 else ", ".join(f"w {MLOC[m - 1]} {c} zł" for m, c in typ)
-            zdania.append(f"Przy pobycie {POBYT.get(nn, f'{nn}-nocnym')} dla 2 osób typowa cena za noc to {txt} "
+            zdania.append(f"Przy pobycie {POBYT.get(nn, f'{nn}-nocnym')} dla 2 osób średnia cena za noc to {txt} "
                           f"(od {v[0]} do {v[-1]} zł, oferta w {len(v)} z {n} dni).")
     if minp:
         zdania.append(f"Najkrótszy pobyt, który da się zarezerwować na Booking.com: {minp} "
@@ -547,6 +558,25 @@ def summary(res, ob, od, do, profile="zrownowazony", poz=None):
     return out
 
 
+def scal_czesci(folder):
+    """Pliki części skanu (<klucz>__<i>.json) łączy w jeden plik obiektu (<klucz>.json)."""
+    grupy = {}
+    for p in sorted(glob.glob(os.path.join(folder, "*__*.json"))):
+        grupy.setdefault(os.path.basename(p).split("__")[0], []).append(p)
+    for klucz, pliki in grupy.items():
+        js = [json.load(open(p, encoding="utf-8")) for p in pliki]
+        out = dict(js[0])
+        out["rows"] = sorted((r for j in js for r in j["rows"]), key=lambda r: (r[1], r[3], r[2], r[8] if len(r) > 8 else 1))
+        czasy = [j["czas"] for j in js if j.get("czas")]
+        if czasy:
+            out["czas"] = min(czasy)
+        out["z_pamieci"] = sum(j.get("z_pamieci", 0) for j in js)
+        json.dump(out, open(os.path.join(folder, klucz + ".json"), "w", encoding="utf-8"), ensure_ascii=False,
+                  separators=(",", ":"))
+        for p in pliki:
+            os.remove(p)
+
+
 def cmd_raport(a):
     d = os.path.abspath(a.dir)
     ob = json.load(open(os.path.join(d, "obiekty.json"), encoding="utf-8"))
@@ -554,6 +584,7 @@ def cmd_raport(a):
     shutil.rmtree(tmp, ignore_errors=True)
     root, data = os.path.join(tmp, "root"), os.path.join(tmp, "dane")
     os.makedirs(os.path.join(root, "data", "monthscan"))
+    scal_czesci(a.skany or os.path.join(d, "skany"))
     skany = sorted(glob.glob(os.path.join(a.skany or os.path.join(d, "skany"), "*.json")))
     if not skany:
         raise SystemExit("Brak plików skanu.")
@@ -682,6 +713,7 @@ def main(argv=None):
     s.add_argument("--osoby", default="2,4")
     s.add_argument("--tryb", default="", help="sam = analiza tylko własnego obiektu (więcej długości pobytu)")
     s.add_argument("--out", required=True)
+    s.add_argument("--czesc", default="1/1", help="i/n: tylko i-ta z n równoległych części zapytań (szybciej)")
     s.add_argument("--pamiec", default="", help="foldery wcześniejszych analiz (np. ../dane/analizy), po przecinku")
     s.add_argument("--swieze", type=float, default=0,
                    help=f"użyj wyników zapytań młodszych niż tyle godzin (0 = pytaj o wszystko; zwykle {SWIEZE_GODZIN})")
