@@ -1,0 +1,880 @@
+{
+ "data": "2026-12-07",
+ "przyjazd": "2027-07-13",
+ "noce": 7,
+ "osoby": 4,
+ "zapytania": 87,
+ "bledy": 0,
+ "kandydaci": [
+  {
+   "key": "g815488-d21409483",
+   "name": "BlueApart Apartamenty Kosciuszki",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 39,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15324526",
+   "name": "Dom na Wzgorzu",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 103,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d14590900",
+   "name": "Villa Cannes Jastarnia",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 108,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23305064",
+   "name": "Willa Marand",
+   "typ": "Villa",
+   "odleglosc_m": 148,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23313660",
+   "name": "Willa Marand",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 148,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21262427",
+   "name": "Apartamenty Dune",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 160,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d16647857",
+   "name": "Limba",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 214,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d13962990",
+   "name": "Willa Aura",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 219,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21310035",
+   "name": "Blueapart Apartamenty Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 273,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d12450713",
+   "name": "Pokoje Goscinne Bemar",
+   "typ": "Lodge",
+   "odleglosc_m": 281,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34459540",
+   "name": "Domki BLANKA Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 305,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d10050590",
+   "name": "Apartments \"Willa Ada\"",
+   "typ": "Villa",
+   "odleglosc_m": 327,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d12930915",
+   "name": "Villa Pauza",
+   "typ": "Villa",
+   "odleglosc_m": 333,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d13456858",
+   "name": "Willa Przystan",
+   "typ": "Villa",
+   "odleglosc_m": 341,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d12988999",
+   "name": "Jas",
+   "typ": "Lodge",
+   "odleglosc_m": 346,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23266067",
+   "name": "Surf Przyczepy na Sonacie",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 472,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21260899",
+   "name": "Horyzont Pokoje Goscinne",
+   "typ": "Guest house",
+   "odleglosc_m": 489,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23278456",
+   "name": "Windhouse",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 520,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d13493732",
+   "name": "Domki Elrino",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 531,
+   "status": "ok",
+   "cena_eur": 109.0,
+   "oferty": "Booking.com=109",
+   "nowy": true
+  },
+  {
+   "key": "g815488-d16671902",
+   "name": "Stelmaszczyka Apartment",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 544,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d16651750",
+   "name": "Willa Mewa",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 554,
+   "status": "ok",
+   "cena_eur": 101.0,
+   "oferty": "Booking.com=101",
+   "nowy": true
+  },
+  {
+   "key": "g815488-d6981866",
+   "name": "Hortensja Guest Rooms",
+   "typ": "Guest house",
+   "odleglosc_m": 556,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23332090",
+   "name": "Domek Przy Mewie",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 560,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23285316",
+   "name": "Pokoje Goscinne Nad Cukiernia",
+   "typ": "Lodge",
+   "odleglosc_m": 574,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23289318",
+   "name": "Pod Kasztanem",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 581,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34272633",
+   "name": "Pokoje Goscinne Roksana Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 587,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21388447",
+   "name": "Willa Zatoka",
+   "typ": "Guest house",
+   "odleglosc_m": 595,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d12498206",
+   "name": "Dom Pod Dobrym Aniolem",
+   "typ": "Guest house",
+   "odleglosc_m": 605,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15339351",
+   "name": "Apartamenty I Pokoje Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 633,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21205709",
+   "name": "Szyper",
+   "typ": "Guest house",
+   "odleglosc_m": 635,
+   "status": "ok",
+   "cena_eur": 89.0,
+   "oferty": "Booking.com=89",
+   "nowy": true
+  },
+  {
+   "key": "g815488-d23257145",
+   "name": "Miedzywodami Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 638,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23277798",
+   "name": "Na zoloju",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 638,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d14929120",
+   "name": "Villa Pastelowa",
+   "typ": "Guest house",
+   "odleglosc_m": 664,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d16688039",
+   "name": "Enklawa",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 670,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34276051",
+   "name": "Pokoje Goscinne Plazowa",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 687,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d12846832",
+   "name": "Pokoje Goscinne Labedz",
+   "typ": "Lodge",
+   "odleglosc_m": 690,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d19734893",
+   "name": "Pokoje Jadwiga Konkel",
+   "typ": "Guest house",
+   "odleglosc_m": 761,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34484363",
+   "name": "Pokoje goscinne u Uli",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 763,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34481874",
+   "name": "Kwatery u Szymka",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 777,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d7710758",
+   "name": "Pokoje i Domki Klaudia",
+   "typ": "Condominium",
+   "odleglosc_m": 793,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15332587",
+   "name": "Paradise",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 799,
+   "status": "ok",
+   "cena_eur": 76.0,
+   "oferty": "Booking.com=76",
+   "nowy": true
+  },
+  {
+   "key": "g815488-d34796077",
+   "name": "Przyczepa Mila",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 811,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d33498730",
+   "name": "Bosski Wypoczynek",
+   "typ": "Condominium",
+   "odleglosc_m": 816,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21340906",
+   "name": "Zatoka Komfortu",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 821,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d9794156",
+   "name": "Willa Klara Jastarnia",
+   "typ": "Lodge",
+   "odleglosc_m": 838,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23415296",
+   "name": "Wera",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 861,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15776461",
+   "name": "Apartamenty Draga",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 868,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23415556",
+   "name": "Willa Michalinka",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 884,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21392774",
+   "name": "BlueApart Apartamenty Na Plazy Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 891,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15689222",
+   "name": "Apartamenty I Pokoje Mickiewicz",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 914,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d17581215",
+   "name": "Inez",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 923,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34353312",
+   "name": "Nadmorski Zakatek w Jastarni",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 942,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23151632",
+   "name": "Komex",
+   "typ": "Guest house",
+   "odleglosc_m": 1089,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34406654",
+   "name": "Zoria",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1102,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34584597",
+   "name": "Wiatr i Woda Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1126,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21232198",
+   "name": "Willa Rafa",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 1165,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34450792",
+   "name": "Sztormowa 7",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1180,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15357768",
+   "name": "Willa Laura",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1302,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d4289807",
+   "name": "Royal Apartments",
+   "typ": "Condominium",
+   "odleglosc_m": 1308,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15309056",
+   "name": "Domki Kredka",
+   "typ": "Lodge",
+   "odleglosc_m": 1346,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15306374",
+   "name": "Pokoje Goscinne Barbara",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1355,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23024681",
+   "name": "Wczasy Royal",
+   "typ": "Lodge",
+   "odleglosc_m": 1358,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d20162772",
+   "name": "Domki Letniskowe Rajd",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 1396,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d2734144",
+   "name": "Stornia Villa",
+   "typ": "Lodge",
+   "odleglosc_m": 1413,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d7057016",
+   "name": "Odyseusz Jastarnia",
+   "typ": "Lodge",
+   "odleglosc_m": 1433,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d17351818",
+   "name": "Pokoje Goscinne U Ewy",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1467,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15319221",
+   "name": "Niebieska Willa",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1482,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23285312",
+   "name": "Willa Dominik",
+   "typ": "Guest house",
+   "odleglosc_m": 1485,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d17742246",
+   "name": "Willa Haven Blueapart Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1537,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d1822221",
+   "name": "Akwatel Guest House",
+   "typ": "Guest house",
+   "odleglosc_m": 1596,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d34479775",
+   "name": "Nasz Bosman",
+   "typ": "Guest house",
+   "odleglosc_m": 1636,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21197248",
+   "name": "Villa Dwa Morza",
+   "typ": "Guest house",
+   "odleglosc_m": 1641,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d19750687",
+   "name": "Zamilla",
+   "typ": "Guest house",
+   "odleglosc_m": 1646,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d33466488",
+   "name": "Pokoje Goscinne Angela",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 1648,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d33468663",
+   "name": "Willa Angela",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 1648,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d7246305",
+   "name": "Keja",
+   "typ": "Specialty Inn",
+   "odleglosc_m": 1658,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d28531331",
+   "name": "Apartamenty i Pokoje Goscinne Willa Dawid",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1681,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d33461062",
+   "name": "Mesterki",
+   "typ": "Condominium",
+   "odleglosc_m": 1685,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23391234",
+   "name": "Mario JASTARNA",
+   "typ": "Guest house",
+   "odleglosc_m": 1711,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d4606975",
+   "name": "House of Adria",
+   "typ": "Guest house",
+   "odleglosc_m": 1712,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d17662108",
+   "name": "Apartamenty Jastarnia",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1723,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d21318259",
+   "name": "Jezynowa 30",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 1745,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23434947",
+   "name": "U Motyli",
+   "typ": "Guest house",
+   "odleglosc_m": 1780,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d33982139",
+   "name": "Blueapart Apartland Residence",
+   "typ": "Condominium",
+   "odleglosc_m": 1802,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d23401453",
+   "name": "eMeN Apartamenty Jastarnia",
+   "typ": "Condominium",
+   "odleglosc_m": 1875,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d15632019",
+   "name": "Apartamenty Lesne",
+   "typ": "Limited Service Property",
+   "odleglosc_m": 2105,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  },
+  {
+   "key": "g815488-d26456383",
+   "name": "Pokoje Goscinne Batial",
+   "typ": "Guest house",
+   "odleglosc_m": 2134,
+   "status": "empty",
+   "cena_eur": null,
+   "oferty": "",
+   "nowy": false
+  }
+ ]
+}
