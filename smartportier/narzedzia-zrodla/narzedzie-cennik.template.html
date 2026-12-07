@@ -195,7 +195,7 @@ function rysuj(ob){
   // kafelki konkurentów: typowa różnica Twojej ceny wobec każdego z nich (mediana różnic z dni, w których oboje macie ofertę)
   const opisy = {};
   konkO.forEach((o, i) => { const r = dni.filter(d => mojeC[d] && cK[i][d]).map(d => pct(mojeC[d], cK[i][d]));
-    if (r.length >= 3) { const v = medZ(r); opisy[o.id] = Math.abs(v) < 4 ? {txt: "Ty: podobna cena", kl: ""} : {txt: `Ty: ${znak(v)} ${v > 0 ? "drożej" : "taniej"}`, kl: v > 0 ? "drozej" : "taniej"}; }
+    if (r.length >= 3) { const v = medZ(r); opisy[o.id] = Math.abs(v) < 4 ? {txt: "Ty: podobna cena", kl: ""} : {txt: `Ty ${v > 0 ? "drożej" : "taniej"} o ${Math.abs(v)}%`, kl: v > 0 ? "drozej" : "taniej"}; }
     else opisy[o.id] = {txt: "za mało wspólnych dni", kl: ""}; });
   const kafleM = zR.length ? `<div class="mies-kafle">${zR.map(x => `<div class="mk ${Math.abs(x.r) < 4 ? "" : x.r > 0 ? "drozej" : "taniej"}"><small>${MMIA[x.m]}</small><b>${Math.abs(x.r) < 4 ? "≈" : znak(x.r)}</b><span>${Math.abs(x.r) < 4 ? "jak konkurencja" : x.r > 0 ? "drożej" : "taniej"} · ${dzTxt(x.n)}</span></div>`).join("")}</div>` : "";
   $("res").innerHTML = `${pasekObiektu(ob)}${pasekKonkurentow(pelna ? K.lista : K.lista.filter(o => konkO.some(k => k.id === o.id)), K.hotel, K.auto, opisy)}
