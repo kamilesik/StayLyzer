@@ -28,6 +28,10 @@ tr.wyl td{color:#A9A59C}tr.wyl td b{color:#A9A59C}
 [hidden]{display:none!important}
 .grupa h3{margin:18px 0 4px;font-size:16px}.grupa p{margin:0 0 10px;color:var(--muted);font-size:14px}
 details.reszta summary{cursor:pointer;font-weight:600;margin:18px 0 10px}
+select.czest{font:inherit;font-size:13px;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+small.zap{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;white-space:nowrap}
+details.czest-opis{margin-top:14px;font-size:14.5px;line-height:1.55}details.czest-opis summary{cursor:pointer;font-weight:600}
+details.czest-opis table{margin:10px 0}
 .kand.obs{opacity:.6;cursor:default}
 .przebiegi{font-size:14px;color:var(--muted);margin:0;padding-left:18px}.przebiegi li{margin:3px 0}
 @media(max-width:720px){.formularz{grid-template-columns:1fr}}
@@ -52,6 +56,17 @@ __FOOTER__
 <script>
 __WSPOLNE_JS__
 
+const CZEST = [["czesto", "Często"], ["srednio", "Średnio"], ["rzadko", "Rzadko"]];
+const CZEST_OPIS = {czesto: "bezpośredni i pośredni konkurenci, obiekt klienta, hotele odniesienia", srednio: "obiekty, które chcesz mieć na oku, ale nie są głównymi konkurentami", rzadko: "pozostałe obiekty w okolicy, tło rynku"};
+function opisCzestotliwosci(){
+  const c = P.czestotliwosci || {}, mies = n => n === 1 ? "najbliższy miesiąc" : `${n} najbliższe miesiące`;
+  return `<details class="czest-opis"><summary>Co znaczy „Często”, „Średnio” i „Rzadko”?</summary>
+    <p>Każdy obiekt odczytujemy na 12 miesięcy do przodu: jedno zapytanie RapidAPI = jeden miesiąc kalendarza jednego ogłoszenia (cena i minimalny pobyt na każdy dzień). Najbliższe miesiące sprawdzamy codziennie, bo tam najszybciej widać rezerwacje i zmiany cen. Dalsze miesiące rzadziej, każdy obiekt w innym dniu, żeby rozłożyć zapytania.</p>
+    <table class="pr"><thead><tr><th>Częstotliwość</th><th>Codziennie</th><th>Dalsze miesiące</th><th>Zapytań miesięcznie</th><th>Dla kogo</th></tr></thead><tbody>
+    ${CZEST.map(([k, n]) => c[k] ? `<tr><td><b>${n}</b></td><td>${mies(c[k].codziennie_miesiecy)}</td><td>co ${c[k].dalej_co_dni} dni</td><td class="n">ok. ${c[k].zapytan_miesiecznie}</td><td>${CZEST_OPIS[k]}</td></tr>` : "").join("")}
+    </tbody></table>
+    <p>Obiekt z dwoma ogłoszeniami na Booking.com (jak mikroKlimat) kosztuje dwa razy tyle. Zmiana częstotliwości nie kasuje zebranych danych. Przy „Rzadko” sprzedaż w dalszych miesiącach widać z opóźnieniem do tygodnia, a przy „Często” do 3 dni.</p></details>`;
+}
 const ROLE = {wlasny: "własny", konkurent: "konkurent", odniesienie: "punkt odniesienia"};
 const KOLORY = ["#F2A33A", "#2563EB", "#16A34A", "#9B5DE5", "#DC2626", "#0891B2"];
 let P = null, wybrana = czytaj("sp_konsola_miasto", null);
@@ -126,15 +141,16 @@ function wykresMiasta(m){
 function tabelaObiektow(m){
   return `<div class="card"><h2>Obiekty w miejscowości ${esc(miejsc(m))}</h2>
     <p class="sub">„Dni z ofertą” to liczba dni w najbliższych 90, w które obiekt ma cenę w kalendarzu. „Zniknęło” to dni, które były w ofercie, a przy kolejnym odczycie już ich nie ma (zwykle rezerwacja). Wyłączony obiekt zostaje na liście z całą historią, ale nie jest odczytywany i nie zużywa zapytań.</p>
-    <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Rola</th><th>Dni z ofertą</th><th>Typowa cena</th><th>Min. pobyt</th><th>Zniknęło 7 / 30 dni</th><th></th></tr></thead><tbody>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Rola</th><th>Dni z ofertą</th><th>Typowa cena</th><th>Min. pobyt</th><th>Zniknęło 7 / 30 dni</th><th>Odczyt</th><th></th></tr></thead><tbody>
     ${m.obiekty.map(o => `<tr class="${o.aktywny ? "" : "wyl"}"><td><b>${esc(nazwaKr(o.nazwa))}</b>${o.klient ? `<br><small style="color:var(--muted)">klient: ${esc(o.klient)}</small>` : ""}</td>
       <td><span class="rola ${esc(o.rola)}">${ROLE[o.rola] || esc(o.rola)}</span></td>
       <td class="n">${o.aktywny ? `${o.dni_z_oferta_90} z 90` : "wyłączony"}</td>
       <td class="n">${o.mediana_90 ? zl(o.mediana_90) : "–"}</td>
       <td class="n">${o.min_pobyt ? nocTxt(o.min_pobyt) : "–"}</td>
       <td class="n">${o.sprzedane_7} / ${o.sprzedane_30}</td>
+      <td>${o.aktywny ? `<select class="czest" data-id="${esc(o.booking_id)}" title="ok. ${o.zapytan_miesiecznie} zapytań miesięcznie">${CZEST.map(([k, n]) => `<option value="${k}"${o.czestotliwosc === k ? " selected" : ""}>${n}</option>`).join("")}${o.czestotliwosc ? "" : `<option selected disabled>własny</option>`}</select><small class="zap">${o.zapytan_miesiecznie} zap./mies.</small>` : "–"}</td>
       <td><button class="przel" data-id="${esc(o.booking_id)}" data-akt="${o.aktywny ? 0 : 1}">${o.aktywny ? "Wyłącz" : "Włącz"}</button></td></tr>`).join("")}
-    </tbody></table></div><p class="hint" id="przelInfo"></p></div>`;
+    </tbody></table></div><p class="hint" id="przelInfo"></p>${opisCzestotliwosci()}</div>`;
 }
 
 let DO_DODANIA = [];
@@ -144,6 +160,7 @@ function kartaDodawania(){
     <div class="formularz">
       <label class="pole">Miejscowość<select id="dMiasto">${P.miejscowosci.map(m => `<option value="${esc(m.id)}"${m.id === wybrana ? " selected" : ""}>${esc(miejsc(m))}</option>`).join("")}<option value="">Nowa miejscowość…</option></select></label>
       <label class="pole">Rola<select id="dRola"><option value="konkurent">konkurent</option><option value="wlasny">własny (klient)</option><option value="odniesienie">punkt odniesienia (np. duży hotel)</option></select></label>
+      <label class="pole">Odczyt<select id="dCzest">${CZEST.map(([k, n]) => `<option value="${k}">${n}${P.czestotliwosci && P.czestotliwosci[k] ? ` (ok. ${P.czestotliwosci[k].zapytan_miesiecznie} zapytań miesięcznie)` : ""}</option>`).join("")}</select></label>
       <label class="pole cala" id="dNowaPole" hidden>Nazwa nowej miejscowości<input id="dNowa" placeholder="np. Bytów"></label>
       <div class="pole cala">Obiekt z Booking.com<div class="search" style="max-width:none"><input id="dSzukaj" placeholder="Nazwa obiektu i miejscowość, np. Villagehome Borzytuchom" autocomplete="off"><div class="sugg" id="dSugg"></div></div></div>
     </div>
@@ -158,7 +175,7 @@ function rysujWybrane(){
   $("dBtn").textContent = DO_DODANIA.length > 1 ? `Dodaj ${DO_DODANIA.length} ${obTxt(DO_DODANIA.length)}` : "Dodaj";
 }
 const juzObserwowane = () => new Set(P.miejscowosci.flatMap(m => m.obiekty.flatMap(o => String(o.booking_id).split(","))));
-const wpis = (o, rola) => `${nazwaKr(o.nazwa).replace(/[;=\n]/g, " ").trim()}=${o.id}${rola ? "=" + rola : ""}`;
+const wpis = (o, rola, czest) => `${nazwaKr(o.nazwa).replace(/[;=\n]/g, " ").trim()}=${o.id}${rola ? "=" + rola : ""}${rola && czest ? "=" + czest : ""}`;
 async function zlecDodanie(miejscowosc, nazwaMiejscowosci, wpisy, rola){
   return api("/konsola/monitoring", {tryb: "dodaj", miejscowosc, nazwa_miejscowosci: nazwaMiejscowosci || "", nazwy: wpisy.join("; "), rola});
 }
@@ -226,7 +243,7 @@ function rysujPodpowiedzi(m){
   $("podpNowo").onclick = () => { S.zazn.clear(); szukajKonkurentow(m, true); };
   $("podpBtn").onclick = async () => {
     const lista = p.lista.filter(o => S.zazn.has(o.id)); $("podpBtn").disabled = true;
-    try { await zlecDodanie(m.id, "", lista.map(o => wpis(o, o.hotel ? "odniesienie" : "konkurent")), "konkurent");
+    try { await zlecDodanie(m.id, "", lista.map(o => wpis(o, o.hotel ? "odniesienie" : "konkurent", o.hotel || o.pod.wynik >= 50 ? "czesto" : "rzadko")), "konkurent");
       $("podpInfo").textContent = `Zlecone: ${lista.length} ${obTxt(lista.length)}. Pojawią się w tabeli po odświeżeniu za 1–2 minuty, a pierwsze ceny po najbliższym odczycie.`; S.zazn.clear(); }
     catch (e) { $("podpInfo").textContent = e.message; $("podpBtn").disabled = false; } };
 }
@@ -250,6 +267,11 @@ function rysuj(){
   $("res").innerHTML = `<div class="fresh"><span>Dane z ${dataPL(P.aktualizacja)} · ${P.miejscowosci.length} ${P.miejscowosci.length === 1 ? "miejscowość" : "miejscowości"}</span><button class="btn btn-ghost-dark" onclick="wczytaj()">Odśwież</button></div>
     ${kafelkiMiast()}${m ? wnioski(m) + wykresMiasta(m) + tabelaObiektow(m) + kartaPodpowiedzi(m) : ""}${kartaDodawania()}${kartaZuzycia()}${kartaPrzebiegow()}`;
   document.querySelectorAll(".miasto").forEach(b => b.onclick = () => { wybrana = b.dataset.m; S.zazn = new Set(); S.podp = null; zapisz("sp_konsola_miasto", wybrana); rysuj(); });
+  document.querySelectorAll("select.czest").forEach(sel => sel.onchange = async () => {
+    sel.disabled = true;
+    try { await api("/konsola/monitoring", {tryb: "czestotliwosc", booking_id: sel.dataset.id, czestotliwosc: sel.value});
+      $("przelInfo").textContent = `Zlecone: częstotliwość „${CZEST.find(c => c[0] === sel.value)[1]}”. Zmiana będzie widoczna po odświeżeniu za 1–2 minuty.`; }
+    catch (e) { $("przelInfo").textContent = e.message; sel.disabled = false; } });
   document.querySelectorAll(".przel").forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api("/konsola/monitoring", {tryb: "przelacz", booking_id: b.dataset.id, aktywny: b.dataset.akt === "1"});
@@ -266,7 +288,7 @@ function rysuj(){
     if (nowa && !nazwa) { $("dInfo").textContent = "Podaj nazwę nowej miejscowości."; return; }
     const id = nowa ? normN(nazwa).replace(/ /g, "-") : $("dMiasto").value;
     $("dBtn").disabled = true;
-    try { await zlecDodanie(id, nowa ? nazwa : "", DO_DODANIA.map(o => wpis(o)), $("dRola").value);
+    try { await zlecDodanie(id, nowa ? nazwa : "", DO_DODANIA.map(o => wpis(o, $("dRola").value, $("dCzest").value)), $("dRola").value);
       $("dInfo").textContent = `Zlecone: ${DO_DODANIA.length} ${obTxt(DO_DODANIA.length)}. Pojawią się w tabeli po odświeżeniu za 1–2 minuty.`; DO_DODANIA = []; rysujWybrane(); }
     catch (e) { $("dInfo").textContent = e.message; $("dBtn").disabled = false; } };
   if (m) szukajKonkurentow(m);

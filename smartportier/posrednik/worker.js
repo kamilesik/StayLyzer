@@ -249,6 +249,11 @@ async function konsolaZmiana(env, req) {
     const id = String(b.booking_id || "");
     if (!/^\d{3,10}(,\d{3,10})*$/.test(id)) return json(env, req, {blad: "Zły identyfikator obiektu."}, 400);
     inputs = {tryb: "przelacz", booking_id: id, aktywny: b.aktywny ? "true" : "false"};
+  } else if (b.tryb === "czestotliwosc") {
+    const id = String(b.booking_id || "");
+    if (!/^\d{3,10}(,\d{3,10})*$/.test(id)) return json(env, req, {blad: "Zły identyfikator obiektu."}, 400);
+    if (!["czesto", "srednio", "rzadko"].includes(b.czestotliwosc)) return json(env, req, {blad: "Zła częstotliwość."}, 400);
+    inputs = {tryb: "czestotliwosc", booking_id: id, czestotliwosc: b.czestotliwosc};
   } else if (b.tryb === "dodaj") {
     const miejscowosc = czysc(b.miejscowosc, 40).toLowerCase();
     if (!/^[a-z0-9_-]{2,40}$/.test(miejscowosc)) return json(env, req, {blad: "Zły identyfikator miejscowości."}, 400);
