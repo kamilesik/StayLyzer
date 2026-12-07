@@ -395,7 +395,7 @@ function wynik(ob, j){
     <div class="fresh"><span>Ceny z Booking.com sprawdzone dziś o ${kiedy}.</span><button class="btn btn-ghost-dark" id="newBtn2">Nowa analiza</button></div>
     <div class="headline">${head}</div>
     <div class="card"><h2>Twój obiekt w liczbach</h2>
-      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. To cena z kalendarza Booking.com: przed rabatami, bez podatków i opłat. Cenę, którą płaci gość, pokazujemy niżej.</p>
+      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. ${j.narzut ? "Z podatkami i opłatami, tak jak w kalendarzu Booking.com." : "Bez podatków i opłat."} Cenę całego pobytu z rabatami pokazujemy niżej.</p>
       <div class="liczby">
         <div class="tile"><div class="ttl">${ik("cena")}Średnia cena za noc</div><div class="big">${srTxt}</div>
           ${mn ? `<div class="mm"><span>▼ najtaniej<b>${zl(mn.cena)}</b>${dd(mn.d)}</span><span>▲ najdrożej<b>${zl(mx.cena)}</b>${dd(mx.d)}</span></div>` : ""}</div>
@@ -409,7 +409,7 @@ function wynik(ob, j){
     </div>
     ${rynekHTML}
     ${z.length ? `<div class="card"><h2>Kalendarz cen: ${esc(nazwa)}</h2>
-      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). Przed rabatami, bez podatków i opłat.</p>
+      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). ${j.narzut ? "Z podatkami i opłatami, jak w kalendarzu Booking.com." : "Bez podatków i opłat."}</p>
       ${kal}
       <div class="leg"><span>taniej<span class="grad"></span>drożej</span><span>▼ najtaniej · ▲ najdrożej</span>
         <span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span></div>
@@ -431,7 +431,7 @@ async function rabaty(ob, z, mins){
   const set = h => { $("rabTile").innerHTML = h; };
   try {
     const j = await api("/szybko/pobyty", {id: ob.id, przyjazd: p.d, noce: [baza, ...noce]});
-    const b = j.pobyty.find(x => x.noce === baza), ref = b && b.cena ? b.cena : p.cena;
+    const b = j.pobyty.find(x => x.noce === baza), ref = b && b.cena ? b.cena : (p.cena_bez || p.cena);
     const inne = j.pobyty.filter(x => x.noce !== baza && x.cena);
     const rab = inne.map(x => ({n: x.noce, p: pct(x.cena, ref)}));
     const najl = rab.length ? Math.min(...rab.map(x => x.p)) : null;

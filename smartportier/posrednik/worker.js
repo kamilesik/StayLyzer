@@ -287,6 +287,8 @@ async function szukaj(env, req, q) {
   return json(env, req, {obiekty});
 }
 
+const kwota = x => x && x.value != null ? +x.value : null;
+
 // "123" albo "123,456" (kilka ogłoszeń jednego obiektu) → lista id, najwyżej 4
 const ID_RE = /^\d{3,12}(,\d{3,12}){0,3}$/;
 const listaId = v => String(v || "").replace(/\s/g, "");
@@ -321,6 +323,21 @@ async function szybko(env, req) {
     if (ids.length > 1) dz.ogloszen = c.length;
     dni.push(dz);
   }
+  // Kalendarz API to cena bez podatków i opłat, a Booking.com w swoim kalendarzu je dolicza (sprawdzone 7.12.2026:
+  // 977 zł na Booking.com = 898 zł × 1,088). Narzut liczymy z prawdziwej wyceny pierwszego terminu z ofertą
+  // (getRoomList: cena z opłatami / cena bez opłat) i stosujemy do całego kalendarza. Cena bez narzutu zostaje w cena_bez.
+  const pierwszy = dni.find(x => x.cena && x.min);
+  let narzut = null;
+  if (pierwszy) {
+    try {
+      const listy = await Promise.all(ids.map(h => dcGet(env, "getRoomList", {hotel_id: h, arrival_date: pierwszy.d,
+        departure_date: dodajDni(pierwszy.d, pierwszy.min), adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
+      const pary = listy.flatMap(j => ((j.data && j.data.block) || []).map(bl => bl.product_price_breakdown || {})
+        .map(pb => [kwota(pb.all_inclusive_amount), kwota(pb.gross_amount)]).filter(([r, g]) => r && g));
+      if (pary.length) { const [r, g] = pary.sort((p, q) => p[0] - q[0])[0]; const n = r / g; if (n >= 1 && n < 1.5) narzut = Math.round(n * 1000) / 1000; }
+    } catch (e) { /* bez narzutu: kalendarz zostaje bez opłat */ }
+  }
+  if (narzut) dni.forEach(x => { if (x.cena) { x.cena_bez = x.cena; x.cena = Math.round(x.cena * narzut); } });
   // rynek: termin w środku okresu (najbliższy dzień z ofertą), pobyt = najczęstszy minimalny pobyt obiektu
   let rynek = null;
   const zOferta = dni.filter(x => x.cena);
@@ -342,13 +359,12 @@ async function szybko(env, req) {
                cena_obiektu: t.cena};
     } catch (e) { rynek = {blad: e.message}; }
   }
-  return json(env, req, {id, od, do: doo, dni, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
+  return json(env, req, {id, od, do: doo, dni, narzut, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
 }
 
 // POST /szybko/pobyty {id, przyjazd, noce: [n…]} → dla każdego pobytu: wszystkie wolne apartamenty (getRoomList, ~1–2 s)
 // z ceną taką, jak widzi gość na Booking.com (z rabatami, podatkami i opłatami), oraz ceną za noc bez opłat (do rabatów).
 // Kilka ogłoszeń jednego obiektu ("id1,id2") liczymy razem. Sprawdzone ręcznie 7.12.2026: 6 496,70 zł = Booking.com.
-const kwota = x => x && x.value != null ? +x.value : null;
 async function pobyty(env, req) {
   if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
   const b = await req.json().catch(() => ({}));
