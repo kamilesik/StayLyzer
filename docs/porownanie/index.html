@@ -270,16 +270,36 @@ table.udog th:nth-child(2),table.udog td:nth-child(2){background:#FDF0DC!importa
 table.udog tbody tr:nth-child(even) td:not(:first-child):not(:nth-child(2)){background:#FBFAF7}
 /* dymek wykresu i skoki ceny */
 .ch-tip{position:fixed;z-index:100;display:none;pointer-events:none;background:#0F1115;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:280px}
-.ch-tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.ch-tip .sw{color:#D6B4FF}
+.ch-tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.ch-tip .sw{color:#D6B4FF;display:inline;width:auto;height:auto;margin:0;vertical-align:baseline}
 .chart rect[data-tip]:hover{fill:rgba(15,17,21,.06)}
 .chart text.skok{font-size:11.5px;font-weight:700;fill:#B42318}
 table.skoki td.pow{color:var(--muted)}
+
+/* kafelki faktów i wyróżniona wskazówka */
+.fk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:6px 0 4px}
+.fk-k{position:relative;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px 14px;background:#fff}
+.fk-k .ik{position:absolute;top:12px;right:12px}
+.fk-k small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-right:34px}
+.fk-k b{display:block;font-size:22px;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.2}
+.fk-k p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.fk-k.ok{background:#EEF7F1;border-color:#CFE7D8}.fk-k.ok b{color:#1E7A4C}
+.fk-k.uw{background:#FFF5E8;border-color:#F6DDB8}.fk-k.uw b{color:#A55A00}
+.wsk{display:flex;gap:16px;align-items:center;background:#0F1115;color:#fff;border-radius:var(--r-md);padding:18px 22px;margin-top:16px}
+.wsk .ik{background:rgba(255,255,255,.12);color:#F2A33A;flex:none}
+.wsk-l{font-size:42px;font-weight:800;letter-spacing:-.03em;color:#F2A33A;line-height:1;flex:none}
+.wsk b{display:block;font-size:17px}.wsk p{margin:4px 0 0;font-size:14px;color:#C9CBD1;line-height:1.5}
+@media(max-width:520px){.wsk{flex-wrap:wrap}.wsk-l{font-size:34px}}
+/* pasek proporcji (tygodnie drożej / podobnie / taniej) */
+.prop{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 8px;font-size:13px;font-weight:700}
+.prop span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+.prop-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:14px}.prop-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 .k4.ja{border:2px solid var(--ink)}
 .k4 .pod{display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}.k4 .pod.wys{color:#17603F}
 .sezon{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;align-items:center;font-size:13.5px}
 .sezon .os{position:relative;height:16px;background:var(--mist);border-radius:4px}
-.sezon .os b{position:absolute;top:0;height:100%;background:#2E9E6B;border-radius:4px}
+.sezon .os b{position:absolute;top:0;height:100%;background:#2E9E6B;border-radius:4px;cursor:default}.sezon .os b:hover{background:#23845A}
+.sezon .os u{position:absolute;top:0;height:100%;cursor:default}.sezon .os u:hover{background:rgba(220,38,38,.18);border-radius:4px}
 .sezon .nz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sezon .nz.ja{font-weight:700}
 .sezon .mies{position:relative;height:16px;font-size:11.5px;color:var(--muted)}.sezon .mies span{position:absolute;top:0;padding-left:3px;border-left:1px solid #D8D5CE}
 .sezon .os i{position:absolute;top:-3px;bottom:-3px;width:1px;background:#D8D5CE}
@@ -500,6 +520,10 @@ const IK = {
   osoby: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-6 6-6s5.5 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.6.1 4.6 2.4 5 5.7"/>',
   zarowka: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
 const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
+// kafelki faktów: [{ik, t: etykieta, v: duża wartość, o: opis, ton: "ok" | "uw" | ""}]
+const kafleFakty = w => `<div class="fk">${w.filter(Boolean).map(x => `<div class="fk-k${x.ton ? " " + x.ton : ""}">${ik(x.ik)}<small>${esc(x.t)}</small><b>${esc(x.v)}</b>${x.o ? `<p>${esc(x.o)}</p>` : ""}</div>`).join("")}</div>`;
+// wyróżniona wskazówka: duża liczba + tytuł + opis
+const wskazowka = (liczba, tytul, opis, ikona = "zarowka") => `<div class="wsk">${ik(ikona)}<div class="wsk-l">${esc(liczba)}</div><div><b>${esc(tytul)}</b><p>${esc(opis)}</p></div></div>`;
 const kafelki = w => w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("");
 const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && roznicaDni(l[1], d) === 1) l[1] = d; else r.push([d, d]); });
   return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
@@ -524,7 +548,7 @@ const powodSkoku = (d, r = 0) => { if (d.slice(5) === "12-31" || d.slice(5) === 
 function dymekWykresu(){
   if (window.__dymek) return; window.__dymek = true;
   const tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip);
-  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("rect[data-tip]");
+  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("[data-tip]");
     if (!r) { tip.style.display = "none"; return; }
     tip.innerHTML = r.dataset.tip; tip.style.display = "block";
     const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
@@ -836,9 +860,15 @@ function rysuj(ob){
   // sezon: pierwszy i ostatni dzień z ofertą
   const {od, do: doo} = okresSezonu(), dlug = roznicaDni(od, doo) + 1;
   const sez = kol.map(c => { const z = ((c.kal && c.kal.dni) || []).filter(x => x.cena); return {c, n: z.length, a: z.length ? z[0].d : null, b: z.length ? z[z.length - 1].d : null, dni: new Set(z.map(x => x.d))}; });
-  const pasekSez = s => { if (!s.n) return `<div class="os">${mStart.map(([, x]) => `<i style="left:${x.toFixed(2)}%"></i>`).join("")}</div>`;
-    const seg = []; let st = null; dniOkresu(od, doo).forEach((d, i) => { if (s.dni.has(d)) { if (st == null) st = i; } else if (st != null) { seg.push([st, i]); st = null; } }); if (st != null) seg.push([st, dlug]);
-    return `<div class="os" title="${dzTxt(s.n)} z ofertą, od ${dM(s.a)} do ${dM(s.b)}">${mStart.map(([, x]) => `<i style="left:${x.toFixed(2)}%"></i>`).join("")}${seg.map(([a, b]) => `<b style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * (b - a) / dlug).toFixed(2)}%"></b>`).join("")}</div>`; };
+  // pasek sezonu: zielone odcinki = można przyjechać, przerwy = brak oferty; po najechaniu dymek z datami
+  const pasekSez = s => { dymekWykresu(); const kreski = mStart.map(([, x]) => `<i style="left:${x.toFixed(2)}%"></i>`).join(""), D = dniOkresu(od, doo);
+    if (!s.n) return `<div class="os" data-tip="${esc(`<b>${s.c.ja ? "Ty" : esc(s.c.nazwa)}</b><br>Brak oferty w całym sezonie: sprzedaż jeszcze nieotwarta`)}">${kreski}</div>`;
+    const seg = []; let st = null, on = null; D.forEach((d, i) => { const m = s.dni.has(d); if (m !== on) { if (st != null) seg.push([st, i, on]); st = i; on = m; } }); seg.push([st, dlug, on]);
+    const nz = s.c.ja ? "Ty" : esc(s.c.nazwa);
+    return `<div class="os">${kreski}${seg.map(([a, b, m]) => { const p = D[a], k = D[b - 1], ile = b - a, zakres = a === b - 1 ? dM(p) : `${dM(p)} – ${dM(k)}`;
+      const tip = m ? `<b>${nz}</b><br>Można przyjechać: ${zakres} (${dzTxt(ile)})`
+        : `<b>${nz}</b><br>Brak oferty: ${zakres} (${dzTxt(ile)})<br><span style="color:#C9CBD1">${p < s.a ? "sprzedaż jeszcze nieotwarta" : k > s.b ? "sprzedaż na te dni zamknięta" : "najpewniej zarezerwowane albo zamknięte"}</span>`;
+      return `<${m ? "b" : "u"} style="left:${(100 * a / dlug).toFixed(2)}%;width:${(100 * ile / dlug).toFixed(2)}%" data-tip="${esc(tip)}"></${m ? "b" : "u"}>`; }).join("")}</div>`; };
   // początki miesięcy na osi (w % szerokości), żeby podpisy stały dokładnie nad 1. dniem miesiąca
   const mStart = dniOkresu(od, doo).map((d, i) => [d, i]).filter(([d, i]) => dt(d).getDate() === 1).map(([d, i]) => [dt(d).getMonth(), 100 * i / dlug]);
   // 2 a 4 osoby
@@ -897,7 +927,7 @@ function rysuj(ob){
       <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Wolne lokale</th><th>Metraż</th><th>Maks. osób</th><th>Sypialnie</th></tr></thead><tbody>
       ${lokale.map(l => `<tr${l.c.ja ? ' class="ja"' : ""}><td>${l.c.ja ? "<b>Ty</b>" : esc(l.c.nazwa)}</td><td class="n">${l.wolnych != null ? `${l.wolnych}${l.rodz > 1 ? ` (${l.rodz} ${l.rodz % 10 >= 2 && l.rodz % 10 <= 4 && (l.rodz % 100 < 10 || l.rodz % 100 >= 20) ? "rodzaje" : "rodzajów"})` : ""}` : "brak oferty"}</td>
         <td class="n">${l.m2 ? (l.m2[0] === l.m2[1] ? `${l.m2[0]} m²` : `${l.m2[0]}–${l.m2[1]} m²`) : "–"}</td><td class="n">${l.os || "–"}</td><td class="n">${l.syp || "–"}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="card"><h2>${ik("kal")} Kiedy można u kogo rezerwować w sezonie ${ROK}</h2><p class="sub">Zielony pasek: dni, w które gość może przyjechać (sprawdzamy od ${dM(od)} do ${dataPL(doo)}). Przerwy to terminy zajęte albo zamknięte. Pod nazwą: pierwszy i ostatni dzień z ofertą.</p>
+    <div class="card"><h2>${ik("kal")} Wolne terminy w sezonie ${ROK}: Ty i konkurenci</h2><p class="sub">Zielony pasek: dni, w które gość może przyjechać (od ${dM(od)} do ${dataPL(doo)}). Przerwa: brak oferty, czyli termin zajęty albo zamknięty. Pod nazwą: od kiedy do kiedy obiekt sprzedaje. Najedź na pasek, aby zobaczyć daty.</p>
       <div class="sezon"><span></span><div class="mies">${mStart.map(([m, x]) => `<span style="left:${x.toFixed(2)}%">${MGS[m]}</span>`).join("")}</div>
       ${sez.map(s => `<span class="nz${s.c.ja ? " ja" : ""}" title="${esc(s.c.pelna)}">${s.c.ja ? "Ty" : esc(s.c.nazwa)}<small style="display:block;color:var(--muted);font-weight:400">${s.n ? `od ${dM(s.a)} do ${dM(s.b)}` : "jeszcze nie sprzedaje"}</small></span>${pasekSez(s)}`).join("")}</div></div>
     <div class="card"><h2>${ik("osoby")} Cena dla 2 i 4 osób</h2><p class="sub">Ten sam pobyt (${dM(ref.przyjazd)}, ${nocTxt(ref.noce)}), cena dla gościa z promocjami i opłatami. Rodziny z dziećmi często szukają dla 4 osób. Przy 4 osobach Booking.com może pokazać większy lokal, więc duża różnica często oznacza inny, większy apartament.</p>
