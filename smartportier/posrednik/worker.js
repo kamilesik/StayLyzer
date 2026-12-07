@@ -248,10 +248,13 @@ async function dataCrawler(env, req, sciezka, query) {
 // ===== DataCrawler (RapidAPI booking-com15): szybka analiza jednego obiektu, bez GitHub Actions =====
 const DC_HOST = env => env.RAPIDAPI_HOST || "booking-com15.p.rapidapi.com";
 
-const DC_RAZEM = 4;
-let dcTrwa = 0; const dcKolejka = [];
-const dcMiejsce = () => dcTrwa < DC_RAZEM ? (dcTrwa++, Promise.resolve()) : new Promise(ok => dcKolejka.push(ok));
-const dcZwolnij = () => { const nast = dcKolejka.shift(); if (nast) nast(); else dcTrwa--; };
+// Uwaga: żadnego wspólnego stanu między zapytaniami (kolejki, liczniki). Cloudflare nie pozwala jednemu zapytaniu
+// czekać na obietnicę z innego, a przerwane zapytanie zostawiało licznik zajęty: wszystkie kolejne POST-y wisiały
+// (7.12.2026, błąd 1101 bez nagłówków CORS = „Failed to fetch” w przeglądarce). Liczbę zapytań naraz ograniczamy
+// w obrębie jednego zapytania (poKolei), a przy 429 ponawiamy.
+async function poKolei(lista, n, fn) { const wyn = new Array(lista.length); let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, lista.length)}, async () => { while (i < lista.length) { const k = i++; wyn[k] = await fn(lista[k], k); } }));
+  return wyn; }
 
 // Zapytanie do DataCrawlera z pamięcią podręczną Cloudflare (te same parametry = ta sama odpowiedź przez `ttl` sekund).
 async function dcGet(env, sciezka, params, ttl = 0) {
@@ -260,12 +263,10 @@ async function dcGet(env, sciezka, params, ttl = 0) {
   const klucz = new Request(`https://cache.smartportier/dc/${sciezka}?${q}`);
   const cache = caches.default;
   if (ttl) { const hit = await cache.match(klucz); if (hit) return await hit.json(); }
-  // limit zapytań na sekundę w RapidAPI: najwyżej DC_RAZEM zapytań naraz, a przy 429 ponawiamy po chwili (do 4 razy)
+  // limit zapytań na sekundę w RapidAPI: przy 429 ponawiamy po chwili (do 4 razy)
   let r;
   for (let proba = 0; ; proba++) {
-    await dcMiejsce();
-    try { r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}}); }
-    finally { dcZwolnij(); }
+    r = await fetch(url, {headers: {"x-rapidapi-key": env.RAPIDAPI_KEY, "x-rapidapi-host": DC_HOST(env)}});
     if (r.status !== 429 || proba >= 4) break;
     await new Promise(ok => setTimeout(ok, 700 * (proba + 1) + Math.random() * 400));
   }
@@ -322,8 +323,9 @@ async function szybko(env, req) {
   // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
   const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 31)) kawalki.push([a, [dodajDni(a, 30), doo].sort()[0]]);
   // przy kilku ogłoszeniach jednego obiektu: dzień ma ofertę, jeśli ma ją którekolwiek ogłoszenie; cena = najtańsze z nich
-  const odp = await Promise.all(ids.flatMap(h => kawalki.map(async ([a, z]) => ({h, j: await dcGet(env, "getAvailability",
-    {hotel_id: h, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)}))));
+  const zadania = ids.flatMap(h => kawalki.map(([a, z]) => [h, a, z]));
+  const odp = await poKolei(zadania, 4, async ([h, a, z]) => ({h, j: await dcGet(env, "getAvailability",
+    {hotel_id: h, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)}));
   const ceny = {}, minp = {};   // [dzień][ogłoszenie]
   for (const {h, j} of odp) {
     for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) (ceny[d] = ceny[d] || {})[h] = Math.round(v);
