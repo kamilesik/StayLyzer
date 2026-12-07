@@ -221,6 +221,19 @@ async function konsolaMonitoring(env, req) {
 }
 
 // Panel klienta: na razie z kodem administratora; logowanie klientów (Cloudflare Access) dojdzie przed udostępnieniem.
+async function sha256(t) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function kodKlienta(env, klient, podany) {
+  const kod = String(podany || "").replace(/[\s"']/g, "");
+  if (!kod || !/^[a-z0-9_-]{2,40}$/.test(klient)) return false;
+  const txt = await plik(env, `klienci/${klient}/dostep.json`);
+  if (!txt) return false;
+  try { return (JSON.parse(txt).kody_sha256 || []).includes(await sha256(kod)); } catch (e) { return false; }
+}
+
 async function panelKlienta(env, req, klient) {
   if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
   const txt = await plik(env, `klienci/${klient}/panel.json`);
@@ -724,6 +737,10 @@ export default {
     const p = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
     if (p[0] === "raport" && p[1]) return raport(env, req, p[1]);   // link otwierany w nowej karcie
     if (req.method === "GET" && p[0] === "zbieracz" && p[1]) return zbieracz(env, req, p[1], url.searchParams.toString());
+    // Panel klienta z własnym kodem klienta: w danych prywatnych klienci/<id>/dostep.json {"kody_sha256": [...]}.
+    // Taki kod otwiera tylko panel tego klienta (nie konsolę ani narzędzia).
+    if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2] && await kodKlienta(env, p[1], req.headers.get("X-Kod")))
+      return await panelKlienta(env, req, p[1]);
     if (env.KOD) {
       const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
       const podany = czysty(req.headers.get("X-Kod"));
