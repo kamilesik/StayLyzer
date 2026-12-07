@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-.gl-szukaj{margin-top:8px;max-width:640px}.gl-szukaj label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
+.gl-szukaj{margin:36px auto 0;max-width:920px}.gl-sekcja{padding-bottom:40px}.gl-sekcja+.section{padding-top:64px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.gl-pole input{font-size:17px!important;padding:16px 14px!important}.gl-sugg small{white-space:normal}.gl-szukaj label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
 .gl-pole{position:relative;display:flex;gap:8px;background:#fff;padding:6px;border-radius:16px;border:1.5px solid #E4E2DC}
 .gl-pole:focus-within{border-color:#0F1115}
 .gl-pole input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 12px;border:0;border-radius:12px;background:#fff;color:#0F1115;outline:none}
@@ -116,7 +116,7 @@
       <h1 class="h1" style="margin-top:22px">Pełny kalendarz.<span class="lt">Bez zgadywania cen.</span></h1>
       <p class="lead">Rozwiązania AI, które dbają o ceny, rezerwacje i kontakt z gośćmi.</p>
       <div class="ctas">
-        <a class="btn btn-light" href="#analiza">Bezpłatna analiza obiektu</a>
+        <a class="btn btn-light" href="#sprawdz">Bezpłatna analiza obiektu</a>
         <a class="btn btn-ghost" href="narzedzia/">Wszystkie narzędzia</a>
       </div>
       <p class="micro">Bezpłatnie · bez karty płatniczej · bez logowania do Booking.com</p>
@@ -145,12 +145,7 @@
         <li>Wolne apartamenty i najkrótszy pobyt do zarezerwowania</li>
         <li>Porównanie z konkurencją, gdy go potrzebujesz</li>
       </ul>
-      <form class="gl-szukaj" action="obiekt/" method="get" role="search" autocomplete="off">
-        <label for="glQ">Sprawdź swój obiekt w 30 sekund</label>
-        <div class="gl-pole"><input id="glQ" name="q" placeholder="Nazwa obiektu i miejscowość, np. Mikroklimat Jastarnia" required minlength="3">
-          <button class="btn btn-dark" type="submit">Sprawdź bezpłatnie</button><div class="gl-sugg" id="glSugg"></div></div>
-        <p class="gl-dop">Wybierz obiekt z listy. <a href="narzedzia/">Zobacz wszystkie narzędzia</a></p>
-      </form>
+      <p class="gl-dop" style="margin-top:22px"><a class="btn btn-dark" href="#sprawdz" style="color:#fff">Sprawdź swój obiekt</a></p>
     </div>
     <div class="report">
       <span class="cap">Przykładowy raport · Jastarnia, sezon 2027</span>
@@ -159,6 +154,21 @@
       <svg viewBox="0 0 520 262" width="100%" role="img" aria-label="Cena za noc dzień po dniu: Ty i konkurent, pobyt 7 nocy" style="display:block"><rect x="44" y="22" width="44.1" height="174" fill="#FBE3E1"/><text x="46" y="16" font-size="10.5" font-weight="600" fill="#9B1C1C" font-family="Inter,system-ui,sans-serif">brak Twojej oferty</text><line x1="44" x2="500" y1="172.3" y2="172.3" stroke="#ECEAE4"/><text x="38" y="176.3" text-anchor="end" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">400</text><line x1="44" x2="500" y1="124.9" y2="124.9" stroke="#ECEAE4"/><text x="38" y="128.9" text-anchor="end" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">600</text><line x1="44" x2="500" y1="77.4" y2="77.4" stroke="#ECEAE4"/><text x="38" y="81.4" text-anchor="end" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">800</text><line x1="44" x2="500" y1="30.0" y2="30.0" stroke="#ECEAE4"/><text x="38" y="34.0" text-anchor="end" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">1000</text><polygon points="330.8,148.1 345.5,148.1 360.3,148.1 375.0,148.1 389.7,148.1 404.4,148.1 419.1,148.1 433.8,148.1 448.5,148.1 463.2,148.1 477.9,148.1 492.6,148.1 492.6,181.8 477.9,181.8 463.2,181.8 448.5,181.8 433.8,181.8 419.1,164.0 404.4,164.0 389.7,164.0 375.0,164.0 360.3,164.0 345.5,164.0 330.8,164.0" fill="#F59A55" fill-opacity=".28"/><line x1="323.5" x2="323.5" y1="22" y2="196" stroke="#0F1115" stroke-dasharray="4 4"/><text x="317.5" y="166" text-anchor="end" font-size="10.5" font-weight="700" fill="#0F1115" font-family="Inter,system-ui,sans-serif">1 wrz: Twój min. pobyt</text><text x="317.5" y="179" text-anchor="end" font-size="10.5" font-weight="700" fill="#0F1115" font-family="Inter,system-ui,sans-serif">spada z 7 na 3 noce</text><polyline points="51.4,59.6 66.1,59.6 80.8,59.6 95.5,59.6 110.2,59.6 124.9,59.6 139.6,59.6 154.3,59.6 169.0,59.6 183.7,59.6 198.5,59.6 213.2,59.6 227.9,59.6 242.6,44.9 257.3,64.9 272.0,85.0 286.7,104.0 301.4,123.9 316.1,143.8 330.8,164.0 345.5,164.0 360.3,164.0 375.0,164.0 389.7,164.0 404.4,164.0 419.1,164.0 433.8,181.8 448.5,181.8 463.2,181.8 477.9,181.8 492.6,181.8" fill="none" stroke="#D9861C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="95.5,64.9 110.2,64.9 124.9,64.9 139.6,64.9 154.3,64.9 169.0,64.9 183.7,64.9 198.5,64.9 213.2,64.9 227.9,64.9 242.6,66.0 257.3,77.4 272.0,89.0 286.7,100.7 301.4,112.3 316.1,123.9 330.8,148.1 345.5,148.1 360.3,148.1 375.0,148.1 389.7,148.1 404.4,148.1 419.1,148.1 433.8,148.1 448.5,148.1 463.2,148.1 477.9,148.1 492.6,148.1" fill="none" stroke="#0F1115" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="492.6" cy="148.1" r="4.5" fill="#0F1115" stroke="#fff" stroke-width="2"/><circle cx="492.6" cy="181.8" r="4.5" fill="#D9861C" stroke="#fff" stroke-width="2"/><text x="404.4" y="160.0" text-anchor="middle" font-size="12" font-weight="800" fill="#A33B00" font-family="Inter,system-ui,sans-serif">+15% do +39%</text><text x="484.6" y="139.1" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F1115" font-family="Inter,system-ui,sans-serif">Ty 502 zł</text><text x="484.6" y="200.8" text-anchor="end" font-size="11.5" font-weight="700" fill="#D9861C" font-family="Inter,system-ui,sans-serif">Konkurent 360 zł</text><text x="51.4" y="214" text-anchor="middle" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">13 sie</text><text x="154.3" y="214" text-anchor="middle" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">20 sie</text><text x="257.3" y="214" text-anchor="middle" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">27 sie</text><text x="360.3" y="214" text-anchor="middle" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">3 wrz</text><text x="463.2" y="214" text-anchor="middle" font-size="11" fill="#5E6470" font-family="Inter,system-ui,sans-serif">10 wrz</text><text x="272" y="236" text-anchor="middle" font-size="11" fill="#7A7F89" font-family="Inter,system-ui,sans-serif">dzień przyjazdu · cena za noc w zł · pobyt 7 nocy</text></svg>
       <div class="advice"><b>Zalecenie:</b> obniż cenę na wolne terminy we wrześniu i sprawdź efekt.</div>
     </div>
+  </div>
+</section>
+
+<!-- WYSZUKIWARKA -->
+<section class="section center gl-sekcja" id="sprawdz">
+  <div class="wrap">
+    <span class="eyebrow">Sprawdź swój obiekt</span>
+    <h2 class="h2">Bezpłatna analiza Twojego obiektu.<span class="lt">Wynik w 30 sekund.</span></h2>
+    <p class="lead">Wpisz nazwę obiektu z Booking.com. Pokażemy ceny na każdy dzień roku, wolne terminy, minimalny pobyt i obiekty, które są Twoją najbliższą konkurencją.</p>
+    <form class="gl-szukaj" action="obiekt/" method="get" role="search" autocomplete="off">
+      <label for="glQ" class="sr">Nazwa obiektu i miejscowość</label>
+      <div class="gl-pole"><input id="glQ" name="q" placeholder="Nazwa obiektu i miejscowość, np. Mikroklimat Jastarnia" required minlength="3">
+        <button class="btn btn-dark" type="submit">Sprawdź bezpłatnie</button><div class="gl-sugg" id="glSugg"></div></div>
+      <p class="gl-dop">Bez zakładania konta. Wybierz obiekt z listy podpowiedzi. <a href="narzedzia/">Zobacz wszystkie narzędzia</a></p>
+    </form>
   </div>
 </section>
 
