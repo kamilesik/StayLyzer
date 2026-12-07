@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from build_apartmeter import HEADER, FOOTER  # noqa: E402
 
-STRONY = ["obiekt", "konkurencja", "cennik", "porownanie", "narzedzia", "konsola"]
+STRONY = ["obiekt", "konkurencja", "cennik", "porownanie", "narzedzia", "konsola", "panel-klienta"]
 
 
 def main():

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel obiektu · SmartPortier</title>
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+__WSPOLNE_CSS__
+[hidden]{display:none!important}
+.etapy{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.etap{border-radius:12px;padding:12px 10px;background:var(--mist);font-size:13px;line-height:1.35;color:var(--muted)}
+.etap b{display:block;font-size:12px;margin-bottom:4px}
+.etap.zrobione{background:var(--green-bg);color:#17603F}.etap.teraz{background:var(--ink);color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi .tile b{display:block;font-size:28px;letter-spacing:-.02em;margin:4px 0}.kpi .tile span{font-size:13.5px;color:var(--muted);line-height:1.45;display:block}
+.braki{list-style:none;margin:0;padding:0}.braki li{padding:12px 0;border-bottom:1px solid #F0EEE9}.braki li:last-child{border:0}
+.braki small{display:block;color:var(--muted);margin-top:3px}
+.prio{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#FBEBD3;color:#8A4F06;margin-right:8px}
+.prio.P2{background:var(--mist);color:var(--muted)}
+.podp{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F0EEE9}.podp:last-child{border:0}
+@media(max-width:820px){.etapy{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <span class="eyebrow">Panel obiektu</span>
+    <h1 class="h2" id="tytul">Twój obiekt<span class="lt">Ceny, konkurencja i postęp współpracy w jednym miejscu.</span></h1>
+    <p class="lead" id="lead">Dane odświeżamy codziennie rano.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="res"><div class="card progress"><h2>Wczytuję panel…</h2></div></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+const KLIENT = new URLSearchParams(location.search).get("k") || czytaj("sp_panel_klient", "mikroklimat");
+let D = null;
+$("form").innerHTML = KARTA_KOD;
+$("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodCard").hidden = true; wczytaj(); };
+$("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
+const dniTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
+
+async function wczytaj(){
+  if (!kod()) { pokazKod(); $("res").innerHTML = ""; return; }
+  try { D = await api("/panel/" + encodeURIComponent(KLIENT)); zapisz("sp_panel_klient", KLIENT); }
+  catch (e) { $("res").innerHTML = `<div class="card"><h2>Nie udało się wczytać panelu</h2><p class="warn">${esc(e.message)}</p></div>`; return; }
+  rysuj();
+}
+
+function kartaEtapow(){
+  const teraz = D.etapy.find(e => e.stan === "teraz");
+  return `<div class="card"><h2>Gdzie jesteśmy we współpracy</h2>
+    <p class="sub">Teraz: <b>${esc(teraz ? teraz.nazwa.toLowerCase() : "")}</b>. ${D.dane.gotowe_do_analizy ? "Mamy wszystkie dane potrzebne do cennika startowego." : `Do cennika startowego brakuje jeszcze kilku informacji (lista niżej). Kompletność danych: ${D.dane.procent}%.`}</p>
+    <div class="etapy">${D.etapy.map((e, i) => `<div class="etap ${e.stan}"><b>${i + 1}. ${e.stan === "zrobione" ? "gotowe" : e.stan === "teraz" ? "teraz" : "dalej"}</b>${esc(e.nazwa)}</div>`).join("")}</div></div>`;
+}
+
+function kafelkiKpi(){
+  const m = D.monitoring, w = m && m.wlasny, k = [];
+  if (m && m.roznica_proc != null) k.push([znak(m.roznica_proc), `Twoja cena za noc względem typowej ceny konkurencji (${dniTxt(m.dni_porownania)} porównania dzień po dniu)`]);
+  else if (m) k.push(["–", "Porównanie z konkurencją pojawi się, gdy w tych samych dniach będzie oferta Twoja i co najmniej 3 konkurentów"]);
+  if (w) k.push([`${w.dni_z_oferta_90} z 90`, "dni w najbliższych 3 miesiącach, w które Twój obiekt ma cenę w kalendarzu Booking.com"]);
+  if (w) k.push([String(w.sprzedane_30), "dni zniknęło z Twojej oferty w ostatnich 30 dniach (zwykle rezerwacja)"]);
+  k.push([`${D.dane.procent}%`, "kompletności danych o obiekcie, których potrzebujemy do pełnej analizy"]);
+  return `<div class="kpi">${k.map(([v, t]) => `<div class="tile"><b>${esc(v)}</b><span>${t}</span></div>`).join("")}</div>`;
+}
+
+function kartaCen(){
+  const m = D.monitoring; if (!m) return "";
+  const serie = [{nazwa: "Twój obiekt", kolor: "#F2A33A", ceny: m.wlasny.ceny, szer: 2.5}];
+  if (Object.keys(m.rynek).length) serie.push({nazwa: "Typowa cena konkurencji", kolor: "#6B7280", ceny: m.rynek, przer: true});
+  const wyk = wykresCen(m.dni, serie, "Twoja cena za noc i typowa cena konkurencji", {znaczniki: znacznikiSwiat(m.dni)});
+  return `<div class="card"><h2>Twoja cena na tle konkurencji w miejscowości ${esc(m.miejscowosc)}</h2>
+    <p class="sub">Cena za noc z kalendarza Booking.com przy minimalnym pobycie, przed rabatami, na najbliższe 12 miesięcy. Typowa cena to mediana z dni, w które ofertę ma co najmniej 3 konkurentów. Najedź na wykres, żeby zobaczyć dzień.</p>
+    ${wyk ? wyk + legWykresu(serie, {znaczniki: true}) : `<p class="hint">W tym okresie nie ma jeszcze cen w kalendarzu.</p>`}
+    <div class="go" style="margin-top:14px"><button class="btn btn-ghost-dark" id="csvBtn">Pobierz ceny dzień po dniu (CSV)</button></div></div>`;
+}
+
+function kartaPodpowiedzi(){
+  const c = D.ceny; if (!c || !c.podpowiedzi.length) return "";
+  return `<div class="card"><h2>Co warto rozważyć</h2><p class="sub">Podpowiedzi z codziennej analizy cen z ${dataPL(c.przebieg)} Każdą zmianę omawiamy z Tobą, zanim cokolwiek wprowadzisz.</p>
+    ${c.podpowiedzi.map(p => `<div class="podp"><span class="ik">!</span><div><b>${esc(p.tekst)}.</b><br><span class="hint" style="margin:0">Dotyczy ${dniTxt(p.dni)}: od ${dM(p.od)} do ${dataPL(p.do)}</span></div></div>`).join("")}</div>`;
+}
+
+function kartaKonkurencji(){
+  const m = D.monitoring; if (!m || !m.konkurenci.length) return "";
+  const w = m.wlasny;
+  return `<div class="card"><h2>Obserwowana konkurencja</h2>
+    <p class="sub">„Dni z ofertą” to dni w najbliższych 90, w które obiekt ma cenę w kalendarzu. „Zniknęło” to dni, które były w ofercie, a później zniknęły (zwykle rezerwacja, czasem zamknięcie kalendarza).</p>
+    <div class="tabwrap"><table class="pr konk"><thead><tr><th>Obiekt</th><th>Dni z ofertą</th><th>Typowa cena</th><th>Min. pobyt</th><th>Zniknęło 7 / 30 dni</th></tr></thead><tbody>
+    <tr class="ja"><td><b>Twój obiekt</b></td><td class="n">${w.dni_z_oferta_90} z 90</td><td class="n">${w.mediana_90 ? zl(w.mediana_90) : "–"}</td><td class="n">${w.min_pobyt ? nocTxt(w.min_pobyt) : "–"}</td><td class="n">${w.sprzedane_7} / ${w.sprzedane_30}</td></tr>
+    ${m.konkurenci.map(o => `<tr><td><b>${esc(nazwaKr(o.nazwa))}</b>${o.rola === "odniesienie" ? "<small>punkt odniesienia</small>" : ""}</td><td class="n">${o.dni_z_oferta_90} z 90</td><td class="n">${o.mediana_90 ? zl(o.mediana_90) : "–"}</td><td class="n">${o.min_pobyt ? nocTxt(o.min_pobyt) : "–"}</td><td class="n">${o.sprzedane_7} / ${o.sprzedane_30}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+function kartaBrakow(){
+  if (!D.dane.brakuje.length) return "";
+  return `<div class="card"><h2>Czego jeszcze potrzebujemy</h2>
+    <p class="sub">Najważniejsze są pozycje oznaczone „do cennika”: bez nich nie przygotujemy cennika startowego na sezon.</p>
+    <ul class="braki">${D.dane.brakuje.map(b => `<li><span class="prio ${b.priorytet}">${b.priorytet === "P1" ? "do cennika" : "do analizy"}</span>${esc(b.pytanie)}${b.czesciowo ? " <i>(część już mamy)</i>" : ""}${b.jak ? `<small>${esc(b.jak)}</small>` : ""}</li>`).join("")}</ul></div>`;
+}
+
+function csv(){
+  const m = D.monitoring, kol = [["Twój obiekt", m.wlasny.ceny], ["Typowa cena konkurencji", m.rynek], ...m.konkurenci.map(o => [nazwaKr(o.nazwa), o.ceny])];
+  const q = s => `"${String(s).replace(/"/g, '""')}"`;
+  const wiersze = [["data", ...kol.map(k => k[0])].map(q).join(";"), ...m.dni.map(d => [d, ...kol.map(k => k[1][d] ?? "")].join(";"))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + wiersze.join("\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = `ceny-${D.klient}-${D.aktualizacja}.csv`; a.click();
+}
+
+function rysuj(){
+  document.title = `${D.nazwa} · Panel obiektu · SmartPortier`;
+  $("tytul").innerHTML = `${esc(D.nazwa)}<span class="lt">Ceny, konkurencja i postęp współpracy.</span>`;
+  $("lead").textContent = `Stan na ${dataPL(D.aktualizacja)} Dane odświeżamy codziennie rano.`;
+  $("res").innerHTML = kafelkiKpi() + kartaEtapow() + kartaCen() + kartaPodpowiedzi() + kartaKonkurencji() + kartaBrakow();
+  if ($("csvBtn")) $("csvBtn").onclick = csv;
+}
+
+wczytaj();
+</script>
+</body>
+</html>
