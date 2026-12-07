@@ -435,7 +435,7 @@ function wynik(ob, j){
   const head = `<div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
     <div class="nag-tresc"><div class="nag-miejsce">${esc(ob.miasto || "")} · Booking.com${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}</div>
       <h2>${esc(nazwa)}</h2><div id="ocenaNag" class="ocena-nag"></div>
-      ${z.length ? `<div class="fakty"><div><small>Średnia cena za noc</small><b>${srTxt}</b><span>od ${zl(mn.cena)} do ${zl(mx.cena)}</span></div>
+      ${z.length ? `<div class="fakty"><div><small>Średnia cena za noc</small><b>${srTxt}</b><span>${mn.cena === mx.cena ? "każdego dnia tyle samo" : `od ${zl(mn.cena)} do ${zl(mx.cena)}`}</span></div>
         <div><small>Minimalny pobyt</small><b>${minBig}</b><span>${mins.length > 1 ? "zmienia się w okresie" : "w całym okresie"}</span></div>
         <div><small>Dni z ofertą</small><b>${z.length} z ${dni.length}</b><span>przyjazd ${okresTxt}</span></div></div>
         <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami.</p>`
