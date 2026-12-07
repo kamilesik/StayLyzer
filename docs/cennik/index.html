@@ -272,6 +272,7 @@ const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sie
 const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
 const MMIA = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
 const MLOC = ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"];
+const wMies = m => (m === 8 ? "we " : "w ") + ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"][m];
 const WD = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
 const WDL = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
 const S = {};
@@ -281,7 +282,7 @@ const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} z�
 const pct = (a, b) => Math.round((a / b - 1) * 100);
 const znak = v => v > 0 ? `+${v}%` : v < 0 ? `−${-v}%` : "0%";
 const med = a => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };
-const medZ = a => { const v = [...a].sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };   // też ujemne
+const medZ = a => { const v = [...a].sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return Math.round(v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2); };   // też ujemne
 const sr = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
 const dt = iso => new Date(iso + "T12:00");
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -615,6 +616,17 @@ async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
 }
 const pasekKonkurentow = (lista, hotel, auto) => `<div class="fresh"><span>${auto ? "Konkurenci wybrani automatycznie (najbardziej podobni): " : "Twoi konkurenci: "}${lista.map(o => `<b style="color:var(--ink)">${esc(nazwaKr(o.nazwa))}</b>`).join(", ")}${hotel ? ` · punkt odniesienia: ${esc(nazwaKr(hotel.nazwa))}` : ""}</span><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>`;
 
+// poziomy cennika: ceny, które trzymają się co najmniej 7 dni (cena dnia to średnia nocy przy minimalnym pobycie,
+// więc na przełomach poziomów pojawiają się ceny pośrednie: tych nie liczymy jako osobnych poziomów)
+function poziomyCen(z){
+  const c = {}; z.forEach(x => c[x.cena] = (c[x.cena] || 0) + 1);
+  const poz = Object.entries(c).filter(([, n]) => n >= 7).map(([v, n]) => ({v: +v, n})).sort((a, b) => a.v - b.v);
+  const pokrycie = poz.reduce((a, x) => a + x.n, 0) / (z.length || 1);
+  let zmian = 0; for (let i = 1; i < z.length; i++) if (z[i].cena !== z[i - 1].cena) zmian++;
+  return {poz, pokrycie, roznych: Object.keys(c).length, zmian};
+}
+const miesiaceTxt = ms => { const n = ms.map(m => wMies(m).replace(/^we? /, "")); const t = n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; return (ms[0] === 8 ? "we " : "w ") + t; };
+
 
 // ===== Narzędzie 3: Cennik na tle rynku =====
 $("kroki").innerHTML = kroki(3);
@@ -674,15 +686,17 @@ function rysuj(ob){
     return {m, n: r.length, r: r.length >= 3 ? medZ(r) : null, ty: ty.length ? med(ty) : null, kMed: kv.length ? med(kv) : null,
       p25: kv.length >= 4 ? percentyl(kv, .25) : null, p75: kv.length >= 4 ? percentyl(kv, .75) : null, h: hv.length ? med(hv) : null,
       hMin: hv.length ? Math.min(...hv) : null, hMax: hv.length ? Math.max(...hv) : null, tyN: ty.length}; }).filter(x => x.tyN || x.kMed);
-  const opis = x => Math.abs(x.r) < 4 ? `w ${MLOC[x.m]} na poziomie rynku` : x.r > 0 ? `w ${MLOC[x.m]} o ${x.r}% droższy` : `w ${MLOC[x.m]} o ${-x.r}% tańszy`;
+  const opis = x => Math.abs(x.r) < 4 ? `${wMies(x.m)} na poziomie rynku` : x.r > 0 ? `${wMies(x.m)} o ${x.r}% droższy` : `${wMies(x.m)} o ${-x.r}% tańszy`;
   const zR = M.filter(x => x.r != null);
   const wniosek = zR.length ? `Na tle ${pelna ? "podobnych obiektów" : nazwaKr(konkO[0].nazwa)} jesteś ${zR.map(opis).join(", ")}.`
     : "Nie ma dość dni, w których Ty i konkurencja macie ofertę, żeby porównać cenniki.";
   // propozycja ceny bazowej: przedział środkowej połowy cen konkurencji w miesiącu (25.–75. percentyl)
-  const rek = x => { if (!x.ty || x.p25 == null) return x.kMed ? `Mediana konkurencji ${zl(x.kMed)}.` : "–";
-    if (x.ty > x.p75 * 1.03) return `Drożej niż 3/4 konkurencji. Rozsądny przedział: ${zl(x.p25)}–${zl(x.p75)}. Jeśli obłożenie w tym miesiącu jest słabe, zacznij od ${zl(x.p75)}.`;
-    if (x.ty < x.p25 * .97) return `Taniej niż 3/4 konkurencji. Jest miejsce na podwyżkę do ${zl(x.kMed)} (mediana), zwłaszcza w weekendy i długie weekendy.`;
-    return `W środku rynku (przedział ${zl(x.p25)}–${zl(x.p75)}). Cenę bazową można zostawić.`; };
+  const rek = x => { if (!x.ty) return x.kMed ? `Nie sprzedajesz tego miesiąca. Mediana konkurencji: ${zl(x.kMed)}.` : "–";
+    if (x.r == null) return `Za mało wspólnych dni do porównania. Mediana konkurencji: ${zl(x.kMed)}.`;
+    const przedz = x.p25 != null ? ` Środkowa połowa cen konkurencji: ${zl(x.p25)}–${zl(x.p75)}.` : "";
+    if (x.r >= 15) return `Wyraźnie drożej niż typowy podobny obiekt.${przedz} Jeśli ten miesiąc dobrze się sprzedaje, to znak mocnej pozycji. Jeśli zostają wolne terminy, zejdź w stronę ${zl(x.p75 || x.kMed)}.`;
+    if (x.r <= -15) return `Wyraźnie taniej niż typowy podobny obiekt.${przedz} Jest miejsce na podwyżkę w stronę ${zl(x.kMed)}, zwłaszcza w weekendy i długie weekendy.`;
+    return `Na poziomie rynku.${przedz} Cenę bazową można zostawić.`; };
   // mapa cieplna tygodni: Ty, konkurenci, hotel; wartość = średnia różnica cen dnia wobec mediany konkurencji
   const tyg = []; dni.forEach(d => { const pn = plusDni(d, -((dt(d).getDay() + 6) % 7)); if (!tyg.length || tyg[tyg.length - 1].pn !== pn) tyg.push({pn, dni: []}); tyg[tyg.length - 1].dni.push(d); });
   const wiersze = [{nazwa: `Ty: ${nazwa}`, c: mojeC, ja: true}, ...konkO.map((o, i) => ({nazwa: nazwaKr(o.nazwa), c: cK[i]})), ...(hotel ? [{nazwa: `${nazwaKr(hotel.nazwa)} (hotel)`, c: cH}] : [])];
@@ -698,7 +712,7 @@ function rysuj(ob){
   const serie = [{nazwa, kolor: "#0F1115", szer: 2.6, ceny: mojeC}, ...(Object.keys(medD).length ? [{nazwa: pelna ? "Mediana konkurencji" : nazwaKr(konkO[0].nazwa), kolor: "#DC2626", szer: 2.4, przer: pelna, ceny: medD}] : []),
     ...(hotel ? [{nazwa: `${nazwaKr(hotel.nazwa)} (hotel, punkt odniesienia)`, kolor: "#3E7CB1", szer: 1.6, przer: true, ceny: cH}] : [])];
   const hotelZm = hotel && Object.keys(cH).length ? (() => { const v = Object.values(cH); return {roz: new Set(v).size, mn: Math.min(...v), mx: Math.max(...v)}; })() : null;
-  const mojeZm = new Set(Object.values(mojeC)).size;
+  const mojeZm = poziomyCen(ja.dni.filter(x => x.cena)), hotelPoz = hotel ? poziomyCen((hotel.kal.dni || []).filter(x => x.cena)) : null;
   // terminy kontrolne: ten sam pobyt, cena dla gościa
   const tKontrol = T.map(t => { const c = t.ceny, my = c.ja && c.ja.razem;
     const kc = konkO.map((o, i) => c.konk[obiekty.indexOf(o)]).filter(p => p && p.razem), kv = kc.map(p => p.razem);
@@ -722,12 +736,14 @@ function rysuj(ob){
   const weekend = c => { const r = mies.map(m => { const dm = dni.filter(d => dt(d).getMonth() === m && c[d]); const we = dm.filter(d => [5, 6].includes(dt(d).getDay())).map(d => c[d]), ty = dm.filter(d => ![5, 6].includes(dt(d).getDay())).map(d => c[d]);
     return we.length >= 2 && ty.length >= 2 ? pct(med(we), med(ty)) : null; }).filter(x => x != null); return r.length ? medZ(r) : null; };
   const weJa = weekend(mojeC), weK = cK.map(weekend).filter(x => x != null);
+  const tGl = tKontrol.find(t => t.id === "lip" && t.my && t.m) || tKontrol.find(t => t.my && t.m);
+  const gosc = tGl ? ` W cenie dla gościa (z promocjami i opłatami) ${dM(tGl.d)} na ${nocTxt(tGl.noce)}: ${zl(tGl.my)} wobec ${zl(tGl.m)} (${znak(pct(tGl.my, tGl.m))}).` : "";
   const zl2 = v => v == null ? "–" : `${Math.round(v)} zł`;
   const blokada = !pelna ? `<div class="zamek"><b>To jest skrót: 1 termin i 1 konkurent.</b>Pełna wersja porównuje cały sezon z ${K.lista.length > 1 ? `wszystkimi ${K.lista.length} wybranymi konkurentami` : "maksymalnie 10 konkurentami"} i pokazuje:
       <ul><li>przedział rozsądnej ceny bazowej w każdym miesiącu,</li><li>mapę cieplną całego sezonu: kto i kiedy jest drogi,</li><li>pięć terminów kontrolnych (majówka, czerwiec, lipiec, sierpień, wrzesień) z ceną dla gościa i liczbą wolnych obiektów,</li><li>porównanie apartament z apartamentem (najbardziej podobny lokal, a nie najtańszy),</li><li>minimalny pobyt, weekendy i promocje na tle konkurencji.</li></ul>
       <button class="btn btn-dark" id="pelnaBtn">Pokaż pełną wersję (wersja demonstracyjna)</button></div>` : "";
   $("res").innerHTML = `${pasekObiektu(ob)}${pasekKonkurentow(K.lista, K.hotel, K.auto)}
-    <div class="wniosek">${esc(wniosek)}<small>Typowy dzień (mediana różnic dzień po dniu) w każdym miesiącu osobno. Cena za noc z cennika z VAT, przed promocjami, przy najkrótszym pobycie, jaki każdy obiekt przyjmuje w danym dniu. Liczymy tylko dni, w których Ty i ${pelna ? "co najmniej 2 konkurentów" : "konkurent"} macie ofertę.</small></div>
+    <div class="wniosek">${esc(wniosek)}<small>Typowy dzień (mediana różnic dzień po dniu) w każdym miesiącu osobno. Cena za noc z cennika z VAT, przed promocjami, przy najkrótszym pobycie, jaki każdy obiekt przyjmuje w danym dniu. Liczymy tylko dni, w których Ty i ${pelna ? "co najmniej 2 konkurentów" : "konkurent"} macie ofertę.${esc(gosc)} Promocje konkurencji potrafią zmienić obraz, dlatego niżej porównujemy też ten sam pobyt.</small></div>
     ${blokada}
     ${pelna ? `<div class="card"><h2>${ik("cena")} Cena bazowa miesiąc po miesiącu</h2>
       <p class="sub">Twoja typowa cena za noc wobec konkurencji. „Rozsądny przedział” to środkowa połowa cen konkurencji w danym miesiącu (od 25. do 75. percentyla).</p>
@@ -740,7 +756,7 @@ function rysuj(ob){
     <div class="card"><h2>${ik("wykres")} Cena za noc dzień po dniu</h2>
       <p class="sub">${pelna ? "Twoja cena, mediana konkurencji i pasmo od najtańszego do najdroższego konkurenta." : `Twoja cena i cena obiektu ${esc(nazwaKr(konkO[0] ? konkO[0].nazwa : ""))}.`}${hotel ? ` Linia przerywana: ${esc(nazwaKr(hotel.nazwa))}, duży hotel jako punkt odniesienia.` : ""}</p>
       ${wykresCen(dni, serie, "Cena za noc: Ty i konkurencja", {pasmo: pelna ? pasmo : null, znaczniki: znacznikiSwiat(dni)})}${legWykresu(serie, {pasmo: pelna, znaczniki: true})}
-      ${hotelZm ? `<div class="widzimy" style="margin-top:14px">${kafelki([["hotel", `Hotel: ${hotelZm.roz} różnych cen w sezonie`, `${nazwaKr(hotel.nazwa)} zmienia cenę od ${zl(hotelZm.mn)} do ${zl(hotelZm.mx)} za noc. U Ciebie ${mojeZm === 1 ? "jest jedna cena" : `${mojeZm} różnych cen`}. Duże hotele podnoszą ceny tam, gdzie widzą popyt: to dobra wskazówka, kiedy podnieść cenę u siebie.`]])}</div>` : ""}</div>
+      ${hotelZm ? `<div class="widzimy" style="margin-top:14px">${kafelki([["hotel", `Hotel zmienia cenę ${hotelPoz.zmian} razy w sezonie`, `${nazwaKr(hotel.nazwa)}: od ${zl(hotelZm.mn)} do ${zl(hotelZm.mx)} za noc, ${hotelZm.roz} różnych cen. U Ciebie ${mojeZm.roznych === 1 ? "jedna cena przez cały sezon" : mojeZm.pokrycie >= .7 ? `cennik sezonowy (${mojeZm.poz.length} ${mojeZm.poz.length === 1 ? "poziom" : mojeZm.poz.length < 5 ? "poziomy" : "poziomów"} ceny)` : "cena zmienia się często"}. Duże hotele podnoszą ceny tam, gdzie widzą popyt: to dobra wskazówka, kiedy podnieść cenę u siebie.`]])}</div>` : ""}</div>
     <div class="card"><h2>${ik("cena")} Ten sam pobyt: ${pelna ? "terminy kontrolne" : "termin kontrolny"}</h2>
       <p class="sub">Ten sam dzień przyjazdu i ta sama liczba nocy (Twój minimalny pobyt w tym dniu), 2 osoby. Cena, jaką gość widzi na Booking.com: z promocjami, VAT i opłatą klimatyczną.</p>
       <div class="tabwrap"><table class="pr"><thead><tr><th>Termin</th><th>Ty</th><th>${pelna ? "Mediana konkurencji" : "Konkurent"}</th><th>Miejsce</th><th>Za m² za noc</th>${hotel ? "<th>Hotel</th>" : ""}<th>Wolne w miejscowości</th></tr></thead><tbody>
@@ -759,8 +775,8 @@ function rysuj(ob){
         <td class="n"><b>${x.m ? znak(pct(x.a.razem, x.m)) : "–"}</b></td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${pelna ? `<div class="card"><h2>${ik("noc")} Zasady obok cen</h2><p class="sub">Minimalny pobyt (najczęstszy w miesiącu) i różnica ceny za przyjazd w piątek lub sobotę.</p>
       <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th>${M.map(x => `<th>${MGS[x.m]}</th>`).join("")}<th>Weekend</th></tr></thead><tbody>
-      <tr class="ja"><td><b>Ty</b></td>${M.map(x => `<td class="n">${minM(ja, x.m) ? odNocy(minM(ja, x.m)).replace("od ", "") : "–"}</td>`).join("")}<td class="n">${weJa != null ? znak(weJa) : "–"}</td></tr>
-      ${konkO.map((o, i) => `<tr><td>${esc(nazwaKr(o.nazwa))}</td>${M.map(x => `<td class="n">${minM(o.kal, x.m) ? odNocy(minM(o.kal, x.m)).replace("od ", "") : "–"}</td>`).join("")}<td class="n">${weekend(cK[i]) != null ? znak(weekend(cK[i])) : "–"}</td></tr>`).join("")}
+      <tr class="ja"><td><b>Ty</b></td>${M.map(x => `<td class="n">${minM(ja, x.m) ? nocTxt(minM(ja, x.m)) : "–"}</td>`).join("")}<td class="n">${weJa != null ? znak(weJa) : "–"}</td></tr>
+      ${konkO.map((o, i) => `<tr><td>${esc(nazwaKr(o.nazwa))}</td>${M.map(x => `<td class="n">${minM(o.kal, x.m) ? nocTxt(minM(o.kal, x.m)) : "–"}</td>`).join("")}<td class="n">${weekend(cK[i]) != null ? znak(weekend(cK[i])) : "–"}</td></tr>`).join("")}
       </tbody></table></div>
       <div class="widzimy" style="margin-top:14px">${kafelki([
         weK.length ? ["weekend", weJa != null && Math.abs(weJa) < 3 && medZ(weK) >= 5 ? `Konkurencja bierze za weekend ${znak(Math.round(medZ(weK)))}` : `Weekend: Ty ${weJa != null ? znak(weJa) : "–"}, konkurencja ${znak(Math.round(medZ(weK)))}`, "Różnica ceny przyjazdu w piątek lub sobotę wobec pozostałych dni (typowy miesiąc)."] : null,

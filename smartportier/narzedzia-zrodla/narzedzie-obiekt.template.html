@@ -55,16 +55,6 @@ async function start(ob){
   rynek(ob, j);
 }
 
-// poziomy cennika: ceny, które trzymają się co najmniej 7 dni (cena dnia to średnia nocy przy minimalnym pobycie,
-// więc na przełomach poziomów pojawiają się ceny pośrednie: tych nie liczymy jako osobnych poziomów)
-function poziomyCen(z){
-  const c = {}; z.forEach(x => c[x.cena] = (c[x.cena] || 0) + 1);
-  const poz = Object.entries(c).filter(([, n]) => n >= 7).map(([v, n]) => ({v: +v, n})).sort((a, b) => a.v - b.v);
-  const pokrycie = poz.reduce((a, x) => a + x.n, 0) / (z.length || 1);
-  return {poz, pokrycie, roznych: Object.keys(c).length};
-}
-const miesiaceTxt = ms => { const n = ms.map(m => MLOC[m]); return n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; };
-
 function coWiemy(ob, j){
   const dni = j.dni, z = dni.filter(x => x.cena), w = [];
   if (!z.length) { w.push(["kal", "Na najbliższe 12 miesięcy nie widać żadnej oferty na Booking.com. Najczęściej sprzedaż na kolejny sezon nie jest jeszcze otwarta albo obiekt sprzedaje tylko innymi kanałami."]); return w; }
@@ -76,12 +66,12 @@ function coWiemy(ob, j){
   const minM = {}; mies.forEach(m => { const v = z.filter(x => dt(x.d).getMonth() === m).map(x => x.min); const n = najczestszy(v); (minM[n] = minM[n] || []).push(m); });
   const minE = Object.entries(minM).sort((a, b) => b[0] - a[0]);
   w.push(["noc", minE.length === 1 ? `Minimalny pobyt: ${odNocy(+minE[0][0])} przez cały rok.` :
-    `Minimalny pobyt: ${minE.map(([n, ms]) => `w ${miesiaceTxt(ms)} ${odNocy(+n)}`).join(", ")}.`]);
+    `Minimalny pobyt: ${minE.map(([n, ms]) => `${miesiaceTxt(ms)} ${odNocy(+n)}`).join(", ")}.`]);
   // 3) cennik
   const {poz, pokrycie, roznych} = poziomyCen(z);
   const mnz = z.reduce((p, q) => q.cena < p.cena ? q : p), mxz = z.reduce((p, q) => q.cena > p.cena ? q : p);
   if (roznych === 1) w.push(["cena", `Jedna cena przez cały rok: ${zl(mnz.cena)} za noc. Konkurencja i popyt zmieniają się z tygodnia na tydzień, a cena stoi w miejscu.`]);
-  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} za noc w ${MLOC[dt(mnz.d).getMonth()]} do ${zl(mxz.cena)} w ${MLOC[dt(mxz.d).getMonth()]}. W obrębie sezonu cena się nie zmienia.`]);
+  else if (pokrycie >= .7 && poz.length >= 1) w.push(["cena", `Cennik sezonowy: ${poz.length === 1 ? "jeden główny poziom ceny" : `${poz.length} poziomy cen`}, od ${zl(mnz.cena)} za noc ${wMies(dt(mnz.d).getMonth())} do ${zl(mxz.cena)} ${wMies(dt(mxz.d).getMonth())}. W obrębie sezonu cena się nie zmienia.`]);
   else w.push(["wykres", `Cena zmienia się często: ${roznych} różnych cen za noc, od ${zl(mnz.cena)} do ${zl(mxz.cena)}. Tak wyglądają ceny dynamiczne.`]);
   // 4) weekend a tydzień: w każdym miesiącu osobno, potem mediana
   const rr = mies.map(m => { const zm = z.filter(x => dt(x.d).getMonth() === m), we = zm.filter(x => [5, 6].includes(dt(x.d).getDay())), ty = zm.filter(x => ![5, 6].includes(dt(x.d).getDay()));

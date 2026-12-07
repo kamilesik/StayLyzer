@@ -4,6 +4,7 @@ const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sie
 const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
 const MMIA = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
 const MLOC = ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"];
+const wMies = m => (m === 8 ? "we " : "w ") + ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"][m];
 const WD = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
 const WDL = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
 const S = {};
@@ -13,7 +14,7 @@ const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} z�
 const pct = (a, b) => Math.round((a / b - 1) * 100);
 const znak = v => v > 0 ? `+${v}%` : v < 0 ? `−${-v}%` : "0%";
 const med = a => { const v = a.filter(x => x > 0).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };
-const medZ = a => { const v = [...a].sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2; };   // też ujemne
+const medZ = a => { const v = [...a].sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return Math.round(v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2); };   // też ujemne
 const sr = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
 const dt = iso => new Date(iso + "T12:00");
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -346,3 +347,14 @@ async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
   return {lista: lista.slice(0, 10), hotel, auto};
 }
 const pasekKonkurentow = (lista, hotel, auto) => `<div class="fresh"><span>${auto ? "Konkurenci wybrani automatycznie (najbardziej podobni): " : "Twoi konkurenci: "}${lista.map(o => `<b style="color:var(--ink)">${esc(nazwaKr(o.nazwa))}</b>`).join(", ")}${hotel ? ` · punkt odniesienia: ${esc(nazwaKr(hotel.nazwa))}` : ""}</span><a class="btn btn-ghost-dark" href="../konkurencja/">Zmień konkurentów</a></div>`;
+
+// poziomy cennika: ceny, które trzymają się co najmniej 7 dni (cena dnia to średnia nocy przy minimalnym pobycie,
+// więc na przełomach poziomów pojawiają się ceny pośrednie: tych nie liczymy jako osobnych poziomów)
+function poziomyCen(z){
+  const c = {}; z.forEach(x => c[x.cena] = (c[x.cena] || 0) + 1);
+  const poz = Object.entries(c).filter(([, n]) => n >= 7).map(([v, n]) => ({v: +v, n})).sort((a, b) => a.v - b.v);
+  const pokrycie = poz.reduce((a, x) => a + x.n, 0) / (z.length || 1);
+  let zmian = 0; for (let i = 1; i < z.length; i++) if (z[i].cena !== z[i - 1].cena) zmian++;
+  return {poz, pokrycie, roznych: Object.keys(c).length, zmian};
+}
+const miesiaceTxt = ms => { const n = ms.map(m => wMies(m).replace(/^we? /, "")); const t = n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " i " + n[n.length - 1]; return (ms[0] === 8 ? "we " : "w ") + t; };
