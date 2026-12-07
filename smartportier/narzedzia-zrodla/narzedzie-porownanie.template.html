@@ -81,7 +81,7 @@ async function start(ob){
 const tak = v => v === true ? "tak" : v === false ? "nie" : "?";
 function rysuj(ob){
   const {ja, pr, op, ref, K, konk, mojeCeny} = S, nazwa = nazwaKr(ob.nazwa);
-  const mojP = profilZ({pobyt: mojeCeny.p2 || {}, profil: pr || {}, dni: ja.dni});
+  const mojP = profilZ({pobyt: mojeCeny.p2 || {}, etykieta: ob.ety || {}, profil: pr || {}, dni: ja.dni, nazwa: ob.nazwa});
   mojP.udog = {...((pr || {}).udog || {}), ...((mojeCeny.p2 || {}).udog || {})};
   const kol = [{nazwa: "Ty", pelna: nazwa, ja: true, p: mojP, profil: pr, kal: ja, p2: mojeCeny.p2, p4: mojeCeny.p4, zdjecie: (op && op.zdjecia && op.zdjecia[0]) || ob.zdjecie, ocena: (op && op.ocena) || (pr && pr.ocena), opinii: (op && op.opinii) || (pr && pr.opinii)},
     ...konk.map(o => { const p = profilZ({pobyt: o.p2 || {}, etykieta: o, profil: o.profil || {}, dni: (o.kal && o.kal.dni) || [], km: o.km});

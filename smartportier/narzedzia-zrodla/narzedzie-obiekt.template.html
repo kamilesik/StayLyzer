@@ -140,6 +140,7 @@ function rysuj(ob, j, op, pr){
   const wniosek = zN ? `W najbliższym roku goście mogą zarezerwować u Ciebie przyjazd w ${zN} z ${dni.length} dni. Noc kosztuje ${mn === mx ? zl(mn) : `od ${Math.round(mn).toLocaleString("pl-PL")} do ${zl(mx)}`}.`
     : `Na najbliższe 12 miesięcy nie widać Twojej oferty na Booking.com.`;
   const serie = [{nazwa, kolor: "#0F1115", szer: 2.2, ceny: Object.fromEntries(z.map(x => [x.d, x.cena]))}];
+  const poDniu = Object.fromEntries(dni.map(x => [x.d, x])), skoki = skokiCen(serie[0].ceny, 5);
   const kiedy = new Date(j.czas).toLocaleString("pl-PL", {timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit"});
   $("res").innerHTML = `${pasekObiektu(ob, ` · ceny sprawdzone dziś o ${kiedy}`)}
     <div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
@@ -155,8 +156,14 @@ function rysuj(ob, j, op, pr){
     ${zN ? `<div class="card"><h2>${ik("kal")} Twój rok w jednym rzucie oka</h2>
       <p class="sub">Każdy kwadrat to dzień przyjazdu. Kolor: cena za noc. Najedź na dzień, aby zobaczyć cenę i minimalny pobyt.</p>${rokSiatka(j)}</div>
     <div class="card"><h2>${ik("wykres")} Cena za noc przez cały rok</h2>
-      <p class="sub">Cena z cennika${j.vat ? ` z VAT (${Math.round(j.vat * 100)}%)` : ""}, przed promocjami i bez opłaty klimatycznej, przy najkrótszym pobycie w danym dniu.</p>
-      ${wykresCen(dni.map(x => x.d), serie, "Cena za noc przez cały rok", {znaczniki: znacznikiSwiat(dni.map(x => x.d))})}${legWykresu(serie, {znaczniki: true})}</div>` : ""}
+      <p class="sub">Cena z cennika${j.vat ? ` z VAT (${Math.round(j.vat * 100)}%)` : ""}, przed promocjami i bez opłaty klimatycznej, przy najkrótszym pobycie w danym dniu. Najedź na wykres, aby zobaczyć datę, cenę i minimalny pobyt. Czerwone kółka to skoki ceny.</p>
+      ${wykresCen(dni.map(x => x.d), serie, "Cena za noc przez cały rok", {znaczniki: znacznikiSwiat(dni.map(x => x.d)), skoki: skoki,
+        opisDnia: d => { const x = poDniu[d]; return x && x.cena ? `minimalny pobyt: ${nocTxt(x.min)}` : ""; }})}${legWykresu(serie, {znaczniki: true})}
+      ${skoki.length ? `<h3 style="margin:18px 0 8px;font-size:16px">Największe skoki ceny</h3>
+        <div class="tabwrap"><table class="pr skoki"><thead><tr><th>Dzień przyjazdu</th><th>Cena za noc</th><th>Typowo w tych 2 tygodniach</th><th>Prawdopodobny powód</th></tr></thead><tbody>
+        ${skoki.map(k => `<tr><td><b>${esc(dDl(k.d))}</b></td><td class="n"><b>${zl(k.cena)}</b></td><td class="n">${zl(k.typowa)} <small style="color:#B42318;font-weight:700">${znak(k.r)}</small></td>
+          <td class="pow">${esc(powodSkoku(k.d) || "nie wynika z kalendarza świąt; najpewniej wydarzenie w okolicy (koncert, festiwal, konferencja)")}</td></tr>`).join("")}</tbody></table></div>
+        <p class="hint">Następny krok: kalendarz wydarzeń w miejscowości, żeby skoki bez widocznego powodu miały nazwę.</p>` : ""}</div>` : ""}
     <div class="card" id="rynekCard"><h2>${ik("rynek")} ${esc(ob.miasto || "Twoja miejscowość")} w liczbach</h2>
       <p class="sub">Ile obiektów ma wolny termin w trzech kluczowych momentach sezonu ${ROK} i ile kosztują. Liczby są takie, jak widzi je gość w wyszukiwarce Booking.com (2 osoby).</p>
       <div id="rynekBox"><p class="ladowanie">Sprawdzamy miejscowość…</p></div></div>

@@ -268,6 +268,12 @@ table.pr.kol-ty th:nth-child(2){color:#8A4B0F}
 table.udog td:first-child{font-weight:600;background:#FBFAF7;position:sticky;left:0;z-index:1}
 table.udog th:nth-child(2),table.udog td:nth-child(2){background:#FDF0DC!important;color:#8A4B0F}
 table.udog tbody tr:nth-child(even) td:not(:first-child):not(:nth-child(2)){background:#FBFAF7}
+/* dymek wykresu i skoki ceny */
+.ch-tip{position:fixed;z-index:100;display:none;pointer-events:none;background:#0F1115;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:280px}
+.ch-tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.ch-tip .sw{color:#D6B4FF}
+.chart rect[data-tip]:hover{fill:rgba(15,17,21,.06)}
+.chart text.skok{font-size:11.5px;font-weight:700;fill:#B42318}
+table.skoki td.pow{color:var(--muted)}
 
 .lista-n{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .nk{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;text-decoration:none;color:var(--ink)}
@@ -491,7 +497,26 @@ const dniOkresu = (od, doo) => { const w = []; for (let d = od; d <= doo; d = pl
 
 // ===== wykres cen dzień po dniu: oś Y w zł, oś X z datami, dni bez oferty jako szare pasy =====
 // serie: [{nazwa, kolor, szer, kropki?, przer?, ceny: {dzień: cena}}]; pasmo: {dzień: [min, max]}; znaczniki: {dzień: opis}
-function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270} = {}){
+// skoki ceny: dni, w których cena jest co najmniej o 30% wyższa od typowej ceny z 2 tygodni wokół (mediana), najwyżej `ile`, co najmniej 5 dni od siebie
+function skokiCen(ceny, ile = 5){
+  const d = Object.keys(ceny).filter(k => ceny[k] > 0).sort(), wyn = [];
+  const kand = d.map(k => { const okno = d.filter(x => Math.abs(roznicaDni(k, x)) <= 7 && x !== k).map(x => ceny[x]); const m = med(okno);
+    return m ? {d: k, cena: ceny[k], typowa: Math.round(m), r: pct(ceny[k], m)} : null; }).filter(x => x && x.r >= 30).sort((a, b) => b.r - a.r);
+  for (const k of kand) { if (wyn.length >= ile) break; if (wyn.every(w => Math.abs(roznicaDni(w.d, k.d)) >= 5)) wyn.push(k); }
+  return wyn.sort((a, b) => a.d < b.d ? -1 : 1);
+}
+// prawdopodobny powód skoku: święto, długi weekend, weekend; inaczej wydarzenie, którego jeszcze nie znamy
+const powodSkoku = d => SWIETA[d] || dlugiWeekend(d) ? `${SWIETA[d] || dlugiWeekend(d)}${SWIETA[d] ? "" : " (długi weekend)"}` : [5, 6].includes(dt(d).getDay()) ? `przyjazd w ${dt(d).getDay() === 5 ? "piątek" : "sobotę"}` : null;
+// dymek po najechaniu na dzień wykresu (jeden na stronę)
+function dymekWykresu(){
+  if (window.__dymek) return; window.__dymek = true;
+  const tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip);
+  document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("rect[data-tip]");
+    if (!r) { tip.style.display = "none"; return; }
+    tip.innerHTML = r.dataset.tip; tip.style.display = "block";
+    const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+}
+function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270, opisDnia = null, skoki = null} = {}){
   const W = 900, L = 64, R = 14, T = 16, B = 46, n = dni.length;
   const vals = [...serie.flatMap(s => Object.values(s.ceny)), ...(pasmo ? Object.values(pasmo).flat() : [])].filter(v => v > 0);
   if (!vals.length) return "";
@@ -523,12 +548,21 @@ function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270} =
     let p = "", on = false; dni.forEach((d, i) => { const v = s.ceny[d]; if (v > 0) { p += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); on = true; } else on = false; });
     const kropki = s.kropki && n <= 120 ? dni.map((d, i) => s.ceny[d] > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(s.ceny[d]).toFixed(1)}" r="2.4" fill="${s.kolor}"><title>${dDl(d)}: ${zl(s.ceny[d])} (${esc(s.nazwa)})</title></circle>` : "").join("") : "";
     return `<path d="${p}" fill="none" stroke="${s.kolor}" stroke-width="${s.szer || 2}" stroke-linejoin="round" stroke-linecap="round"${s.przer ? ' stroke-dasharray="5 4"' : ""}/>${kropki}`; }).join("");
+  // najechanie myszą: data, dzień tygodnia, ceny wszystkich serii, święto i dodatkowy opis dnia
+  dymekWykresu();
+  const najazd = dni.map((d, i) => { const w = [`<b>${esc(dDl(d))} ${dt(d).getFullYear()}</b>`,
+      ...serie.map(s => `${serie.length > 1 ? `<i style="background:${s.kolor}"></i>${esc(nazwaKr(s.nazwa))}: ` : ""}${s.ceny[d] > 0 ? zl(s.ceny[d]) : "brak oferty"}`),
+      (znaczniki && znaczniki[d]) ? `<span class="sw">${esc(znaczniki[d])}</span>` : "", opisDnia ? opisDnia(d) || "" : ""].filter(Boolean).join("<br>");
+    return `<rect x="${(L + kol * i).toFixed(1)}" y="${T}" width="${Math.max(kol, 1).toFixed(2)}" height="${H - T - B}" fill="transparent" data-tip="${esc(w)}"/>`; }).join("");
+  // podpisy skoków ceny: data nad punktem
+  const skokiSVG = (skoki || []).map(k => { const i = dni.indexOf(k.d); if (i < 0) return "";
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(k.cena).toFixed(1)}" r="4" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="${x(i).toFixed(1)}" y="${(y(k.cena) - 9).toFixed(1)}" text-anchor="middle" class="skok">${dt(k.d).getDate()} ${MGS[dt(k.d).getMonth()]}</text>`; }).join("");
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opis)}">
     <defs><pattern id="szare" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F4F3EF"/><rect width="3" height="8" fill="#E4E2DC"/></pattern></defs>
     ${tla}
     ${siatka.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#E9E7E2"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString("pl-PL")} zł</text>`).join("")}
     <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#BBB"/>
-    ${pasmoSVG}${znacz}${etykX}${podpZakr}${linie}
+    ${pasmoSVG}${znacz}${etykX}${podpZakr}${linie}${skokiSVG}${najazd}
     <text x="${W - R}" y="${H - 6}" text-anchor="end" class="os">dzień przyjazdu</text></svg></div>`;
 }
 const legWykresu = (serie, {zBez = true, pasmo = false, znaczniki = false} = {}) => `<div class="leg">${serie.map(s => `<span><span class="sw" style="background:${s.kolor}${s.przer ? ";background:repeating-linear-gradient(90deg," + s.kolor + " 0 5px,transparent 5px 9px)" : ""}"></span>${esc(s.nazwa)}</span>`).join("")}
@@ -569,9 +603,15 @@ const CALY_LOKAL = ["apartament", "studio", "dom"];
 const TYP_TXT = {apartament: "apartament", studio: "studio", dom: "dom", pokoj: "pokój", hotel: "hotel", kemping: "przyczepa lub kemping"};
 // przyczepy, domki kempingowe i namioty Booking.com opisuje jak domy, więc rozpoznajemy je po nazwie
 const typObiektu = o => /przyczep|kemping|camping|camper|glamp|namiot|holiday park/i.test(o.nazwa || "") ? "kemping" : o.typ;
+// hotel jako klient: inne hotele są jego konkurentami (nie punktem odniesienia), liczy się standard (gwiazdki),
+// a gość wybiera hotel w całej miejscowości, więc odległość waży mniej (0 punktów dopiero przy 4 km zamiast 1,5 km)
+const jestHotelem = o => typObiektu(o) === "hotel";
+const odniesienie = (ja, o) => jestHotelem(o) && !(ja && ja.typ === "hotel");
 function podobienstwo(ja, o){
-  const g = [], pw = [], typ = typObiektu(o);
-  if (o.km != null) { g.push([25, Math.max(0, 1 - o.km / 1.5)]); pw.push(kmTxt(o.km)); }
+  const g = [], pw = [], typ = typObiektu(o), hotelJa = ja.typ === "hotel";
+  if (o.km != null) { g.push([hotelJa ? 15 : 25, Math.max(0, 1 - o.km / (hotelJa ? 4 : 1.5))]); pw.push(kmTxt(o.km)); }
+  if (ja.gwiazdki || (hotelJa && o.gwiazdki)) { g.push([15, ja.gwiazdki && o.gwiazdki ? Math.max(0, 1 - Math.abs(ja.gwiazdki - o.gwiazdki) / 2) : .2]);
+    if (o.gwiazdki) pw.push(`${o.gwiazdki}★`); }
   const lok = [];
   if (ja.typ && typ) lok.push([.4, ja.typ === typ ? 1 : CALY_LOKAL.includes(ja.typ) && CALY_LOKAL.includes(typ) ? .6 : 0]);
   if (ja.m2 && o.m2) lok.push([.4, Math.max(0, 1 - 1.5 * Math.abs(ja.m2 - o.m2) / Math.max(ja.m2, o.m2))]);
@@ -588,7 +628,7 @@ function podobienstwo(ja, o){
   if (zas.length) { const w = zas.reduce((a, x) => a + x[0], 0); g.push([8, zas.reduce((a, x) => a + x[0] * x[1], 0) / w]); }
   const W = g.reduce((a, x) => a + x[0], 0);
   const wynik = W ? Math.round(100 * g.reduce((a, x) => a + x[0] * x[1], 0) / W) : null;
-  const klasa = typ === "hotel" ? "punkt odniesienia" : wynik == null ? "" : wynik >= 70 ? "bezpośredni konkurent" : wynik >= 50 ? "pośredni konkurent" : "mało podobny";
+  const klasa = odniesienie(ja, o) ? "punkt odniesienia" : wynik == null ? "" : wynik >= 70 ? "bezpośredni konkurent" : wynik >= 50 ? "pośredni konkurent" : "mało podobny";
   return {wynik, klasa, powody: pw.filter(Boolean).slice(0, 3)};
 }
 // powody podobieństwa w zdaniu (dla kart konkurentów)
@@ -596,6 +636,7 @@ function powodyTxt(ja, o){
   const p = [];
   if (o.km != null && o.km <= .5) p.push(`blisko (${kmTxt(o.km)})`);
   if (ja.typ && typObiektu(o) === ja.typ) p.push(`też ${TYP_TXT[ja.typ]}`);
+  if (ja.gwiazdki && o.gwiazdki === ja.gwiazdki) p.push(`też ${o.gwiazdki}★`);
   if (ja.m2 && o.m2 && Math.abs(ja.m2 - o.m2) / ja.m2 <= .2) p.push(`podobny metraż (${o.m2} m²)`);
   if (ja.ocena && o.ocena && Math.abs(ja.ocena - o.ocena) <= .3) p.push(`podobna ocena (${ocTxt(o.ocena)})`);
   if (ja.cena && o.cena_pobyt && Math.abs(o.cena_pobyt / ja.cena - 1) <= .2) p.push("podobna cena");
@@ -603,8 +644,9 @@ function powodyTxt(ja, o){
 }
 const najczestszy = a => { const c = {}; a.forEach(x => c[x] = (c[x] || 0) + 1); const e = Object.entries(c).sort((p, q) => q[1] - p[1]); return e.length ? +e[0][0] : null; };
 // profil: {typ, m2, sypialni, ocena, udog, zwierzeta, min, odwolanie, km}
-function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, typ = null}){
-  return {km, typ: typ || etykieta.typ || "apartament", m2: pobyt.m2 || etykieta.m2 || null, sypialni: pobyt.sypialni ?? etykieta.sypialni ?? null,
+function profilZ({pobyt = {}, etykieta = {}, profil = {}, dni = [], km = null, typ = null, nazwa = ""}){
+  return {km, gwiazdki: etykieta.gwiazdki || profil.gwiazdki || null,
+    typ: typ || etykieta.typ || (/\b(hotel|resort|spa|mgallery|hilton|sheraton|marriott|radisson|novotel|ibis|mercure|sofitel)\b/i.test(nazwaKr(nazwa || etykieta.nazwa || "")) ? "hotel" : "apartament"), m2: pobyt.m2 || etykieta.m2 || null, sypialni: pobyt.sypialni ?? etykieta.sypialni ?? null,
     ocena: profil.ocena || etykieta.ocena || null, udog: profil.udog || pobyt.udog ? {...(profil.udog || {}), ...(pobyt.udog || {})} : null,
     zwierzeta: (profil.zasady || {}).zwierzeta ?? null, min: najczestszy(dni.filter(x => x.cena).map(x => x.min)), odwolanie: pobyt.odwolanie ?? null,
     cena: pobyt.razem || null};
@@ -648,12 +690,12 @@ async function kandydaciOcenieni(ob, termin, ja){
   lista.forEach(o => { if (o.cena_pobyt && !polka(o)) o.innaPolka = true; });
   lista.sort((a, b) => (b.pod.wynik ?? -1) - (a.pod.wynik ?? -1));
   // hotel odniesienia: duży hotel w okolicy (do 5 km) z największą liczbą opinii
-  const hotele = lista.filter(o => o.typ === "hotel" && (o.km == null || o.km <= 5)).sort((a, b) => (b.opinii || 0) - (a.opinii || 0));
-  return {wolnych: j.wolnych, etykieta, lista, hotel: hotele[0] || null, polka};
+  const hotele = ja.typ === "hotel" ? [] : lista.filter(o => o.typ === "hotel" && (o.km == null || o.km <= 5)).sort((a, b) => (b.opinii || 0) - (a.opinii || 0));
+  return {wolnych: j.wolnych, etykieta, lista, hotel: hotele[0] || null, polka, ja};
 }
-const domyslni = (k, ile = 5) => k.lista.filter(o => o.cena_pobyt && o.typ !== "hotel" && !o.innaPolka).slice(0, ile);
+const domyslni = (k, ile = 5) => k.lista.filter(o => o.cena_pobyt && !odniesienie(k.ja, o) && !o.innaPolka).slice(0, ile);
 const doZapisu = o => ({id: o.id, nazwa: nazwaKr(o.nazwa), zdjecie: o.zdjecie, km: o.km, lat: o.lat, lon: o.lon, typ: o.typ, m2: o.m2, sypialni: o.sypialni,
-  ocena: o.ocena, opinii: o.opinii, pod: o.pod, preferowany: o.preferowany, mobilna: o.mobilna, darmowe_odwolanie: o.darmowe_odwolanie, uklad: o.uklad});
+  ocena: o.ocena, opinii: o.opinii, pod: o.pod, gwiazdki: o.gwiazdki, preferowany: o.preferowany, mobilna: o.mobilna, darmowe_odwolanie: o.darmowe_odwolanie, uklad: o.uklad});
 
 // ===== opinie gości (karta) =====
 const slowoOceny = v => v >= 9 ? "Znakomity" : v >= 8 ? "Bardzo dobry" : v >= 7 ? "Dobry" : "Przeciętny";
@@ -688,7 +730,7 @@ async function konkurenciDoAnalizy(ob, dniJa, pobytJa, profilJa){
   let lista = konkurenciZapisani(ob), hotel = hotelZapisany(ob), auto = false;
   if (!lista || !lista.length) {
     const termin = terminOdniesienia(dniJa) || {przyjazd: TERMINY(ROK)[2].d, noce: 7};
-    const ja = profilZ({pobyt: pobytJa || {}, profil: profilJa || {}, dni: dniJa});
+    const ja = profilZ({pobyt: pobytJa || {}, etykieta: ob.ety || {}, profil: profilJa || {}, dni: dniJa, nazwa: ob.nazwa});
     const k = await kandydaciOcenieni(ob, termin, ja);
     lista = domyslni(k).map(doZapisu); hotel = k.hotel ? doZapisu(k.hotel) : null; auto = true;
     zapiszKonkurentow(ob, lista, hotel);
