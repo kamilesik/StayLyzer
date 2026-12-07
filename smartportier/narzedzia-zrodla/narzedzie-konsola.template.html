@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Konsola administratora: monitoring Booking.com · SmartPortier</title>
+<link rel="icon" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+__WSPOLNE_CSS__
+.miasta{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.miasto{background:#fff;border:1.5px solid var(--line);border-radius:var(--r-md);padding:18px 20px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.miasto:hover{border-color:var(--ink)}.miasto.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.miasto h3{margin:0 0 6px;font-size:19px}.miasto p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.zuz{height:10px;background:var(--mist);border-radius:999px;overflow:hidden;margin:10px 0 6px}.zuz i{display:block;height:100%;background:var(--amber)}
+.rola{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--mist);white-space:nowrap}
+.rola.wlasny{background:#FBEBD3;color:#8A4F06}.rola.odniesienie{background:#E8EEF9;color:#284A8C}
+tr.wyl td{color:#A9A59C}tr.wyl td b{color:#A9A59C}
+.przel{font:inherit;font-size:13px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap}
+.przel:hover{border-color:var(--ink)}.przel:disabled{opacity:.5;cursor:default}
+.pole{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.pole input,.pole select,.pole textarea{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.formularz{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.formularz .cala{grid-column:1/-1}
+[hidden]{display:none!important}
+.przebiegi{font-size:14px;color:var(--muted);margin:0;padding-left:18px}.przebiegi li{margin:3px 0}
+@media(max-width:720px){.formularz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+__HEADER__
+<section class="tool-hero">
+  <div class="wrap">
+    <span class="eyebrow">Konsola administratora</span>
+    <h1 class="h2">Monitoring Booking.com<span class="lt">Obserwowane obiekty według miejscowości.</span></h1>
+    <p class="lead">Codziennie rano zbieramy kalendarze cen wszystkich włączonych obiektów i zapisujemy tylko zmiany. Tu widać, co się dzieje w każdej miejscowości, ile zapytań zostało w planie i które obiekty są obserwowane.</p>
+  </div>
+</section>
+<main class="an-main">
+  <div class="wrap">
+    <div id="form"></div>
+    <div id="res"><div class="card progress"><h2>Wczytuję dane monitoringu…</h2></div></div>
+  </div>
+</main>
+__FOOTER__
+<script>
+__WSPOLNE_JS__
+
+const ROLE = {wlasny: "własny", konkurent: "konkurent", odniesienie: "punkt odniesienia"};
+const KOLORY = ["#F2A33A", "#2563EB", "#16A34A", "#9B5DE5", "#DC2626", "#0891B2"];
+let P = null, wybrana = czytaj("sp_konsola_miasto", null);
+
+$("form").innerHTML = KARTA_KOD;
+$("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodCard").hidden = true; wczytaj(); };
+$("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
+
+const dniTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
+const godz = s => new Date(s).toLocaleString("pl-PL", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+const miejsc = m => m.nazwa;
+
+async function wczytaj(){
+  if (!kod()) { pokazKod(); $("res").innerHTML = ""; return; }
+  try { P = await api("/konsola/monitoring"); }
+  catch (e) { $("res").innerHTML = `<div class="card"><h2>Nie udało się wczytać danych</h2><p class="warn">${esc(e.message)}</p></div>`; return; }
+  if (!P.miejscowosci.some(m => m.id === wybrana)) wybrana = P.miejscowosci[0] && P.miejscowosci[0].id;
+  rysuj();
+}
+
+function kartaZuzycia(){
+  const z = P.zuzycie, b = z.budzet_monitoringu || 20000, proc = Math.min(100, Math.round(100 * z.miesiac / b));
+  const dniMies = new Date(dt(P.aktualizacja).getFullYear(), dt(P.aktualizacja).getMonth() + 1, 0).getDate();
+  const prognoza = z.miesiac + z.dziennie_szacunek * (dniMies - dt(P.aktualizacja).getDate());
+  return `<div class="card"><h2>Zapytania RapidAPI w tym miesiącu</h2>
+    <p class="sub">Monitoring zużył <b>${z.miesiac.toLocaleString("pl-PL")}</b> z ${b.toLocaleString("pl-PL")} zapytań przeznaczonych na monitoring (${proc}%).
+    Codzienny odczyt kosztuje ok. ${z.dziennie_szacunek.toLocaleString("pl-PL")} zapytań, więc do końca miesiąca wyjdzie ok. ${prognoza.toLocaleString("pl-PL")}.
+    ${z.pozostalo_w_planie != null ? `W całym planie PRO (${(z.plan || 35000).toLocaleString("pl-PL")} miesięcznie, razem z narzędziami na stronie) zostało ${z.pozostalo_w_planie.toLocaleString("pl-PL")}.` : ""}</p>
+    <div class="zuz"><i style="width:${proc}%"></i></div>
+    ${prognoza > b ? `<p class="warn">Przy obecnej liczbie obiektów monitoring przekroczy budżet. Wyłącz część obiektów albo zwiększ budżet w pliku monitoring/obiekty.yml.</p>` : ""}</div>`;
+}
+
+function kafelkiMiast(){
+  return `<div class="miasta">${P.miejscowosci.map(m => `<button class="miasto${m.id === wybrana ? " on" : ""}" data-m="${esc(m.id)}">
+    <h3>${esc(miejsc(m))}</h3><p>${m.aktywnych} z ${m.obiektow} ${obTxt(m.obiektow)} włączonych<br>
+    ${m.ostatni_odczyt ? `ostatni odczyt ${dataPL(m.ostatni_odczyt)}` : "jeszcze bez odczytu"}<br>
+    ${m.konkurentow ? `w 7 dni z oferty konkurencji zniknęło ${dniTxt(m.sprzedane_7)}` : "brak konkurentów"}</p></button>`).join("")}</div>`;
+}
+
+function wnioski(m){
+  const ob = m.obiekty.filter(o => o.aktywny), wl = ob.find(o => o.rola === "wlasny"), w = [];
+  const med = m.rynek.mediana, dniMed = P.dni.filter(d => med[d] > 0);
+  w.push(`Obserwujemy ${m.aktywnych} ${obTxt(m.aktywnych)} w miejscowości ${esc(miejsc(m))}, w tym ${m.konkurentow} ${m.konkurentow === 1 ? "konkurenta" : "konkurentów"}.`);
+  if (dniMed.length >= 3) {
+    const cm = medZ(dniMed.map(d => med[d]));
+    w.push(`Typowa cena konkurencji za noc w najbliższych 12 miesiącach to ${zl(cm)} (mediana z ${dniTxt(dniMed.length)} z ofertą co najmniej 3 konkurentów).`);
+    if (wl) { const wsp = dniMed.filter(d => wl.ceny[d] > 0);
+      if (wsp.length >= 3) { const r = medZ(wsp.map(d => pct(wl.ceny[d], med[d])));
+        w.push(`${esc(nazwaKr(wl.nazwa))} jest w typowym dniu ${r > 0 ? `droższy o ${r}%` : r < 0 ? `tańszy o ${-r}%` : "w cenie rynku"} (porównanie dzień po dniu, ${dniTxt(wsp.length)} wspólnych).`); }
+      else w.push(`${esc(nazwaKr(wl.nazwa))} ma za mało wspólnych dni z ofertą (${wsp.length}), żeby porównać ceny.`); }
+  } else if (m.konkurentow) w.push("Za mało konkurentów z ofertą w tych samych dniach, żeby policzyć typową cenę rynku (potrzeba co najmniej 3).");
+  const ruch = ob.filter(o => o.sprzedane_7 > 0).sort((a, b) => b.sprzedane_7 - a.sprzedane_7).slice(0, 3);
+  if (ruch.length) w.push(`Najwięcej dni zniknęło z oferty w ostatnim tygodniu u: ${ruch.map(o => `${esc(nazwaKr(o.nazwa))} (${dniTxt(o.sprzedane_7)})`).join(", ")}. Zniknięcie dnia to zwykle rezerwacja, ale może też oznaczać zamknięcie kalendarza.`);
+  const zm = ob.filter(o => o.zmiany_cen_7 > 0);
+  if (zm.length) w.push(`Ceny zmieniało w ostatnim tygodniu ${zm.length} ${obTxt(zm.length)}: ${zm.map(o => esc(nazwaKr(o.nazwa))).join(", ")}.`);
+  return `<div class="headline" style="font-size:17px;font-weight:500">${w.map(x => `<p style="margin:0 0 8px">${x}</p>`).join("")}</div>`;
+}
+
+function wykresMiasta(m){
+  const serie = [], wl = m.obiekty.filter(o => o.rola === "wlasny" && o.aktywny);
+  wl.forEach((o, i) => serie.push({nazwa: nazwaKr(o.nazwa), kolor: KOLORY[i], ceny: o.ceny, szer: 2.5}));
+  if (Object.keys(m.rynek.mediana).length) serie.push({nazwa: "Mediana konkurencji", kolor: "#6B7280", ceny: m.rynek.mediana, przer: true});
+  const ref = m.obiekty.filter(o => o.rola === "odniesienie" && o.aktywny);
+  ref.forEach((o, i) => serie.push({nazwa: nazwaKr(o.nazwa), kolor: KOLORY[(wl.length + i + 1) % KOLORY.length], ceny: o.ceny, szer: 1.5}));
+  const wykres = serie.length ? wykresCen(P.dni, serie, wl.length ? "Cena za noc Twojego obiektu i mediana konkurencji" : "Mediana ceny za noc konkurencji", {znaczniki: znacznikiSwiat(P.dni)}) : "";
+  if (!wykres) return `<div class="card"><h2>Ceny na najbliższe 12 miesięcy</h2><p class="sub">W tym okresie obserwowane obiekty nie mają jeszcze cen w kalendarzu (np. przed sezonem). Wykres pojawi się, gdy ceny zostaną otwarte.</p></div>`;
+  return `<div class="card"><h2>Ceny na najbliższe 12 miesięcy</h2>
+    <p class="sub">Cena za noc z kalendarza Booking.com przy minimalnym pobycie, przed rabatami. Najedź na wykres, żeby zobaczyć dzień.</p>
+    ${wykres}${legWykresu(serie, {zBez: wl.length > 0, znaczniki: true})}</div>`;
+}
+
+function tabelaObiektow(m){
+  return `<div class="card"><h2>Obiekty w miejscowości ${esc(miejsc(m))}</h2>
+    <p class="sub">„Dni z ofertą” to liczba dni w najbliższych 90, w które obiekt ma cenę w kalendarzu. „Zniknęło” to dni, które były w ofercie, a przy kolejnym odczycie już ich nie ma (zwykle rezerwacja). Wyłączony obiekt zostaje na liście z całą historią, ale nie jest odczytywany i nie zużywa zapytań.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Rola</th><th>Dni z ofertą</th><th>Typowa cena</th><th>Min. pobyt</th><th>Zniknęło 7 / 30 dni</th><th></th></tr></thead><tbody>
+    ${m.obiekty.map(o => `<tr class="${o.aktywny ? "" : "wyl"}"><td><b>${esc(nazwaKr(o.nazwa))}</b>${o.klient ? `<br><small style="color:var(--muted)">klient: ${esc(o.klient)}</small>` : ""}</td>
+      <td><span class="rola ${esc(o.rola)}">${ROLE[o.rola] || esc(o.rola)}</span></td>
+      <td class="n">${o.aktywny ? `${o.dni_z_oferta_90} z 90` : "wyłączony"}</td>
+      <td class="n">${o.mediana_90 ? zl(o.mediana_90) : "–"}</td>
+      <td class="n">${o.min_pobyt ? nocTxt(o.min_pobyt) : "–"}</td>
+      <td class="n">${o.sprzedane_7} / ${o.sprzedane_30}</td>
+      <td><button class="przel" data-id="${esc(o.booking_id)}" data-akt="${o.aktywny ? 0 : 1}">${o.aktywny ? "Wyłącz" : "Włącz"}</button></td></tr>`).join("")}
+    </tbody></table></div><p class="hint" id="przelInfo"></p></div>`;
+}
+
+function kartaDodawania(){
+  return `<div class="card"><h2>Dodaj obiekty do monitoringu</h2>
+    <p class="sub">Wpisz nazwy tak jak na Booking.com, oddzielone średnikiem. Szukamy ich w promieniu miejscowości i dopisujemy z identyfikatorem Booking.com. Nowa miejscowość: wybierz „Nowa miejscowość” i podaj jej nazwę.</p>
+    <div class="formularz">
+      <label class="pole">Miejscowość<select id="dMiasto">${P.miejscowosci.map(m => `<option value="${esc(m.id)}"${m.id === wybrana ? " selected" : ""}>${esc(miejsc(m))}</option>`).join("")}<option value="">Nowa miejscowość…</option></select></label>
+      <label class="pole">Rola<select id="dRola"><option value="konkurent">konkurent</option><option value="wlasny">własny (klient)</option><option value="odniesienie">punkt odniesienia (np. duży hotel)</option></select></label>
+      <label class="pole cala" id="dNowaPole" hidden>Nazwa nowej miejscowości<input id="dNowa" placeholder="np. Bytów"></label>
+      <label class="pole cala">Nazwy obiektów<textarea id="dNazwy" rows="3" placeholder="np. Villagehome; Dom nad jeziorem"></textarea></label>
+    </div>
+    <div class="go" style="margin-top:14px"><button class="btn btn-dark" id="dBtn">Dodaj</button><span class="hint" id="dInfo" style="margin:0"></span></div></div>`;
+}
+
+function kartaPrzebiegow(){
+  if (!P.przebiegi || !P.przebiegi.length) return "";
+  const st = r => r.status !== "completed" ? "w toku" : r.wynik === "success" ? "zakończony" : "błąd";
+  return `<div class="card"><h2>Ostatnie przebiegi</h2><ul class="przebiegi">${P.przebiegi.map(r => `<li>${godz(r.kiedy)}: ${st(r)}</li>`).join("")}</ul>
+    <p class="hint">Zmiany z konsoli (dodanie, włączenie, wyłączenie) zapisują się w ciągu 1–2 minut. Odśwież stronę, żeby je zobaczyć.</p></div>`;
+}
+
+function rysuj(){
+  const m = P.miejscowosci.find(x => x.id === wybrana);
+  $("res").innerHTML = `<div class="fresh"><span>Dane z ${dataPL(P.aktualizacja)} · ${P.miejscowosci.length} ${P.miejscowosci.length === 1 ? "miejscowość" : "miejscowości"}</span><button class="btn btn-ghost-dark" onclick="wczytaj()">Odśwież</button></div>
+    ${kafelkiMiast()}${m ? wnioski(m) + wykresMiasta(m) + tabelaObiektow(m) : ""}${kartaDodawania()}${kartaZuzycia()}${kartaPrzebiegow()}`;
+  document.querySelectorAll(".miasto").forEach(b => b.onclick = () => { wybrana = b.dataset.m; zapisz("sp_konsola_miasto", wybrana); rysuj(); });
+  document.querySelectorAll(".przel").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api("/konsola/monitoring", {tryb: "przelacz", booking_id: b.dataset.id, aktywny: b.dataset.akt === "1"});
+      $("przelInfo").textContent = `Zlecone: ${b.dataset.akt === "1" ? "włączenie" : "wyłączenie"}. Zmiana będzie widoczna po odświeżeniu za 1–2 minuty.`;
+      b.textContent = "zlecone"; }
+    catch (e) { $("przelInfo").textContent = e.message; b.disabled = false; } });
+  $("dMiasto").onchange = () => { $("dNowaPole").hidden = !!$("dMiasto").value; };
+  $("dBtn").onclick = async () => {
+    const nowa = !$("dMiasto").value, nazwa = $("dNowa").value.trim(), nazwy = $("dNazwy").value.replace(/\n/g, ";").trim();
+    if (!nazwy) { $("dInfo").textContent = "Wpisz co najmniej jedną nazwę."; return; }
+    if (nowa && !nazwa) { $("dInfo").textContent = "Podaj nazwę nowej miejscowości."; return; }
+    const id = nowa ? normN(nazwa).replace(/ /g, "-") : $("dMiasto").value;
+    $("dBtn").disabled = true;
+    try { await api("/konsola/monitoring", {tryb: "dodaj", miejscowosc: id, nazwa_miejscowosci: nowa ? nazwa : "", nazwy, rola: $("dRola").value});
+      $("dInfo").textContent = "Zlecone. Wyszukanie i dopisanie obiektów trwa 1–2 minuty, potem odśwież stronę."; }
+    catch (e) { $("dInfo").textContent = e.message; }
+    $("dBtn").disabled = false; };
+}
+
+wczytaj();
+</script>
+</body>
+</html>
