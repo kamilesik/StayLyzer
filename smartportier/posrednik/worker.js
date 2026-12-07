@@ -355,13 +355,15 @@ async function szybko(env, req) {
     const srodek = dodajDni(od, Math.floor(dniMiedzy(od, doo) / 2));
     const t = zOferta.reduce((p, q) => Math.abs(dniMiedzy(srodek, q.d)) < Math.abs(dniMiedzy(srodek, p.d)) ? q : p);
     try {
-      const [f, m] = await Promise.all([
+      const [f, m, sh] = await Promise.all([
         dcGet(env, "getFilter", {dest_id: b.miasto_id, search_type: "city", arrival_date: t.d, departure_date: dodajDni(t.d, noce),
                                  adults: 2, room_qty: 1}, 6 * 3600),
-        b.miasto ? dcGet(env, "searchDestination", {query: b.miasto}, 7 * 86400) : Promise.resolve(null)]);
+        b.miasto ? dcGet(env, "searchDestination", {query: b.miasto}, 7 * 86400) : Promise.resolve(null),
+        wyszukaj(env, String(b.miasto_id), t.d, noce, 1).catch(() => null)]);
       const fd = f.data || {}, cen = (fd.filters || []).find(x => x.field === "price") || {};
       const miasto = m && (m.data || []).find(x => String(x.dest_id) === String(b.miasto_id));
-      rynek = {przyjazd: t.d, noce, wolnych: (fd.availabilityInfo || {}).totalAvailableNotAutoextended ?? null,
+      // wolnych: liczba z wyników wyszukiwania Booking.com (dokładna); getFilter bywa o 3–5 niżej, więc jest tylko zapasem
+      rynek = {przyjazd: t.d, noce, wolnych: liczbaZMeta(sh) ?? (fd.availabilityInfo || {}).totalAvailableNotAutoextended ?? null,
                wszystkich: miasto ? (miasto.nr_hotels || miasto.hotels || null) : null,
                ceny: cen.histogram ? {od: +cen.min, do: +cen.max, histogram: cen.histogram, waluta: cen.currency} : null,
                cena_obiektu: t.cena};
@@ -413,6 +415,71 @@ async function pobyty(env, req) {
   return json(env, req, {id, przyjazd, pobyty: wyn});
 }
 
+// POST /szybko/opinie {id} → ocena z Booking.com (ogólna i w kategoriach), najnowsze opinie i zdjęcia obiektu.
+// Kilka ogłoszeń jednego obiektu: ocena = średnia ważona liczbą opinii, opinie ze wszystkich ogłoszeń. 2–3 zapytania, pamięć 1 dzień.
+// Opinie: average_score w API jest w skali 0–4 (4 = 10 na Booking.com), więc mnożymy przez 2,5. Bez imion autorów.
+const puste = t => !t || /^[\s\-–.,!]*$|^(nic|brak|nie ma|none|nothing|n\/a|-+)[\s.!]*$/i.test(String(t).trim());
+async function opinie(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const id = listaId(b.id), ids = id.split(",");
+  if (!ID_RE.test(id)) return json(env, req, {blad: "Złe parametry."}, 400);
+  const dzien = 86400;
+  const [oceny, recenzje, zdj] = await Promise.all([
+    Promise.all(ids.map(h => dcGet(env, "getHotelReviewScores", {hotel_id: h, languagecode: "pl"}, dzien).catch(() => null))),
+    Promise.all(ids.map(h => dcGet(env, "getHotelReviews", {hotel_id: h, sort_option_id: "sort_recent_desc", page_number: 1, languagecode: "pl"}, dzien).catch(() => null))),
+    dcGet(env, "getHotelPhotos", {hotel_id: ids[0]}, 7 * dzien).catch(() => null)]);
+  let suma = 0, opinii = 0; const kat = {};
+  for (const o of oceny) {
+    const t = ((o && o.data && o.data[0] && o.data[0].score_breakdown) || []).find(x => x.customer_type === "total");
+    if (!t || !t.count) continue;
+    suma += +t.average_score * t.count; opinii += t.count;
+    for (const q of t.question || []) { const k = q.localized_question; (kat[k] = kat[k] || {s: 0, n: 0}); kat[k].s += q.score * (q.count || t.count); kat[k].n += q.count || t.count; }
+  }
+  const najnowsze = recenzje.flatMap(r => (r && r.data && r.data.result) || []).map(x => ({
+    data: String(x.date || "").slice(0, 10), ocena: Math.round(+x.average_score * 25) / 10, tytul: x.title || "",
+    plusy: puste(x.pros) ? "" : String(x.pros).trim().slice(0, 600), minusy: puste(x.cons) ? "" : String(x.cons).trim().slice(0, 600),
+    jezyk: x.languagecode || "", kraj: x.countrycode || "", pobyt: x.stayed_room_info ? x.stayed_room_info.num_nights : null,
+    odpowiedz: !!x.hotelier_response})).sort((p, q) => q.data.localeCompare(p.data));
+  return json(env, req, {
+    ocena: opinii ? Math.round(suma / opinii * 10) / 10 : null, opinii,
+    kategorie: Object.entries(kat).filter(([k]) => k !== "WiFi").map(([nazwa, v]) => ({nazwa, ocena: Math.round(v.s / v.n * 10) / 10})),
+    najnowsze: najnowsze.slice(0, 12),
+    zdjecia: ((zdj && zdj.data) || []).slice(0, 6).map(x => x.url)});
+}
+
+// Lista wolnych obiektów w miejscowości dla pobytu (searchHotels, 20 na stronę). Pierwsza strona podaje też liczbę
+// „N obiektów” dokładnie taką, jak Booking.com w wynikach wyszukiwania (sprawdzone 7/7 razy 7.12.2026).
+const wyszukaj = (env, miasto_id, przyjazd, noce, strona) => dcGet(env, "searchHotels", {dest_id: miasto_id, search_type: "CITY",
+  arrival_date: przyjazd, departure_date: dodajDni(przyjazd, noce), adults: 2, room_qty: 1, page_number: strona,
+  currency_code: "PLN", languagecode: "pl"}, 6 * 3600);
+const liczbaZMeta = j => { const t = ((j && j.data && j.data.meta) || []).map(x => x.title).join(" "); const m = t.replace(/\s/g, "").match(/(\d+)obiekt/); return m ? +m[1] : null; };
+
+// POST /szybko/kandydaci {miasto_id, przyjazd, noce, lat?, lon?, wyklucz?} → wolne obiekty w miejscowości do porównania,
+// od najbliższych (3 strony = do 60 obiektów, 3 zapytania).
+async function kandydaci(env, req) {
+  if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
+  const b = await req.json().catch(() => ({}));
+  const przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null, noce = Math.max(1, Math.min(28, +b.noce || 0));
+  if (!/^-?\d{1,12}$/.test(String(b.miasto_id || "")) || !przyjazd || !noce) return json(env, req, {blad: "Złe parametry."}, 400);
+  const wyklucz = new Set(listaId(b.wyklucz).split(","));
+  const strony = await Promise.all([1, 2, 3].map(s => wyszukaj(env, String(b.miasto_id), przyjazd, noce, s).catch(() => null)));
+  const ja = b.lat != null && b.lon != null ? {lat: +b.lat, lon: +b.lon} : null;
+  const widziane = new Set(), obiekty = [];
+  for (const j of strony) for (const h of (j && j.data && j.data.hotels) || []) {
+    const p = h.property || {}, id = String(h.hotel_id || p.id);
+    if (widziane.has(id) || wyklucz.has(id)) continue; widziane.add(id);
+    const cena = p.priceBreakdown && p.priceBreakdown.grossPrice ? Math.round(p.priceBreakdown.grossPrice.value) : null;
+    obiekty.push({id, nazwa: p.name, lat: p.latitude, lon: p.longitude,
+      km: ja && p.latitude != null ? Math.round(odlKm(ja, {lat: p.latitude, lon: p.longitude}) * 100) / 100 : null,
+      ocena: p.reviewScore || null, opinii: p.reviewCount || 0, zdjecie: (p.photoUrls || [])[0] || null,
+      uklad: String(p.recommendedUnitsConfigurationLabel || "").replace(/<[^>]+>/g, "").trim(),
+      gwiazdki: p.propertyClass || p.qualityClass || 0, cena_pobyt: cena, cena_noc: cena ? Math.round(cena / noce) : null});
+  }
+  obiekty.sort((p, q) => (p.km ?? 99) - (q.km ?? 99));
+  return json(env, req, {przyjazd, noce, wolnych: liczbaZMeta(strony[0]), obiekty});
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, {headers: cors(env, req)});
@@ -436,6 +503,8 @@ export default {
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
       if (req.method === "POST" && p[0] === "szybko" && !p[1]) return await szybko(env, req);
       if (req.method === "POST" && p[0] === "szybko" && p[1] === "pobyty") return await pobyty(env, req);
+      if (req.method === "POST" && p[0] === "szybko" && p[1] === "opinie") return await opinie(env, req);
+      if (req.method === "POST" && p[0] === "szybko" && p[1] === "kandydaci") return await kandydaci(env, req);
       if (req.method === "GET" && p[0] === "dc" && p[1]) return await dataCrawler(env, req, p[1], url.searchParams.toString());
       if (req.method === "POST" && p[0] === "proba" && !p[1]) return await proba(env, req);
       if (req.method === "GET" && p[0] === "proba" && p[1]) return await probaWynik(env, req, p[1]);

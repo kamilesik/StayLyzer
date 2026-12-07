@@ -137,6 +137,38 @@ table.mapa td{height:20px;min-width:18px;border-radius:4px}table.mapa td:first-c
 .hist svg{width:100%;height:auto;display:block}
 .ladowanie{color:var(--muted);font-size:13.5px}
 @media(max-width:720px){.rynek{grid-template-columns:1fr}}
+.naglowek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px}
+.naglowek .foto{position:relative;min-height:260px;background:var(--mist)}
+.naglowek .foto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.naglowek .miniat{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}.naglowek .miniat img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:2px solid #fff}
+.nag-tresc{padding:26px 28px}
+.nag-miejsce{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.naglowek h2{margin:6px 0 8px;font-size:28px;letter-spacing:-.02em;line-height:1.15}
+.ocena-nag{min-height:28px;font-size:15px;color:var(--muted)}.ocena-nag b{color:var(--ink)}
+.nota{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 6px;border-radius:8px 8px 8px 0;background:#003B95;color:#fff;font-weight:700;font-size:15px}
+.nota.mala{min-width:28px;height:24px;font-size:13px}.nota.duza{min-width:56px;height:48px;font-size:24px}
+.fakty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.fakty div{background:var(--mist);border-radius:12px;padding:12px 14px}.fakty small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.fakty b{display:block;font-size:22px;letter-spacing:-.02em;margin:3px 0 2px}.fakty span{font-size:13px;color:var(--muted)}
+.nag-dop{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.chart text.bez{font-size:12px;fill:#8C8A84;font-weight:600}.chart text.os,.hist text.os{font-size:11.5px;fill:#9A9890}
+.hist text{font:12px var(--font);fill:var(--muted)}
+.opinie{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:22px}
+.ocena-duza{display:flex;gap:12px;align-items:center;margin-bottom:14px}.ocena-duza b{display:block;font-size:18px}.ocena-duza small{color:var(--muted)}
+.kat div{display:grid;grid-template-columns:1fr 70px 30px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.kat i{height:7px;background:var(--mist);border-radius:4px;overflow:hidden}.kat i b{display:block;height:100%;background:#003B95}.kat em{font-style:normal;font-weight:700;text-align:right}
+.opinie h4{margin:0 0 8px;font-size:15px}.opinie h4.plus{color:#17603F}.opinie h4.minus{color:#8A4F06}
+.op{border-top:1px solid #F0EEE9;padding:10px 0}.op-g{display:flex;gap:8px;align-items:center}.op-g small{color:var(--muted);font-size:12.5px}
+.op p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.kandydaci{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.kand{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;background:#fff}
+.kand.on{border-color:var(--ink);background:#FAF9F6}.kand input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.kand img,.kand .brakfoto{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--mist)}
+.kand b{display:block;font-size:14.5px;line-height:1.3}.kand small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.tabwrap{overflow-x:auto}
+table.konk td small{display:block;color:var(--muted);font-size:12.5px}table.konk tr.ja td{background:#FBF3E6}
+@media(max-width:820px){.naglowek{grid-template-columns:1fr}.naglowek .foto{min-height:200px}.opinie{grid-template-columns:1fr}}
+@media(max-width:520px){.fakty{grid-template-columns:1fr}.naglowek h2{font-size:23px}}
 </style>
 </head>
 <body>
@@ -159,7 +191,7 @@ table.mapa td{height:20px;min-width:18px;border-radius:4px}table.mapa td:first-c
   <div class="wrap">
     <span class="eyebrow">Bezpłatna analiza obiektu</span>
     <h1 class="h2">Twój obiekt na Booking.com w kilka sekund.<span class="lt">Wpisz nazwę, resztą zajmiemy się my.</span></h1>
-    <p class="lead">Pokażemy cenę na każdy dzień przyjazdu, minimalny pobyt, wolne terminy, rabaty za dłuższy pobyt i to, ile obiektów w Twojej miejscowości jest jeszcze wolnych.</p>
+    <p class="lead">Pokażemy cenę na każdy dzień przyjazdu, minimalny pobyt, wolne terminy, opinie gości, sytuację w Twojej miejscowości i porównanie z wybraną konkurencją.</p>
   </div>
 </section>
 
@@ -311,12 +343,75 @@ const IK = {
   wykres: '<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>',
   weekend: '<path d="M3 18h18M5 18V9l7-5 7 5v9"/><path d="M10 18v-5h4v5"/>',
   rynek: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
-  dom: '<path d="M4 20V10l8-6 8 6v10z"/><path d="M9 20v-6h6v6"/>'};
+  dom: '<path d="M4 20V10l8-6 8 6v10z"/><path d="M9 20v-6h6v6"/>',
+  konk: '<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M14 15.2c.9-.5 1.9-.7 3-.7 2.3 0 4 1.8 4.5 4.5"/>',
+  gwiazda: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'};
 const ik = k => `<span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IK[k]}</svg></span>`;
 const zakresy = ds => { const r = []; ds.forEach(d => { const l = r[r.length - 1]; if (l && (dt(d) - dt(l[1])) / 864e5 === 1) l[1] = d; else r.push([d, d]); });
   return r.map(([p, k]) => p === k ? dd(p) : `${dd(p)}–${dd(k)}`).join(", "); };
 
+// wykres liniowy cen za noc dzień po dniu: oś Y w zł, oś X z datami, dni bez oferty jako szare pasy
+// serie: [{nazwa, kolor, szer, dni: {d: cena}}]; dni = lista dni okresu
+function wykresCen(dni, serie, opis){
+  const W = 900, H = 270, L = 64, R = 14, T = 16, B = 46, n = dni.length;
+  const vals = serie.flatMap(s => Object.values(s.ceny)).filter(v => v > 0);
+  if (!vals.length) return "";
+  let ymin = Math.min(...vals), ymax = Math.max(...vals);
+  const krokY = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(k => (ymax - ymin) / k <= 5) || 1000;
+  ymin = Math.floor(ymin * .97 / krokY) * krokY; ymax = Math.ceil(ymax * 1.02 / krokY) * krokY; if (ymax === ymin) ymax += krokY;
+  const kol = (W - L - R) / n, x = i => L + kol * (i + .5), y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+  const siatka = []; for (let v = ymin; v <= ymax + .1; v += krokY) siatka.push(v);
+  // pasy: weekendy (przyjazd w piątek i sobotę) i dni bez oferty pierwszej serii (Twój obiekt)
+  const tla = dni.map((d, i) => {
+    const wd = dt(d).getDay(), bez = !(serie[0].ceny[d] > 0);
+    if (bez) return `<rect x="${(L + kol * i).toFixed(1)}" y="${T}" width="${kol.toFixed(1)}" height="${H - T - B}" fill="url(#szare)"/>`;
+    if (wd === 5 || wd === 6) return `<rect x="${(L + kol * i).toFixed(1)}" y="${T}" width="${kol.toFixed(1)}" height="${H - T - B}" fill="#FBF3E6"/>`;
+    return "";
+  }).join("");
+  // podpisy zakresów bez oferty (gdy są dość szerokie)
+  const zakr = []; dni.forEach((d, i) => { if (serie[0].ceny[d] > 0) return; const l = zakr[zakr.length - 1]; if (l && l[1] === i - 1) l[1] = i; else zakr.push([i, i]); });
+  const podpZakr = zakr.filter(([a, b]) => (b - a + 1) * kol >= 70).map(([a, b]) =>
+    `<text x="${(L + kol * (a + b + 1) / 2).toFixed(1)}" y="${T + 18}" text-anchor="middle" class="bez">${serie.length > 1 ? "Ty: " : ""}brak oferty</text>`).join("");
+  // oś X: każdy dzień przy krótkich okresach, poniedziałki przy miesiącu, początki miesięcy przy dłuższych
+  const xs = dni.map((d, i) => i).filter(i => n <= 16 || (n <= 70 ? dt(dni[i]).getDay() === 1 : dt(dni[i]).getDate() === 1 || dt(dni[i]).getDate() === 15));
+  const etykX = xs.map(i => { const d = dt(dni[i]);
+    const t = n <= 16 ? `${WD[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}` : n <= 70 ? `pn ${d.getDate()} ${MGS[d.getMonth()]}` : `${d.getDate()} ${MGS[d.getMonth()]}`;
+    return `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${H - B}" y2="${H - B + 5}" stroke="#BBB"/><text x="${x(i).toFixed(1)}" y="${H - B + 19}" text-anchor="middle">${t}</text>`; }).join("");
+  const linie = serie.map(s => {
+    let p = "", on = false; dni.forEach((d, i) => { const v = s.ceny[d]; if (v > 0) { p += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); on = true; } else on = false; });
+    const kropki = s.kropki ? dni.map((d, i) => s.ceny[d] > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(s.ceny[d]).toFixed(1)}" r="2.6" fill="${s.kolor}"><title>${dDl(d)}: ${zl(s.ceny[d])} (${esc(s.nazwa)})</title></circle>` : "").join("") : "";
+    return `<path d="${p}" fill="none" stroke="${s.kolor}" stroke-width="${s.szer || 2}" stroke-linejoin="round" stroke-linecap="round"${s.przer ? ' stroke-dasharray="5 4"' : ""}/>${kropki}`; }).join("");
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opis)}">
+    <defs><pattern id="szare" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F4F3EF"/><rect width="3" height="8" fill="#E4E2DC"/></pattern></defs>
+    ${tla}
+    ${siatka.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#E9E7E2"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString("pl-PL")} zł</text>`).join("")}
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#BBB"/>
+    ${etykX}${podpZakr}${linie}
+    <text x="${W - R}" y="${H - 6}" text-anchor="end" class="os">dzień przyjazdu</text></svg></div>`;
+}
+const legWykresu = (serie, zBez = true) => `<div class="leg">${serie.map(s => `<span><span class="sw" style="background:${s.kolor}${s.przer ? ";background:repeating-linear-gradient(90deg," + s.kolor + " 0 5px,transparent 5px 9px)" : ""}"></span>${esc(s.nazwa)}</span>`).join("")}
+  <span><i style="background:#FBF3E6"></i>przyjazd w piątek lub sobotę</span>${zBez ? `<span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty Twojego obiektu (zajęte albo zamknięte)</span>` : ""}</div>`;
+
+// histogram cen całego pobytu w miejscowości, z osią Y (liczba obiektów) i ceną Twojego pobytu
+function histogram(r, pobyt){
+  const Hs = r.ceny.histogram, n = Hs.length, a = r.ceny.od, b = r.ceny.do, krok = (b - a) / n, tot = Hs.reduce((p, q) => p + q, 0);
+  const W = 560, Hh = 150, L = 34, T = 10, mxH = Math.max(...Hs, 1), bw = (W - L) / n;
+  const krokY = [1, 2, 5, 10, 20, 25, 50, 100].find(k => mxH / k <= 4) || 100, gora = Math.ceil(mxH / krokY) * krokY;
+  const yy = v => T + Hh - v / gora * Hh;
+  const kosz = pobyt ? Math.max(0, Math.min(n - 1, Math.floor((pobyt - a) / krok))) : -1;
+  const siatka = []; for (let v = 0; v <= gora; v += krokY) siatka.push(v);
+  const ticki = [0, .25, .5, .75, 1].map(t => ({x: L + t * (W - L), v: a + t * (b - a)}));
+  return `<div class="hist"><svg viewBox="0 0 ${W} ${Hh + T + 40}" role="img" aria-label="Rozkład cen wolnych obiektów">
+    ${siatka.map(v => `<line x1="${L}" x2="${W}" y1="${yy(v).toFixed(1)}" y2="${yy(v).toFixed(1)}" stroke="#ECEAE5"/><text x="${L - 6}" y="${(yy(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join("")}
+    ${Hs.map((v, i) => `<rect x="${(L + i * bw + 1).toFixed(1)}" y="${yy(v).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${(v / gora * Hh).toFixed(1)}" rx="2" fill="${i === kosz ? "#0F1115" : "#F2C98A"}"><title>${zl(a + i * krok)}–${zl(a + (i + 1) * krok)}: ${v} ${v === 1 ? "obiekt" : "obiektów"}</title></rect>`).join("")}
+    ${ticki.map((t, i) => `<line x1="${t.x.toFixed(1)}" x2="${t.x.toFixed(1)}" y1="${T + Hh}" y2="${T + Hh + 5}" stroke="#BBB"/><text x="${t.x.toFixed(1)}" y="${T + Hh + 19}" text-anchor="${i === 0 ? "start" : i === 4 ? "end" : "middle"}">${zl(t.v)}${i === 4 ? "+" : ""}</text>`).join("")}
+    ${kosz >= 0 ? `<text x="${(L + kosz * bw + bw / 2).toFixed(1)}" y="${Math.max(10, yy(Hs[kosz]) - 6).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" style="fill:#0F1115">Ty</text>` : ""}
+    <text x="${L}" y="${T + Hh + 36}" class="os">cena całego pobytu</text><text x="2" y="${T + 2}" class="os" style="dominant-baseline:hanging">liczba obiektów</text></svg>
+    <p class="hint" style="margin:4px 0 0">Ceny całego pobytu (${nocTxt(r.noce)}, 2 osoby) wszystkich wolnych obiektów w tej miejscowości.${pobyt ? " Czarny słupek: przedział, w którym jest Twoja cena." : ""}</p></div>`;
+}
+
 function wynik(ob, j){
+  S.wynik = j;
   const dni = j.dni, z = dni.filter(x => x.cena), bez = dni.filter(x => !x.cena);
   // średnia osobno w każdym miesiącu (przełom miesięcy liczymy osobno)
   const mies = {}; z.forEach(x => { const m = dt(x.d).getMonth(); (mies[m] = mies[m] || []).push(x.cena); });
@@ -331,33 +426,29 @@ function wynik(ob, j){
     : "Zmienia się: " + seg.map(x => `${nocTxt(x.m)} (${zakresy(x.d)})`).join(", ") + ".";
   const pas = dni.map(x => `<i title="${dDl(x.d)}: ${x.cena ? zl(x.cena) + " za noc, pobyt od " + nocTxt(x.min) : "brak oferty"}" style="background:${x.cena ? "#2E9E6B" : "#E4E2DC"}"></i>`).join("");
   const nazwa = ob.nazwa.split(/ [-–] /)[0];
-  const head = z.length ? `${esc(nazwa)}: średnio ${srTxt} za noc dla 2 osób, od ${zl(mn.cena)} do ${zl(mx.cena)}. Minimalny pobyt ${minBig}, oferta w ${z.length} z ${dni.length} dni.`
-    : `${esc(nazwa)}: w tym okresie nie widać oferty na Booking.com. Najczęściej sprzedaż nie jest jeszcze otwarta albo terminy są zajęte.`;
+  S.nazwa = nazwa;
+  const okresTxt = `${dKr(j.od)} – ${dKr(j.do)} ${dt(j.do).getFullYear()}`;
+  // nagłówek ze zdjęciem
+  const head = `<div class="naglowek"><div class="foto" id="foto">${ob.zdjecie ? `<img src="${esc(ob.zdjecie)}" alt="">` : ""}</div>
+    <div class="nag-tresc"><div class="nag-miejsce">${esc(ob.miasto || "")} · Booking.com${ob.ogloszenia > 1 ? ` · ${ob.ogloszenia} ogłoszenia liczone razem` : ""}</div>
+      <h2>${esc(nazwa)}</h2><div id="ocenaNag" class="ocena-nag"></div>
+      ${z.length ? `<div class="fakty"><div><small>Średnia cena za noc</small><b>${srTxt}</b><span>od ${zl(mn.cena)} do ${zl(mx.cena)}</span></div>
+        <div><small>Minimalny pobyt</small><b>${minBig}</b><span>${mins.length > 1 ? "zmienia się w okresie" : "w całym okresie"}</span></div>
+        <div><small>Dni z ofertą</small><b>${z.length} z ${dni.length}</b><span>przyjazd ${okresTxt}</span></div></div>
+        <p class="nag-dop">Ceny dla 2 osób z cennika obiektu${j.vat ? " z VAT" : ""}, przed promocjami.</p>`
+      : `<p class="nag-dop">W okresie ${okresTxt} nie widać oferty na Booking.com. Najczęściej sprzedaż nie jest jeszcze otwarta albo terminy są zajęte.</p>`}</div></div>`;
   // rynek
   const r = j.rynek;
   let rynekHTML = "";
   if (r && r.wolnych != null) {
-    const zaj = r.wszystkich ? Math.max(0, Math.round(100 * (1 - r.wolnych / r.wszystkich))) : null;
-    let pozycja = "", hist = "";
-    if (r.ceny && r.ceny.histogram && r.cena_obiektu) {
-      const H = r.ceny.histogram, n = H.length, a = r.ceny.od, b = r.ceny.do, krok = (b - a) / n, tot = H.reduce((p, q) => p + q, 0);
-      const pobyt = r.cena_obiektu * r.noce, kosz = Math.max(0, Math.min(n - 1, Math.floor((pobyt - a) / krok)));
-      const tanszych = H.slice(0, kosz).reduce((p, q) => p + q, 0) + H[kosz] / 2;
-      const proc = tot ? Math.round(100 * tanszych / tot) : null;
-      if (proc != null) pozycja = `Twoja cena za ten pobyt (${zl(pobyt)}) jest wyższa niż w ok. ${proc}% wolnych obiektów.`;
-      const W = 520, Hh = 120, mxH = Math.max(...H, 1), bw = W / n;
-      hist = `<div class="hist"><svg viewBox="0 0 ${W} ${Hh + 22}" role="img" aria-label="Rozkład cen wolnych obiektów">
-        ${H.map((v, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(Hh - v / mxH * Hh).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(v / mxH * Hh).toFixed(1)}" rx="2" fill="${i === kosz ? "#0F1115" : "#F2C98A"}"/>`).join("")}
-        <text x="0" y="${Hh + 16}" font-size="12" fill="#6B7079">${zl(a)}</text><text x="${W}" y="${Hh + 16}" font-size="12" fill="#6B7079" text-anchor="end">${zl(b)}+</text>
-        <text x="${(kosz * bw + bw / 2).toFixed(1)}" y="${Math.max(12, Hh - H[kosz] / mxH * Hh - 6).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle">Ty</text></svg>
-        <p class="hint" style="margin:4px 0 0">Ceny całego pobytu (${nocTxt(r.noce)}, 2 osoby) wszystkich wolnych obiektów w tej miejscowości. Czarny słupek: Twój obiekt.</p></div>`;
-    }
-    rynekHTML = `<div class="card"><h2>${ik("rynek")} Rynek: ${esc(ob.miasto)}</h2>
-      <p class="sub">Przyjazd ${dataPL(r.przyjazd)}, pobyt ${nocTxt(r.noce)} (Twój typowy minimalny pobyt), 2 osoby.</p>
-      <div class="rynek"><div><div class="duza">${r.wolnych}${r.wszystkich ? ` z ${r.wszystkich}` : ""}</div>
-        <p style="margin:4px 0 0">obiektów w tej miejscowości jest jeszcze wolnych w tym terminie${zaj != null ? `, czyli ok. <b>${zaj}%</b> jest już zajętych albo zamkniętych` : ""}.</p>
-        ${pozycja ? `<p style="margin:10px 0 0">${pozycja}</p>` : ""}</div>${hist}</div>
-      <p class="hint">W pełnej wersji śledzimy to codziennie dla każdego dnia sezonu: widać, jak szybko rynek się zapełnia i kiedy warto podnieść cenę.</p></div>`;
+    const reszta = r.wszystkich ? Math.max(0, r.wszystkich - r.wolnych) : null;
+    rynekHTML = `<div class="card" id="rynekCard"><h2>${ik("rynek")} Rynek: ${esc(ob.miasto)}</h2>
+      <p class="sub">Przyjazd ${dataPL(r.przyjazd)}, pobyt ${nocTxt(r.noce)} (Twój typowy minimalny pobyt), 2 osoby. Tak samo, jak gość widzi to w wyszukiwarce Booking.com.</p>
+      <div class="rynek"><div><div class="duza">${r.wolnych}</div>
+        <p style="margin:4px 0 0">obiektów w tej miejscowości ma wolny termin i można je teraz zarezerwować.</p>
+        ${reszta != null ? `<p style="margin:10px 0 0;color:var(--muted);font-size:15px">Na Booking.com jest tu łącznie ${r.wszystkich} ogłoszeń. Pozostałe ${reszta} nie ma oferty na ten termin: część jest już zajęta, część jeszcze nie otworzyła sprzedaży na ${dt(r.przyjazd).getFullYear()} rok, a część nie sprzedaje już przez Booking.com. Z zewnątrz nie da się ich rozróżnić, dlatego śledzimy, jak ta liczba zmienia się z dnia na dzień.</p>` : ""}
+        <p style="margin:10px 0 0" id="pozycja"></p></div><div id="histBox">${r.ceny && r.ceny.histogram ? histogram(r, null) : ""}</div></div>
+      <p class="hint">W pełnej wersji sprawdzamy to codziennie dla każdego dnia sezonu: widać, jak szybko miejscowość się zapełnia i kiedy warto podnieść cenę.</p></div>`;
   }
   // co widzimy
   const w = [];
@@ -369,8 +460,7 @@ function wynik(ob, j){
   if (we.length >= 2 && tyg.length >= 2) { const rr = pct(med(we.map(x => x.cena)), med(tyg.map(x => x.cena)));
     w.push(["weekend", Math.abs(rr) < 3 ? "Weekend w tej samej cenie" : rr > 0 ? `Weekend drożej o ${rr}%` : `Weekend taniej o ${-rr}%`, "Przyjazd w piątek lub sobotę wobec pozostałych dni tygodnia."]); }
   if (mins.length) w.push(["noc", mins.length > 1 ? "Minimalny pobyt zmienia się w okresie" : `Minimalny pobyt: ${minBig}`, mins.length > 1 ? seg.map(x => `${nocTxt(x.m)} (${zakresy(x.d)})`).join(", ") + "." : mins[0] >= 5 ? "Krótsze pobyty nie mają oferty. Długie minimum zawęża grono gości, więc sprawdź, czy to celowe w tym okresie." : "Krótsze pobyty nie mają oferty w tym okresie."]);
-  if (r && r.wolnych != null && r.wszystkich) { const zaj = Math.round(100 * (1 - r.wolnych / r.wszystkich));
-    w.push(["rynek", `${zaj}% rynku już zajęte`, `Miejscowość ${ob.miasto}: wolnych jest ${r.wolnych} z ${r.wszystkich} obiektów (przyjazd ${dd(r.przyjazd)}, ${nocTxt(r.noce)}).`]); }
+  if (r && r.wolnych != null) w.push(["rynek", `${r.wolnych} wolnych obiektów w miejscowości`, `${ob.miasto}, przyjazd ${dd(r.przyjazd)}, ${nocTxt(r.noce)}, 2 osoby. Tyle ofert widzi gość w wyszukiwarce Booking.com.`]);
   // kalendarz
   const lo = mn ? mn.cena : 0, hi = mx ? mx.cena : 0;
   const kol = v => { const t = hi > lo ? (v - lo) / (hi - lo) : .5; return `rgba(242,163,58,${(.12 + .78 * t).toFixed(2)})`; };
@@ -379,21 +469,13 @@ function wynik(ob, j){
     if (!x.cena) return `<div class="d no" title="${dDl(x.d)}: brak oferty (zajęte albo zamknięte)"><small>${dKr(x.d)}</small><b>–</b></div>`;
     const st = mn && x.d === mn.d && hi > lo ? "▼ " : mx && x.d === mx.d && hi > lo ? "▲ " : "";
     return `<div class="d" style="background:${kol(x.cena)}" title="${dDl(x.d)}: ${zl(x.cena)} za noc, pobyt od ${nocTxt(x.min)}"><small>${dKr(x.d)}</small><b>${st}${x.cena}</b><small>od ${x.min} n.</small></div>`; }).join("")}</div>`;
-  // wykres
-  const W = 900, H = 240, L = 52, R = 12, T = 14, B = 34, n = dni.length;
-  const vals = z.map(x => x.cena), ymin = vals.length ? Math.min(...vals) * .95 : 0, ymax = vals.length ? Math.max(...vals) * 1.05 : 1;
-  const x = i => L + (n > 1 ? i * (W - L - R) / (n - 1) : (W - L - R) / 2), y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin || 1));
-  let dpath = "", on = false; dni.forEach((p, i) => { if (p.cena) { dpath += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(p.cena).toFixed(1); on = true; } else on = false; });
-  const xs = dni.map((_, i) => i).filter(i => n <= 16 || dt(dni[i].d).getDay() === 1 || i === 0);
-  const wykres = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cena za noc dzień po dniu">
-    ${[0, .25, .5, .75, 1].map(t => ymin + t * (ymax - ymin)).map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEE"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join("")}
-    ${xs.map(i => `<text x="${x(i)}" y="${H-12}" text-anchor="middle">${dKr(dni[i].d)}</text>`).join("")}
-    <path d="${dpath}" fill="none" stroke="#0F1115" stroke-width="2.6" stroke-linejoin="round"/>
-    ${dni.map((p, i) => p.cena ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.cena).toFixed(1)}" r="2.6" fill="#0F1115"/>` : "").join("")}</svg>`;
+  const serieJa = [{nazwa: nazwa, kolor: "#0F1115", szer: 2.6, kropki: true, ceny: Object.fromEntries(z.map(x => [x.d, x.cena]))}];
+  const wykres = wykresCen(dni.map(x => x.d), serieJa, "Cena za noc dzień po dniu");
   const kiedy = new Date(j.czas).toLocaleString("pl-PL", {timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit"});
   $("res").innerHTML = `
     <div class="fresh"><span>Ceny z Booking.com sprawdzone dziś o ${kiedy}.</span><button class="btn btn-ghost-dark" id="newBtn2">Nowa analiza</button></div>
-    <div class="headline">${head}</div>
+    ${head}
+    ${rynekHTML}
     <div class="card"><h2>Twój obiekt w liczbach</h2>
       <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. ${j.vat ? `To cena z cennika obiektu z VAT (${Math.round(j.vat * 100)}%), przed promocjami, bez opłaty klimatycznej.` : "To cena z cennika obiektu: przed promocjami, bez VAT i opłaty klimatycznej."} Ile płaci gość, pokazujemy niżej.</p>
       <div class="liczby">
@@ -403,44 +485,105 @@ function wynik(ob, j){
         <div class="tile"><div class="ttl">${ik("kal")}Dostępne terminy</div><div class="big">${z.length} z ${dni.length} dni</div>
           <div class="pas">${pas}</div><small>Zielone: dzień przyjazdu z ofertą. Szare: brak oferty (zajęte albo zamknięte).</small></div>
         <div class="tile" id="rabTile"><div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big ladowanie" style="font-size:16px">${z.length ? "Sprawdzamy…" : "–"}</div>
-          <small>${z.length ? "Porównujemy cenę za noc przy dłuższych pobytach. To może potrwać do pół minuty." : ""}</small></div>
+          <small>${z.length ? "Porównujemy cenę za noc przy dłuższych pobytach." : ""}</small></div>
       </div>
       <h2 style="margin-top:6px">Co widzimy</h2><div class="widzimy" id="widzimy">${w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("")}</div>
     </div>
-    ${rynekHTML}
+    <div id="opinieBox"></div>
     ${z.length ? `<div class="card"><h2>Kalendarz cen: ${esc(nazwa)}</h2>
       <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). ${j.vat ? `Cena z cennika z VAT, przed promocjami, bez opłaty klimatycznej.` : "Cena z cennika: przed promocjami, bez VAT i opłaty klimatycznej."}</p>
       ${kal}
       <div class="leg"><span>taniej<span class="grad"></span>drożej</span><span>▼ najtaniej · ▲ najdrożej</span>
         <span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span></div>
-      <h3 style="margin:24px 0 10px">Cena za noc dzień po dniu</h3><div class="chart">${wykres}</div></div>` : ""}
+      <h3 style="margin:24px 0 4px">Cena za noc dzień po dniu</h3><p class="sub" style="margin-bottom:8px">Każdy punkt to cena za noc przy przyjeździe w danym dniu.</p>${wykres}${legWykresu(serieJa)}</div>` : ""}
+    <div class="card" id="konkCard"><h2>${ik("konk")} Porównanie z konkurencją</h2>
+      <p class="sub">${r && r.wolnych != null ? `Wybierz obiekty, z którymi chcesz się porównać. Podpowiadamy wolne obiekty w miejscowości ${esc(ob.miasto)}, od najbliższych. Możesz też dopisać dowolny obiekt z Booking.com.` : "Porównanie potrzebuje terminu z ofertą w Twoim obiekcie."}</p>
+      <div id="konkBox">${r && r.wolnych != null ? `<p class="ladowanie">Szukamy obiektów w okolicy…</p>` : ""}</div></div>
     <div class="card"><h2>Co dalej?</h2>
-      <p class="sub">Porównanie z konkurencją pokaże, czy Twoje ceny są wyższe czy niższe niż w podobnych obiektach w okolicy, i zaproponuje cenę na każdą noc.</p>
-      <div class="go"><a class="btn btn-dark" href="../analiza-xotelo/?tryb=konkurencja">Porównaj z konkurencją</a>
-        <button class="btn btn-ghost-dark" id="newBtn">Nowa analiza</button></div></div>`;
+      <p class="sub">W pełnej wersji te dane zbieramy codziennie: widać, jak zmieniają się ceny konkurencji i jak szybko zapełnia się miejscowość. Na tej podstawie proponujemy cenę na każdą noc, z uzasadnieniem.</p>
+      <div class="go"><button class="btn btn-dark" id="newBtn">Nowa analiza</button></div></div>`;
   $("res").hidden = false;
   $("newBtn").onclick = $("newBtn2").onclick = () => location.reload();
   window.scrollTo({top: 0, behavior: "smooth"});
-  if (z.length) rabaty(ob, z, mins);
+  opinie(ob);
+  if (z.length) rabaty(ob, j, z, mins);
+  if (r && r.wolnych != null) { pobytKontrolny(ob, r); kandydaci(ob, r); }
 }
 
-// rabaty: cena za noc przy dłuższych pobytach w pierwszym dniu z ofertą (getHotelDetails, wolne)
-async function rabaty(ob, z, mins){
-  const p = z[0], baza = p.min || mins[0] || 1;
-  const noce = [7, 14].filter(n => n > baza); if (!noce.length) noce.push(baza + 7);
-  const set = h => { $("rabTile").innerHTML = h; };
+// cena Twojego pobytu w terminie rynku (ta sama data przyjazdu i długość pobytu co w wyszukiwarce): pozycja na tle rynku
+async function pobytKontrolny(ob, r){
   try {
-    const j = await api("/szybko/pobyty", {id: ob.id, przyjazd: p.d, noce: [baza, ...noce]});
-    const b = j.pobyty.find(x => x.noce === baza), ref = b && b.cena ? b.cena : (p.cena_cennik || p.cena);
-    const inne = j.pobyty.filter(x => x.noce !== baza && x.cena);
-    const rab = inne.map(x => ({n: x.noce, p: pct(x.cena, ref)}));
+    const j = await api("/szybko/pobyty", {id: ob.id, przyjazd: r.przyjazd, noce: [r.noce]});
+    const p = j.pobyty[0]; S.mojPobyt = p;
+    if (!p || !p.razem) { $("pozycja").innerHTML = `Twój obiekt nie ma oferty na ten termin.`; return; }
+    if (r.ceny && r.ceny.histogram) {
+      $("histBox").innerHTML = histogram(r, p.razem);
+      const Hs = r.ceny.histogram, a = r.ceny.od, krok = (r.ceny.do - a) / Hs.length, tot = Hs.reduce((x, y) => x + y, 0);
+      const kosz = Math.max(0, Math.min(Hs.length - 1, Math.floor((p.razem - a) / krok)));
+      const tanszych = Math.round(100 * (Hs.slice(0, kosz).reduce((x, y) => x + y, 0) + Hs[kosz] / 2) / (tot || 1));
+      $("pozycja").innerHTML = `Gość zapłaci u Ciebie <b>${zl(p.razem)}</b> za ten pobyt (z promocjami i opłatami). To więcej niż w ok. <b>${tanszych}%</b> wolnych obiektów.`;
+    } else $("pozycja").innerHTML = `Gość zapłaci u Ciebie <b>${zl(p.razem)}</b> za ten pobyt.`;
+    konkTabela();
+  } catch (e) { $("pozycja").textContent = ""; }
+}
+
+// ocena i opinie gości z Booking.com
+async function opinie(ob){
+  try {
+    const j = await api("/szybko/opinie", {id: ob.id});
+    S.opinie = j;
+    if (j.zdjecia && j.zdjecia.length) $("foto").innerHTML = `<img src="${esc(j.zdjecia[0])}" alt="${esc(S.nazwa)}">${j.zdjecia.length > 1 ? `<div class="miniat">${j.zdjecia.slice(1, 4).map(u => `<img src="${esc(u)}" alt="">`).join("")}</div>` : ""}`;
+    if (!j.ocena) return;
+    const slowo = j.ocena >= 9 ? "Znakomity" : j.ocena >= 8 ? "Bardzo dobry" : j.ocena >= 7 ? "Dobry" : "Przeciętny";
+    $("ocenaNag").innerHTML = `<span class="nota">${j.ocena.toLocaleString("pl-PL")}</span> <b>${slowo}</b> · ${j.opinii} ${j.opinii === 1 ? "opinia" : j.opinii % 10 >= 2 && j.opinii % 10 <= 4 && (j.opinii % 100 < 10 || j.opinii % 100 >= 20) ? "opinie" : "opinii"} na Booking.com`;
+    const plus = j.najnowsze.filter(x => x.plusy && x.plusy.length > 12).slice(0, 3);
+    const minus = j.najnowsze.filter(x => x.minusy && x.minusy.length > 12).slice(0, 3);
+    const kat = [...j.kategorie].sort((a, b) => b.ocena - a.ocena);
+    const opn = x => `<div class="op"><div class="op-g"><span class="nota mala">${x.ocena.toLocaleString("pl-PL")}</span><small>${dataPL(x.data)}${x.pobyt ? ` · ${nocTxt(x.pobyt)}` : ""}</small></div>`;
+    $("opinieBox").innerHTML = `<div class="card"><h2>${ik("gwiazda")} Opinie gości</h2>
+      <p class="sub">Ocena z Booking.com${S.ob.ogloszenia > 1 ? " (średnia z obu ogłoszeń, ważona liczbą opinii)" : ""} i najnowsze komentarze. Bez imion gości.</p>
+      <div class="opinie"><div><div class="ocena-duza"><span class="nota duza">${j.ocena.toLocaleString("pl-PL")}</span><div><b>${slowo}</b><small>${j.opinii} opinii</small></div></div>
+        <div class="kat">${kat.map(k => `<div><span>${esc(k.nazwa)}</span><i><b style="width:${k.ocena * 10}%"></b></i><em>${k.ocena.toLocaleString("pl-PL")}</em></div>`).join("")}</div>
+        ${kat.length > 1 ? `<p class="hint">Najlepiej: ${esc(kat[0].nazwa.toLowerCase())}. Najsłabiej: ${esc(kat[kat.length - 1].nazwa.toLowerCase())} (${kat[kat.length - 1].ocena.toLocaleString("pl-PL")}).</p>` : ""}</div>
+        <div><h4 class="plus">Co chwalą</h4>${plus.length ? plus.map(x => opn(x) + `<p>${esc(x.plusy)}</p></div>`).join("") : `<p class="hint">Brak nowych komentarzy z zaletami.</p>`}</div>
+        <div><h4 class="minus">Na co zwracają uwagę</h4>${minus.length ? minus.map(x => opn(x) + `<p>${esc(x.minusy)}</p></div>`).join("") : `<p class="hint">W najnowszych opiniach goście nie wskazali wad.</p>`}</div></div></div>`;
+  } catch (e) { /* bez opinii: reszta analizy działa */ }
+}
+
+// rabaty za dłuższy pobyt. Uwaga: cena pobytu to suma cen poszczególnych nocy, więc porównanie „7 nocy wobec 3 nocy”
+// od dnia, w którym ceny nocy się zmieniają (np. majówka, potem taniej), pokazałoby fałszywy „rabat”. Dlatego szukamy
+// okresu, w którym kalendarz ma tę samą cenę i ten sam minimalny pobyt przez wiele dni z rzędu: tam różnica ceny za noc
+// między krótszym a dłuższym pobytem to rzeczywisty rabat (sprawdzone 7.12.2026: mikroKlimat 1.05 „−15%” = majówka).
+async function rabaty(ob, j, z, mins){
+  const set = h => { $("rabTile").innerHTML = h; };
+  const dni = j.dni, cc = x => x.cena_cennik || x.cena;
+  let best = null;
+  for (let i = 0; i < dni.length; i++) {
+    if (!dni[i].cena) continue;
+    let k = i; while (k + 1 < dni.length && dni[k + 1].cena && cc(dni[k + 1]) === cc(dni[i]) && dni[k + 1].min === dni[i].min) k++;
+    const nocy = k - i + dni[i].min;   // noce o tej samej cenie, licząc od dnia i
+    if (!best || nocy > best.nocy) best = {i, nocy, p: dni[i]};
+    i = k;
+  }
+  const baza = best ? best.p.min : null;
+  const noce = best ? [7, 14].filter(n => n > baza && n <= best.nocy) : [];
+  if (!best || !noce.length) {
+    set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big" style="font-size:18px">nie da się sprawdzić</div>
+      <small>W tym okresie cena zmienia się co kilka dni, więc różnicy ceny za noc nie można przypisać długości pobytu. Wybierz dłuższy okres.</small>`);
+    return;
+  }
+  const p = best.p;
+  try {
+    const odp = await api("/szybko/pobyty", {id: ob.id, przyjazd: p.d, noce: [baza, ...noce]});
+    const b = odp.pobyty.find(x => x.noce === baza), ref = b && b.cena;
+    const inne = odp.pobyty.filter(x => x.noce !== baza && x.cena);
+    const rab = ref ? inne.map(x => ({n: x.noce, p: pct(x.cena, ref)})) : [];
     const najl = rab.length ? Math.min(...rab.map(x => x.p)) : null;
-    const wolnych = b && b.wolnych;
     set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big">${najl == null ? "brak danych" : najl <= -3 ? `do −${-najl}%` : "brak rabatu"}</div>
       ${rab.length ? `<div class="pille">${rab.map(x => `<span class="${x.p <= -3 ? "tak" : ""}">${nocTxt(x.n)}: ${x.p <= -3 ? "−" + -x.p + "%" : x.p >= 3 ? "+" + x.p + "%" : "bez rabatu"}</span>`).join("")}</div>` : ""}
-      <small>Przyjazd ${dd(p.d)}: cena za noc bez opłat wobec pobytu ${nocTxt(baza)} (${zl(ref)}).</small>`);
+      <small>Przyjazd ${dd(p.d)}, gdy każda noc kosztuje tyle samo: cena za noc po promocjach, bez podatków, wobec pobytu ${nocTxt(baza)} (${zl(ref)}).</small>`);
     const w = [];
-    if (najl != null) w.push(["rabat", najl <= -3 ? "Masz rabaty za dłuższy pobyt" : "Brak rabatów za dłuższy pobyt", najl <= -3 ? rab.filter(x => x.p <= -3).map(x => `${nocTxt(x.n)}: −${-x.p}%`).join(", ") + ` wobec pobytu ${nocTxt(baza)}.` : "Przy dłuższym pobycie cena za noc jest taka sama lub wyższa. Rabat tygodniowy to częsta praktyka, którą warto rozważyć."]);
+    if (najl != null) w.push(["rabat", najl <= -3 ? "Masz rabaty za dłuższy pobyt" : "Brak rabatów za dłuższy pobyt", najl <= -3 ? rab.filter(x => x.p <= -3).map(x => `${nocTxt(x.n)}: −${-x.p}%`).join(", ") + ` wobec pobytu ${nocTxt(baza)}.` : `Przy dłuższym pobycie cena za noc jest taka sama. Rabat tygodniowy to częsta praktyka, którą warto rozważyć. (Różnice w okresach, gdy cena zmienia się z dnia na dzień, np. w majówkę, to nie rabat.)`]);
     if (b && b.razem) {
       const pr = (b.promocje || []).map(x => `${x.nazwa.replace(/^Oferta /, "promocja ")} −${zl(x.kwota)}${b.baza ? ` (−${Math.round(100 * x.kwota / b.baza)}%)` : ""}`);
       const pd = (b.podatki || []).map(x => `${x.nazwa.replace(/^(\d+) ?% VAT$/, "VAT $1%").replace(/^Podatek miejski$/, "opłata klimatyczna")} +${zl(x.kwota)}`);
@@ -449,10 +592,127 @@ async function rabaty(ob, z, mins){
         (b.genius ? ` Zalogowani członkowie programu Genius dostają dodatkowo −${b.genius}%.` : "")]);
       if (pr.length) w.push(["rabat", "Aktywne promocje", `${pr.join(", ").replace(/^./, c => c.toUpperCase())}. Promocje ustawia obiekt; widać je jako przekreśloną cenę na Booking.com.`]);
     }
-    if (wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = ap.length > 1 && new Set(ap.map(a => a.razem)).size > 1;
-      w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}${a.sztuk > 1 ? ` (${a.sztuk} wolne)` : ""}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
+    if (b && b.wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = ap.length > 1 && new Set(ap.map(a => a.razem)).size > 1;
+      w.push(["dom", `Wolne apartamenty: ${b.wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}${a.sztuk > 1 ? ` (${a.sztuk} wolne)` : ""}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
     $("widzimy").insertAdjacentHTML("beforeend", w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join(""));
   } catch (e) { set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big" style="font-size:16px">nie udało się sprawdzić</div><small>${esc(e.message)}</small>`); }
+}
+
+// ===== porównanie z konkurencją (RapidAPI / Booking.com) =====
+const KONK_MAX = 8;
+async function kandydaci(ob, r){
+  const klucz = "sp_konk_" + ob.id;
+  S.konk = {lista: [], wybrane: new Set(JSON.parse(localStorage.getItem(klucz) || "null") || []), dodane: JSON.parse(localStorage.getItem(klucz + "_d") || "[]"), wyniki: {}};
+  try {
+    const j = await api("/szybko/kandydaci", {miasto_id: ob.miasto_id, przyjazd: r.przyjazd, noce: r.noce, lat: ob.lat, lon: ob.lon, wyklucz: ob.id});
+    S.konk.lista = j.obiekty.slice(0, 24);
+    if (!localStorage.getItem(klucz)) S.konk.lista.slice(0, 5).forEach(o => S.konk.wybrane.add(o.id));
+  } catch (e) { $("konkBox").innerHTML = `<p class="warn">${esc(e.message)}</p>`; return; }
+  rysujKandydatow(ob, r);
+}
+function rysujKandydatow(ob, r){
+  const K = S.konk, klucz = "sp_konk_" + ob.id;
+  const wszystkie = [...K.dodane.filter(d => !K.lista.some(o => o.id === d.id)), ...K.lista];
+  const karta = o => `<label class="kand${K.wybrane.has(o.id) ? " on" : ""}"><input type="checkbox" data-id="${esc(o.id)}"${K.wybrane.has(o.id) ? " checked" : ""}>
+    ${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : `<span class="brakfoto"></span>`}
+    <span><b>${esc(o.nazwa)}</b><small>${o.km != null ? `${o.km < 1 ? Math.round(o.km * 1000) + " m" : o.km.toLocaleString("pl-PL") + " km"} od Ciebie` : "dodany ręcznie"}${o.ocena ? ` · ocena ${o.ocena.toLocaleString("pl-PL")} (${o.opinii})` : ""}</small>
+    <small>${o.cena_pobyt ? `${zl(o.cena_pobyt)} za ${nocTxt(r.noce)}` : o.recznie ? "sprawdzimy po wybraniu" : ""}${o.uklad ? ` · ${esc(o.uklad)}` : ""}</small></span></label>`;
+  $("konkBox").innerHTML = `
+    <div class="search" style="margin-bottom:14px"><input id="konkInput" placeholder="Dopisz obiekt z Booking.com, np. nazwa konkurenta" autocomplete="off"><div class="sugg" id="konkSugg"></div></div>
+    <div class="kandydaci">${wszystkie.map(karta).join("")}</div>
+    <div class="go" style="margin-top:16px"><button class="btn btn-dark" id="konkBtn"${K.wybrane.size ? "" : " disabled"}>Porównaj (${K.wybrane.size})</button>
+      <span class="hint" style="margin:0">Najwyżej ${KONK_MAX} obiektów. Wynik w kilkanaście sekund.</span></div>
+    <div id="konkWynik"></div>`;
+  $("konkBox").querySelectorAll("input[data-id]").forEach(el => el.onchange = () => {
+    if (el.checked && K.wybrane.size >= KONK_MAX) { el.checked = false; return; }
+    el.checked ? K.wybrane.add(el.dataset.id) : K.wybrane.delete(el.dataset.id);
+    el.closest(".kand").classList.toggle("on", el.checked);
+    localStorage.setItem(klucz, JSON.stringify([...K.wybrane]));
+    $("konkBtn").textContent = `Porównaj (${K.wybrane.size})`; $("konkBtn").disabled = !K.wybrane.size; });
+  $("konkBtn").onclick = () => porownaj(ob, r);
+  let t = null, nr = 0;
+  $("konkInput").oninput = () => { clearTimeout(t); const q = $("konkInput").value.trim();
+    if (q.length < 3) { $("konkSugg").classList.remove("on"); return; }
+    t = setTimeout(async () => { const n = ++nr;
+      $("konkSugg").innerHTML = `<button type="button" disabled><small>Szukamy na Booking.com…</small></button>`; $("konkSugg").classList.add("on");
+      try { const j = await api("/szukaj?q=" + encodeURIComponent(q)); if (n !== nr) return;
+        const lis = j.obiekty.filter(o => o.id !== ob.id);
+        $("konkSugg").innerHTML = lis.length ? lis.map((o, i) => `<button type="button" class="it" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}</small></span></button>`).join("")
+          : `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu. Booking.com nie podpowiada obiektów, które nic nie sprzedają.</small></button>`;
+        $("konkSugg").querySelectorAll("[data-i]").forEach(el => el.onclick = () => { const o = lis[+el.dataset.i];
+          if (!K.dodane.some(d => d.id === o.id) && !K.lista.some(d => d.id === o.id)) K.dodane.unshift({id: o.id, nazwa: o.nazwa.split(/ [-–] /)[0], zdjecie: o.zdjecie, km: o.lat != null && ob.lat != null ? odl(ob, o) : null, recznie: true});
+          if (K.wybrane.size < KONK_MAX) K.wybrane.add(o.id);
+          localStorage.setItem(klucz, JSON.stringify([...K.wybrane])); localStorage.setItem(klucz + "_d", JSON.stringify(K.dodane.slice(0, 10)));
+          rysujKandydatow(ob, r); });
+      } catch (e) { $("konkSugg").innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
+}
+const odl = (a, b) => { const q = Math.PI / 180, x = (b.lon - a.lon) * q * Math.cos((a.lat + b.lat) * q / 2), y = (b.lat - a.lat) * q; return Math.round(6371 * Math.hypot(x, y) * 100) / 100; };
+
+async function porownaj(ob, r){
+  const K = S.konk, j0 = S.wynik;
+  const ids = [...K.wybrane];
+  const info = id => K.lista.find(o => o.id === id) || K.dodane.find(o => o.id === id) || {id, nazwa: id};
+  $("konkBtn").disabled = true;
+  $("konkWynik").innerHTML = `<div class="proba"><span class="spin"></span>Sprawdzamy ${ids.length} ${ids.length === 1 ? "obiekt" : ids.length < 5 ? "obiekty" : "obiektów"}: kalendarz cen i cenę pobytu ${dd(r.przyjazd)}, ${nocTxt(r.noce)}…</div>`;
+  await Promise.all(ids.map(async id => {
+    if (K.wyniki[id] && K.wyniki[id].od === j0.od && K.wyniki[id].do === j0.do) return;
+    const [kal, pob] = await Promise.all([
+      api("/szybko", {id, od: j0.od, do: j0.do}).catch(e => ({blad: e.message})),
+      api("/szybko/pobyty", {id, przyjazd: r.przyjazd, noce: [r.noce]}).catch(e => ({blad: e.message}))]);
+    K.wyniki[id] = {od: j0.od, do: j0.do, kal, pobyt: pob.pobyty ? pob.pobyty[0] : null};
+  }));
+  $("konkBtn").disabled = false;
+  K.pokazane = ids.map(id => ({...info(id), ...K.wyniki[id]}));
+  konkTabela();
+}
+
+function konkTabela(){
+  const K = S.konk; if (!K || !K.pokazane) return;
+  const r = S.wynik.rynek, ja = S.mojPobyt, j0 = S.wynik, dni = j0.dni.map(x => x.d);
+  const nazwaJa = S.nazwa;
+  // 1) ten sam pobyt: ten sam dzień przyjazdu, ta sama liczba nocy, 2 osoby; cena, jaką płaci gość
+  const wiersze = [{ja: true, nazwa: nazwaJa, ocena: S.opinie && S.opinie.ocena, opinii: S.opinie && S.opinie.opinii, pobyt: ja},
+    ...K.pokazane.map(o => ({nazwa: o.nazwa, ocena: o.ocena, opinii: o.opinii, km: o.km, pobyt: o.pobyt, zdjecie: o.zdjecie}))];
+  const zCena = wiersze.filter(w => w.pobyt && w.pobyt.razem).sort((a, b) => a.pobyt.razem - b.pobyt.razem);
+  const bezCeny = wiersze.filter(w => !(w.pobyt && w.pobyt.razem));
+  const konkCeny = zCena.filter(w => !w.ja).map(w => w.pobyt.razem);
+  const medK = konkCeny.length ? med(konkCeny) : null;
+  const miejsce = ja && ja.razem ? zCena.findIndex(w => w.ja) + 1 : null;
+  const wiersz = w => `<tr class="${w.ja ? "ja" : ""}"><td>${w.ja ? "<b>Ty: </b>" : ""}${esc(w.nazwa)}${w.km != null ? `<small>${w.km < 1 ? Math.round(w.km * 1000) + " m" : w.km.toLocaleString("pl-PL") + " km"}</small>` : ""}</td>
+    <td class="n">${w.ocena ? w.ocena.toLocaleString("pl-PL") : "–"}</td>
+    <td class="n"><b>${w.pobyt && w.pobyt.razem ? zl(w.pobyt.razem) : "brak oferty"}</b>${w.pobyt && w.pobyt.razem ? `<small>${zl(w.pobyt.razem / r.noce)} za noc</small>` : ""}</td>
+    <td class="n">${w.pobyt && w.pobyt.razem && medK ? (w.ja || konkCeny.length > 1 ? `${pct(w.pobyt.razem, medK) > 0 ? "+" : ""}${pct(w.pobyt.razem, medK)}%` : "") : ""}</td>
+    <td class="n">${w.pobyt && w.pobyt.wolnych ? w.pobyt.wolnych : "–"}</td>
+    <td>${w.pobyt && w.pobyt.promocje && w.pobyt.promocje.length ? esc(w.pobyt.promocje.map(p => p.nazwa.replace(/^Oferta /, "")).join(", ")) : ""}</td></tr>`;
+  // 2) kalendarz dzień po dniu: cena za noc z cennika z VAT, tylko dni z ofertą u Ciebie i co najmniej 2 konkurentów
+  const PAL = ["#E0892B", "#3E7CB1", "#2E9E6B", "#9B5DE5", "#C2410C", "#0E7490", "#B45309", "#6B7280"];
+  const serie = [{nazwa: nazwaJa, kolor: "#0F1115", szer: 2.8, kropki: true, ceny: Object.fromEntries(j0.dni.filter(x => x.cena).map(x => [x.d, x.cena]))},
+    ...K.pokazane.filter(o => o.kal && o.kal.dni).map((o, i) => ({nazwa: o.nazwa, kolor: PAL[i % PAL.length], szer: 1.6, ceny: Object.fromEntries(o.kal.dni.filter(x => x.cena).map(x => [x.d, x.cena]))}))];
+  const roznice = [];
+  dni.forEach(d => { const moja = serie[0].ceny[d]; const inne = serie.slice(1).map(s => s.ceny[d]).filter(v => v > 0);
+    if (moja && inne.length >= 2) roznice.push(pct(moja, med(inne))); });
+  const medRozn = roznice.length >= 3 ? med(roznice.map(x => x + 1000)) - 1000 : null;
+  const minPob = K.pokazane.map(o => { const m = o.kal && o.kal.dni ? [...new Set(o.kal.dni.filter(x => x.cena).map(x => x.min))].sort((a, b) => a - b) : [];
+    const z = o.kal && o.kal.dni ? o.kal.dni.filter(x => x.cena).length : 0; return {nazwa: o.nazwa, m, z}; });
+  const mojeMin = [...new Set(j0.dni.filter(x => x.cena).map(x => x.min))].sort((a, b) => a - b);
+  const wnioski = [];
+  if (miejsce) wnioski.push(["cena", `${miejsce}. miejsce od najtańszego na ${zCena.length}`, `Ten sam pobyt (przyjazd ${dd(r.przyjazd)}, ${nocTxt(r.noce)}, 2 osoby), cena dla gościa z promocjami i opłatami.${medK ? ` Mediana konkurencji: ${zl(medK)}, Ty: ${zl(ja.razem)} (${pct(ja.razem, medK) > 0 ? "+" : ""}${pct(ja.razem, medK)}%).` : ""}`]);
+  if (medRozn != null) wnioski.push(["wykres", Math.abs(medRozn) < 3 ? "Cennik na poziomie konkurencji" : medRozn > 0 ? `Cennik wyżej o ${medRozn}%` : `Cennik niżej o ${-medRozn}%`, `Typowy dzień (mediana z ${roznice.length} dni, w których Ty i co najmniej 2 konkurentów macie ofertę), cena za noc z cennika z VAT.`]);
+  if (bezCeny.filter(w => !w.ja).length) wnioski.push(["kal", `${bezCeny.filter(w => !w.ja).length} bez oferty na ten pobyt`, bezCeny.filter(w => !w.ja).map(w => w.nazwa).join(", ") + ". Zajęte, minimalny pobyt dłuższy niż " + nocTxt(r.noce) + " albo sprzedaż jeszcze nie ruszyła."]);
+  const dluzsze = minPob.filter(x => x.m.length && mojeMin.length && x.m[0] < mojeMin[0]);
+  if (dluzsze.length) wnioski.push(["noc", `${dluzsze.length} z ${minPob.length} przyjmuje krótsze pobyty`, dluzsze.map(x => `${x.nazwa}: od ${nocTxt(x.m[0])}`).join(", ") + `. U Ciebie od ${nocTxt(mojeMin[0])}.`]);
+  const nieSprz = minPob.filter(x => !x.z);
+  if (nieSprz.length) wnioski.push(["kal", `${nieSprz.length} bez żadnej oferty w okresie`, nieSprz.map(x => x.nazwa).join(", ") + ". Ten obiekt nie sprzedaje tych terminów przez Booking.com (zajęte albo sprzedaż zamknięta)."]);
+  $("konkWynik").innerHTML = `
+    <h3 style="margin:26px 0 4px">Ten sam pobyt u Ciebie i u konkurencji</h3>
+    <p class="sub" style="margin-bottom:10px">Przyjazd ${dataPL(r.przyjazd)}, ${nocTxt(r.noce)}, 2 osoby. Cena, jaką gość widzi na Booking.com bez logowania: z promocjami, VAT i opłatą klimatyczną.</p>
+    <div class="tabwrap"><table class="pr konk"><thead><tr><th>Obiekt</th><th>Ocena</th><th>Cena pobytu</th><th>Wobec mediany</th><th>Wolne jedn.</th><th>Promocje</th></tr></thead>
+      <tbody>${[...zCena, ...bezCeny].map(wiersz).join("")}</tbody></table></div>
+    <div class="widzimy" style="margin-top:16px">${wnioski.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join("")}</div>
+    ${serie.length > 1 ? `<h3 style="margin:26px 0 4px">Cena za noc dzień po dniu: Ty i konkurencja</h3>
+      <p class="sub" style="margin-bottom:8px">Cena z cennika z VAT, przed promocjami, przy najkrótszym pobycie, jaki każdy obiekt przyjmuje w danym dniu. Przerwa w linii: brak oferty.</p>
+      ${wykresCen(dni, serie, "Ceny za noc: Ty i konkurencja")}${legWykresu(serie)}
+      <p class="hint">Minimalny pobyt: ${esc(nazwaJa)} ${mojeMin.length ? "od " + nocTxt(mojeMin[0]) : "–"}; ${minPob.map(x => `${esc(x.nazwa)} ${x.m.length ? "od " + nocTxt(x.m[0]) : "brak oferty"}`).join("; ")}.</p>` : ""}`;
 }
 
 // start
