@@ -88,7 +88,10 @@ def test_krotki_okres_kazdy_dzien_i_szczegoly(tmp_path):
     assert any(v for v in c["2"]["3"]) and all(v is None or v >= 0 for v in c["2"]["3"])
     assert s["miesiace"] and s["zdania"]
     w = sz["obiekty"][0]["wolne"]
-    assert len(w) == 14 and all(x in (0, 1, 2, 4, 8) for x in w) and max(w) == 8
+    assert len(w) == 14 and all(x in (None, 0, 1, 2, 4, 8) for x in w) and max(x or 0 for x in w) == 8
+    # bez oferty na 1 apartament (pobyt sondy) liczba wolnych jest nieznana, nie zero
+    baza = sz["obiekty"][0]["ceny"]["2"]["3"]
+    assert all((x is None) == (not baza[i]) for i, x in enumerate(w))
 
 
 def test_zdania_podsumowania():
@@ -232,3 +235,19 @@ def test_swieze_dane_i_indeks(tmp_path):
     ix = json.load(open(an / "indeks.json", encoding="utf-8"))
     assert ix[0]["id"] == "a1" and ix[0]["obiekt"] == "g815488-d1" and ix[0]["tryb"] == "sam"
     assert ix[0]["od"] == "2027-07-05" and ix[0]["konkurenci"] == [] and ix[0]["czas"].endswith("Z")
+
+
+def test_skan_w_czesciach_daje_to_samo(tmp_path):
+    """Skan jednego obiektu w 3 równoległych częściach po scaleniu ma te same wiersze co skan w całości."""
+    cal, cz = tmp_path / "cal", tmp_path / "cz"
+    wsp = ["--klucz", "g815488-d1", "--od", "2027-07-05", "--do", "2027-07-11", "--co", "auto", "--tryb", "sam"]
+    run("staylyzer.analiza", "skan", *wsp, "--out", str(cal))
+    for i in (1, 2, 3):
+        run("staylyzer.analiza", "skan", *wsp, "--czesc", f"{i}/3", "--out", str(cz))
+    assert len(list(cz.glob("*__*.json"))) == 3
+    from staylyzer.analiza import scal_czesci
+    scal_czesci(str(cz))
+    a = json.load(open(cal / "g815488-d1.json", encoding="utf-8"))["rows"]
+    b = json.load(open(cz / "g815488-d1.json", encoding="utf-8"))["rows"]
+    klucz = lambda r: (r[1], r[2], r[3], r[8])
+    assert sorted(map(klucz, a)) == sorted(map(klucz, b)) and not list(cz.glob("*__*.json"))
