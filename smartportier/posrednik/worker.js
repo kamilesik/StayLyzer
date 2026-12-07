@@ -263,16 +263,33 @@ async function dcGet(env, sciezka, params, ttl = 0) {
   return j;
 }
 
-// GET /szukaj?q=nazwa → obiekty z Booking.com (podpowiedzi przy wpisywaniu)
+// GET /szukaj?q=nazwa → obiekty z Booking.com (podpowiedzi przy wpisywaniu).
+// Jeden obiekt bywa wystawiony w kilku ogłoszeniach (np. z powodów księgowych): ta sama nazwa i to samo miejsce.
+// Takie ogłoszenia łączymy w jedną podpowiedź, a id to lista "id1,id2" (wolne apartamenty liczymy razem).
+const normNazwa = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(ii|iii|iv|2|3|4)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const odlKm = (a, b) => { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) * r / 2), y = (b.lat - a.lat) * r;
+  return 6371 * Math.hypot(x, y); };
+function polaczOgloszenia(lista) {
+  const wyn = [];
+  for (const o of lista) {
+    const ten = wyn.find(w => normNazwa(w.nazwa) === normNazwa(o.nazwa) && w.lat != null && o.lat != null && odlKm(w, o) < 0.3);
+    if (ten) { ten.id += "," + o.id; ten.ogloszenia += 1; } else wyn.push({...o, ogloszenia: 1});
+  }
+  return wyn;
+}
 async function szukaj(env, req, q) {
   q = String(q || "").trim().slice(0, 80);
   if (q.length < 3) return json(env, req, {obiekty: []});
   const j = await dcGet(env, "searchDestination", {query: q}, 7 * 86400);
-  const obiekty = (j.data || []).filter(x => x.dest_type === "hotel").slice(0, 8).map(x => ({
+  const obiekty = polaczOgloszenia((j.data || []).filter(x => x.dest_type === "hotel").slice(0, 10).map(x => ({
     id: String(x.dest_id), nazwa: x.name, miejsce: [x.city_name, x.region].filter(Boolean).join(", "),
-    miasto: x.city_name, miasto_id: String(x.city_ufi || ""), lat: x.latitude, lon: x.longitude, zdjecie: x.image_url}));
+    miasto: x.city_name, miasto_id: String(x.city_ufi || ""), lat: x.latitude, lon: x.longitude, zdjecie: x.image_url}))).slice(0, 8);
   return json(env, req, {obiekty});
 }
+
+// "123" albo "123,456" (kilka ogłoszeń jednego obiektu) → lista id, najwyżej 4
+const ID_RE = /^\d{3,12}(,\d{3,12}){0,3}$/;
+const listaId = v => String(v || "").replace(/\s/g, "");
 
 const dodajDni = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dniMiedzy = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
@@ -282,21 +299,28 @@ const dniMiedzy = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.pars
 async function szybko(env, req) {
   if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
   const b = await req.json().catch(() => ({}));
-  const id = String(b.id || "");
+  const id = listaId(b.id), ids = id.split(",");
   const od = DATE_RE.test(b.od || "") ? b.od : null, doo = DATE_RE.test(b.do || "") ? b.do : null;
-  if (!/^\d{3,12}$/.test(id) || !od || !doo || doo < od) return json(env, req, {blad: "Wybierz obiekt z listy i poprawny okres."}, 400);
+  if (!ID_RE.test(id) || !od || !doo || doo < od) return json(env, req, {blad: "Wybierz obiekt z listy i poprawny okres."}, 400);
   if (dniMiedzy(od, doo) > 184) return json(env, req, {blad: "Najdłuższy okres to pół roku."}, 400);
   const t0 = Date.now();
   // kalendarz: po miesiącu na zapytanie (dłuższe zakresy API ucina), równolegle, pamięć 6 godzin
   const kawalki = []; for (let a = od; a <= doo; a = dodajDni(a, 31)) kawalki.push([a, [dodajDni(a, 30), doo].sort()[0]]);
-  const odp = await Promise.all(kawalki.map(([a, z]) => dcGet(env, "getAvailability",
-    {hotel_id: id, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)));
-  const ceny = {}, minp = {};
-  for (const j of odp) {
-    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) ceny[d] = Math.round(v);
-    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) minp[d] = v;
+  // przy kilku ogłoszeniach jednego obiektu: dzień ma ofertę, jeśli ma ją którekolwiek ogłoszenie; cena = najtańsze z nich
+  const odp = await Promise.all(ids.flatMap(h => kawalki.map(async ([a, z]) => ({h, j: await dcGet(env, "getAvailability",
+    {hotel_id: h, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)}))));
+  const ceny = {}, minp = {};   // [dzień][ogłoszenie]
+  for (const {h, j} of odp) {
+    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) (ceny[d] = ceny[d] || {})[h] = Math.round(v);
+    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo) (minp[d] = minp[d] || {})[h] = v;
   }
-  const dni = []; for (let d = od; d <= doo; d = dodajDni(d, 1)) dni.push({d, cena: ceny[d] || null, min: minp[d] || null});
+  const dni = [];
+  for (let d = od; d <= doo; d = dodajDni(d, 1)) {
+    const c = Object.entries(ceny[d] || {}).filter(([, v]) => v > 0).sort((p, q) => p[1] - q[1]);
+    const dz = {d, cena: c.length ? c[0][1] : null, min: c.length ? (minp[d] || {})[c[0][0]] || null : null};
+    if (ids.length > 1) dz.ogloszen = c.length;
+    dni.push(dz);
+  }
   // rynek: termin w środku okresu (najbliższy dzień z ofertą), pobyt = najczęstszy minimalny pobyt obiektu
   let rynek = null;
   const zOferta = dni.filter(x => x.cena);
@@ -321,22 +345,34 @@ async function szybko(env, req) {
   return json(env, req, {id, od, do: doo, dni, rynek, czas: new Date().toISOString(), ms: Date.now() - t0});
 }
 
-// POST /szybko/pobyty {id, przyjazd, noce: [n…]} → cena za noc i wolne pokoje dla konkretnych pobytów (rabaty).
-// Zapytanie jest wolne (do ~30 s), dlatego strona woła je po pokazaniu wyniku.
+// POST /szybko/pobyty {id, przyjazd, noce: [n…]} → dla każdego pobytu: wszystkie wolne apartamenty (getRoomList, ~1–2 s)
+// z ceną taką, jak widzi gość na Booking.com (z rabatami, podatkami i opłatami), oraz ceną za noc bez opłat (do rabatów).
+// Kilka ogłoszeń jednego obiektu ("id1,id2") liczymy razem. Sprawdzone ręcznie 7.12.2026: 6 496,70 zł = Booking.com.
+const kwota = x => x && x.value != null ? +x.value : null;
 async function pobyty(env, req) {
   if (!env.RAPIDAPI_KEY) return json(env, req, {blad: "Brak klucza RapidAPI w pośredniku."}, 501);
   const b = await req.json().catch(() => ({}));
-  const id = String(b.id || ""), przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null;
+  const id = listaId(b.id), ids = id.split(","), przyjazd = DATE_RE.test(b.przyjazd || "") ? b.przyjazd : null;
   const noce = [...new Set((Array.isArray(b.noce) ? b.noce : []).map(Number).filter(n => n >= 1 && n <= 28))].slice(0, 4);
-  if (!/^\d{3,12}$/.test(id) || !przyjazd || !noce.length) return json(env, req, {blad: "Złe parametry."}, 400);
+  if (!ID_RE.test(id) || !przyjazd || !noce.length) return json(env, req, {blad: "Złe parametry."}, 400);
   const wyn = await Promise.all(noce.map(async n => {
     try {
-      const j = await dcGet(env, "getHotelDetails", {hotel_id: id, arrival_date: przyjazd, departure_date: dodajDni(przyjazd, n),
-                                                    adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600);
-      const d = j.data || {}, cp = d.composite_price_breakdown || {};
-      const noc = cp.gross_amount_per_night ? Math.round(cp.gross_amount_per_night.value) : null;
-      return {noce: n, cena: d.soldout ? null : noc, wolnych: d.available_rooms ?? null,
-              oplaty: cp.excluded_amount ? Math.round(cp.excluded_amount.value) : null};
+      const listy = await Promise.all(ids.map(h => dcGet(env, "getRoomList", {hotel_id: h, arrival_date: przyjazd,
+        departure_date: dodajDni(przyjazd, n), adults: 2, room_qty: 1, currency_code: "PLN", languagecode: "pl"}, 6 * 3600)));
+      // jeden apartament (room_id) = jedna wolna jednostka; z kilku taryf bierzemy najtańszą
+      const apt = {};
+      listy.forEach((j, i) => ((j.data && j.data.block) || []).forEach(bl => {
+        const pb = bl.product_price_breakdown || {}, razem = kwota(pb.all_inclusive_amount) ?? kwota(pb.gross_amount);
+        if (razem == null) return;
+        const k = ids[i] + ":" + bl.room_id, bez = kwota(pb.gross_amount) ?? razem;
+        if (!apt[k] || razem < apt[k].razem) apt[k] = {nazwa: bl.room_name || bl.name_without_policy || "Apartament",
+          ogloszenie: ids[i], razem: Math.round(razem), bez_oplat: Math.round(bez), osob: bl.max_occupancy || null};
+      }));
+      const lista = Object.values(apt).sort((p, q) => p.razem - q.razem);
+      const t = lista[0];
+      return {noce: n, wolnych: lista.length, apartamenty: lista,
+              razem: t ? t.razem : null, cena: t ? Math.round(t.bez_oplat / n) : null, cena_gosc: t ? Math.round(t.razem / n) : null,
+              oplaty: t ? t.razem - t.bez_oplat : null};
     } catch (e) { return {noce: n, blad: e.message}; }
   }));
   return json(env, req, {id, przyjazd, pobyty: wyn});

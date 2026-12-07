@@ -262,7 +262,7 @@ $("obInput").oninput = () => {
     try {
       const j = await api("/szukaj?q=" + encodeURIComponent(q));
       if (n !== szukajN) return;
-      $("obSugg").innerHTML = j.obiekty.length ? j.obiekty.map((o, i) => `<button type="button" class="it" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}</small></span></button>`).join("")
+      $("obSugg").innerHTML = j.obiekty.length ? j.obiekty.map((o, i) => `<button type="button" class="it" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}${o.ogloszenia > 1 ? ` · ${o.ogloszenia} ogłoszenia na Booking.com, liczymy je razem` : ""}</small></span></button>`).join("")
         : `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość.</small></button>`;
       $("obSugg").querySelectorAll("[data-i]").forEach(el => el.onclick = () => wybierz(j.obiekty[+el.dataset.i]));
     } catch (e) { if (n === szukajN) $("obSugg").innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; }
@@ -271,7 +271,7 @@ $("obInput").oninput = () => {
 function wybierz(o){
   $("obSugg") && $("obSugg").classList.remove("on");
   S.ob = o; localStorage.setItem("sp_ob", JSON.stringify(o));
-  $("obBox").innerHTML = `<div class="wybrany">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<div><b>${esc(o.nazwa)}</b><small class="hint">${esc(o.miejsce)}</small></div>
+  $("obBox").innerHTML = `<div class="wybrany">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<div><b>${esc(o.nazwa)}</b><small class="hint">${esc(o.miejsce)}${o.ogloszenia > 1 ? ` · ${o.ogloszenia} ogłoszenia na Booking.com, liczymy je razem jako jeden obiekt` : ""}</small></div>
     <button class="btn btn-ghost-dark zmien" id="zmienBtn">Zmień</button></div>`;
   $("zmienBtn").onclick = () => { S.ob = null; localStorage.removeItem("sp_ob"); location.reload(); };
   $("okresCard").hidden = false;
@@ -395,7 +395,7 @@ function wynik(ob, j){
     <div class="fresh"><span>Ceny z Booking.com sprawdzone dziś o ${kiedy}.</span><button class="btn btn-ghost-dark" id="newBtn2">Nowa analiza</button></div>
     <div class="headline">${head}</div>
     <div class="card"><h2>Twój obiekt w liczbach</h2>
-      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu.</p>
+      <p class="sub">Dane z Booking.com dla 2 osób, od ${dataPL(j.od)} do ${dataPL(j.do)} Cena za noc dotyczy najkrótszego pobytu, jaki da się zarezerwować w danym dniu. To cena z kalendarza Booking.com: przed rabatami, bez podatków i opłat. Cenę, którą płaci gość, pokazujemy niżej.</p>
       <div class="liczby">
         <div class="tile"><div class="ttl">${ik("cena")}Średnia cena za noc</div><div class="big">${srTxt}</div>
           ${mn ? `<div class="mm"><span>▼ najtaniej<b>${zl(mn.cena)}</b>${dd(mn.d)}</span><span>▲ najdrożej<b>${zl(mx.cena)}</b>${dd(mx.d)}</span></div>` : ""}</div>
@@ -409,7 +409,7 @@ function wynik(ob, j){
     </div>
     ${rynekHTML}
     ${z.length ? `<div class="card"><h2>Kalendarz cen: ${esc(nazwa)}</h2>
-      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy).</p>
+      <p class="sub">Cena za noc dla każdego dnia przyjazdu, przy najkrótszym pobycie, jaki da się wtedy zarezerwować („od 7 n.”: pobyt od 7 nocy). Przed rabatami, bez podatków i opłat.</p>
       ${kal}
       <div class="leg"><span>taniej<span class="grad"></span>drożej</span><span>▼ najtaniej · ▲ najdrożej</span>
         <span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty</span></div>
@@ -438,10 +438,12 @@ async function rabaty(ob, z, mins){
     const wolnych = b && b.wolnych;
     set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big">${najl == null ? "brak danych" : najl <= -3 ? `do −${-najl}%` : "brak rabatu"}</div>
       ${rab.length ? `<div class="pille">${rab.map(x => `<span class="${x.p <= -3 ? "tak" : ""}">${nocTxt(x.n)}: ${x.p <= -3 ? "−" + -x.p + "%" : x.p >= 3 ? "+" + x.p + "%" : "bez rabatu"}</span>`).join("")}</div>` : ""}
-      <small>Przyjazd ${dd(p.d)}: cena za noc wobec pobytu ${nocTxt(baza)} (${zl(ref)}).${b && b.oplaty ? ` Do tego opłaty na miejscu ok. ${zl(b.oplaty)}.` : ""}</small>`);
+      <small>Przyjazd ${dd(p.d)}: cena za noc bez opłat wobec pobytu ${nocTxt(baza)} (${zl(ref)}).</small>`);
     const w = [];
     if (najl != null) w.push(["rabat", najl <= -3 ? "Masz rabaty za dłuższy pobyt" : "Brak rabatów za dłuższy pobyt", najl <= -3 ? rab.filter(x => x.p <= -3).map(x => `${nocTxt(x.n)}: −${-x.p}%`).join(", ") + ` wobec pobytu ${nocTxt(baza)}.` : "Przy dłuższym pobycie cena za noc jest taka sama lub wyższa. Rabat tygodniowy to częsta praktyka, którą warto rozważyć."]);
-    if (wolnych != null) w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby).`]);
+    if (b && b.razem) w.push(["cena", `Gość płaci ${zl(b.razem)} za ${nocTxt(baza)}`, `Tyle pokazuje Booking.com przy przyjeździe ${dd(p.d)} dla 2 osób, z rabatami, podatkami i opłatami (${zl(b.cena_gosc)} za noc). W tym podatki i opłaty ok. ${zl(b.oplaty)}.`]);
+    if (wolnych != null) { const ap = (b.apartamenty || []).slice(0, 8), roz = new Set(ap.map(a => a.razem)).size > 1;
+      w.push(["dom", `Wolne apartamenty: ${wolnych}`, `Tyle jednostek da się zarezerwować na przyjazd ${dd(p.d)} (${nocTxt(baza)}, 2 osoby)${ob.ogloszenia === 2 ? ", łącznie w obu ogłoszeniach" : ob.ogloszenia > 2 ? `, łącznie we wszystkich ${ob.ogloszenia} ogłoszeniach` : ""}.${roz ? " " + ap.map(a => `${a.nazwa}: ${zl(a.razem)}`).join(", ") + "." : ""}`]); }
     $("widzimy").insertAdjacentHTML("beforeend", w.map(x => `<div class="w">${ik(x[0])}<div><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div></div>`).join(""));
   } catch (e) { set(`<div class="ttl">${ik("rabat")}Rabaty za dłuższy pobyt</div><div class="big" style="font-size:16px">nie udało się sprawdzić</div><small>${esc(e.message)}</small>`); }
 }
