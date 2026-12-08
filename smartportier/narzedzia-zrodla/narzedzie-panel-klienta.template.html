@@ -957,9 +957,33 @@ const legenda = serie => `<div class="leg" style="display:flex;gap:18px;flex-wra
 const MIES_PL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 const TYP_KOL = ["#F2A33A", "#C2410C", "#FCD34D", "#92400E", "#FDBA74", "#78350F"];
 
+// historia sprzedaży z danych właściciela (D.historia: zestawienia miesięczne + eksporty rezerwacji, bez danych osobowych)
+function kartaHistorii(){
+  const H = D.historia;
+  if (!H || !H.lata || !H.lata.length) return "";
+  const lata = [...new Set(H.lata.map(r => r.rok))].sort(), ost3 = lata.slice(-3), mies = [5, 6, 7, 8, 9];
+  const pole = (rok, m, k) => { const r = H.lata.find(x => x.rok === rok && x.miesiac === m); return r ? r[k] : null; };
+  const kat = mies.map(m => ({n: MIES_PL[m - 1]}));
+  const odc = ["#C9CDD4", "#8A93A3", KOL.ja];
+  const s = ost3.map((rok, i) => ({n: String(rok), kol: odc[i + 3 - ost3.length], v: mies.map(m => { const v = pole(rok, m, "oblozenie"); return v == null ? 0 : Math.round(v); })}));
+  const sezon = lata.map(rok => { const w = H.lata.filter(x => x.rok === rok), noce = w.reduce((a, x) => a + x.noce, 0), dost = w.reduce((a, x) => a + x.dostepne, 0), przych = w.reduce((a, x) => a + x.przychod, 0);
+    return {rok, przych, ob: dost ? Math.round(noce / dost * 100) : null, adr: noce ? Math.round(przych / noce) : null}; });
+  let html = `<div class="card" id="historia"><h2>Twoja historia sprzedaży</h2><p class="sub">Obłożenie w miesiącach sezonu w ostatnich latach (procent nocy sprzedanych we wszystkich apartamentach).</p>
+    ${slupki(kat, s, {jedn: "%", podpisX: "miesiąc", wys: 300})}${legenda(s)}
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Sezon (maj–wrzesień)</th><th>Przychód</th><th>Obłożenie</th><th>Średnia cena za noc</th></tr></thead><tbody>
+    ${sezon.slice().reverse().map(r => `<tr><td><b>${r.rok}</b></td><td class="n">${zl(r.przych)}</td><td class="n">${r.ob ?? "–"}%</td><td class="n">${r.adr ? zl(r.adr) : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+  if (H.apartamenty && H.apartamenty.length) html += `<h3 style="margin:18px 0 6px">Apartamenty w sezonie ${H.ostatni_rok}</h3><div class="tabwrap"><table class="pr"><thead><tr><th>Apartament</th><th>Obłożenie</th><th>Średnia cena za noc</th><th>Przychód</th></tr></thead><tbody>
+    ${H.apartamenty.map(a => `<tr><td><b>${esc(a.apartament)}</b></td><td class="n">${Math.round(a.oblozenie)}%</td><td class="n">${a.adr ? zl(a.adr) : "–"}</td><td class="n">${zl(a.przychod)}</td></tr>`).join("")}</tbody></table></div>`;
+  const bk = (H.kanaly || []).filter(k => k.kanal === "booking");
+  if (bk.length) { const k = bk[0], w = k.wyprzedzenie && k.wyprzedzenie.miesiace || {};
+    html += `<h3 style="margin:18px 0 6px">Booking.com ${esc((k.lata || []).join(", "))}</h3><p style="margin:0">${k.rezerwacji} rezerwacji, z czego ${k.anulacje_proc}% anulowano. Zrealizowane: ${k.noce} nocy, ${zl(k.przychod)} od gości, ${zl(k.przychod_netto)} po prowizji (${zl(k.adr_netto)} za noc).</p>
+      <p class="hint" style="margin:6px 0 0">Połowa gości rezerwuje co najmniej: ${mies.filter(m => w[m] && w[m].rezerwacji >= 3).map(m => `${MIES_PL[m - 1]} ${Math.round(w[m].mediana_dni)} dni przed przyjazdem (${w[m].rezerwacji} rez.)`).join(" · ") || "za mało rezerwacji"}.</p>`; }
+  return html + `<p class="hint">${esc(H.uwaga || "")}</p></div>`;
+}
+
 function kartaWynikow(){
   const W = D.wyniki;
-  if (!W) return `<div class="card"><h2>Wyniki</h2><p class="hint">Wyniki pojawią się po pierwszych odczytach kalendarzy.</p></div>`;
+  if (!W) return kartaHistorii() + `<div class="card"><h2>Wyniki</h2><p class="hint">Wyniki pojawią się po pierwszych odczytach kalendarzy.</p></div>`;
   const ja = W.ja, ks = W.konkurencja_srednio, dniObs = W.od ? Math.round((dt(D.aktualizacja) - dt(W.od)) / 864e5) : 0;
   let html = `<div class="card"><h2>Sprzedaż w skrócie</h2>
     <div class="zrodlo">Źródło: kalendarze Booking.com odczytywane codziennie od ${W.od ? dataPL(W.od) : "–"} (${dniTxt(dniObs)} obserwacji)</div>
@@ -992,7 +1016,7 @@ function kartaWynikow(){
     <div class="tabwrap"><table class="pr konk"><thead><tr><th>Obiekt</th><th style="width:34%">Od początku</th><th>14 dni</th><th>7 dni</th><th>3 dni</th><th>Szac. przychód</th></tr></thead><tbody>
     ${lista.map(o => `<tr${o.ja ? ' class="ja"' : ""}><td><b>${esc(nazwaKr(o.nazwa))}</b></td><td><div style="display:flex;gap:8px;align-items:center"><div class="pasek" style="flex:1"><i style="width:${o.razem / mx * 100}%;background:${o.ja ? KOL.ja : KOL.konk}"></i></div><b>${o.razem}</b></div></td><td class="n">${o["14"]}</td><td class="n">${o["7"]}</td><td class="n">${o["3"]}</td><td class="n">${o.przychod ? zl(o.przychod) : "–"}</td></tr>`).join("")}
     </tbody></table></div><p class="hint">${esc(W.uwaga)}</p></div>`;
-  return html + `<details class="card"><summary style="cursor:pointer"><b>Surowe dane: kalendarze obserwowanych obiektów (90 dni)</b></summary>${kartaKonkurencji()}</details>`;
+  return html + kartaHistorii() + `<details class="card"><summary style="cursor:pointer"><b>Surowe dane: kalendarze obserwowanych obiektów (90 dni)</b></summary>${kartaKonkurencji()}</details>`;
 }
 
 function rysujZakladke(){
