@@ -224,7 +224,7 @@ function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270, o
     dni.forEach((d, i) => { const p = pasmo[d]; if (p && p[0] > 0) { gora.push([x(i), y(p[1])]); dol.push([x(i), y(p[0])]); } else if (gora.length) { segs.push([gora, dol]); gora = []; dol = []; } });
     if (gora.length) segs.push([gora, dol]);
     pasmoSVG = segs.map(([g, dl]) => `<path d="M${g.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}L${dl.reverse().map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}Z" fill="#DC2626" fill-opacity=".08"/>`).join(""); }
-  const znacz = znaczniki ? dni.map((d, i) => znaczniki[d] ? `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="#9B5DE5" stroke-width="1" stroke-dasharray="2 3"><title>${esc(dDl(d))}: ${esc(znaczniki[d])}</title></line>` : "").join("") : "";
+  const znacz = znaczniki ? dni.map((d, i) => znaczniki[d] ? `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="#E11D48" stroke-width="1" stroke-dasharray="2 3"><title>${esc(dDl(d))}: ${esc(znaczniki[d])}</title></line>` : "").join("") : "";
   const linie = serie.map(s => {
     let p = "", on = false; dni.forEach((d, i) => { const v = s.ceny[d]; if (v > 0) { p += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); on = true; } else on = false; });
     const kropki = s.kropki && n <= 120 ? dni.map((d, i) => s.ceny[d] > 0 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(s.ceny[d]).toFixed(1)}" r="2.4" fill="${s.kolor}"><title>${dDl(d)}: ${zl(s.ceny[d])} (${esc(s.nazwa)})</title></circle>` : "").join("") : "";
@@ -248,7 +248,7 @@ function wykresCen(dni, serie, opis, {pasmo = null, znaczniki = null, H = 270, o
 }
 const legWykresu = (serie, {zBez = true, pasmo = false, znaczniki = false} = {}) => `<div class="leg">${serie.map(s => `<span><span class="sw" style="background:${s.kolor}${s.przer ? ";background:repeating-linear-gradient(90deg," + s.kolor + " 0 5px,transparent 5px 9px)" : ""}"></span>${esc(s.nazwa)}</span>`).join("")}
   ${pasmo ? `<span><i style="background:rgba(220,38,38,.1)"></i>od najtańszego do najdroższego konkurenta</span>` : ""}
-  ${znaczniki ? `<span><span class="sw" style="background:repeating-linear-gradient(90deg,#9B5DE5 0 2px,transparent 2px 5px);height:2px"></span>święto lub długi weekend</span>` : ""}
+  ${znaczniki ? `<span><span class="sw" style="background:repeating-linear-gradient(90deg,#E11D48 0 2px,transparent 2px 5px);height:2px"></span>święto lub długi weekend</span>` : ""}
   <span><i style="background:#FBF3E6"></i>przyjazd w piątek lub sobotę</span>${zBez ? `<span><i style="background:repeating-linear-gradient(45deg,#F4F3EF,#F4F3EF 3px,#E4E2DC 3px,#E4E2DC 6px)"></i>brak oferty Twojego obiektu (zajęte albo zamknięte)</span>` : ""}</div>`;
 // znaczniki świąt w okresie (tylko dni przyjazdu w długi weekend, każde święto raz)
 function znacznikiSwiat(dni){ const o = {}, byly = new Set(); dni.forEach(d => { const s = dlugiWeekend(d); if (s && !byly.has(s + d.slice(0, 4))) { o[d] = s; byly.add(s + d.slice(0, 4)); } }); return o; }
