@@ -22,6 +22,21 @@
 .gl-sugg b{display:block;font-weight:600;font-size:15px}.gl-sugg small{display:block;color:#6B6F78;font-size:13px}
 @media(max-width:600px){.gl-pole{flex-direction:column}}
 </style>
+<style>
+/* Tymczasowe menu „Wszystkie strony” (do ukrycia później) */
+.wsz{position:relative}
+.wsz summary{list-style:none;cursor:pointer;color:rgba(255,255,255,.86)}
+.wsz summary::-webkit-details-marker{display:none}
+.wsz summary::after{content:" ▾"}
+.wsz[open] summary{color:#fff}
+.wsz-panel{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:50;background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:20px 22px;display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:18px 28px;width:min(560px,92vw)}
+.wsz-gr b{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.wsz-gr a{display:block;color:var(--ink)!important;padding:5px 0;font-size:14.5px}
+.wsz-gr a:hover{color:var(--amber-ink)!important}
+.menu a,.wsz summary{white-space:nowrap}
+@media (max-width:1240px) and (min-width:761px){.menu{gap:18px}.menu a[href="#proces"],.menu a[href="#pytania"]{display:none}}
+@media (max-width:760px){.wsz summary{color:var(--ink);padding:12px 14px}.wsz-panel{position:static;transform:none;box-shadow:none;padding:4px 14px 10px;grid-template-columns:1fr;width:auto}}
+</style>
 </head>
 <body>
 
@@ -32,6 +47,7 @@
       <span><span>Smart</span><b>Portier</b></span>
     </a>
     <nav class="menu" aria-label="Menu główne">
+      <details class="wsz"><summary>Wszystkie strony</summary><div class="wsz-panel"><div class="wsz-gr"><b>Bezpłatne narzędzia</b><a href="obiekt/">Twój obiekt w 30 sekund</a><a href="konkurencja/">Kto jest Twoją konkurencją</a><a href="porownanie/">Porównanie obiektów</a><a href="cennik/">Cennik na tle rynku</a><a href="narzedzia/">Wszystkie narzędzia</a></div><div class="wsz-gr"><b>Analizy i ceny</b><a href="analiza/">Bezpłatna analiza obiektu</a><a href="analiza-xotelo/">Analiza obiektu (wersja Xotelo)</a><a href="narzedzia/dynamiczne-ceny/">Dynamiczne ceny (wersja testowa)</a></div><div class="wsz-gr"><b>Do pracy</b><a href="konsola/">Konsola administratora</a><a href="panel-klienta/?k=mikroklimat">Panel klienta: mikroKlimat</a><a href="monitoring/">Monitoring cen</a></div><div class="wsz-gr"><b>Starsze strony</b><a href="panel/">Panel cen StayLyzer (Xotelo)</a><a href="raport.html">Cennik mikroKlimat (stary raport)</a><a href="demo.html">Makieta raportu konkurencji</a></div></div></details>
       <a href="narzedzia/">Narzędzia</a>
       <a href="#ceny-dynamiczne">Dynamiczne ceny</a>
       <a href="#proces">Jak pracujemy</a>
