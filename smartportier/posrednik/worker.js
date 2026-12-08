@@ -305,7 +305,12 @@ function sprawdzUstawienia(b) {
     for (const [i, n] of Object.entries(k.nazwy || {}))
       if (out.konkurencja.przypnij.includes(i)) out.konkurencja.nazwy[i] = String(n || "").replace(/[\n\r<>]/g, " ").slice(0, 100);
     if (out.konkurencja.przypnij.some(x => out.konkurencja.wyklucz.includes(x))) bl.push("konkurencja: ten sam obiekt dodany i wykluczony");
+    // top 3 do śledzenia: osobne linie na wykresach panelu i opcja „top 3” w strategii; nie zmienia zestawu konkurencji
+    if (k.top3 != null) out.konkurencja.top3 = ids(k.top3, 3, "konkurencja.top3").filter(x => !out.konkurencja.wyklucz.includes(x));
   }
+  // z kim silnik porównuje ceny (sygnał „Ceny konkurencji”)
+  if (b.zestaw_konkurencji != null) { if (["auto", "top3", "konkurencja", "rynek"].includes(b.zestaw_konkurencji)) out.zestaw_konkurencji = b.zestaw_konkurencji;
+    else bl.push("zestaw_konkurencji: nieznana wartość"); }
   const dp = b.dlugi_pobyt || {};
   out.dlugi_pobyt = {7: liczba(dp[7], 0, 50, "dlugi_pobyt.7"), 14: liczba(dp[14], 0, 50, "dlugi_pobyt.14"), 28: liczba(dp[28], 0, 60, "dlugi_pobyt.28")};
   return {ustawienia: out, bledy: bl};
@@ -327,7 +332,9 @@ async function ustawieniaKlienta(env, req, klient, kto) {
   const tylkoKonk = Object.keys(b).length === 1 && b.konkurencja != null;
   const ustawienia = tylkoKonk ? {...stare, konkurencja: nowe.konkurencja}
     : {...nowe, ...(b.konkurencja == null && stare.konkurencja ? {konkurencja: stare.konkurencja} : {})};
-  const zmianaKonk = JSON.stringify(stare.konkurencja || null) !== JSON.stringify(ustawienia.konkurencja || null);
+  // przeliczenie konkurencji tylko przy zmianie zestawu (dodane, wykluczone), nie przy samym wyborze top 3
+  const bezTop = k => k ? {przypnij: k.przypnij, wyklucz: k.wyklucz, nazwy: k.nazwy} : null;
+  const zmianaKonk = JSON.stringify(bezTop(stare.konkurencja)) !== JSON.stringify(bezTop(ustawienia.konkurencja));
   ustawienia.zmieniono = new Date().toISOString(); ustawienia.kto = kto;
   const tresc = JSON.stringify(ustawienia, null, 1) + "\n";
   const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
