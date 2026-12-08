@@ -741,7 +741,8 @@ async function rynekTerminy(env, req) {
 const OIDC_ISS = "https://token.actions.githubusercontent.com";
 const OIDC_AUD = "smartportier";
 const OIDC_REPO = [DANE, KOD_REPO];
-const ZBIERACZ_SCIEZKI = ["getAvailability", "searchDestination", "searchHotels", "getFilter", "getRoomList"];
+const ZBIERACZ_SCIEZKI = ["getAvailability", "searchDestination", "searchHotels", "getFilter", "getRoomList",
+  "getHotelFacilities", "getHotelPolicies", "getHotelReviewScores", "getHotelPhotos"];
 
 const b64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), c => c.charCodeAt(0));
 
