@@ -8,15 +8,21 @@ const PLIKI = {
   "klienci/mikroklimat/dostep.json": JSON.stringify({kody_sha256: [hash("kod-klienta-1")]}),
   "klienci/mikroklimat/panel.json": JSON.stringify({klient: "mikroklimat"}),
   "klienci/inny/panel.json": JSON.stringify({klient: "inny"}),
+  "klienci/mikroklimat/skrot.json": JSON.stringify({klient: "mikroklimat", nazwa: "mikroKlimat", uwagi: []}),
+  "klienci/inny/skrot.json": JSON.stringify({klient: "inny", nazwa: "Inny", uwagi: []}),
   "monitoring/panel.json": JSON.stringify({miejscowosci: []}),
 };
 let zapisane = null;
+const wyzwolone = [];
 globalThis.fetch = async (url, init = {}) => {
   const m = String(url).match(/contents\/(.+)$/);
   if (m && m[1].endsWith("ustawienia.json")) {
     if (init.method === "PUT") { zapisane = JSON.parse(init.body); return new Response("{}", {status: 201}); }
     return zapisane ? new Response(JSON.stringify({sha: "abc", content: zapisane.content})) : new Response("{}", {status: 404});
   }
+  if (m && m[1] === "klienci") return new Response(JSON.stringify([{type: "dir", name: "mikroklimat"}, {type: "dir", name: "inny"},
+    {type: "dir", name: "_wzory"}, {type: "file", name: "x.md"}]));
+  if (String(url).includes("/dispatches")) { wyzwolone.push(JSON.parse(init.body).inputs); return new Response(null, {status: 204}); }
   if (m && PLIKI[m[1]]) return new Response(PLIKI[m[1]]);
   return new Response("{}", {status: 404});
 };
@@ -48,4 +54,27 @@ assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {ty
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {skladniki: {sezon: {stan: "zasada", wartosci: {lip: 500}}}})).status, 400);
 assert.equal((await wyslij("/panel/inny/ustawienia", "kod-klienta-1", {poziom: "ostrozny"})).status, 401, "cudze ustawienia niedostępne");
 assert.equal((await wyslij("/panel/inny/ustawienia", "admin", {poziom: "ostrozny"})).status, 200, "administrator może zmienić");
+// ekran Start: lista obiektów zależy od kodu
+const lista = async kod => (await zapytaj("/panel", kod)).json();
+assert.deepEqual((await lista("admin")).obiekty.map(o => o.klient), ["mikroklimat", "inny"]);
+assert.equal((await lista("admin")).admin, true);
+assert.deepEqual((await lista("kod-klienta-1")).obiekty.map(o => o.klient), ["mikroklimat"], "wspólnik widzi tylko swój obiekt");
+assert.equal((await lista("kod-klienta-1")).admin, false);
+assert.equal((await zapytaj("/panel", "zly")).status, 401);
+assert.equal((await zapytaj("/panel")).status, 401);
+// wybór konkurencji: osobny zapis nie kasuje strategii, zmiana zleca przeliczenie, walidacja id i limitów
+r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: ["2509546"], wyklucz: ["265822"], nazwy: {"2509546": "Córka Rybaka", "1": "x"}}});
+assert.equal(r.status, 200); assert.equal((await r.json()).przeliczenie, true);
+assert.deepEqual(wyzwolone.at(-1), {tryb: "cena-bazowa"});
+let u2 = await (await zapytaj("/panel/mikroklimat/ustawienia", "kod-klienta-1")).json();
+assert.equal(u2.poziom, "ostrozny", "strategia została"); assert.deepEqual(u2.konkurencja.nazwy, {"2509546": "Córka Rybaka"});
+const ile = wyzwolone.length;
+r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {poziom: "zalecany"});
+assert.equal(r.status, 200); assert.equal(wyzwolone.length, ile, "zmiana strategii nie przelicza konkurencji");
+u2 = await (await zapytaj("/panel/mikroklimat/ustawienia", "kod-klienta-1")).json();
+assert.deepEqual(u2.konkurencja.przypnij, ["2509546"], "konkurencja została po zapisie strategii");
+assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: ["abc"]}})).status, 400);
+assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: ["123", "456"], wyklucz: ["123"]}})).status, 400);
+assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: Array.from({length: 11}, (_, i) => String(1000 + i))}})).status, 400);
+assert.equal((await zapytaj("/panel/inny/szukaj?q=abc", "kod-klienta-1")).status, 401, "wyszukiwarka tylko w swoim panelu");
 console.log("test_panel: OK");

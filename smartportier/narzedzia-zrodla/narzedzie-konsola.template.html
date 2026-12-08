@@ -55,6 +55,11 @@ __HEADER__
 __FOOTER__
 <script>
 __WSPOLNE_JS__
+// osadzona w zakładce Administracja panelu: bez nagłówka, stopki i wstępu; wysokość ramki dopasowuje rodzic
+if (new URLSearchParams(location.search).get("osadzony")) {
+  document.head.insertAdjacentHTML("beforeend", `<style>header.nav,footer,.tool-hero{display:none!important}.an-main{padding-top:0!important}body{background:#fff}</style>`);
+  new ResizeObserver(() => { try { const f = parent.document.querySelector("iframe.adm"); if (f) f.style.height = document.documentElement.scrollHeight + "px"; } catch (e) {} }).observe(document.body);
+}
 
 const CZEST = [["czesto", "Często"], ["srednio", "Średnio"], ["rzadko", "Rzadko"]];
 const CZEST_OPIS = {czesto: "bezpośredni i pośredni konkurenci, obiekt klienta, hotele odniesienia", srednio: "obiekty, które chcesz mieć na oku, ale nie są głównymi konkurentami", rzadko: "pozostałe obiekty w okolicy, tło rynku"};

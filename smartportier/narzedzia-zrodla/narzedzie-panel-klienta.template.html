@@ -57,7 +57,7 @@ __WSPOLNE_CSS__
 .kal div small.ry{display:block;color:var(--muted);font-size:11px;margin-top:2px}.kal div i.ev{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E11D48;margin-left:4px;vertical-align:middle}
 .zrodlo{display:inline-flex;gap:8px;align-items:center;background:var(--mist);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted);margin:2px 0 10px}
 .kaf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.kaf .tile{padding:16px 18px}.kaf .tile small{display:block;color:var(--muted);font-size:13px}.kaf .tile b{display:block;font-size:24px;letter-spacing:-.02em;margin:4px 0 2px}.kaf .tile span{font-size:13px;color:var(--muted)}
-.logo{height:34px;margin-bottom:14px;display:block;filter:brightness(1.6)}
+.logo{height:34px;margin-bottom:14px;display:block}
 .galeria{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:120px 120px;gap:6px;border-radius:16px;overflow:hidden;margin-bottom:14px}.galeria img{width:100%;height:100%;object-fit:cover}.galeria img:first-child{grid-row:span 2}
 .pasek{height:8px;border-radius:4px;background:var(--mist);overflow:hidden}.pasek i{display:block;height:100%;background:#0E7490}
 #mapaR{height:420px;border-radius:14px}
@@ -73,6 +73,27 @@ __WSPOLNE_CSS__
 .rank .liczby{display:flex;gap:16px;margin-top:4px;font-size:12px;color:var(--muted)}.rank .liczby b{display:block;font-size:14px;color:var(--ink)}.rank .liczby b.ak{color:#B45309}
 .sel{padding:8px 12px;border:1px solid #DDD8CF;border-radius:10px;font:inherit;background:#fff}
 
+.okruszki{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:14px}.okruszki a{color:var(--muted);text-decoration:none}.okruszki a:hover{color:var(--ink)}
+.start{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.obk{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 #EEE;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .15s}.obk:hover{transform:translateY(-2px)}
+.obk .fot{height:150px;background:var(--mist) center/cover;position:relative}.obk .fot img.lg{position:absolute;left:14px;bottom:12px;height:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.obk .tr{padding:16px 18px;display:flex;flex-direction:column;gap:8px}.obk h3{margin:0;font-size:19px}.obk .meta{font-size:13px;color:var(--muted)}
+.uw{list-style:none;margin:0;padding:0}.uw li{display:grid;grid-template-columns:10px 1fr;gap:10px;font-size:14px;line-height:1.45;padding:5px 0}.uw li i{width:8px;height:8px;border-radius:50%;margin-top:7px;background:#94A3B8}
+.uw li.dane i{background:#F2A33A}.uw li.cena i{background:#0E7490}.uw li.konkurencja i{background:#0E7490}.uw li.wydarzenie i{background:#E11D48}.uw li.rynek i{background:#7C3AED}
+.ksi{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ksi .kon{background:#fff;border:1px solid #EEEAE3;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.ksi .kon.wyl{opacity:.55}
+.ksi .kon .fot{height:120px;background:var(--mist) center/cover;position:relative}.ksi .kon .fot .pod{position:absolute;right:10px;top:10px;background:#0E7490;color:#fff;font-weight:800;border-radius:999px;padding:4px 10px;font-size:13px}
+.ksi .kon .tr{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.ksi .kon b.n{font-size:15px;line-height:1.3}
+.ksi .kon .cechy{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);margin:0}.ksi .kon .cechy span{background:none;padding:0;font-weight:500}
+.ksi .kon .ceny{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--muted)}.ksi .kon .ceny b{display:block;font-size:15px;color:var(--ink)}
+.ksi .kon .akc{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.ksi .kon .akc button,.ksi .kon .akc a{font:inherit;font-size:12.5px;white-space:nowrap;border:1px solid #DDD8CF;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink);text-decoration:none}
+.ksi .kon .akc button.dod{background:#0E7490;border-color:#0E7490;color:#fff}
+.etk{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--mist);color:var(--muted)}.etk.ok{background:#E0F2F1;color:#0E7490}.etk.cz{background:#FBEBD3;color:#8A4F06}.etk.ty{background:#FFF0F3;color:#BE123C}
+.szuk{position:relative;max-width:560px}.szuk input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.szuk .sugg{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5;display:none}.szuk .sugg.on{display:block}
+.szuk .sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;cursor:pointer}.szuk .sugg button:hover{background:var(--mist)}.szuk .sugg img{width:44px;height:44px;border-radius:8px;object-fit:cover}.szuk .sugg small{display:block;color:var(--muted)}
+.pasekZm{position:sticky;bottom:0;background:#0F1115;color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:14px;z-index:6}
+iframe.adm{width:100%;border:0;min-height:1400px;border-radius:16px;background:#fff}
 .typy{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.typy span{background:var(--mist);border-radius:999px;padding:6px 12px;font-size:13.5px}
 @media(max-width:1000px){.dwa,.ev-dwa,.rank{grid-template-columns:1fr}}
 @media(max-width:820px){.strat{grid-template-columns:1fr}.strat nav{position:static}.metody{grid-template-columns:1fr}}
@@ -91,7 +112,8 @@ __HEADER__
 <main class="an-main">
   <div class="wrap">
     <div id="form"></div>
-    <div class="zakladki" id="zakladki" hidden><button data-z="obiekt" class="on">Obiekt</button><button data-z="kalendarz">Kalendarz</button><button data-z="strategia">Strategia</button><button data-z="rynek">Rynek</button><button data-z="wyniki">Wyniki</button></div>
+    <div class="okruszki" id="okruszki" hidden></div>
+    <div class="zakladki" id="zakladki" hidden><button data-z="obiekt" class="on">Obiekt</button><button data-z="kalendarz">Kalendarz</button><button data-z="strategia">Strategia</button><button data-z="konkurencja">Konkurencja</button><button data-z="rynek">Rynek</button><button data-z="wyniki">Wyniki</button></div>
     <div id="res"><div class="card progress"><h2>Wczytuję panel…</h2></div></div>
   </div>
 </main>
@@ -99,8 +121,8 @@ __FOOTER__
 <script>
 __WSPOLNE_JS__
 
-const KLIENT = new URLSearchParams(location.search).get("k") || czytaj("sp_panel_klient", "mikroklimat");
-let D = null, U = {}, ZAKL = location.hash.slice(1) || "obiekt", SEKCJA = "przeglad", MIES = null, MIES_R = null, KAL = "booking", RANK = "noce", ZMIANY = false;
+const KLIENT = new URLSearchParams(location.search).get("k");
+let WSZYSCY_K = false, LISTA = null, KW = null, KW_ZMIANY = false, D = null, U = {}, ZAKL = location.hash.slice(1) || "obiekt", SEKCJA = "przeglad", MIES = null, MIES_R = null, KAL = "booking", RANK = "noce", ZMIANY = false;
 $("form").innerHTML = KARTA_KOD;
 $("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodCard").hidden = true; wczytaj(); };
 $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
@@ -114,6 +136,8 @@ const dniTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
 
 async function wczytaj(){
   if (!kod()) { pokazKod(); $("res").innerHTML = ""; return; }
+  if (!KLIENT) return wczytajStart();
+  api("/panel").then(j => { LISTA = j; okruszki(); }).catch(() => {});
   try { D = await api("/panel/" + encodeURIComponent(KLIENT)); zapisz("sp_panel_klient", KLIENT);
         U = await api("/panel/" + encodeURIComponent(KLIENT) + "/ustawienia").catch(() => ({})); }
   catch (e) { $("res").innerHTML = `<div class="card"><h2>Nie udało się wczytać panelu</h2><p class="warn">${esc(e.message)}</p></div>`; return; }
@@ -320,7 +344,7 @@ function sekcjaKonkurencja(){
   return `<h2>Twoja konkurencja</h2><p class="sub">Wybieramy ją automatycznie z całej miejscowości: podobna odległość, układ lokalu, cena tego samego pobytu i ocena gości (od 70 punktów na 100 to konkurencja bezpośrednia). Obiekty, które dodasz sam, są zawsze w zestawie. Z tych obiektów liczymy cenę bazową z konkurencji.</p>
     <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Podobieństwo</th><th>Odległość</th><th>Metraż</th><th>Ocena</th></tr></thead><tbody>
     ${w.konkurencja_v1.map(o => `<tr><td><b>${esc(nazwaKr(o.nazwa || o.id))}</b>${o.przypiety ? "<small>dodany przez Ciebie</small>" : ""}</td><td class="n">${o.podobienstwo ?? "–"}</td><td class="n">${o.km != null ? (o.km < 1 ? Math.round(o.km * 1000) + " m" : o.km.toFixed(1).replace(".", ",") + " km") : "–"}</td><td class="n">${o.m2 ? o.m2 + " m²" : "–"}</td><td class="n">${o.ocena ? String(o.ocena).replace(".", ",") : "–"}</td></tr>`).join("")}</tbody></table></div>
-    <p class="hint">Chcesz dodać obiekt, którego tu nie ma? Napisz do nas, dopiszemy go do Twojej konkurencji.</p>`;
+    <p class="hint">Obiekty dodajesz i wykluczasz w zakładce <a href="#konkurencja" onclick="ZAKL='konkurencja';rysujZakladke();return false">Konkurencja</a>.</p>`;
 }
 
 function sekcjaPrzeglad(){
@@ -539,6 +563,145 @@ function kartaObiektu(){
   return html + kartaEtapow() + kartaBrakow();
 }
 
+// ---------- Start: wszystkie obiekty, do których kod daje dostęp ----------
+const linkObiektu = id => "?k=" + encodeURIComponent(id);
+async function wczytajStart(){
+  try { LISTA = await api("/panel"); }
+  catch (e) { $("res").innerHTML = e.message.includes("kod") ? "" : `<div class="card"><h2>Nie udało się wczytać listy obiektów</h2><p class="warn">${esc(e.message)}</p></div>`; return; }
+  // wspólnik z kodem do jednego obiektu od razu trafia do swojego panelu
+  if (!LISTA.admin && LISTA.obiekty.length === 1) { location.replace(linkObiektu(LISTA.obiekty[0].klient)); return; }
+  document.title = "Twoje obiekty · Panel · SmartPortier";
+  $("tytul").innerHTML = `Twoje obiekty<span class="lt">Ceny, konkurencja i rynek każdego obiektu w jednym miejscu.</span>`;
+  $("lead").textContent = `${LISTA.obiekty.length} ${LISTA.obiekty.length === 1 ? "obiekt" : LISTA.obiekty.length < 5 ? "obiekty" : "obiektów"}. Dane odświeżamy codziennie rano.`;
+  ZAKL = ["obiekty", "administracja"].includes(ZAKL) ? ZAKL : "obiekty";
+  rysujStart();
+}
+function rysujStart(){
+  const z = $("zakladki");
+  z.innerHTML = `<button data-z="obiekty">Obiekty</button>${LISTA.admin ? `<button data-z="administracja">Administracja</button>` : ""}`;
+  z.hidden = false;
+  z.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.z === ZAKL); b.onclick = () => { ZAKL = b.dataset.z; history.replaceState(null, "", "#" + ZAKL); rysujStart(); }; });
+  $("res").innerHTML = ZAKL === "administracja" ? kartaAdministracji() : kartaStartu();
+}
+function kartaStartu(){
+  return `<div class="start">${LISTA.obiekty.map(o => `<a class="obk" href="${linkObiektu(o.klient)}">
+    <div class="fot" style="${o.zdjecie ? `background-image:url('${esc(o.zdjecie)}')` : ""}">${o.logo ? `<img class="lg" src="${o.logo}" alt="">` : ""}</div>
+    <div class="tr"><h3>${esc(o.nazwa)}</h3><div class="meta">${esc(o.miejscowosc || "")}${o.etap ? ` · etap: ${esc(o.etap.toLowerCase())}` : ""}${o.konkurentow ? ` · konkurencja: ${o.konkurentow}` : ""}${o.aktualizacja ? ` · dane z ${dataPL(o.aktualizacja)}` : ""}</div>
+    ${(o.uwagi || []).length ? `<div><b style="font-size:13px">Co wymaga uwagi</b><ul class="uw">${o.uwagi.map(u => `<li class="${esc(u.rodzaj)}"><i></i><span>${esc(u.tekst)}</span></li>`).join("")}</ul></div>` : `<p class="hint" style="margin:0">Nic pilnego.</p>`}
+    </div></a>`).join("")}</div>`;
+}
+function kartaAdministracji(){
+  return `<div class="card"><h2>Dostęp do panelu</h2><p class="sub">Każda osoba ma własny kod. Kod otwiera tylko przypisane obiekty; w danych zapisujemy wyłącznie skrót kodu, nie sam kod.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Osoba</th><th>Obiekty</th><th>Uprawnienia</th></tr></thead><tbody>
+    <tr><td><b>Administrator</b></td><td>wszystkie (${LISTA.obiekty.length})</td><td>wszystko, w tym monitoring i budżet zapytań</td></tr>
+    ${LISTA.obiekty.map(o => `<tr><td><b>Właściciel: ${esc(o.nazwa)}</b></td><td>${esc(o.nazwa)}</td><td>panel obiektu, strategia cen, wybór konkurencji</td></tr>`).join("")}
+    </tbody></table></div><p class="hint">Nowy kod dla osoby lub obiektu dodajemy na prośbę (plik dostępu w danych prywatnych).</p></div>
+    <div class="card"><h2>Monitoring Booking.com</h2><p class="sub">Wszystkie obserwowane obiekty według miejscowości, częstotliwość odczytów, budżet zapytań i ostatnie przebiegi.</p>
+    <iframe class="adm" src="../konsola/?osadzony=1" title="Monitoring Booking.com" loading="lazy"></iframe></div>`;
+}
+function okruszki(){
+  if (!LISTA || !Array.isArray(LISTA.obiekty) || !D) return;
+  const o = $("okruszki"); o.hidden = false;
+  const inne = LISTA.obiekty.filter(x => x.klient !== KLIENT);
+  o.innerHTML = (LISTA.admin || inne.length ? `<a href="./">← Wszystkie obiekty</a>` : "")
+    + (inne.length ? `<select class="sel" id="przelacz" aria-label="Przełącz obiekt">${LISTA.obiekty.map(x => `<option value="${esc(x.klient)}"${x.klient === KLIENT ? " selected" : ""}>${esc(x.nazwa)}</option>`).join("")}</select>` : "");
+  if ($("przelacz")) $("przelacz").onchange = e => { location.href = linkObiektu(e.target.value) + location.hash; };
+}
+
+// ---------- Konkurencja ----------
+const CZ_N = {czesto: "codziennie", srednio: "co kilka dni", rzadko: "raz w tygodniu"};
+function wyborKonk(){ if (!KW) { const w = (U.konkurencja || (D.konkurencja && D.konkurencja.wybor) || {}); KW = {przypnij: [...(w.przypnij || [])], wyklucz: [...(w.wyklucz || [])], nazwy: {...(w.nazwy || {})}}; } return KW; }
+function kartaKonkurenta(x, tryb){
+  const w = wyborKonk(), ja = D.rynek && D.rynek.kafle && D.rynek.kafle.ja_kontrolny;
+  const zWyboru = (D.konkurencja.wybor.przypnij || []).includes(x.id);
+  const usun = w.wyklucz.includes(x.id) || (tryb === "wybrany" && zWyboru && !w.przypnij.includes(x.id));
+  const dodany = w.przypnij.includes(x.id), zListy = tryb === "wybrany" && x.przypiety && !zWyboru && !dodany;
+  const stan = x.poza_skanem && !x.monitorowany ? `<span class="etk cz">czeka na pierwszy odczyt</span>`
+    : x.monitorowany ? `<span class="etk ok">kalendarz ${CZ_N[x.czestotliwosc] || "codziennie"}</span>`
+    : tryb === "wybrany" ? `<span class="etk cz">czeka na pierwszy odczyt</span>` : "";
+  const akcje = tryb === "wybrany"
+    ? (usun ? `<button data-przywroc="${x.id}">Przywróć</button>` : zListy ? "" : `<button data-usun="${x.id}" title="${dodany ? "Usuń obiekt dodany przez Ciebie" : "Wyklucz z konkurencji"}">${dodany ? "Usuń" : "Wyklucz"}</button>`)
+    : (dodany ? `<button data-cofnij="${x.id}">Cofnij dodanie</button>` : x.wykluczony || w.wyklucz.includes(x.id) ? `<button data-przywroc="${x.id}">Przywróć</button>` : `<button class="dod" data-dodaj="${x.id}">Dodaj</button>`);
+  return `<div class="kon${usun ? " wyl" : ""}"><div class="fot" style="${x.zdjecie ? `background-image:url('${esc(x.zdjecie)}')` : ""}">${x.podobienstwo != null ? `<span class="pod" title="Podobieństwo do Twojego obiektu, 0–100">${x.podobienstwo}</span>` : ""}</div>
+    <div class="tr"><b class="n">${esc(nazwaKr(x.nazwa || x.id))}</b>
+    <div>${dodany ? `<span class="etk ty">dodany przez Ciebie</span> ` : zListy ? `<span class="etk ty" title="Z listy bezpośrednich konkurentów podanej przez właściciela">z listy właściciela</span> ` : ""}${stan}</div>
+    <div class="cechy"><span>${kmTxt(x.km) || "–"}</span><span>${esc(x.typ || "")}${x.m2 ? ` · ${x.m2} m²` : ""}</span><span>${x.ocena ? "ocena " + ocTxt(x.ocena) : ""}${x.opinii ? ` (${x.opinii})` : ""}</span></div>
+    <div class="ceny"><span>Lipiec, 4 os., noc<b>${x.cena_tygodnia ? zl(x.cena_tygodnia) : "–"}</b>${ja && x.cena_tygodnia ? (r => r === 0 ? `tyle co ${esc(JA())}` : `o ${Math.abs(r)}% ${r > 0 ? "drożej" : "taniej"} niż ${esc(JA())}`)(Math.round((x.cena_tygodnia / ja - 1) * 100)) : ""}</span>
+    <span>Sprzedane noce<b>${x.monitorowany ? x.sprzedane_noce : "–"}</b>od początku obserwacji</span></div>
+    <div class="akc">${akcje}<a href="${esc(x.link)}" target="_blank" rel="noopener">Booking ↗</a></div></div></div>`;
+}
+function kartaKonkurencjiWyboru(){
+  const K = D.konkurencja;
+  if (!K) return `<div class="card"><h2>Konkurencja</h2><p class="hint">Lista pojawi się po pierwszym cotygodniowym skanie miejscowości.</p></div>`;
+  const w = wyborKonk();
+  const wybrani = K.lista, monit = wybrani.filter(x => x.monitorowany).length;
+  const kontr = D.rynek && D.rynek.kontrolny;
+  let html = `<div class="card"><h2>Twoja konkurencja</h2>
+    <p class="sub">Wybieramy ją automatycznie spośród wszystkich obiektów w miejscowości, które w sezonie mają wolne lokale. ${esc(K.zasada)} Z tych obiektów liczymy cenę bazową z konkurencji i linię „${esc(KONK())}” na wykresach.</p>
+    <div class="zrodlo">Źródło: Booking.com, skan miejscowości z ${dataPL(K.skan)}${kontr ? `; ceny dla tygodnia od ${dM(kontr)} (4 osoby, 7 nocy)` : ""}</div>
+    <div class="kaf"><div class="tile"><small>Obiektów w konkurencji</small><b>${wybrani.length}</b><span>podobieństwo co najmniej 70 albo dodane przez Ciebie</span></div>
+    <div class="tile"><small>Z codziennym kalendarzem</small><b>${monit} z ${wybrani.length}</b><span>nowe obiekty dochodzą przy najbliższym odczycie</span></div>
+    <div class="tile"><small>Dodane przez Ciebie</small><b>${w.przypnij.length}</b><span>zawsze w zestawie, najwyżej 10</span></div>
+    <div class="tile"><small>Wykluczone</small><b>${w.wyklucz.length}</b><span>nie liczymy ich do ceny</span></div></div>
+    <div class="ksi">${wybrani.map(x => kartaKonkurenta(x, "wybrany")).join("")}</div></div>`;
+  html += `<div class="card"><h2>Dodaj obiekt</h2><p class="sub">Znasz konkurenta, którego tu nie ma? Wpisz nazwę z Booking.com. Dodany obiekt zawsze liczymy do konkurencji i zaczynamy obserwować jego kalendarz.</p>
+    <div class="szuk"><input id="szukK" placeholder="np. Córka Rybaka Jastarnia" autocomplete="off"><div class="sugg" id="szukKs"></div></div></div>`;
+  if (K.kandydaci.length) html += `<div class="card"><h2>Podobne obiekty spoza zestawu</h2><p class="sub">Kolejne najbardziej podobne obiekty w miejscowości. Dodaj te, z którymi naprawdę konkurujesz o gości.</p>
+    <div class="ksi">${K.kandydaci.slice(0, WSZYSCY_K ? 99 : 8).map(x => kartaKonkurenta(x, "kandydat")).join("")}</div>
+    ${K.kandydaci.length > 8 && !WSZYSCY_K ? `<p style="text-align:center;margin:14px 0 0"><button class="btn btn-ghost-dark" id="kandWiecej">Pokaż wszystkie (${K.kandydaci.length})</button></p>` : ""}</div>`;
+  if (LISTA && LISTA.admin && K.inne_monitorowane.length) html += `<div class="card"><details><summary style="cursor:pointer"><b style="font-size:19px">Pozostałe obiekty monitorowane w miejscowości (${K.inne_monitorowane.length})</b></summary><p class="sub">Widoczne tylko dla administratora. Nie liczą się do ceny z konkurencji, ale są w rankingu i na mapie w zakładce Rynek.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Rola</th><th>Odczyt kalendarza</th><th>Monitoring</th></tr></thead><tbody>
+    ${K.inne_monitorowane.map(o => `<tr><td><b>${esc(nazwaKr(o.nazwa))}</b></td><td>${o.rola === "odniesienie" ? "punkt odniesienia" : "konkurent"}</td>
+      <td><select class="sel" data-czest="${o.id}">${["czesto", "srednio", "rzadko"].map(c => `<option value="${c}"${o.czestotliwosc === c ? " selected" : ""}>${CZ_N[c]}</option>`).join("")}</select></td>
+      <td><button class="btn btn-ghost-dark" style="padding:4px 12px" data-monit="${o.id}" data-on="${o.monitorowany ? 0 : 1}">${o.monitorowany ? "Wyłącz" : "Włącz"}</button></td></tr>`).join("")}</tbody></table></div></details><p class="hint" id="admInfo"></p></div>`;
+  if (KW_ZMIANY) html += `<div class="pasekZm"><span>Masz niezapisane zmiany w konkurencji.</span><span><button class="btn btn-ghost-dark" id="konkCofnij" style="color:#fff;border-color:#555">Cofnij</button> <button class="btn" id="konkZapisz" style="background:#F2A33A;color:#0F1115">Zapisz i przelicz</button></span></div>`;
+  return html;
+}
+function zmienKonk(f){ f(wyborKonk()); KW_ZMIANY = true; rysujZakladke(); }
+function podepnijKonkurencje(){
+  const bez = (l, id) => l.filter(x => x !== id);
+  document.querySelectorAll("[data-usun]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.usun; if (w.przypnij.includes(id)) w.przypnij = bez(w.przypnij, id); else w.wyklucz.push(id); }));
+  document.querySelectorAll("[data-przywroc]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.przywroc; w.wyklucz = bez(w.wyklucz, id);
+    if ((D.konkurencja.wybor.przypnij || []).includes(id) && !w.przypnij.includes(id)) w.przypnij.push(id); }));
+  document.querySelectorAll("[data-cofnij]").forEach(b => b.onclick = () => zmienKonk(w => { w.przypnij = bez(w.przypnij, b.dataset.cofnij); }));
+  document.querySelectorAll("[data-dodaj]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.dodaj; w.wyklucz = bez(w.wyklucz, id);
+    if (!w.przypnij.includes(id)) w.przypnij.push(id); const x = D.konkurencja.kandydaci.find(c => c.id === id); if (x) w.nazwy[id] = x.nazwa; }));
+  if ($("kandWiecej")) $("kandWiecej").onclick = () => { WSZYSCY_K = true; rysujZakladke(); };
+  if ($("szukK")) szukajKonkurenta($("szukK"), $("szukKs"));
+  if ($("konkCofnij")) $("konkCofnij").onclick = () => { KW = null; KW_ZMIANY = false; rysujZakladke(); };
+  if ($("konkZapisz")) $("konkZapisz").onclick = zapiszKonkurencje;
+  document.querySelectorAll("[data-czest]").forEach(s => s.onchange = () => zmianaMonitoringu({tryb: "czestotliwosc", booking_id: s.dataset.czest, czestotliwosc: s.value}));
+  document.querySelectorAll("[data-monit]").forEach(b => b.onclick = () => zmianaMonitoringu({tryb: "przelacz", booking_id: b.dataset.monit, aktywny: b.dataset.on === "1"}));
+}
+async function zmianaMonitoringu(body){
+  $("admInfo").textContent = "Zlecam zmianę…";
+  try { await api("/konsola/monitoring", body); $("admInfo").textContent = "Zlecone. Zmiana będzie widoczna w panelu za 1–2 minuty."; }
+  catch (e) { $("admInfo").textContent = e.message; }
+}
+function szukajKonkurenta(input, box){
+  let t = null, nr = 0;
+  input.oninput = () => { clearTimeout(t); const q = input.value.trim();
+    if (q.length < 3) { box.classList.remove("on"); return; }
+    t = setTimeout(async () => { const n = ++nr; box.innerHTML = `<button type="button" disabled><small>Szukamy na Booking.com…</small></button>`; box.classList.add("on");
+      try { const j = await api(`/panel/${encodeURIComponent(KLIENT)}/szukaj?q=${encodeURIComponent(q)}`); if (n !== nr) return;
+        const lis = j.obiekty.filter(o => !o.id.includes(","));
+        box.innerHTML = lis.length ? lis.map((o, i) => `<button type="button" data-i="${i}">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}<span><b>${esc(o.nazwa)}</b><small>${esc(o.miejsce)}</small></span></button>`).join("")
+          : `<button type="button" disabled><small>Nie znaleźliśmy takiego obiektu na Booking.com. Spróbuj dopisać miejscowość.</small></button>`;
+        box.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { const o = lis[+el.dataset.i]; box.classList.remove("on");
+          zmienKonk(w => { w.wyklucz = w.wyklucz.filter(x => x !== o.id); if (!w.przypnij.includes(o.id)) w.przypnij.push(o.id); w.nazwy[o.id] = o.nazwa; });
+          if (!D.konkurencja.lista.some(x => x.id === o.id)) { D.konkurencja.lista.push({id: o.id, nazwa: o.nazwa, zdjecie: o.zdjecie, przypiety: true, poza_skanem: true, monitorowany: false,
+            link: `https://www.booking.com/searchresults.pl.html?dest_type=hotel&dest_id=${o.id}`}); rysujZakladke(); } });
+      } catch (e) { if (n === nr) box.innerHTML = `<button type="button" disabled><small class="warn">${esc(e.message)}</small></button>`; } }, 350); };
+}
+async function zapiszKonkurencje(){
+  const b = $("konkZapisz"); b.disabled = true; b.textContent = "Zapisuję…";
+  try { const r = await api(`/panel/${encodeURIComponent(KLIENT)}/ustawienia`, {konkurencja: wyborKonk()});
+    U = r.ustawienia; KW = null; KW_ZMIANY = false; rysujZakladke();
+    $("res").insertAdjacentHTML("afterbegin", `<div class="card" style="background:#E0F2F1"><b>Zapisane.</b> ${r.przeliczenie ? "Przeliczamy konkurencję i cenę bazową; nowe obiekty dopisujemy do codziennych odczytów. Odśwież panel za około 2 minuty." : ""}</div>`); }
+  catch (e) { b.disabled = false; b.textContent = "Zapisz i przelicz"; alertKonk(e.message); }
+}
+function alertKonk(t){ $("res").insertAdjacentHTML("afterbegin", `<div class="card"><p class="warn" style="margin:0">${esc(t)}</p></div>`); }
+
 // ---------- Wyniki ----------
 function kartaWynikow(){
   return kafelkiKpi() + `<div class="card"><h2>Tempo sprzedaży i przychód</h2><p class="sub">Tu pojawią się wykresy sprzedaży: ile nocy sprzedajesz w każdym miesiącu sezonu, ile w ostatnich 14, 7 i 3 dniach, szacowany przychód i porównanie tempa z wybraną konkurencją. Dane zbieramy codziennie od 8 grudnia 2026 r.; wykresy pokażemy, gdy będzie ich dość, żeby nie mylić.</p></div>`
@@ -547,7 +710,7 @@ function kartaWynikow(){
 
 function rysujZakladke(){
   document.querySelectorAll("#zakladki button").forEach(b => b.classList.toggle("on", b.dataset.z === ZAKL));
-  $("res").innerHTML = ZAKL === "strategia" ? kartaStrategii() : ZAKL === "wyniki" ? kartaWynikow() : ZAKL === "rynek" ? kartaRynku() : ZAKL === "obiekt" ? kartaObiektu() : kartaKalendarza() + kartaCen() + kartaPodpowiedzi();
+  $("res").innerHTML = ZAKL === "konkurencja" ? kartaKonkurencjiWyboru() : ZAKL === "strategia" ? kartaStrategii() : ZAKL === "wyniki" ? kartaWynikow() : ZAKL === "rynek" ? kartaRynku() : ZAKL === "obiekt" ? kartaObiektu() : kartaKalendarza() + kartaCen() + kartaPodpowiedzi();
   if ($("csvBtn")) $("csvBtn").onclick = csv;
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { MIES = b.dataset.m; rysujZakladke(); });
   document.querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { MIES_R = b.dataset.mr; rysujZakladke(); });
@@ -555,17 +718,20 @@ function rysujZakladke(){
   if (ZAKL === "rynek") rysujMape();
   if ($("rankSel")) $("rankSel").onchange = e => { RANK = e.target.value; rysujZakladke(); };
   if (ZAKL === "strategia") podepnijStrategie();
+  if (ZAKL === "konkurencja") podepnijKonkurencje();
 }
 
 function rysuj(){
+  if (!["obiekt", "kalendarz", "strategia", "konkurencja", "rynek", "wyniki"].includes(ZAKL)) ZAKL = "obiekt";
   document.title = `${D.nazwa} · Panel obiektu · SmartPortier`;
   $("tytul").innerHTML = `${D.logo ? `<img class="logo" src="${D.logo}" alt="${esc(D.nazwa)}">` : ""}${esc(D.nazwa)}<span class="lt">Panel cen i rynku.</span>`;
   $("lead").textContent = `Stan na ${dataPL(D.aktualizacja)} Dane odświeżamy codziennie rano.`;
   $("zakladki").hidden = false;
+  okruszki();
   document.querySelectorAll("#zakladki button").forEach(b => b.onclick = () => { ZAKL = b.dataset.z; history.replaceState(null, "", "#" + ZAKL); rysujZakladke(); });
   rysujZakladke();
 }
-window.addEventListener("beforeunload", e => { if (ZMIANY) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (ZMIANY || KW_ZMIANY) { e.preventDefault(); e.returnValue = ""; } });
 
 wczytaj();
 </script>
