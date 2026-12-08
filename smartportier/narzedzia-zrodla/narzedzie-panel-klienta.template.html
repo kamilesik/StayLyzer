@@ -24,6 +24,30 @@ __WSPOLNE_CSS__
 .prio{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#FBEBD3;color:#8A4F06;margin-right:8px}
 .prio.P2{background:var(--mist);color:var(--muted)}
 .podp{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F0EEE9}.podp:last-child{border:0}
+.zakladki{display:flex;gap:6px;border-bottom:1px solid #E7E4DE;margin:0 0 18px}
+.zakladki button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.zakladki button.on{color:var(--ink);border-bottom-color:#F2A33A}
+.strat{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.strat nav{position:sticky;top:12px;background:#fff;border-radius:16px;padding:8px;box-shadow:0 1px 0 #EEE}
+.strat nav button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+.strat nav button small{color:var(--muted);font-size:12px}
+.strat nav button.on{background:#FBEBD3;font-weight:600}
+.strat nav .gr{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 12px 4px}
+.stany{display:inline-flex;border:1px solid #E7E4DE;border-radius:999px;overflow:hidden;margin:6px 0 10px}
+.stany button{border:0;background:#fff;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.stany button.on{background:var(--ink);color:#fff}
+.pola{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+.pola label{font-size:13px;color:var(--muted)}.pola input,.pola select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid #DDD8CF;border-radius:10px;font:inherit}
+.zapis{position:sticky;bottom:0;background:#fff;border-top:1px solid #EEE;padding:12px 0;display:flex;gap:12px;align-items:center;margin-top:12px}
+.metody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.metody .tile{cursor:pointer;border:2px solid transparent}.metody .tile.on{border-color:#F2A33A}
+.metody .tile b{display:block;font-size:26px;margin:4px 0}
+.rozb{list-style:none;padding:0;margin:8px 0}.rozb li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0EEE9}
+.plus{color:#17603F;font-weight:600}.minus{color:#A3361F;font-weight:600}
+.kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.kal div{border-radius:8px;padding:6px;min-height:58px;background:var(--mist);font-size:12px}
+.kal div b{display:block;font-size:14px}.kal .pusty{background:none}.kal .dn{background:none;min-height:0;text-align:center;color:var(--muted);font-weight:600}
+.mies{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.mies button{border:1px solid #DDD8CF;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}.mies button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:820px){.strat{grid-template-columns:1fr}.strat nav{position:static}.metody{grid-template-columns:1fr}}
 @media(max-width:820px){.etapy{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -39,6 +63,7 @@ __HEADER__
 <main class="an-main">
   <div class="wrap">
     <div id="form"></div>
+    <div class="zakladki" id="zakladki" hidden><button data-z="kalendarz" class="on">Kalendarz</button><button data-z="strategia">Strategia</button><button data-z="wyniki">Wyniki</button></div>
     <div id="res"><div class="card progress"><h2>Wczytuję panel…</h2></div></div>
   </div>
 </main>
@@ -47,7 +72,7 @@ __FOOTER__
 __WSPOLNE_JS__
 
 const KLIENT = new URLSearchParams(location.search).get("k") || czytaj("sp_panel_klient", "mikroklimat");
-let D = null;
+let D = null, U = {}, ZAKL = location.hash.slice(1) || "kalendarz", SEKCJA = "przeglad", MIES = null, ZMIANY = false;
 $("form").innerHTML = KARTA_KOD;
 $("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodCard").hidden = true; wczytaj(); };
 $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
@@ -55,7 +80,8 @@ const dniTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
 
 async function wczytaj(){
   if (!kod()) { pokazKod(); $("res").innerHTML = ""; return; }
-  try { D = await api("/panel/" + encodeURIComponent(KLIENT)); zapisz("sp_panel_klient", KLIENT); }
+  try { D = await api("/panel/" + encodeURIComponent(KLIENT)); zapisz("sp_panel_klient", KLIENT);
+        U = await api("/panel/" + encodeURIComponent(KLIENT) + "/ustawienia").catch(() => ({})); }
   catch (e) { $("res").innerHTML = `<div class="card"><h2>Nie udało się wczytać panelu</h2><p class="warn">${esc(e.message)}</p></div>`; return; }
   rysuj();
 }
@@ -121,13 +147,200 @@ function csv(){
   a.download = `ceny-${D.klient}-${D.aktualizacja}.csv`; a.click();
 }
 
+// ---------- Kalendarz ----------
+function kartaKalendarza(){
+  const m = D.monitoring; if (!m) return `<div class="card"><h2>Kalendarz</h2><p class="hint">Kalendarz pojawi się po pierwszym odczycie monitoringu.</p></div>`;
+  const miesiace = [...new Set(m.dni.map(d => d.slice(0, 7)))];
+  if (!MIES || !miesiace.includes(MIES)) MIES = miesiace.find(x => m.dni.some(d => d.startsWith(x) && m.wlasny.ceny[d])) || miesiace[0];
+  const dni = m.dni.filter(d => d.startsWith(MIES)), pierwszy = (dt(dni[0]).getDay() + 6) % 7;
+  const kom = d => { const c = m.wlasny.ceny[d], r = m.rynek[d], p = c && r ? pct(c, r) : null;
+    const tlo = p == null ? "" : p >= 10 ? "background:#FBE3D0" : p <= -10 ? "background:#DCEAF5" : "background:#fff";
+    return `<div style="${tlo}" title="${dataPL(d)}${r ? `, typowa cena konkurencji ${zl(r)}` : ""}"><b>${dt(d).getDate()}</b>${c ? zl(c) : `<span class="hint" style="margin:0">brak oferty</span>`}${p != null ? `<br><small>${znak(p)} wobec rynku</small>` : ""}</div>`; };
+  return `<div class="card"><h2>Kalendarz cen</h2>
+    <p class="sub">Twoja cena za noc z kalendarza Booking.com (przed rabatami) i różnica wobec typowej ceny konkurencji tego dnia. Pomarańczowe dni: drożej o 10% i więcej, niebieskie: taniej o 10% i więcej.</p>
+    <div class="mies">${miesiace.map(x => `<button data-m="${x}" class="${x === MIES ? "on" : ""}">${MGS[+x.slice(5) - 1]} ${x.slice(0, 4)}</button>`).join("")}</div>
+    <div class="kal">${["pon", "wt", "śr", "czw", "pt", "sob", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}${"<div class=\"pusty\"></div>".repeat(pierwszy)}${dni.map(kom).join("")}</div></div>`;
+}
+
+// ---------- Strategia ----------
+const POZ = {ostrozny: "Ostrożny", zalecany: "Zalecany", odwazny: "Odważny"};
+const STANY = {auto: "Automatycznie", zasada: "Moja zasada", wylaczony: "Wyłączony"};
+const SKL = [
+  {id: "sezon", gr: "Cena", n: "Sezon", zasada: "miesiace", o: "Automatycznie: sezon wynika z Twojego cennika, a rynek koryguje go noc po nocy. Własna zasada: dodatkowy procent na wybrane miesiące."},
+  {id: "dzien_tygodnia", gr: "Cena", n: "Dzień tygodnia", zasada: "dni", o: "Automatycznie: dopłatę za piątek i sobotę mierzymy u konkurencji. Własna zasada: procent na każdy dzień tygodnia."},
+  {id: "rynek", gr: "Popyt", n: "Ceny konkurencji", o: "Gdy konkurencja na dany termin drożeje albo tanieje względem swojej normy, Twoja cena idzie za nią (z siłą zależną od poziomu)."},
+  {id: "podaz", gr: "Popyt", n: "Wolne miejsca w okolicy", o: "Mniej wolnych miejsc u konkurencji niż zwykle w tym miesiącu oznacza wyższą cenę, więcej wolnych niższą."},
+  {id: "hotele", gr: "Popyt", n: "Duże hotele", o: "Duży hotel wyprzedany albo wyraźnie droższy niż zwykle to sygnał wysokiego popytu."},
+  {id: "wydarzenia", gr: "Popyt", n: "Wydarzenia i dni wolne", o: "Długie weekendy, ferie i wakacje w Polsce, Niemczech i Czechach oraz wydarzenia w miejscowości."},
+  {id: "pogoda", gr: "Popyt", n: "Pogoda", o: "Prognoza na najbliższe dni: ładna pogoda podnosi cenę wolnych nocy."},
+  {id: "zainteresowanie", gr: "Popyt", n: "Zainteresowanie w internecie", o: "Google Trends i dane GUS. Na razie tylko obserwujemy, nie zmieniają ceny."},
+  {id: "tempo", gr: "Czas", n: "Tempo sprzedaży", o: "Jak szybko sprzedają się Twoje noce. Po podłączeniu Twojego kalendarza liczymy z prawdziwego obłożenia."},
+  {id: "wyprzedzenie", gr: "Czas", n: "Wyprzedzenie rezerwacji", o: "Ostatnia chwila i daleka przyszłość jako jedna krzywa. W przygotowaniu.", nie: true},
+  {id: "luki", gr: "Czas", n: "Luki między rezerwacjami", o: "Rabat na krótkie wolne terminy między rezerwacjami. Wymaga Twojego kalendarza, w przygotowaniu.", nie: true},
+];
+const MIES_K = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paz", "lis", "gru"], DNI_K = ["pon", "wt", "sr", "czw", "pt", "sob", "nd"];
+const DNI_N = ["pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "niedz."];
+const sklU = id => (U.skladniki || {})[id] || (D.strategia && D.strategia.skladniki[id]) || {stan: "auto"};
+const poziom = () => U.poziom || (D.strategia && D.strategia.poziom) || "zalecany";
+const typU = id => (U.typy || {})[id] || {};
+const SEKCJE = [["Ogólne", [["przeglad", "Przegląd"], ["poziom", "Poziom zmian"]]], ["Cena", [["baza", "Cena bazowa"], ["granice", "Cena minimalna i maksymalna"], ["sezon", "Sezon"], ["dzien_tygodnia", "Dzień tygodnia"]]],
+  ["Popyt", SKL.filter(x => x.gr === "Popyt").map(x => [x.id, x.n])], ["Czas i pobyt", [["tempo", "Tempo sprzedaży"], ["ostatnia_chwila", "Ostatnia chwila"], ["dlugi_pobyt", "Rabaty za długi pobyt"], ["min_pobyt", "Minimalny pobyt"], ["luki", "Luki"], ["wyprzedzenie", "Wyprzedzenie"]]],
+  ["Konkurencja", [["konkurencja", "Twoja konkurencja"]]]];
+const stanTxt = id => { const sk = SKL.find(x => x.id === id); if (sk) { const u = sklU(id); return sk.nie ? "wkrótce" : u.stan === "auto" ? (POZ[u.poziom] || "auto") : STANY[u.stan].toLowerCase(); }
+  if (id === "poziom") return POZ[poziom()]; if (id === "ostatnia_chwila") return STANY[(U.ostatnia_chwila || {}).stan || "wylaczony"].toLowerCase(); return ""; };
+
+function wariant4(){ const c = D.cena_bazowa; return c && (c.warianty.find(w => w.osob === 4 && !w.blad) || c.warianty.find(w => !w.blad)); }
+
+function sekcjaBaza(){
+  const w = wariant4(), typy = (D.strategia && D.strategia.typy) || [];
+  if (!w) return `<h2>Cena bazowa</h2><p class="hint">Cena bazowa z całej miejscowości pojawi się po pierwszym skanie miasta.</p>`;
+  const v1 = t => { const r = w.terminy.filter(x => x.v1_konkurenci && x.sezon).map(x => x.v1_konkurenci / x.sezon); return r.length >= 3 ? med(r) : null; };
+  const twojaB = (() => { const r = w.terminy.filter(x => x.twoja && x.sezon).map(x => x.twoja / x.sezon); return r.length >= 3 ? med(r) : null; })();
+  const karty = typy.map(t => { const v2 = (w.typy.find(x => x.id === t.id) || {}), u = typU(t.id), zr = u.baza_zrodlo || "cennik", wpis = u.cena_bazowa ?? t.cena_bazowa;
+    const kaf = (k, tyt, cena, opis) => `<div class="tile${zr === k ? " on" : ""}" data-typ="${t.id}" data-zr="${k}"><small>${tyt}</small><b>${cena ? zl(cena) : "–"}</b><span class="hint" style="margin:0">${opis}</span></div>`;
+    return `<div class="card" style="box-shadow:none;border:1px solid #EEE"><h3>${esc(t.nazwa || t.id)}</h3>
+      <p class="sub">Kliknij kafelek, żeby wybrać, z której ceny bazowej liczymy ceny dni. Wybrana metoda ma pomarańczową ramkę.</p>
+      <div class="metody">${kaf("v2", "Z całej miejscowości (v2)", v2.cena_bazowa, `model z ${w.miasto.obiektow} obiektów Jastarni: metraż, układ, ocena, lokalizacja`)}
+      ${kaf("v1", "Z bezpośredniej konkurencji (v1)", v1(t), `mediana ${w.konkurencja_v1.length} najbardziej podobnych obiektów, bez sezonu`)}
+      ${kaf("cennik", "Twój cennik", wpis, `<label>Wpisz cenę: <input type="number" min="50" step="10" data-wpis="${t.id}" value="${wpis ?? ""}" style="width:110px"></label>`)}</div>
+      ${zr === "cennik" ? `<p class="hint">Uwaga: v1 i v2 to ceny dla gościa z Booking.com (z VAT, opłatą klimatyczną i ewentualną promocją). Jeśli wpisujesz cenę z cennika strony albo „cenę od”, porównuj ją z kreską „Twoja cena w wyszukiwarce” na wykresie niżej.</p>` : ""}
+      ${v2.rozbicie ? `<details><summary>Skąd ${zl(v2.cena_bazowa)}? Od typowego obiektu (${zl(v2.typowy_obiekt)}) do Twojego</summary><ul class="rozb">${v2.rozbicie.filter(k => Math.abs(k.zl) >= 1).map(k => `<li><span>${esc(k.cecha)}</span><span class="${k.zl > 0 ? "plus" : "minus"}">${k.zl > 0 ? "+" : "−"}${zl(Math.abs(k.zl))} (${znak(Math.round(k.proc))})</span></li>`).join("")}</ul>
+      ${v2.nieznane_cechy && v2.nieznane_cechy.length ? `<p class="hint">Nie znamy jeszcze: ${v2.nieznane_cechy.map(c => ({sypialni: "liczby sypialni", lozek: "liczby łóżek", lazienek: "liczby łazienek", ln_m2: "metrażu", ocena: "oceny"}[c] || c)).join(", ")}. Liczymy je jak w typowym obiekcie; po uzupełnieniu karty obiektu cena będzie dokładniejsza.</p>` : ""}</details>` : ""}</div>`; }).join("");
+  const dni = [], ser = {v2: {}, v1: {}, tw: {}};
+  w.terminy.forEach(x => { for (let k = 0; k < 7; k++) { const d = plusDni(x.przyjazd, k); dni.push(d); if (x.v2) ser.v2[d] = x.v2; if (x.v1_konkurenci) ser.v1[d] = x.v1_konkurenci; if (x.twoja) ser.tw[d] = x.twoja; } });
+  const serie = [{nazwa: "Twoja cena w wyszukiwarce", kolor: "#F2A33A", ceny: ser.tw, szer: 2.5}, {nazwa: "Cena bazowa v2 × sezon (cała miejscowość)", kolor: "#3E7CB1", ceny: ser.v2},
+    {nazwa: "v1: typowa cena bezpośredniej konkurencji", kolor: "#6B7280", ceny: ser.v1, przer: true}];
+  const wyk = wykresCen(dni, serie, "Cena za noc przy pobycie tygodniowym: Twoja, v2 i v1");
+  const sp = w.miasto.sprawdzian || {};
+  return `<h2>Cena bazowa</h2><p class="sub">Cena bazowa to cena zwykłego tygodnia sezonu: od niej silnik liczy ceny dni (sezon, dzień tygodnia, popyt). Pokazujemy dwie metody obok siebie i Twój cennik. Ceny dla gościa za noc przy pobycie 7 nocy, ${w.osob} osoby, z wyszukiwarki Booking.com (skan z ${dataPL(D.cena_bazowa.skan)}).</p>
+    ${karty}
+    <h3 style="margin-top:18px">Cały sezon: Twoja cena, v2 i v1</h3>${wyk ? wyk + legWykresu(serie) : ""}
+    ${twojaB ? `<p class="hint">Twoja cena w wyszukiwarce po odjęciu sezonu: ${zl(twojaB)} (dla porównania z v1 i v2).</p>` : ""}
+    <details><summary>Jak liczymy v2 i na ile jest dokładna</summary><p class="hint">Bierzemy wszystkie wolne obiekty w Jastarni w każdą sobotę sezonu, oddzielamy sezon od poziomu ceny obiektu i uczymy model, ile kosztuje metraż, układ, ocena i lokalizacja. Najważniejsze cechy: ${Object.entries(w.miasto.waznosc || {}).slice(0, 4).map(([k, v]) => `${k.toLowerCase()} ${Math.round(v * 100)}%`).join(", ")}. Typowy błąd modelu na obiektach miejscowości: ${sp.mediana_bledu_proc}% (połowa obiektów mieści się w przedziale ${Math.round((sp.decyle_stosunku || [])[1] * 100)}–${Math.round((sp.decyle_stosunku || [])[3] * 100)}% swojej ceny). Dlatego v2 to punkt odniesienia, a nie wyrocznia: porównaj ją z v1 i swoją sprzedażą.</p></details>`;
+}
+
+function sekcjaGranice(){
+  const typy = (D.strategia && D.strategia.typy) || [];
+  return `<h2>Cena minimalna i maksymalna</h2><p class="sub">Silnik nigdy nie zaproponuje ceny poza tymi granicami. Minimalna powinna pokrywać koszt nocy (sprzątanie, pranie, media), prowizję i Twój zarobek.</p>
+    ${typy.map(t => { const u = typU(t.id); return `<h3>${esc(t.nazwa || t.id)}</h3><div class="pola">
+      <label>Cena minimalna (zł)<input type="number" min="50" step="10" data-pole="cena_min" data-typ="${t.id}" value="${u.cena_min ?? t.cena_min ?? ""}"></label>
+      <label>Cena maksymalna (zł)<input type="number" min="50" step="10" data-pole="cena_max" data-typ="${t.id}" value="${u.cena_max ?? t.cena_max ?? ""}"></label></div>`; }).join("")}`;
+}
+
+function sekcjaSkladnika(id){
+  const sk = SKL.find(x => x.id === id), u = sklU(id);
+  if (sk.nie) return `<h2>${sk.n}</h2><p class="sub">${sk.o}</p>`;
+  const st = Object.entries(STANY).filter(([k]) => k !== "zasada" || sk.zasada);
+  const klucze = sk.zasada === "miesiace" ? MIES_K : DNI_K, nazwy = sk.zasada === "miesiace" ? MGS : DNI_N;
+  return `<h2>${sk.n}</h2><p class="sub">${sk.o}</p>
+    <div class="stany">${st.map(([k, n]) => `<button data-stan="${k}" class="${u.stan === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${u.stan === "auto" ? `<div><label class="hint">Siła tego składnika: <select data-pozsk="${id}"><option value="">jak poziom ogólny (${POZ[poziom()]})</option>${Object.entries(POZ).map(([k, n]) => `<option value="${k}"${u.poziom === k ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>` : ""}
+    ${u.stan === "zasada" ? `<p class="hint">Procent względem ceny bazowej (np. 10 = o 10% drożej, −5 = taniej). Puste pole = bez zmian.</p><div class="pola">${klucze.map((k, i) => `<label>${nazwy[i]}<input type="number" step="1" min="-50" max="100" data-zas="${k}" value="${(u.wartosci || {})[k] ?? ""}"></label>`).join("")}</div>` : ""}
+    ${u.stan === "wylaczony" ? `<p class="hint">Ten składnik nie wpływa na Twoje ceny.</p>` : ""}`;
+}
+
+function sekcjaPoziom(){
+  const op = {ostrozny: "zmiany o połowę słabsze, najwyżej ±10% od ceny bazowej", zalecany: "pełna siła sygnałów, najwyżej ±20%", odwazny: "sygnały 1,5 raza mocniej, najwyżej ±30%"};
+  return `<h2>Poziom zmian</h2><p class="sub">Jak mocno silnik reaguje na rynek i popyt. Dotyczy wszystkich składników ustawionych na „Automatycznie”, chyba że składnik ma własny poziom.</p>
+    <div class="metody">${Object.entries(POZ).map(([k, n]) => `<div class="tile${poziom() === k ? " on" : ""}" data-poziom="${k}"><b style="font-size:20px">${n}</b><span class="hint" style="margin:0">${op[k]}</span></div>`).join("")}</div>`;
+}
+
+function sekcjaOstatnia(){
+  const u = U.ostatnia_chwila || {stan: "wylaczony"};
+  return `<h2>Ostatnia chwila</h2><p class="sub">Rabat na wolne noce tuż przed przyjazdem. Na rynku najmu krótkoterminowego ceny zaczynają spadać ok. 2 tygodnie przed przyjazdem. Automatyczna wersja (krzywa z rynku Jastarni) jest w przygotowaniu, dziś możesz ustawić własną zasadę.</p>
+    <div class="stany">${[["wylaczony", "Wyłączony"], ["zasada", "Moja zasada"]].map(([k, n]) => `<button data-oc="${k}" class="${u.stan === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${u.stan === "zasada" ? `<div class="pola"><label>Ile dni przed przyjazdem<input type="number" min="1" max="30" id="ocDni" value="${u.dni ?? 7}"></label><label>Rabat (%)<input type="number" min="0" max="50" id="ocRabat" value="${u.rabat ?? 10}"></label></div>` : ""}`;
+}
+
+function sekcjaDlugi(){
+  const u = U.dlugi_pobyt || {};
+  return `<h2>Rabaty za długi pobyt</h2><p class="sub">Rabat za noc przy pobycie od 7, 14 i 28 nocy. Puste pole = bez rabatu. W Jastarni konkurencja zwykle nie daje rabatów za długość (sprawdzone na Booking.com), więc to sposób, żeby się wyróżnić poza szczytem.</p>
+    <div class="pola">${[7, 14, 28].map(n => `<label>od ${n} nocy (%)<input type="number" min="0" max="60" data-dp="${n}" value="${u[n] ?? ""}"></label>`).join("")}</div>`;
+}
+
+function sekcjaMinPobyt(){
+  const typy = (D.strategia && D.strategia.typy) || [], w = D.monitoring && D.monitoring.wlasny;
+  return `<h2>Minimalny pobyt</h2><p class="sub">Najkrótszy pobyt, który sprzedajesz. Dziś w Booking.com masz ${w && w.min_pobyt ? nocTxt(w.min_pobyt) : "–"} (najczęściej w najbliższych 90 dniach). Długi minimalny pobyt w szczycie chroni przed lukami, ale poza szczytem utrudnia sprzedaż. Automatyczny minimalny pobyt jest w przygotowaniu.</p>
+    <div class="pola">${typy.map(t => `<label>${esc(t.nazwa || t.id)}<input type="number" min="1" max="30" data-pole="min_pobyt" data-typ="${t.id}" value="${typU(t.id).min_pobyt ?? ""}"></label>`).join("")}</div>`;
+}
+
+function sekcjaKonkurencja(){
+  const w = wariant4(); if (!w) return `<h2>Twoja konkurencja</h2><p class="hint">Pojawi się po pierwszym skanie miasta.</p>`;
+  return `<h2>Twoja konkurencja</h2><p class="sub">Wybieramy ją automatycznie z całej miejscowości: podobna odległość, układ lokalu, cena tego samego pobytu i ocena gości (od 70 punktów na 100 to konkurencja bezpośrednia). Obiekty, które dodasz sam, są zawsze w zestawie. Z tych obiektów liczymy cenę bazową v1.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Obiekt</th><th>Podobieństwo</th><th>Odległość</th><th>Metraż</th><th>Ocena</th></tr></thead><tbody>
+    ${w.konkurencja_v1.map(o => `<tr><td><b>${esc(nazwaKr(o.nazwa || o.id))}</b>${o.przypiety ? "<small>dodany przez Ciebie</small>" : ""}</td><td class="n">${o.podobienstwo ?? "–"}</td><td class="n">${o.km != null ? (o.km < 1 ? Math.round(o.km * 1000) + " m" : o.km.toFixed(1).replace(".", ",") + " km") : "–"}</td><td class="n">${o.m2 ? o.m2 + " m²" : "–"}</td><td class="n">${o.ocena ? String(o.ocena).replace(".", ",") : "–"}</td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">Chcesz dodać obiekt, którego tu nie ma? Napisz do nas, dopiszemy go do Twojej konkurencji.</p>`;
+}
+
+function sekcjaPrzeglad(){
+  const w = wariant4(), typy = (D.strategia && D.strategia.typy) || [];
+  const wiersz = (n, v, s) => `<tr><td>${n}</td><td><b>${v}</b></td><td><button class="btn btn-ghost-dark" data-idz="${s}" style="padding:4px 12px">Zmień</button></td></tr>`;
+  return `<h2>Przegląd strategii</h2><p class="sub">Wszystkie ustawienia, z których powstaje Twoja cena. Zmiany zapisujesz przyciskiem na dole; silnik uwzględni je przy najbliższym przeliczeniu cen (codziennie rano).</p>
+    <div class="tabwrap"><table class="pr"><tbody>
+    ${wiersz("Poziom zmian", POZ[poziom()], "poziom")}
+    ${typy.map(t => { const u = typU(t.id), zr = u.baza_zrodlo || "cennik"; return wiersz(`Cena bazowa: ${esc(t.nazwa || t.id)}`, zr === "cennik" ? zl(u.cena_bazowa ?? t.cena_bazowa) + " (Twój cennik)" : zr === "v2" ? "z całej miejscowości (v2)" : "z konkurencji (v1)", "baza"); }).join("")}
+    ${SKL.filter(x => !x.nie).map(x => wiersz(x.n, stanTxt(x.id), x.id)).join("")}
+    ${wiersz("Ostatnia chwila", stanTxt("ostatnia_chwila"), "ostatnia_chwila")}
+    </tbody></table></div>${U.zmieniono ? `<p class="hint">Ostatnia zmiana: ${dataPL(U.zmieniono.slice(0, 10))} (${esc(U.kto || "")}).</p>` : ""}`;
+}
+
+function kartaStrategii(){
+  const sek = {przeglad: sekcjaPrzeglad, poziom: sekcjaPoziom, baza: sekcjaBaza, granice: sekcjaGranice, ostatnia_chwila: sekcjaOstatnia, dlugi_pobyt: sekcjaDlugi,
+    min_pobyt: sekcjaMinPobyt, konkurencja: sekcjaKonkurencja}[SEKCJA] || (() => sekcjaSkladnika(SEKCJA));
+  return `<div class="strat"><nav>${SEKCJE.map(([g, l]) => `<div class="gr">${g}</div>${l.map(([id, n]) => `<button data-sek="${id}" class="${SEKCJA === id ? "on" : ""}">${n}<small>${stanTxt(id)}</small></button>`).join("")}`).join("")}</nav>
+    <div class="card" id="sekcja">${sek()}
+    <div class="zapis"><button class="btn btn-dark" id="zapiszBtn"${ZMIANY ? "" : " disabled"}>Zapisz zmiany</button><span class="hint" id="zapisInfo" style="margin:0">${ZMIANY ? "Masz niezapisane zmiany." : "Wszystko zapisane."}</span></div></div></div>`;
+}
+
+function zmien(f){ f(); ZMIANY = true; rysujZakladke(); }
+function podepnijStrategie(){
+  document.querySelectorAll("[data-sek]").forEach(b => b.onclick = () => { SEKCJA = b.dataset.sek; rysujZakladke(); });
+  document.querySelectorAll("[data-idz]").forEach(b => b.onclick = () => { SEKCJA = b.dataset.idz; rysujZakladke(); });
+  document.querySelectorAll("[data-poziom]").forEach(b => b.onclick = () => zmien(() => U.poziom = b.dataset.poziom));
+  document.querySelectorAll("[data-stan]").forEach(b => b.onclick = () => zmien(() => { U.skladniki = U.skladniki || {}; U.skladniki[SEKCJA] = {...sklU(SEKCJA), stan: b.dataset.stan}; }));
+  document.querySelectorAll("[data-pozsk]").forEach(s => s.onchange = () => zmien(() => { U.skladniki = U.skladniki || {}; const o = {...sklU(SEKCJA)}; if (s.value) o.poziom = s.value; else delete o.poziom; U.skladniki[SEKCJA] = o; }));
+  document.querySelectorAll("[data-zas]").forEach(i => i.onchange = () => { U.skladniki = U.skladniki || {}; const o = {...sklU(SEKCJA), wartosci: {...(sklU(SEKCJA).wartosci || {})}};
+    if (i.value === "") delete o.wartosci[i.dataset.zas]; else o.wartosci[i.dataset.zas] = +i.value; U.skladniki[SEKCJA] = o; ZMIANY = true; odswiezZapis(); });
+  const typUst = (id, f) => { U.typy = U.typy || {}; U.typy[id] = {...typU(id)}; f(U.typy[id]); };
+  document.querySelectorAll("[data-zr]").forEach(t => t.onclick = e => { if (e.target.tagName === "INPUT") return; zmien(() => typUst(t.dataset.typ, u => u.baza_zrodlo = t.dataset.zr)); });
+  document.querySelectorAll("[data-wpis]").forEach(i => i.onchange = () => { typUst(i.dataset.wpis, u => { u.cena_bazowa = i.value === "" ? null : +i.value; u.baza_zrodlo = "cennik"; }); ZMIANY = true; rysujZakladke(); });
+  document.querySelectorAll("[data-pole]").forEach(i => i.onchange = () => { typUst(i.dataset.typ, u => u[i.dataset.pole] = i.value === "" ? null : +i.value); ZMIANY = true; odswiezZapis(); });
+  document.querySelectorAll("[data-oc]").forEach(b => b.onclick = () => zmien(() => U.ostatnia_chwila = {...(U.ostatnia_chwila || {}), stan: b.dataset.oc}));
+  ["ocDni", "ocRabat"].forEach(k => { if ($(k)) $(k).onchange = () => { U.ostatnia_chwila = {...U.ostatnia_chwila, [k === "ocDni" ? "dni" : "rabat"]: +$(k).value}; ZMIANY = true; odswiezZapis(); }; });
+  document.querySelectorAll("[data-dp]").forEach(i => i.onchange = () => { U.dlugi_pobyt = {...(U.dlugi_pobyt || {}), [i.dataset.dp]: i.value === "" ? null : +i.value}; ZMIANY = true; odswiezZapis(); });
+  if ($("zapiszBtn")) $("zapiszBtn").onclick = zapiszUstawienia;
+}
+function odswiezZapis(){ if ($("zapiszBtn")) { $("zapiszBtn").disabled = !ZMIANY; $("zapisInfo").textContent = ZMIANY ? "Masz niezapisane zmiany." : "Wszystko zapisane."; } }
+async function zapiszUstawienia(){
+  $("zapiszBtn").disabled = true; $("zapisInfo").textContent = "Zapisuję…";
+  try { const r = await api("/panel/" + encodeURIComponent(KLIENT) + "/ustawienia", U); U = {...r.ustawienia}; ZMIANY = false; rysujZakladke();
+        $("zapisInfo").textContent = "Zapisane. Silnik uwzględni zmiany przy najbliższym przeliczeniu cen."; }
+  catch (e) { $("zapisInfo").textContent = e.message; $("zapiszBtn").disabled = false; }
+}
+
+// ---------- Wyniki ----------
+function kartaWynikow(){
+  return kafelkiKpi() + `<div class="card"><h2>Obłożenie, średnia cena i przychód</h2><p class="sub">Pojawią się po wczytaniu Twojej historii rezerwacji: obłożenie miesiąc po miesiącu, średnia cena sprzedanej nocy (ADR), przychód na dostępną noc (RevPAR) i tempo sprzedaży w porównaniu z poprzednim rokiem.</p></div>`
+    + kartaKonkurencji() + kartaEtapow() + kartaBrakow();
+}
+
+function rysujZakladke(){
+  document.querySelectorAll("#zakladki button").forEach(b => b.classList.toggle("on", b.dataset.z === ZAKL));
+  $("res").innerHTML = ZAKL === "strategia" ? kartaStrategii() : ZAKL === "wyniki" ? kartaWynikow() : kartaKalendarza() + kartaCen() + kartaPodpowiedzi();
+  if ($("csvBtn")) $("csvBtn").onclick = csv;
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { MIES = b.dataset.m; rysujZakladke(); });
+  if (ZAKL === "strategia") podepnijStrategie();
+}
+
 function rysuj(){
   document.title = `${D.nazwa} · Panel obiektu · SmartPortier`;
-  $("tytul").innerHTML = `${esc(D.nazwa)}<span class="lt">Ceny, konkurencja i postęp współpracy.</span>`;
+  $("tytul").innerHTML = `${esc(D.nazwa)}<span class="lt">Kalendarz, strategia cen i wyniki.</span>`;
   $("lead").textContent = `Stan na ${dataPL(D.aktualizacja)} Dane odświeżamy codziennie rano.`;
-  $("res").innerHTML = kafelkiKpi() + kartaEtapow() + kartaCen() + kartaPodpowiedzi() + kartaKonkurencji() + kartaBrakow();
-  if ($("csvBtn")) $("csvBtn").onclick = csv;
+  $("zakladki").hidden = false;
+  document.querySelectorAll("#zakladki button").forEach(b => b.onclick = () => { ZAKL = b.dataset.z; history.replaceState(null, "", "#" + ZAKL); rysujZakladke(); });
+  rysujZakladke();
 }
+window.addEventListener("beforeunload", e => { if (ZMIANY) { e.preventDefault(); e.returnValue = ""; } });
 
 wczytaj();
 </script>
