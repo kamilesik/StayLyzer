@@ -1,7 +1,7 @@
 {
  "g815488-d12535581": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-06",
   "open_until": "2027-09-24",
   "since": "2026-12-06",
@@ -24,16 +24,16 @@
   "status": "dormant"
  },
  "g815488-d15828037": {
-  "empty_probes": 1,
-  "last_price": null,
-  "last_probe": "2026-12-06",
-  "open_until": null,
-  "since": "2026-12-06",
-  "status": "dormant"
+  "empty_probes": 0,
+  "last_price": "2026-12-08",
+  "last_probe": "2026-12-08",
+  "open_until": "2027-09-04",
+  "since": "2026-12-08",
+  "status": "active"
  },
  "g815488-d15847702": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-09-28",
   "since": "2026-12-03",
@@ -89,7 +89,7 @@
  },
  "g815488-d23284300": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -97,7 +97,7 @@
  },
  "g815488-d23791593": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -105,7 +105,7 @@
  },
  "g815488-d26578160": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -121,7 +121,7 @@
  },
  "g815488-d4508810": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -129,15 +129,15 @@
  },
  "g815488-d4739436": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-07",
-  "open_until": "2027-09-25",
+  "open_until": "2027-09-28",
   "since": "2026-12-07",
   "status": "active"
  },
  "g815488-d617599": {
   "empty_probes": 0,
-  "last_price": "2026-12-07",
+  "last_price": "2026-12-08",
   "last_probe": "2026-12-03",
   "open_until": "2027-10-30",
   "since": "2026-12-03",
