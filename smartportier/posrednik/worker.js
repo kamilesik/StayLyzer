@@ -241,6 +241,22 @@ async function panelKlienta(env, req, klient) {
   return new Response(txt, {headers: {...cors(env, req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}});
 }
 
+// Ekran Start panelu: obiekty, do których podany kod daje dostęp (administrator: wszystkie), z klienci/<id>/skrot.json.
+async function listaPaneli(env, req) {
+  const kod = String(req.headers.get("X-Kod") || "").replace(/[\s"']/g, "");
+  if (!kod) return json(env, req, {blad: "Podaj kod dostępu.", kod_wymagany: true}, 401);
+  const admin = !!env.KOD && kod === String(env.KOD).replace(/[\s"']/g, "");
+  const r = await gh(env, `repos/${DANE}/contents/klienci`);
+  const ids = r.ok ? (await r.json()).filter(x => x.type === "dir" && /^[a-z0-9-]{2,40}$/.test(x.name)).map(x => x.name) : [];
+  const obiekty = (await Promise.all(ids.map(async id => {
+    if (!admin && !await kodKlienta(env, id, kod)) return null;
+    const t = await plik(env, `klienci/${id}/skrot.json`);
+    return t ? JSON.parse(t) : {klient: id, nazwa: id, uwagi: []};
+  }))).filter(Boolean);
+  if (!obiekty.length) return json(env, req, {blad: "Nieprawidłowy kod dostępu. Sprawdź go i spróbuj jeszcze raz.", kod_wymagany: true}, 401);
+  return json(env, req, {admin, obiekty});
+}
+
 // Ustawienia cen klienta (zakładka „Strategia” panelu): klienci/<id>/ustawienia.json w danych prywatnych.
 // Odczyt i zapis: kod klienta (tylko jego panel) albo kod administratora. Zapis sprawdza każde pole (lista dozwolonych
 // kluczy i zakresy); silnik cen bierze ustawienia przy najbliższym przeliczeniu (obsluga ustawienia → plik klienta).
@@ -280,6 +296,16 @@ function sprawdzUstawienia(b) {
   const oc = b.ostatnia_chwila || {};
   out.ostatnia_chwila = {stan: ["auto", "zasada", "wylaczony"].includes(oc.stan) ? oc.stan : "wylaczony",
     dni: liczba(oc.dni, 1, 30, "ostatnia_chwila.dni"), rabat: liczba(oc.rabat, 0, 50, "ostatnia_chwila.rabat")};
+  if (b.konkurencja != null) {
+    const k = b.konkurencja, ID = /^\d{3,12}$/;
+    const ids = (v, n, gdzie) => { const l = (Array.isArray(v) ? v : []).map(String);
+      if (l.some(x => !ID.test(x))) bl.push(`${gdzie}: zły identyfikator obiektu`);
+      if (l.length > n) bl.push(`${gdzie}: najwyżej ${n} obiektów`); return [...new Set(l.filter(x => ID.test(x)))].slice(0, n); };
+    out.konkurencja = {przypnij: ids(k.przypnij, 10, "konkurencja.przypnij"), wyklucz: ids(k.wyklucz, 40, "konkurencja.wyklucz"), nazwy: {}};
+    for (const [i, n] of Object.entries(k.nazwy || {}))
+      if (out.konkurencja.przypnij.includes(i)) out.konkurencja.nazwy[i] = String(n || "").replace(/[\n\r<>]/g, " ").slice(0, 100);
+    if (out.konkurencja.przypnij.some(x => out.konkurencja.wyklucz.includes(x))) bl.push("konkurencja: ten sam obiekt dodany i wykluczony");
+  }
   const dp = b.dlugi_pobyt || {};
   out.dlugi_pobyt = {7: liczba(dp[7], 0, 50, "dlugi_pobyt.7"), 14: liczba(dp[14], 0, 50, "dlugi_pobyt.14"), 28: liczba(dp[28], 0, 60, "dlugi_pobyt.28")};
   return {ustawienia: out, bledy: bl};
@@ -294,14 +320,27 @@ async function ustawieniaKlienta(env, req, klient, kto) {
   if (req.method === "GET") return json(env, req, tekst ? JSON.parse(tekst) : {});
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object" || JSON.stringify(b).length > 20000) return json(env, req, {blad: "Złe dane ustawień."}, 400);
-  const {ustawienia, bledy} = sprawdzUstawienia(b);
+  const {ustawienia: nowe, bledy} = sprawdzUstawienia(b);
   if (bledy.length) return json(env, req, {blad: "Nie zapisano: " + bledy.slice(0, 5).join("; ")}, 400);
+  // zakładka Konkurencja wysyła tylko {konkurencja}, Strategia wszystko poza konkurencją: drugiej części nie ruszamy
+  const stare = tekst ? JSON.parse(tekst) : {};
+  const tylkoKonk = Object.keys(b).length === 1 && b.konkurencja != null;
+  const ustawienia = tylkoKonk ? {...stare, konkurencja: nowe.konkurencja}
+    : {...nowe, ...(b.konkurencja == null && stare.konkurencja ? {konkurencja: stare.konkurencja} : {})};
+  const zmianaKonk = JSON.stringify(stare.konkurencja || null) !== JSON.stringify(ustawienia.konkurencja || null);
   ustawienia.zmieniono = new Date().toISOString(); ustawienia.kto = kto;
   const tresc = JSON.stringify(ustawienia, null, 1) + "\n";
   const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
     message: `Ustawienia cen ${klient} (panel, ${kto})`, content: btoa(unescape(encodeURIComponent(tresc))), ...(stary ? {sha: stary.sha} : {})})});
   if (!w.ok) return json(env, req, {blad: `Nie udało się zapisać (GitHub ${w.status}). Spróbuj za chwilę.`}, 502);
-  return json(env, req, {ok: true, ustawienia});
+  // nowy wybór konkurencji: przelicz cenę bazową z konkurencji, dopisz nowe obiekty do monitoringu, odśwież panel (~2 min)
+  let przeliczenie = false;
+  if (zmianaKonk) {
+    const d = await gh(env, `repos/${DANE}/actions/workflows/monitoring-booking.yml/dispatches`, {
+      method: "POST", body: JSON.stringify({ref: "main", inputs: {tryb: "cena-bazowa"}})});
+    przeliczenie = d.ok || d.status === 204;
+  }
+  return json(env, req, {ok: true, ustawienia, przeliczenie});
 }
 
 async function konsolaZmiana(env, req) {
@@ -808,8 +847,11 @@ export default {
     if (req.method === "GET" && p[0] === "zbieracz" && p[1]) return zbieracz(env, req, p[1], url.searchParams.toString());
     // Panel klienta z własnym kodem klienta: w danych prywatnych klienci/<id>/dostep.json {"kody_sha256": [...]}.
     // Taki kod otwiera tylko panel tego klienta (nie konsolę ani narzędzia).
+    if (req.method === "GET" && p[0] === "panel" && !p[1]) return await listaPaneli(env, req);
     if (p[0] === "panel" && p[1] && await kodKlienta(env, p[1], req.headers.get("X-Kod"))) {
       if (req.method === "GET" && !p[2]) return await panelKlienta(env, req, p[1]);
+      // wyszukiwarka obiektów do dodania jako konkurencja (zakładka Konkurencja)
+      if (req.method === "GET" && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
     }
     if (env.KOD) {
@@ -827,6 +869,7 @@ export default {
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
       if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2]) return await panelKlienta(env, req, p[1]);
+      if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[0] === "panel" && p[1] && p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method))
         return await ustawieniaKlienta(env, req, p[1], "administrator");
       if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
