@@ -129,7 +129,7 @@ $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
 // Jedne nazwy i kolory w całym panelu (Kamil 8.12: bez „Twoja cena”, „v1”, „v2”)
 const KOL = {ja: "#F2A33A", konk: "#0E7490", rynek: "#7C3AED", baza: "#0F1115", ev: "#E11D48"};
 const JA = () => (D.nazwa || "Twój obiekt").replace(/\s+(Jastarnia|Borzytuchom).*$/i, "");
-const KONK = () => { const k = D.rynek && D.rynek.konkurencja; return `Konkurencja (${k ? k.obiektow : "–"})`; };
+const KONK = () => { const k = D.rynek && D.rynek.konkurencja, n = k ? k.obiektow : D.konkurencja ? D.konkurencja.lista.length : null; return `Konkurencja (${n ?? "–"})`; };
 const RYNEK = () => { const r = D.rynek; return `${r ? r.miejscowosc : "Rynek"} (${r ? r.obiektow_monitorowanych : "–"})`; };
 const kropka = k => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${KOL[k]};margin-right:6px;vertical-align:middle"></span>`;
 const dniTxt = n => n === 1 ? "1 dzień" : `${n} dni`;
@@ -568,7 +568,38 @@ function kartaRynku(){
 
 // ---------- Obiekt ----------
 const UDOG_N = {klimatyzacja: "Klimatyzacja", parking: "Parking", basen: "Basen", zmywarka: "Zmywarka", pralka: "Pralka", balkon: "Balkon lub taras", morze: "Widok na morze", plac: "Plac zabaw"};
+// ---------- Obiekt planowany (w budowie): wycena, prognoza przychodu, cennik pierwszego sezonu ----------
+const WAR = [["ostrozny", "Ostrożny", "#FCD34D"], ["bazowy", "Bazowy", "#F2A33A"], ["dobry", "Dobry", "#C2410C"]];
+function kartaPlanu(){
+  const P = D.plan, S = P.sumy, przes = d => plusDni(d, 364 * (P.rok - +d.slice(0, 4)));
+  let html = `<div class="card"><span class="etk cz">obiekt planowany · pierwszy sezon ${P.rok}</span><h2 style="margin-top:8px">${esc(D.nazwa)}</h2>
+    <p class="sub">${esc(P.opis || "")}</p>
+    <div class="kaf"><div class="tile"><small>Cena bazowa z okolicy</small><b>${P.typ ? zl(P.typ.cena_bazowa) : "–"}</b><span>${P.typ ? `za noc, zwykły tydzień sezonu (model z ${P.model.obiektow} obiektów)` : "po pierwszym skanie okolicy (poniedziałek rano)"}</span></div>
+    <div class="tile"><small>Przychód w roku, wariant bazowy</small><b>${zl(S.bazowy.brutto)}</b><span>widełki ${zl(S.ostrozny.brutto)} – ${zl(S.dobry.brutto)}</span></div>
+    <div class="tile"><small>Po prowizji ${P.prowizja_proc}% i VAT ${P.vat_proc}%</small><b>${zl(S.bazowy.netto)}</b><span>przed kosztami prowadzenia</span></div>
+    <div class="tile"><small>Sprzedane noce, wariant bazowy</small><b>${S.bazowy.noce}</b><span>${S.bazowy.oblozenie}% nocy w roku</span></div></div>
+    <div class="zrodlo">Ceny: ${P.skan ? `model okolicy ze skanu Booking.com z ${dataPL(P.skan)} (maj–wrzesień) i ` : ""}założenia z raportu (poza sezonem) · obłożenie: założenie</div></div>`;
+  const kat = P.miesiace.map(m => ({n: MGS[+m.miesiac - 1], pelna: MIES_PL[+m.miesiac - 1]}));
+  const ser = WAR.map(([k, n, kol]) => ({n: `Wariant ${n.toLowerCase()} (${zl(S[k].brutto)})`, kol, v: P.miesiace.map(m => Math.round(m[k].brutto / 1000))}));
+  html += `<div class="card"><h2>Przychód w każdym miesiącu</h2><p class="sub">Tysiące złotych brutto (cena dla gościa) w trzech wariantach obłożenia. Lipiec i sierpień dają prawie połowę roku.</p>
+    ${slupki(kat, ser, {jedn: " tys.", podpisX: "miesiąc", wys: 320})}${legenda(ser)}
+    <details style="margin-top:10px"><summary>Pokaż liczby</summary><div class="tabwrap"><table class="pr"><thead><tr><th>Miesiąc</th><th>Cena za noc</th><th>Skąd cena</th>${WAR.map(([, n]) => `<th>${n}: obłożenie / noce / przychód</th>`).join("")}</tr></thead><tbody>
+    ${P.miesiace.map(m => `<tr><td><b>${MIES_PL[+m.miesiac - 1]}</b></td><td class="n">${zl(m.cena)}</td><td>${m.zrodlo_ceny}</td>${WAR.map(([k]) => `<td class="n">${m[k].oblozenie}% · ${m[k].noce} · ${zl(m[k].brutto)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div><p class="hint">Założenia obłożenia: ${esc(P.zrodlo_zalozen || "")}. Zastąpimy je tempem sprzedaży obserwowanej konkurencji, gdy zbierzemy kilka tygodni danych.</p></details></div>`;
+  if (P.tygodnie.length) html += `<div class="card"><h2>Cennik pierwszego sezonu: tydzień po tygodniu</h2><p class="sub">Pobyt 7 nocy od soboty, cena za noc za cały dom dla gościa (z VAT). Liczymy ją z modelu całej okolicy: cena bazowa × sezon danego tygodnia. Daty przeniesione na ${P.rok} r. (ta sama sobota tygodnia), ceny z ofert na ${P.tygodnie[0].przyjazd_dane.slice(0, 4)} r.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Przyjazd (sobota)</th><th>Cena za noc</th><th>Za tydzień</th><th>Sezon</th><th>${esc(KONK())}</th><th>Wolnych obiektów w okolicy</th></tr></thead><tbody>
+    ${P.tygodnie.map(t => `<tr><td><b>${dM(przes(t.przyjazd_dane))}</b></td><td class="n"><b>${zl(t.cena_noc)}</b></td><td class="n">${zl(t.cena_noc * 7)}</td><td class="n">× ${t.sezon.toFixed(2).replace(".", ",")}</td><td class="n">${t.konkurencja ? zl(t.konkurencja) : "–"}</td><td class="n">${t.obiektow ?? "–"}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  if (P.okresy.length) html += `<div class="card"><h2>Poza sezonem i w święta</h2><p class="sub">Cena za noc za cały dom (z VAT). Weekend to noce z piątku na sobotę i z soboty na niedzielę. Do ok. 10 opinii warto dać 10% rabatu na start.</p>
+    <div class="tabwrap"><table class="pr"><thead><tr><th>Okres</th><th>Kiedy</th><th>Weekend</th><th>Pozostałe noce</th><th>Min. pobyt</th></tr></thead><tbody>
+    ${P.okresy.map(o => `<tr><td><b>${esc(o.nazwa)}</b></td><td>${esc(o.kiedy)}</td><td class="n">${zl(o.weekend)}</td><td class="n">${zl(o.tydzien)}</td><td class="n">${nocTxt(o.min_noce)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  return html;
+}
+const planowany = () => !!D.plan;
+const kartaBrakuKalendarza = co => `<div class="card"><h2>${co}</h2><p class="hint">To obiekt planowany: nie ma jeszcze ogłoszenia ani kalendarza. Wycenę, prognozę przychodu i cennik pierwszego sezonu znajdziesz w zakładce Obiekt, a okolicę w zakładkach Konkurencja i Rynek.</p></div>`;
+
 function kartaObiektu(){
+  if (planowany()) return kartaPlanu() + kartaEtapow() + kartaBrakow();
   const P = D.profil, w = P && P.wlasny, typy = (D.strategia && D.strategia.typy) || [], konk = P ? Object.values(P.konkurencja || {}) : [];
   let html = "";
   if (w) {
@@ -799,7 +830,7 @@ function kartaWynikow(){
 
 function rysujZakladke(){
   document.querySelectorAll("#zakladki button").forEach(b => b.classList.toggle("on", b.dataset.z === ZAKL));
-  $("res").innerHTML = ZAKL === "konkurencja" ? kartaKonkurencjiWyboru() : ZAKL === "strategia" ? kartaStrategii() : ZAKL === "wyniki" ? kartaWynikow() : ZAKL === "rynek" ? kartaRynku() : ZAKL === "obiekt" ? kartaObiektu() : kartaKalendarza() + kartaCen() + kartaPodpowiedzi();
+  $("res").innerHTML = ZAKL === "konkurencja" ? kartaKonkurencjiWyboru() : ZAKL === "strategia" ? (planowany() && !D.strategia ? kartaBrakuKalendarza("Strategia") : kartaStrategii()) : ZAKL === "wyniki" ? (planowany() ? kartaBrakuKalendarza("Wyniki") : kartaWynikow()) : ZAKL === "rynek" ? kartaRynku() : ZAKL === "obiekt" ? kartaObiektu() : planowany() ? kartaBrakuKalendarza("Kalendarz") : kartaKalendarza() + kartaCen() + kartaPodpowiedzi();
   if ($("csvBtn")) $("csvBtn").onclick = csv;
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { MIES = b.dataset.m; rysujZakladke(); });
   document.querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { MIES_R = b.dataset.mr; rysujZakladke(); });
