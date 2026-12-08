@@ -485,6 +485,39 @@ const listaId = v => String(v || "").replace(/\s/g, "");
 const dodajDni = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dniMiedzy = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
 
+// Kalendarz jednego ogłoszenia w oknie {dzień: [cena, min. pobyt]}. API ucina dni, gdy rośnie minimalny pobyt
+// (8.12.2026: mikroKlimat w oknie 1–31.05 bez 25–31.05, a zapytanie od 25.05 miało ceny i 8 wolnych apartamentów).
+// Dlatego przerwę do końca okna albo przerwę, po której min. pobyt jest dłuższy, dopytujemy osobnym zapytaniem od jej
+// początku (najwyżej 3 razy). Zwykła sprzedaż (ten sam min. pobyt po obu stronach) nie kosztuje dodatkowych zapytań.
+// Tak samo robi zbieracz monitoringu (monitoring/zbieracz.py kalendarz_okna w smartportier-dane).
+function kalendarzZOdpowiedzi(j, a, z) {
+  const k = {}, mp = {};
+  for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (v) mp[d] = v;
+  for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= a && d <= z && v > 0) k[d] = [Math.round(v), mp[d] || null];
+  return k;
+}
+export function podejrzanePrzerwy(k, a, z) {
+  const wynik = []; let pop = null;
+  for (let d = a; d <= z; ) {
+    if (k[d]) { pop = k[d]; d = dodajDni(d, 1); continue; }
+    const start = d;
+    while (d <= z && !k[d]) d = dodajDni(d, 1);
+    if (pop) { const po = d <= z ? k[d] : null; if (!po || (po[1] || 0) > (pop[1] || 0)) wynik.push(start); }
+  }
+  return wynik;
+}
+async function kalendarzOkna(env, h, a, z) {
+  const pobierz = od => dcGet(env, "getAvailability", {hotel_id: h, min_date: od, max_date: z, currency_code: "PLN"}, 6 * 3600);
+  const k = kalendarzZOdpowiedzi(await pobierz(a), a, z), sprawdzone = new Set();
+  for (let i = 0; i < 3; i++) {
+    const start = podejrzanePrzerwy(k, a, z).find(s => !sprawdzone.has(s));
+    if (!start) break;
+    sprawdzone.add(start);
+    for (const [d, v] of Object.entries(kalendarzZOdpowiedzi(await pobierz(start), start, z))) if (!k[d]) k[d] = v;
+  }
+  return k;
+}
+
 // POST /szybko {id, od, do, miasto?, miasto_id?} → kalendarz obiektu (cena za noc przy minimalnym pobycie, minimalny
 // pobyt, wolne dni) + rynek miejscowości w typowym terminie (ile obiektów wolnych, rozkład cen). Kilka sekund.
 async function szybko(env, req) {
@@ -504,12 +537,10 @@ async function szybko(env, req) {
   for (let m = od.slice(0, 7) + "-01"; m <= doo; ) { const nast = dodajDni(m.slice(0, 7) + "-28", 4).slice(0, 7) + "-01"; kawalki.push([m < od ? od : m, dodajDni(nast, -1)]); m = nast; }
   // przy kilku ogłoszeniach jednego obiektu: dzień ma ofertę, jeśli ma ją którekolwiek ogłoszenie; cena = najtańsze z nich
   const zadania = ids.flatMap(h => kawalki.map(([a, z]) => [h, a, z]));
-  const odp = await poKolei(zadania, 4, async ([h, a, z]) => ({h, j: await dcGet(env, "getAvailability",
-    {hotel_id: h, min_date: a, max_date: z, currency_code: "PLN"}, 6 * 3600)}));
+  const odp = await poKolei(zadania, 4, async ([h, a, z]) => ({h, k: await kalendarzOkna(env, h, a, z)}));
   const ceny = {}, minp = {};   // [dzień][ogłoszenie]
-  for (const {h, j} of odp) {
-    for (const o of (j.data && j.data.avDates) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo && v > 0) (ceny[d] = ceny[d] || {})[h] = Math.round(v);
-    for (const o of (j.data && j.data.lengthsOfStay) || []) for (const [d, v] of Object.entries(o)) if (d >= od && d <= doo && v) (minp[d] = minp[d] || {})[h] = v;
+  for (const {h, k} of odp) {
+    for (const [d, [v, m]] of Object.entries(k)) if (d >= od && d <= doo) { (ceny[d] = ceny[d] || {})[h] = v; if (m) (minp[d] = minp[d] || {})[h] = m; }
   }
   const dni = [];
   for (let d = od; d <= doo; d = dodajDni(d, 1)) {
