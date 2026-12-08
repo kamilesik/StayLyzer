@@ -241,6 +241,69 @@ async function panelKlienta(env, req, klient) {
   return new Response(txt, {headers: {...cors(env, req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}});
 }
 
+// Ustawienia cen klienta (zakładka „Strategia” panelu): klienci/<id>/ustawienia.json w danych prywatnych.
+// Odczyt i zapis: kod klienta (tylko jego panel) albo kod administratora. Zapis sprawdza każde pole (lista dozwolonych
+// kluczy i zakresy); silnik cen bierze ustawienia przy najbliższym przeliczeniu (obsluga ustawienia → plik klienta).
+const SKLADNIKI_CEN = ["sezon", "dzien_tygodnia", "rynek", "podaz", "hotele", "wydarzenia", "pogoda", "zainteresowanie", "tempo",
+  "wyprzedzenie", "luki", "min_pobyt"];
+const KLUCZE_ZASAD = {sezon: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paz", "lis", "gru"],
+  dzien_tygodnia: ["pon", "wt", "sr", "czw", "pt", "sob", "nd"]};
+function sprawdzUstawienia(b) {
+  const bl = [], out = {};
+  const liczba = (v, a, z, gdzie) => { if (v === null || v === "" || v === undefined) return null; const x = Number(v);
+    if (!Number.isFinite(x) || x < a || x > z) { bl.push(`${gdzie}: wartość spoza zakresu ${a}–${z}`); return null; } return Math.round(x * 100) / 100; };
+  if (b.poziom != null) { if (["ostrozny", "zalecany", "odwazny"].includes(b.poziom)) out.poziom = b.poziom; else bl.push("poziom: nieznana wartość"); }
+  out.skladniki = {};
+  for (const [id, v] of Object.entries(b.skladniki || {})) {
+    if (!SKLADNIKI_CEN.includes(id) || typeof v !== "object" || !v) { bl.push(`składnik ${id}: nieznany`); continue; }
+    const o = {stan: ["auto", "zasada", "wylaczony"].includes(v.stan) ? v.stan : "auto"};
+    if (v.poziom && ["ostrozny", "zalecany", "odwazny"].includes(v.poziom)) o.poziom = v.poziom;
+    if (o.stan === "zasada") {
+      const kl = KLUCZE_ZASAD[id];
+      if (!kl) { bl.push(`składnik ${id}: nie ma własnej zasady`); continue; }
+      o.wartosci = {};
+      for (const [k, x] of Object.entries(v.wartosci || {})) { if (!kl.includes(k)) { bl.push(`składnik ${id}: klucz ${k}`); continue; }
+        const y = liczba(x, -50, 100, `${id}.${k}`); if (y != null) o.wartosci[k] = y; }
+      if (!Object.keys(o.wartosci).length) { bl.push(`składnik ${id}: własna zasada bez wartości`); continue; }
+    }
+    out.skladniki[id] = o;
+  }
+  out.typy = {};
+  for (const [id, v] of Object.entries(b.typy || {}).slice(0, 12)) {
+    if (!/^[a-z0-9_-]{1,20}$/.test(id) || typeof v !== "object" || !v) { bl.push(`typ ${id}: zły identyfikator`); continue; }
+    const t = {cena_bazowa: liczba(v.cena_bazowa, 50, 20000, `${id}.cena_bazowa`), cena_min: liczba(v.cena_min, 50, 20000, `${id}.cena_min`),
+      cena_max: liczba(v.cena_max, 50, 50000, `${id}.cena_max`), min_pobyt: liczba(v.min_pobyt, 1, 30, `${id}.min_pobyt`),
+      baza_zrodlo: ["cennik", "v2", "v1"].includes(v.baza_zrodlo) ? v.baza_zrodlo : "cennik"};
+    if (t.cena_min && t.cena_max && t.cena_min > t.cena_max) bl.push(`${id}: cena minimalna wyższa niż maksymalna`);
+    out.typy[id] = t;
+  }
+  const oc = b.ostatnia_chwila || {};
+  out.ostatnia_chwila = {stan: ["auto", "zasada", "wylaczony"].includes(oc.stan) ? oc.stan : "wylaczony",
+    dni: liczba(oc.dni, 1, 30, "ostatnia_chwila.dni"), rabat: liczba(oc.rabat, 0, 50, "ostatnia_chwila.rabat")};
+  const dp = b.dlugi_pobyt || {};
+  out.dlugi_pobyt = {7: liczba(dp[7], 0, 50, "dlugi_pobyt.7"), 14: liczba(dp[14], 0, 50, "dlugi_pobyt.14"), 28: liczba(dp[28], 0, 60, "dlugi_pobyt.28")};
+  return {ustawienia: out, bledy: bl};
+}
+
+async function ustawieniaKlienta(env, req, klient, kto) {
+  if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
+  const sciezka = `klienci/${klient}/ustawienia.json`;
+  const r = await gh(env, `repos/${DANE}/contents/${sciezka}`);
+  const stary = r.ok ? await r.json() : null;
+  const tekst = stary ? decodeURIComponent(escape(atob(stary.content.replace(/\n/g, "")))) : null;
+  if (req.method === "GET") return json(env, req, tekst ? JSON.parse(tekst) : {});
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== "object" || JSON.stringify(b).length > 20000) return json(env, req, {blad: "Złe dane ustawień."}, 400);
+  const {ustawienia, bledy} = sprawdzUstawienia(b);
+  if (bledy.length) return json(env, req, {blad: "Nie zapisano: " + bledy.slice(0, 5).join("; ")}, 400);
+  ustawienia.zmieniono = new Date().toISOString(); ustawienia.kto = kto;
+  const tresc = JSON.stringify(ustawienia, null, 1) + "\n";
+  const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
+    message: `Ustawienia cen ${klient} (panel, ${kto})`, content: btoa(unescape(encodeURIComponent(tresc))), ...(stary ? {sha: stary.sha} : {})})});
+  if (!w.ok) return json(env, req, {blad: `Nie udało się zapisać (GitHub ${w.status}). Spróbuj za chwilę.`}, 502);
+  return json(env, req, {ok: true, ustawienia});
+}
+
 async function konsolaZmiana(env, req) {
   const b = await req.json().catch(() => ({}));
   const czysc = (x, n) => String(x || "").replace(/[\n\r]/g, " ").trim().slice(0, n);
@@ -744,8 +807,10 @@ export default {
     if (req.method === "GET" && p[0] === "zbieracz" && p[1]) return zbieracz(env, req, p[1], url.searchParams.toString());
     // Panel klienta z własnym kodem klienta: w danych prywatnych klienci/<id>/dostep.json {"kody_sha256": [...]}.
     // Taki kod otwiera tylko panel tego klienta (nie konsolę ani narzędzia).
-    if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2] && await kodKlienta(env, p[1], req.headers.get("X-Kod")))
-      return await panelKlienta(env, req, p[1]);
+    if (p[0] === "panel" && p[1] && await kodKlienta(env, p[1], req.headers.get("X-Kod"))) {
+      if (req.method === "GET" && !p[2]) return await panelKlienta(env, req, p[1]);
+      if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
+    }
     if (env.KOD) {
       const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
       const podany = czysty(req.headers.get("X-Kod"));
@@ -761,6 +826,8 @@ export default {
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
       if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2]) return await panelKlienta(env, req, p[1]);
+      if (p[0] === "panel" && p[1] && p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method))
+        return await ustawieniaKlienta(env, req, p[1], "administrator");
       if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
       if (req.method === "POST" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaZmiana(env, req);
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
