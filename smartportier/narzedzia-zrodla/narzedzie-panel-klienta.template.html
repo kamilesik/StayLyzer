@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <meta name="robots" content="noindex,nofollow">
 <title>Panel obiektu · SmartPortier</title>
 <link rel="icon" href="__FAVICON__">
@@ -119,6 +120,28 @@ iframe.adm{width:100%;border:0;min-height:1400px;border-radius:16px;background:#
 .top5 .t img,.top5 .t .bz{width:100%;height:110px;object-fit:cover;background:var(--mist);display:block}.top5 .t .nr{position:absolute;left:10px;top:10px;box-shadow:0 0 0 2px #fff;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
 .ksi .kon .akc button.gw{border-color:#F2A33A}.ksi .kon .akc button.gw.on{background:#F2A33A;color:#0F1115;font-weight:700}
 #mapaK{height:420px;border-radius:14px}
+:root{color-scheme:only light}
+.dwa.glowa{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.przew{overflow-x:auto;-webkit-overflow-scrolling:touch}.przew>.in{min-width:0}
+.etap{display:flex;flex-direction:column;gap:2px}
+.zakladki{overflow-x:auto;scrollbar-width:none}.zakladki::-webkit-scrollbar{display:none}.zakladki button{flex:none;white-space:nowrap}
+.przes{display:none;font-size:12.5px;color:var(--muted);margin:4px 0}
+@media(max-width:1000px){.dwa.glowa{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .przew>.in{min-width:960px}.przes{display:block}.chart{overflow-x:auto}.chart svg{min-width:640px}
+ .zakladki{gap:0;margin-left:-4px}.zakladki button{padding:10px 10px;font-size:14.5px}
+ .kal{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}.an-main .kal div:not(.dn):not(.pusty){min-height:52px;padding:4px 3px;border-radius:6px}
+ .kal div b{font-size:12px}.kal .wr{display:block;text-align:right;font-size:10px;line-height:1.35}.kal .wr b{font-size:10.5px;letter-spacing:-.02em}.kal .wr.ja b{font-size:11px}
+ .kal .odz{display:none}.kal .dn{font-size:11px}
+ .kaf{grid-template-columns:1fr 1fr;gap:8px}.kaf .tile{padding:12px}.kaf .tile b{font-size:20px}
+ .goscie{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rank .poz{grid-template-columns:18px 56px minmax(0,1fr);gap:10px}.rank .fot{width:56px;height:44px}.rank .liczby{flex-wrap:wrap;gap:6px 14px}
+ .strat>*{min-width:0}.strat nav{display:flex;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}.strat nav .gr{display:none}.strat nav button{flex:none;width:auto;white-space:nowrap;padding:8px 12px}.strat nav button small{display:none}
+ .metody{grid-template-columns:1fr!important}.ev-big .d{font-size:42px}
+ .legk{font-size:12.5px;gap:6px 12px}
+ .mies{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mies button{flex:none}
+ .przel{display:flex;width:100%}.przel button{flex:1;padding:8px 6px;font-size:13px;line-height:1.25}
+}
 @media(max-width:820px){.top5{grid-template-columns:1fr}.hant{grid-template-columns:120px minmax(0,1fr) 92px}.kal .wr span{display:none}}
 </style>
 </head>
@@ -287,7 +310,7 @@ function kartaKalendarza(){
   return `<div class="card"><h2>Kalendarz cen</h2>${przel}
     <div class="zrodlo">Źródło: kalendarz Booking.com, ${esc(m.wlasny.nazwa)} (oba ogłoszenia razem) · odczyt ${dataPL(m.aktualizacja)}</div>
     <p class="sub">W każdym dniu ceny za noc przy minimalnym pobycie, przed rabatami: <b>${esc(JA())}</b>, <b>cena rynkowa dla Ciebie</b> (poziom Twojej konkurencji, zmiany dzień po dniu z całej miejscowości), środkowa cena <b style="color:${KOL.konk}">${KONK()}</b> i całej miejscowości <b style="color:${KOL.rynek}">${RYNEK()}</b>. Kolor dnia mówi, czy ${esc(JA())} jest tego dnia droższy, czy tańszy od ${wzN}. Cenę masz w ${dniTxt(zCena)} z najbliższych 12 miesięcy; dni bez ceny są zamknięte albo sprzedane.</p>
-    ${porownaj}${przyciskiMies(miesiace, MIES, "data-m")}${legk}${siatkaMiesiaca(m.dni, MIES, kom)}</div>`;
+    ${porownaj}${przyciskiMies(miesiace, MIES, "data-m")}${legk}<p class="przes" style="margin:0 0 8px">W każdym dniu od góry: <b>${esc(JA())}</b>, ${CR() ? "<b>cena rynkowa</b>, " : ""}<b style="color:${KOL.konk}">konkurencja</b>, <b style="color:${KOL.rynek}">${D.rynek ? esc(D.rynek.miejscowosc) : "rynek"}</b>.</p>${siatkaMiesiaca(m.dni, MIES, kom)}</div>`;
 }
 
 // ---------- Strategia ----------
@@ -561,8 +584,8 @@ function kartaSezonuRynku(){
       <li><i style="background:${KOL.rynek}"></i><span><b>Cała ${esc(r.miejscowosc)}</b>: środkowa cena wszystkich obiektów z wolnym miejscem w tym tygodniu, każdego rodzaju i wielkości (apartamenty, pokoje, domki).</span></li>
       <li><i style="background:${KOL.baza}"></i><span><b>Wycena z rynku</b> (linia przerywana): ile według modelu całej ${esc(r.miejscowosc)} powinien kosztować Twój apartament 4-osobowy w tym tygodniu. Model uwzględnia metraż, układ, ocenę, lokalizację i sezon. To cena bazowa z rynku pomnożona przez sezon: punkt odniesienia, a nie gotowa propozycja. Ostateczną cenę dnia silnik liczy dopiero po dodaniu popytu na konkretny termin (wydarzenia, wolne miejsca, pogoda) i Twoich granic.</span></li></ul>
     <div class="leg" style="margin-bottom:6px">${serie.map(x => `<span><span class="sw" style="background:${x.kol}${x.przer ? `;background:repeating-linear-gradient(90deg,${x.kol} 0 5px,transparent 5px 9px)` : ""}"></span>${esc(x.n)}</span>`).join("")}</div>
-    ${wykresSezonu(t, serie)}
-    <h3 style="margin:18px 0 0">Obiekty z wolnym miejscem w danym tygodniu</h3><p class="hint" style="margin:2px 0 14px">Dla 2 osób. Im mniej, tym więcej już sprzedano (albo obiekty zamknęły termin).</p>${slupki}
+    <p class="przes">Przesuń wykres palcem w bok, żeby zobaczyć cały sezon.</p><div class="przew"><div class="in">${wykresSezonu(t, serie)}</div></div>
+    <h3 style="margin:18px 0 0">Obiekty z wolnym miejscem w danym tygodniu</h3><p class="hint" style="margin:2px 0 14px">Dla 2 osób. Im mniej, tym więcej już sprzedano (albo obiekty zamknęły termin).</p><div class="przew"><div class="in" style="padding-top:16px">${slupki}</div></div>
     <details style="margin-top:12px"><summary>Pokaż liczby</summary><div class="tabwrap"><table class="pr"><thead><tr><th>Tydzień od</th>${serie.map(x => `<th>${esc(x.n)}</th>`).join("")}<th>Wolnych obiektów</th></tr></thead><tbody>
     ${t.map(x => `<tr><td>${dM(x.przyjazd)}</td>${serie.map(z => `<td class="n">${z.v[x.przyjazd] ? zl(z.v[x.przyjazd]) : "–"}</td>`).join("")}<td class="n">${x.obiektow_2}</td></tr>`).join("")}</tbody></table></div></details></div>`;
 }
@@ -607,12 +630,12 @@ function kartaRankingu(){
   const ak = k => k === RANK ? ' class="ak"' : "";
   const poz = (o, i) => `<div class="poz${o.wlasny ? " ja" : ""}"><span class="nr">${lista.indexOf(o) + 1}</span>${o.zdjecie ? `<img class="fot" src="${esc(o.zdjecie)}" alt="" loading="lazy">` : `<span class="fot">${esc(nazwaKr(o.nazwa).slice(0, 1))}</span>`}
     <div><b>${esc(nazwaKr(o.nazwa))}</b>${o.wlasny ? " <small>(Twój obiekt)</small>" : ""}<br><span class="hint" style="margin:0">${[o.typ, o.m2 ? o.m2 + " m²" : "", o.ocena ? `ocena ${ocTxt(o.ocena)} (${o.opinii} ${opTxt(o.opinii)})` : ""].filter(Boolean).join(" · ")}</span>
-    <div class="liczby"><span>Sprzedane noce w okresie<b${ak("noce")}>${o.sprzedane_noce}</b></span><span>Szac. przychód<b${ak("przychod")}>${zl(o.przychod_szac)}</b></span><span>Cena latem<b${ak("cena")}>${o.mediana_lato ? zl(o.mediana_lato) : "–"}</b></span></div></div></div>`;
+    <div class="liczby"><span>Sprzedane noce w okresie<b${ak("noce")}>${brakSprz ? "–" : o.sprzedane_noce}</b></span><span>Szac. przychód<b${ak("przychod")}>${brakSprz ? "–" : zl(o.przychod_szac)}</b></span><span>Cena latem<b${ak("cena")}>${o.mediana_lato ? zl(o.mediana_lato) : "–"}</b></span></div></div></div>`;
   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><span class="eyebrow" style="color:#7C3AED">Lokalny ranking</span><h2 style="margin-top:4px">Najlepsze obiekty: ${esc(r.miejscowosc)}</h2>
     <div class="zrodlo">Okres: ${r.sprzedaz_od ? `od ${dataPL(r.sprzedaz_od)} do ${dataPL(r.aktualizacja)}` : `od pierwszego odczytu (${dataPL(r.aktualizacja)})`} · kalendarze Booking.com, odczyt codziennie</div></div>
     <label class="hint" style="margin:0">Kolejność według<br><select class="sel" id="rankSel">${Object.entries(RANKI).map(([k, v]) => `<option value="${k}"${k === RANK ? " selected" : ""}>${v[0]}</option>`).join("")}</select></label></div>
     <p class="sub">Obiekty, które obserwujemy codziennie. „Sprzedane noce” to przyszłe noce, które zniknęły z kalendarza Booking.com; zwykle to rezerwacja, czasem zamknięcie terminu przez właściciela. Szacowany przychód to suma ich cen z kalendarza (przed rabatami), więc jest przybliżony. „Cena latem” to typowa cena za noc w lipcu i sierpniu.</p>
-    ${brakSprz && ["noce", "przychod"].includes(RANK) ? '<p class="hint">Od pierwszego odczytu nie zniknęła jeszcze żadna noc, więc kolejność wynika na razie z ocen gości. Sprzedaż zaczniemy widzieć po kolejnych codziennych odczytach.</p>' : ""}
+    ${brakSprz ? `<div class="podp" style="border:0;padding:0 0 8px"><span class="ik" style="background:#FBEBD3;color:#8A4F06">i</span><div><b>Sprzedaż i przychód: za mało danych („–”).</b><br><span class="hint" style="margin:0">Obserwujemy kalendarze od ${dataPL(r.sprzedaz_od || r.aktualizacja)} Wiarygodną sprzedaż pokażemy po około 14 dniach codziennych odczytów.${["noce", "przychod"].includes(RANK) ? " Do tego czasu kolejność wynika z ocen gości." : ""}</span></div></div>` : ""}
     ${lista.length ? `<div class="rank">${top.map(poz).join("")}</div>` : '<p class="hint">Ranking pojawi się po pierwszych odczytach.</p>'}</div>`;
 }
 
@@ -699,7 +722,7 @@ function kartaObiektu(){
   let html = "";
   if (w) {
     const z = w.zdjecia || [];
-    html += `<div class="card"><div class="dwa" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div>${z.length ? `<div class="galeria">${z.slice(0, 5).map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>` : ""}</div>
+    html += `<div class="card"><div class="dwa glowa"><div>${z.length ? `<div class="galeria">${z.slice(0, 5).map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>` : ""}</div>
       <div><h2 style="margin-top:0">${esc(D.nazwa)}</h2><div class="zrodlo">Źródło: Booking.com, ${w.ids.length > 1 ? `${w.ids.length} ogłoszenia liczone razem` : "1 ogłoszenie"} · ${dataPL(P.policzono)}</div>
       <div class="kaf" style="grid-template-columns:1fr 1fr">
         <div class="tile"><small>Ocena gości</small><b>${w.ocena ? ocTxt(w.ocena) : "–"}</b><span>${w.opinii} ${opTxt(w.opinii)}</span></div>
@@ -928,7 +951,7 @@ function slupki(kat, serie, {stos = false, jedn = "", podpisX = "", wys = 320} =
     g += `<text x="${L + i * szer + szer / 2}" y="${H - B + 18}" text-anchor="middle" font-size="13" fill="#5E6470">${esc(k.n)}</text>${k.pod ? `<text x="${L + i * szer + szer / 2}" y="${H - B + 34}" text-anchor="middle" font-size="12" font-weight="600" fill="#0F1115">${esc(k.pod)}</text>` : ""}`; });
   serie.filter(x => x.linia).forEach(x => { let d = ""; x.v.forEach((v, i) => { if (v == null) return; const xx = L + i * szer + szer / 2; d += `${d ? "L" : "M"}${xx},${Y(v)} `; });
     g += `<path d="${d}" fill="none" stroke="${x.kol}" stroke-width="2" stroke-dasharray="6 5"/>`; });
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">${os.join("")}${g}${podpisX ? `<text x="${W - R}" y="${H - 2}" text-anchor="end" font-size="11.5" fill="#5E6470">${podpisX}</text>` : ""}</svg>`;
+  return `<div class="przew"><div class="in"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">${os.join("")}${g}${podpisX ? `<text x="${W - R}" y="${H - 2}" text-anchor="end" font-size="11.5" fill="#5E6470">${podpisX}</text>` : ""}</svg></div></div>`;
 }
 const legenda = serie => `<div class="leg" style="display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;margin:8px 0 0">${serie.map(x => `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${x.kol};margin-right:6px;vertical-align:-1px${x.linia ? ";height:3px;vertical-align:3px" : ""}"></i>${esc(x.n)}</span>`).join("")}</div>`;
 const MIES_PL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
