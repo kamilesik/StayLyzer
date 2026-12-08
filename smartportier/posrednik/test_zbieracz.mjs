@@ -32,3 +32,10 @@ t[1] = b64u(JSON.stringify({...dobre, repository: "kamilesik/staylyzer", exp: te
 await assert.rejects(sprawdzTokenGithuba(t.join("."), teraz, klucze), /zły podpis/);
 await assert.rejects(sprawdzTokenGithuba("abc", teraz, klucze), /format/);
 console.log("test_zbieracz: OK");
+
+// Kalendarz: przerwy, które dopytujemy osobnym zapytaniem (API ucina dni po wzroście minimalnego pobytu)
+const {podejrzanePrzerwy} = await import("./worker.js");
+const kal = {"2027-08-01": [900, 7], "2027-08-05": [900, 7], "2027-08-09": [900, 3], "2027-08-20": [900, 7]};
+assert.deepEqual(podejrzanePrzerwy(kal, "2027-08-01", "2027-08-31"), ["2027-08-10", "2027-08-21"]);
+assert.deepEqual(podejrzanePrzerwy({"2027-05-24": [556, 3]}, "2027-05-01", "2027-05-31"), ["2027-05-25"]);
+console.log("Przerwy w kalendarzu: OK");
