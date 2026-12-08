@@ -812,7 +812,7 @@ function kartaWynikow(){
   const j = W.jednostki;
   if (j && j.tygodnie.length) {
     const kt = j.tygodnie.map(t => { const d = dt(t.przyjazd); return {n: `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`, pod: d.getDate() <= 7 ? MGS[d.getMonth()] : "", pelna: `tydzień od ${dM(t.przyjazd)}`}; });
-    const s2 = j.typy.map((ty, i) => ({n: `${ty.nazwa}${ty.m2 ? `, ${Math.round(ty.m2)} m²` : ""} (${ty.lokali})`, kol: TYP_KOL[i % TYP_KOL.length], v: j.tygodnie.map(t => t.wolnych[ty.id] || 0)}));
+    const s2 = j.typy.map((ty, i) => ({n: `${ty.nazwa}${ty.m2 ? `, ${ty.m2} m²` : ""} (${ty.lokali})`, kol: TYP_KOL[i % TYP_KOL.length], v: j.tygodnie.map(t => t.wolnych[ty.id] || 0)}));
     s2.push({n: "Wszystkie lokale", kol: "#0F1115", linia: true, v: j.tygodnie.map(t => t.lokali_razem)});
     const sprz = j.tygodnie.reduce((a, t) => a + Object.values(t.sprzedane).reduce((x, y) => x + y, 0), 0);
     html += `<div class="card"><h2>Wolne lokale ${esc(JA())} w każdym tygodniu sezonu</h2><p class="sub">Pobyt 7 nocy od soboty. Kolor to typ lokalu, przerywana linia to wszystkie lokale tego typu, które widzieliśmy w ofercie. Im niższy słupek, tym więcej sprzedane. Odczyt co 3 dni (${j.odczytow} ${j.odczytow === 1 ? "odczyt" : "odczyty"}, od ${dataPL(j.pierwszy)}). Od pierwszego odczytu ubyło ${sprz} ${sprz === 1 ? "lokal" : "lokali"} (sprzedaż albo zamknięcie).</p>
