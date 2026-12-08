@@ -53,13 +53,15 @@ assert.equal(u.skladniki.dzien_tygodnia.wartosci.sob, 12);
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {typy: {ap4: {cena_min: 900, cena_max: 500}}})).status, 400);
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {skladniki: {sezon: {stan: "zasada", wartosci: {lip: 500}}}})).status, 400);
 assert.equal((await wyslij("/panel/inny/ustawienia", "kod-klienta-1", {poziom: "ostrozny"})).status, 401, "cudze ustawienia niedostępne");
-// top 3 konkurentów i zestaw porównania w strategii
-r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: [], wyklucz: ["111"], top3: ["222", "333", "111"]}});
+// top 5 konkurentów i zestaw porównania w strategii
+r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: [], wyklucz: ["111"], top5: ["222", "333", "111"]}});
 assert.equal(r.status, 200);
-assert.deepEqual((await r.json()).ustawienia.konkurencja.top3, ["222", "333"], "wykluczony nie trafia do top 3");
-assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {top3: ["1111", "2222", "3333", "4444"]}})).status, 400, "najwyżej 3");
-r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {poziom: "zalecany", zestaw_konkurencji: "top3"});
-assert.equal(r.status, 200); assert.equal((await r.json()).ustawienia.zestaw_konkurencji, "top3");
+assert.deepEqual((await r.json()).ustawienia.konkurencja.top5, ["222", "333"], "wykluczony nie trafia do top 5");
+r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {top3: ["444"]}});
+assert.deepEqual((await r.json()).ustawienia.konkurencja.top5, ["444"], "stary zapis top3 przyjęty jako top5");
+assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {top5: ["1111", "2222", "3333", "4444", "5555", "6666"]}})).status, 400, "najwyżej 5");
+r = await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {poziom: "zalecany", zestaw_konkurencji: "top5"});
+assert.equal(r.status, 200); assert.equal((await r.json()).ustawienia.zestaw_konkurencji, "top5");
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {zestaw_konkurencji: "wszyscy"})).status, 400);
 assert.equal((await wyslij("/panel/inny/ustawienia", "admin", {poziom: "ostrozny"})).status, 200, "administrator może zmienić");
 // ekran Start: lista obiektów zależy od kodu
