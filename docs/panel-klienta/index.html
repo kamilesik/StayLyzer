@@ -346,9 +346,9 @@ table.skoki td.pow{color:var(--muted)}
 @media(max-width:1000px){.kaf{grid-template-columns:1fr 1fr}}
 .skrot{font-size:19px;line-height:1.5;margin:4px 0 0}.skrot b{white-space:nowrap}
 .ev-dwa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px}
-.ev-big{background:linear-gradient(135deg,#3B0764,#7C3AED);color:#fff;border-radius:16px;padding:20px}.ev-big .d{font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em}.ev-big small{opacity:.8}
+.ev-big{background:#FFF4E5;border:1px solid #F6D9AE;color:var(--ink);border-radius:16px;padding:20px}.ev-big .d{font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em;color:#B45309}.ev-big small{color:var(--muted)}
 .ev-lista{list-style:none;margin:0;padding:0}.ev-lista li{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #F0EEE9}.ev-lista li:last-child{border:0}
-.ev-lista .dt{text-align:center;font-weight:800;font-size:20px;line-height:1}.ev-lista .dt small{display:block;font-size:11px;color:#7C3AED;text-transform:uppercase;font-weight:700}
+.ev-lista .dt{text-align:center;font-weight:800;font-size:20px;line-height:1}.ev-lista .dt small{display:block;font-size:11px;color:#B45309;text-transform:uppercase;font-weight:700}
 .rank{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}.rank .poz{display:grid;grid-template-columns:22px 88px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #F0EEE9}
 .rank .poz.ja{background:#FFF6E9;border-radius:12px;padding:12px 8px}.rank .nr{color:var(--muted);font-weight:600}
 .rank .fot{width:88px;height:62px;border-radius:10px;object-fit:cover;background:var(--mist);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted);font-size:20px}
@@ -380,6 +380,28 @@ iframe.adm{width:100%;border:0;min-height:1400px;border-radius:16px;background:#
 @media(max-width:1000px){.dwa,.ev-dwa,.rank{grid-template-columns:1fr}}
 @media(max-width:820px){.strat{grid-template-columns:1fr}.strat nav{position:static}.metody{grid-template-columns:1fr}}
 @media(max-width:820px){.etapy{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:1fr 1fr}}
+.kal div.wr{min-height:0!important;padding:0;background:none;border-radius:0}.kal div.pz{min-height:0!important;padding:0}
+.kal .wr{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;line-height:1.45}
+.kal .wr span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kal .wr b{display:inline;font-size:12.5px;white-space:nowrap}
+.kal .wr.ja b{font-size:14.5px}.kal .wr.ja span{color:var(--ink);font-weight:600}
+.kal .odz{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:4px;background:rgba(255,255,255,.75)}
+.kal .k-drozej{background:#FBDDBF}.kal .k-taniej{background:#D3E6F8}.kal .k-podobnie{background:#fff;box-shadow:inset 0 0 0 1px #ECE9E3}
+.kal .k-drozej .odz{color:#9A3412}.kal .k-taniej .odz{color:#1E40AF}.kal .k-podobnie .odz{color:var(--muted)}
+.kal .ciemny,.kal .ciemny .wr span{color:#fff}.kal .ciemny .wr span{opacity:.85}
+.kal div.pz{height:4px;border-radius:2px;background:rgba(15,17,21,.12);margin-top:5px;overflow:hidden}.kal .pz i{display:block;height:100%;background:#0F1115}.kal .ciemny div.pz{background:rgba(255,255,255,.3)}.kal .ciemny .pz i{background:#fff}
+.legk{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted);margin:0 0 12px;align-items:center}.legk span{display:inline-flex;align-items:center;gap:7px}.legk i{width:18px;height:18px;border-radius:5px;display:inline-block;flex:none}
+.goscie{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.goscie .g{background:var(--mist);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.goscie .g small{font-size:12.5px;color:var(--muted);line-height:1.3}.goscie .g .r{font-size:12px;font-weight:700}
+.hant{display:grid;grid-template-columns:190px minmax(0,1fr) 130px;gap:14px;align-items:center;padding:7px 0}
+.hant .tor{position:relative;height:22px}.hant .tor .os{position:absolute;top:0;bottom:0;width:1px;background:#ECE9E3}
+.hant .tor .li{position:absolute;top:10px;height:3px;border-radius:2px}.hant .tor .pk{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;margin-left:-7px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.hant .wart{font-size:13px;color:var(--muted);line-height:1.3}.hant .wart b{font-size:15px;color:var(--ink)}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.top3 .t{border-radius:14px;border:1px solid #EEEAE3;overflow:hidden;display:flex;gap:12px;align-items:center;padding:10px;background:#fff}
+.top3 .t img,.top3 .t .bz{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--mist);flex:none}.top3 .t .nr{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+.ksi .kon .akc button.gw{border-color:#F2A33A}.ksi .kon .akc button.gw.on{background:#F2A33A;color:#0F1115;font-weight:700}
+#mapaK{height:420px;border-radius:14px}
+@media(max-width:820px){.top3{grid-template-columns:1fr}.hant{grid-template-columns:120px minmax(0,1fr) 92px}.kal .wr span{display:none}}
 </style>
 </head>
 <body>
@@ -409,7 +431,7 @@ iframe.adm{width:100%;border:0;min-height:1400px;border-radius:16px;background:#
   <div class="wrap">
     <div id="form"></div>
     <div class="okruszki" id="okruszki" hidden></div>
-    <div class="zakladki" id="zakladki" hidden><button data-z="obiekt" class="on">Obiekt</button><button data-z="kalendarz">Kalendarz</button><button data-z="strategia">Strategia</button><button data-z="konkurencja">Konkurencja</button><button data-z="rynek">Rynek</button><button data-z="wyniki">Wyniki</button></div>
+    <div class="zakladki" id="zakladki" hidden><button data-z="obiekt" class="on">Obiekt</button><button data-z="konkurencja">Konkurencja</button><button data-z="rynek">Rynek</button><button data-z="kalendarz">Kalendarz</button><button data-z="strategia">Strategia</button><button data-z="wyniki">Wyniki</button></div>
     <div id="res"><div class="card progress"><h2>Wczytuję panel…</h2></div></div>
   </div>
 </main>
@@ -874,12 +896,22 @@ async function kalendarz(id, od, doo){
 
 
 const KLIENT = new URLSearchParams(location.search).get("k");
-let WSZYSCY_K = false, LISTA = null, KW = null, KW_ZMIANY = false, D = null, U = {}, ZAKL = location.hash.slice(1) || "obiekt", SEKCJA = "jak", MIES = null, MIES_R = null, KAL = "booking", RANK = "noce", ZMIANY = false;
+let WSZYSCY_K = false, LISTA = null, KW = null, KW_ZMIANY = false, D = null, U = {}, ZAKL = location.hash.slice(1) || "obiekt", SEKCJA = "jak", MIES = null, MIES_R = null, KAL = "booking", PORKAL = "konk", RANK = "noce", ZMIANY = false;
 $("form").innerHTML = KARTA_KOD;
 $("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); $("kodCard").hidden = true; wczytaj(); };
 $("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
 // Jedne nazwy i kolory w całym panelu (Kamil 8.12: bez „Twoja cena”, „v1”, „v2”)
 const KOL = {ja: "#F2A33A", konk: "#0E7490", rynek: "#7C3AED", baza: "#0F1115", ev: "#E11D48"};
+const KOL_TOP = ["#2563EB", "#16A34A", "#64748B"];   // top 3 konkurentów: osobne linie (niebieska, zielona, grafitowa)
+// top 3 do śledzenia: wybór z zakładki Konkurencja; bez wyboru propozycja = 3 najbardziej podobne obiekty z zestawu
+function top3(){
+  const K = D.konkurencja; if (!K) return {lista: [], auto: false};
+  const w = KW || U.konkurencja || K.wybor || {}, wyk = new Set(w.wyklucz || []);
+  const po = id => K.lista.find(x => x.id === id) || K.kandydaci.find(x => x.id === id) || {id, nazwa: (w.nazwy || {})[id] || `Obiekt ${id}`};
+  const wyb = (w.top3 || []).filter(id => !wyk.has(id));
+  if (wyb.length) return {lista: wyb.slice(0, 3).map(po), auto: false};
+  return {lista: K.lista.filter(x => !wyk.has(x.id) && !x.poza_skanem).sort((a, b) => (b.podobienstwo || 0) - (a.podobienstwo || 0)).slice(0, 3), auto: true};
+}
 const JA = () => (D.nazwa || "Twój obiekt").replace(/\s+(Jastarnia|Borzytuchom).*$/i, "");
 const KONK = () => { const k = D.rynek && D.rynek.konkurencja, n = k ? k.obiektow : D.konkurencja ? D.konkurencja.lista.length : null; return `Konkurencja (${n ?? "–"})`; };
 const RYNEK = () => { const r = D.rynek; return `${r ? r.miejscowosc : "Rynek"} (${r ? r.obiektow_monitorowanych : "–"})`; };
@@ -919,11 +951,16 @@ function kartaCen(){
   const serie = [{nazwa: JA(), kolor: KOL.ja, ceny: m.wlasny.ceny, szer: 3}];
   if (Object.keys(kd).length) serie.push({nazwa: KONK(), kolor: KOL.konk, ceny: kd, szer: 2});
   if (Object.keys(m.rynek).length) serie.push({nazwa: RYNEK(), kolor: KOL.rynek, ceny: m.rynek, przer: true});
+  const T3 = top3(), bezCen = [];
+  T3.lista.forEach((x, i) => { const o = m.konkurenci.find(k => k.id === x.id);
+    if (!o || !Object.keys(o.ceny || {}).length) { bezCen.push(nazwaKr(x.nazwa || x.id)); return; }
+    serie.push({nazwa: `${i + 1}. ${nazwaKr(x.nazwa || o.nazwa)}`, kolor: KOL_TOP[i], ceny: o.ceny, szer: 1.6}); });
+  const ileTop = serie.length - 1 - (Object.keys(kd).length ? 1 : 0) - (Object.keys(m.rynek).length ? 1 : 0);
   const wyk = wykresCen(m.dni, serie, `Cena za noc: ${JA()}, konkurencja i cała miejscowość`, {znaczniki: znacznikiSwiat(m.dni)});
   const kk = D.rynek && D.rynek.konkurencja;
   return `<div class="card"><h2>${esc(JA())} na tle konkurencji i całej miejscowości</h2>
     <div class="zrodlo">Źródło: kalendarze Booking.com · odczyt ${dataPL(m.aktualizacja)} · najbliższe 12 miesięcy</div>
-    <p class="sub">Cena za noc przy minimalnym pobycie, przed rabatami. ${kropka("konk")}<b>${KONK()}</b>: środkowa cena obiektów najbardziej podobnych do Twojego${kk && kk.monitorowanych < kk.obiektow ? ` (codziennie śledzimy ${kk.monitorowanych} z nich)` : ""}. ${kropka("rynek")}<b>${RYNEK()}</b>: środkowa cena wszystkich obiektów, które monitorujemy w miejscowości. Linie konkurencji pokazujemy tylko w dni, w które ofertę mają co najmniej 3 obiekty. Najedź na wykres, żeby zobaczyć dzień.</p>
+    <p class="sub">Cena za noc przy minimalnym pobycie, przed rabatami. ${kropka("konk")}<b>${KONK()}</b>: środkowa cena obiektów najbardziej podobnych do Twojego${kk && kk.monitorowanych < kk.obiektow ? ` (codziennie śledzimy ${kk.monitorowanych} z nich)` : ""}. ${kropka("rynek")}<b>${RYNEK()}</b>: środkowa cena wszystkich obiektów, które monitorujemy w miejscowości. Linie konkurencji pokazujemy tylko w dni, w które ofertę mają co najmniej 3 obiekty.${ileTop ? ` Cienkie linie to Twoje top 3 konkurentów${T3.auto ? " (na razie 3 najbardziej podobne obiekty; własne top 3 wybierzesz w zakładce Konkurencja)" : " (wybór w zakładce Konkurencja)"}.` : ""}${bezCen.length ? ` ${bezCen.map(esc).join(", ")}: brak cen w kalendarzu Booking.com w najbliższych 12 miesiącach (sprzedane, zamknięte albo kalendarz jeszcze nieodczytany), więc bez linii.` : ""} Najedź na wykres, żeby zobaczyć dzień.</p>
     ${wyk ? wyk + legWykresu(serie, {znaczniki: true}) : `<p class="hint">W tym okresie nie ma jeszcze cen w kalendarzu.</p>`}
     <div class="go" style="margin-top:14px"><button class="btn btn-ghost-dark" id="csvBtn">Pobierz ceny dzień po dniu (CSV)</button></div></div>`;
 }
@@ -953,7 +990,8 @@ function kartaBrakow(){
 }
 
 function csv(){
-  const m = D.monitoring, kol = [["Twój obiekt", m.wlasny.ceny], ["Typowa cena konkurencji", m.rynek], ...m.konkurenci.map(o => [nazwaKr(o.nazwa), o.ceny])];
+  const m = D.monitoring, kd = ((D.rynek || {}).konkurencja || {}).dni || {};
+  const kol = [[JA(), m.wlasny.ceny], [`${KONK()}: środkowa cena`, kd], [`${RYNEK()}: środkowa cena`, m.rynek], ...m.konkurenci.map(o => [nazwaKr(o.nazwa), o.ceny])];
   const q = s => `"${String(s).replace(/"/g, '""')}"`;
   const wiersze = [["data", ...kol.map(k => k[0])].map(q).join(";"), ...m.dni.map(d => [d, ...kol.map(k => k[1][d] ?? "")].join(";"))];
   const a = document.createElement("a");
@@ -978,15 +1016,22 @@ function kartaKalendarza(){
   const miesiace = [...new Set(m.dni.map(d => d.slice(0, 7)))], ev = EV();
   if (!MIES || !miesiace.includes(MIES)) MIES = miesiace.find(x => m.dni.some(d => d.startsWith(x) && m.wlasny.ceny[d])) || miesiace[0];
   const zof = ((D.rynek || {}).kalendarz || {}).z_oferta_proc || {}, kd = ((D.rynek || {}).konkurencja || {}).dni || {};
-  const kom = d => { const c = m.wlasny.ceny[d], k = kd[d], r = m.rynek[d], wz = k || r, p = c && wz ? pct(c, wz) : null;
-    const tlo = p == null ? "" : p >= 10 ? "background:#FBE3D0" : p <= -10 ? "background:#DCEAF5" : "background:#fff";
-    return `<div style="${tlo}" title="${dataPL(d)}${ev[d] ? ", " + ev[d] : ""}${zof[d] != null ? `, ofertę ma ${zof[d]}% obiektów w miejscowości` : ""}"><b>${dt(d).getDate()}${ev[d] ? '<i class="ev"></i>' : ""}</b>${c ? `<span style="font-weight:700">${zl(c)}</span>` : `<span class="hint" style="margin:0">brak oferty</span>`}
-      ${k ? `<small class="ry" style="color:${KOL.konk}">konk. ${zl(k)}</small>` : ""}${r ? `<small class="ry" style="color:${KOL.rynek}">rynek ${zl(r)}</small>` : ""}</div>`; };
+  const wzN = PORKAL === "rynek" ? (D.rynek ? D.rynek.miejscowosc : "rynku") : "konkurencji";
+  const kom = d => { const c = m.wlasny.ceny[d], k = kd[d], r = m.rynek[d], wz = PORKAL === "rynek" ? r : (k || r), p = c && wz ? pct(c, wz) : null;
+    const kl = p == null ? "" : p >= 10 ? "k-drozej" : p <= -10 ? "k-taniej" : "k-podobnie";
+    const wr = (cl, n, v, kol) => `<div class="wr${cl}"><span>${n}</span><b${kol ? ` style="color:${kol}"` : ""}>${v}</b></div>`;
+    return `<div class="${kl}" title="${dataPL(d)}${ev[d] ? ", " + ev[d] : ""}${zof[d] != null ? `, wolny termin ma ${zof[d]}% obiektów w miejscowości` : ""}"><b>${dt(d).getDate()}${ev[d] ? '<i class="ev"></i>' : ""}</b>
+      ${wr(" ja", esc(JA()), c ? zl(c) : '<span class="hint" style="margin:0;font-weight:400;font-size:12px">brak oferty</span>')}
+      ${k ? wr("", "Konkurencja", zl(k), KOL.konk) : ""}${r ? wr("", D.rynek ? esc(D.rynek.miejscowosc) : "Rynek", zl(r), KOL.rynek) : ""}
+      ${p != null ? `<span class="odz">${Math.abs(p) < 10 ? `podobnie (${znak(p)})` : `${znak(p)} ${p > 0 ? "drożej" : "taniej"}`}</span>` : ""}</div>`; };
   const zCena = m.dni.filter(d => m.wlasny.ceny[d]).length;
+  const md = m.dni.filter(d => d.startsWith(MIES)), ile = f => md.filter(d => { const c = m.wlasny.ceny[d], w = PORKAL === "rynek" ? m.rynek[d] : (kd[d] || m.rynek[d]); return c && w && f(pct(c, w)); }).length;
+  const legk = `<div class="legk"><b style="color:var(--ink)">W tym miesiącu:</b><span><i style="background:#FBDDBF"></i>droższe o 10% i więcej: ${dniTxt(ile(x => x >= 10))}</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #DDD8CF"></i>podobnie (różnica do 10%): ${dniTxt(ile(x => Math.abs(x) < 10))}</span><span><i style="background:#D3E6F8"></i>tańsze o 10% i więcej: ${dniTxt(ile(x => x <= -10))}</span><span><i style="background:var(--mist)"></i>brak Twojej oferty</span><span>${kropka("ev")}dni wolne albo wydarzenie</span></div>`;
+  const porownaj = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">Kolor dnia: porównanie z</span><div class="przel" style="margin:4px 0"><button data-por="konk" class="${PORKAL === "konk" ? "on" : ""}">${KONK()}</button><button data-por="rynek" class="${PORKAL === "rynek" ? "on" : ""}">${D.rynek ? `Cała ${esc(RYNEK())}` : "Rynek"}</button></div></div>`;
   return `<div class="card"><h2>Kalendarz cen</h2>${przel}
     <div class="zrodlo">Źródło: kalendarz Booking.com, ${esc(m.wlasny.nazwa)} (oba ogłoszenia razem) · odczyt ${dataPL(m.aktualizacja)}</div>
-    <p class="sub">W każdym dniu: ${kropka("ja")}<b>${esc(JA())}</b> (cena za noc przy minimalnym pobycie, przed rabatami), ${kropka("konk")}<b>${KONK()}</b> i ${kropka("rynek")}<b>${RYNEK()}</b>: środkowa cena tych obiektów tego dnia. Pomarańczowe tło: jesteś o 10% i więcej droższy od konkurencji, niebieskie: tańszy o 10% i więcej. ${kropka("ev")}dni wolne albo wydarzenie. Cenę masz w ${dniTxt(zCena)} z najbliższych 12 miesięcy; dni bez ceny są zamknięte albo sprzedane.</p>
-    ${przyciskiMies(miesiace, MIES, "data-m")}${siatkaMiesiaca(m.dni, MIES, kom)}</div>`;
+    <p class="sub">W każdym dniu trzy ceny za noc przy minimalnym pobycie, przed rabatami: <b>${esc(JA())}</b>, środkowa cena <b style="color:${KOL.konk}">${KONK()}</b> i środkowa cena całej miejscowości <b style="color:${KOL.rynek}">${RYNEK()}</b>. Kolor dnia mówi, czy ${esc(JA())} jest tego dnia droższy, czy tańszy od ${wzN}. Cenę masz w ${dniTxt(zCena)} z najbliższych 12 miesięcy; dni bez ceny są zamknięte albo sprzedane.</p>
+    ${porownaj}${przyciskiMies(miesiace, MIES, "data-m")}${legk}${siatkaMiesiaca(m.dni, MIES, kom)}</div>`;
 }
 
 // ---------- Strategia ----------
@@ -1012,9 +1057,11 @@ const poziom = () => U.poziom || (D.strategia && D.strategia.poziom) || "zalecan
 const typU = id => (U.typy || {})[id] || {};
 const SEKCJE = [["Ogólne", [["jak", "Jak powstaje cena"], ["przeglad", "Przegląd"], ["poziom", "Poziom zmian"]]], ["Cena", [["baza", "Cena bazowa"], ["granice", "Cena minimalna i maksymalna"], ["sezon", "Sezon"], ["dzien_tygodnia", "Dzień tygodnia"]]],
   ["Popyt", SKL.filter(x => x.gr === "Popyt").map(x => [x.id, x.n])], ["Czas i pobyt", [["tempo", "Tempo sprzedaży"], ["ostatnia_chwila", "Ostatnia chwila"], ["dlugi_pobyt", "Rabaty za długi pobyt"], ["min_pobyt", "Minimalny pobyt"], ["luki", "Luki"], ["wyprzedzenie", "Wyprzedzenie"]]],
-  ["Konkurencja", [["konkurencja", "Twoja konkurencja"]]]];
+  ["Konkurencja", [["zestaw", "Z kim porównujemy ceny"], ["konkurencja", "Twoja konkurencja"]]]];
+const ZESTAWY = {auto: "Automatycznie", top3: "Top 3", konkurencja: "Bezpośrednia konkurencja", rynek: "Cała miejscowość"};
+const zestaw = () => U.zestaw_konkurencji || "auto";
 const stanTxt = id => { const sk = SKL.find(x => x.id === id); if (sk) { const u = sklU(id); return sk.nie ? "wkrótce" : u.stan === "auto" ? (POZ[u.poziom] || "auto") : STANY[u.stan].toLowerCase(); }
-  if (id === "poziom") return POZ[poziom()]; if (id === "ostatnia_chwila") return STANY[(U.ostatnia_chwila || {}).stan || "wylaczony"].toLowerCase(); return ""; };
+  if (id === "poziom") return POZ[poziom()]; if (id === "zestaw") return ZESTAWY[zestaw()].toLowerCase(); if (id === "ostatnia_chwila") return STANY[(U.ostatnia_chwila || {}).stan || "wylaczony"].toLowerCase(); return ""; };
 
 function wariant4(){ const c = D.cena_bazowa; return c && (c.warianty.find(w => w.osob === 4 && !w.blad) || c.warianty.find(w => !w.blad)); }
 
@@ -1091,6 +1138,17 @@ function sekcjaMinPobyt(){
     <div class="pola">${typy.map(t => `<label>${esc(t.nazwa || t.id)}<input type="number" min="1" max="30" data-pole="min_pobyt" data-typ="${t.id}" value="${typU(t.id).min_pobyt ?? ""}"></label>`).join("")}</div>`;
 }
 
+function sekcjaZestaw(){
+  const kk = (D.rynek || {}).konkurencja, n = kk ? kk.obiektow : D.konkurencja ? D.konkurencja.lista.length : "–", T3 = top3(), miej = D.rynek ? D.rynek.miejscowosc : "miejscowości";
+  const op = {auto: `Zalecane. Porównujemy z bezpośrednią konkurencją (${n} obiektów). W dni, w które ofertę ma mniej niż 3 z nich, bierzemy całą miejscowość, żeby cena nie opierała się na jednym czy dwóch obiektach. Sami pilnujemy, żeby porównanie zawsze miało sens.`,
+    top3: `Tylko trzy obiekty, które wybierasz w zakładce Konkurencja${T3.lista.length ? ` (teraz: ${T3.lista.map(x => esc(nazwaKr(x.nazwa || x.id))).join(", ")}${T3.auto ? "; propozycja automatyczna" : ""})` : ""}. Najbardziej precyzyjne, ale wrażliwe: gdy jeden z nich zmieni cenę albo się wyprzeda, Twoja cena zareaguje mocniej.`,
+    konkurencja: `Zawsze ${n} najbardziej podobnych obiektów, także w dni, w które ofertę ma ich niewiele. Dobre, gdy znasz swoją konkurencję i chcesz trzymać się tylko jej.`,
+    rynek: `Wszystkie obiekty z miejscowości ${esc(miej)}, które obserwujemy codziennie (${D.rynek ? D.rynek.obiektow_monitorowanych : "–"}). Najstabilniejsze, ale mniej dopasowane do Twojego obiektu: w porównaniu są też pokoje, domki i kempingi.`};
+  return `<h2>Z kim porównujemy ceny</h2><p class="sub">Od tego zależy składnik „Ceny konkurencji”: gdy wybrane obiekty na dany termin drożeją albo tanieją względem swojej normy, Twoja cena idzie za nimi. Kliknij kafelek, żeby wybrać.</p>
+    <div class="metody" style="grid-template-columns:repeat(2,minmax(0,1fr))">${Object.entries(ZESTAWY).map(([k, t]) => `<div class="tile${zestaw() === k ? " on" : ""}" data-zestaw="${k}"><b style="font-size:19px">${t}</b><span class="hint" style="margin:0">${op[k]}</span></div>`).join("")}</div>
+    <p class="hint">Wybór zapisujemy razem z resztą strategii. Silnik cen zacznie z niego korzystać po przejściu na codzienne odczyty z Booking.com (w przygotowaniu); do tego czasu porównuje z dotychczasową listą konkurentów.</p>`;
+}
+
 function sekcjaKonkurencja(){
   const w = wariant4(); if (!w) return `<h2>Twoja konkurencja</h2><p class="hint">Pojawi się po pierwszym skanie miasta.</p>`;
   return `<h2>Twoja konkurencja</h2><p class="sub">Wybieramy ją automatycznie z całej miejscowości: podobna odległość, układ lokalu, cena tego samego pobytu i ocena gości (od 70 punktów na 100 to konkurencja bezpośrednia). Obiekty, które dodasz sam, są zawsze w zestawie. Z tych obiektów liczymy cenę bazową z konkurencji.</p>
@@ -1139,12 +1197,13 @@ function sekcjaPrzeglad(){
     ${typy.map(t => { const u = typU(t.id), zr = u.baza_zrodlo || "cennik"; return wiersz(`Cena bazowa: ${esc(t.nazwa || t.id)}`, zr === "cennik" ? zl(u.cena_bazowa ?? t.cena_bazowa) + " (Twój cennik)" : zr === "v2" ? "z rynku" : "z konkurencji", "baza"); }).join("")}
     ${SKL.filter(x => !x.nie).map(x => wiersz(x.n, stanTxt(x.id), x.id)).join("")}
     ${wiersz("Ostatnia chwila", stanTxt("ostatnia_chwila"), "ostatnia_chwila")}
+    ${wiersz("Z kim porównujemy ceny", ZESTAWY[zestaw()], "zestaw")}
     </tbody></table></div>${U.zmieniono ? `<p class="hint">Ostatnia zmiana: ${dataPL(U.zmieniono.slice(0, 10))} (${esc(U.kto || "")}).</p>` : ""}`;
 }
 
 function kartaStrategii(){
   const sek = {przeglad: sekcjaPrzeglad, poziom: sekcjaPoziom, baza: sekcjaBaza, granice: sekcjaGranice, ostatnia_chwila: sekcjaOstatnia, dlugi_pobyt: sekcjaDlugi,
-    min_pobyt: sekcjaMinPobyt, konkurencja: sekcjaKonkurencja, jak: sekcjaJak}[SEKCJA] || (() => sekcjaSkladnika(SEKCJA));
+    min_pobyt: sekcjaMinPobyt, konkurencja: sekcjaKonkurencja, zestaw: sekcjaZestaw, jak: sekcjaJak}[SEKCJA] || (() => sekcjaSkladnika(SEKCJA));
   return `<div class="strat"><nav>${SEKCJE.map(([g, l]) => `<div class="gr">${g}</div>${l.map(([id, n]) => `<button data-sek="${id}" class="${SEKCJA === id ? "on" : ""}">${n}<small>${stanTxt(id)}</small></button>`).join("")}`).join("")}</nav>
     <div class="card" id="sekcja">${sek()}
     <div class="zapis"${SEKCJA === "jak" ? " hidden" : ""}><button class="btn btn-dark" id="zapiszBtn"${ZMIANY ? "" : " disabled"}>Zapisz zmiany</button><span class="hint" id="zapisInfo" style="margin:0">${ZMIANY ? "Masz niezapisane zmiany." : "Wszystko zapisane."}</span></div></div></div>`;
@@ -1155,6 +1214,7 @@ function podepnijStrategie(){
   document.querySelectorAll("[data-sek]").forEach(b => b.onclick = () => { SEKCJA = b.dataset.sek; rysujZakladke(); });
   document.querySelectorAll("[data-idz]").forEach(b => b.onclick = () => { SEKCJA = b.dataset.idz; rysujZakladke(); });
   document.querySelectorAll("[data-poziom]").forEach(b => b.onclick = () => zmien(() => U.poziom = b.dataset.poziom));
+  document.querySelectorAll("[data-zestaw]").forEach(b => b.onclick = () => zmien(() => U.zestaw_konkurencji = b.dataset.zestaw));
   document.querySelectorAll("[data-stan]").forEach(b => b.onclick = () => zmien(() => { U.skladniki = U.skladniki || {}; U.skladniki[SEKCJA] = {...sklU(SEKCJA), stan: b.dataset.stan}; }));
   document.querySelectorAll("[data-pozsk]").forEach(s => s.onchange = () => zmien(() => { U.skladniki = U.skladniki || {}; const o = {...sklU(SEKCJA)}; if (s.value) o.poziom = s.value; else delete o.poziom; U.skladniki[SEKCJA] = o; }));
   document.querySelectorAll("[data-zas]").forEach(i => i.onchange = () => { U.skladniki = U.skladniki || {}; const o = {...sklU(SEKCJA), wartosci: {...(sklU(SEKCJA).wartosci || {})}};
@@ -1222,13 +1282,19 @@ function kartaSezonuRynku(){
   const v = {rynek: {}, konk: {}, ja: {}, baza: {}}, w = wariant4();
   t.forEach(x => { if (x.mediana_4) v.rynek[x.przyjazd] = x.mediana_4; });
   if (w) w.terminy.forEach(x => { if (x.twoja) v.ja[x.przyjazd] = x.twoja; if (x.v1_konkurenci) v.konk[x.przyjazd] = x.v1_konkurenci; if (x.v2) v.baza[x.przyjazd] = x.v2; });
-  const serie = [{n: JA(), kol: KOL.ja, v: v.ja, gr: 3.5}, {n: KONK(), kol: KOL.konk, v: v.konk, gr: 2.5}, {n: `${r.miejscowosc}: wszystkie wolne obiekty`, kol: KOL.rynek, v: v.rynek},
-    {n: "Cena bazowa z rynku dla Twojego apartamentu", kol: KOL.baza, v: v.baza, przer: true}].filter(x => Object.keys(x.v).length);
+  const serie = [{n: `${JA()}: Twoja cena`, kol: KOL.ja, v: v.ja, gr: 3.5}, {n: `${KONK()}: środkowa cena`, kol: KOL.konk, v: v.konk, gr: 2.5}, {n: `Cała ${r.miejscowosc}: środkowa cena wolnych obiektów`, kol: KOL.rynek, v: v.rynek},
+    {n: "Wycena z rynku dla Twojego apartamentu 4-osobowego", kol: KOL.baza, v: v.baza, przer: true}].filter(x => Object.keys(x.v).length);
+  const nk = (((D.rynek || {}).konkurencja) || {}).obiektow;
   const maks = Math.max(...t.map(x => x.obiektow_2 || 0));
   const slupki = `<div style="display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0 0 5.8%;width:93%">${t.map(x => `<div title="Tydzień od ${dM(x.przyjazd)}: ${x.obiektow_2} ${obTxt(x.obiektow_2)} z wolnym miejscem" style="flex:1;background:#DDD6FE;border-radius:3px 3px 0 0;height:${Math.round(100 * (x.obiektow_2 || 0) / maks)}%;position:relative"><span style="position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10.5px;color:#5E6470">${x.obiektow_2}</span></div>`).join("")}</div>`;
   return `<div class="card"><h2>Sezon tydzień po tygodniu</h2>
     <div class="zrodlo">Źródło: wyszukiwarka Booking.com · skan z ${dataPL(r.skan)} · 4 osoby, sobota–sobota</div>
-    <p class="sub">Cena dla gościa za noc w każdym tygodniu sezonu.</p>
+    <p class="sub">Cena dla gościa za noc przy pobycie 7 nocy od soboty, 4 osoby, z wyszukiwarki Booking.com.</p>
+    <ul class="uw" style="margin:0 0 12px">
+      <li class="dane"><i style="background:${KOL.ja}"></i><span><b>${esc(JA())}</b>: Twoja cena w tym tygodniu.</span></li>
+      <li><i style="background:${KOL.konk}"></i><span><b>${KONK()}</b>: środkowa cena ${nk ? nk + " " : ""}obiektów najbardziej podobnych do Twojego (połowa jest tańsza, połowa droższa).</span></li>
+      <li><i style="background:${KOL.rynek}"></i><span><b>Cała ${esc(r.miejscowosc)}</b>: środkowa cena wszystkich obiektów z wolnym miejscem w tym tygodniu, każdego rodzaju i wielkości (apartamenty, pokoje, domki).</span></li>
+      <li><i style="background:${KOL.baza}"></i><span><b>Wycena z rynku</b> (linia przerywana): ile według modelu całej ${esc(r.miejscowosc)} powinien kosztować Twój apartament 4-osobowy w tym tygodniu. Model uwzględnia metraż, układ, ocenę, lokalizację i sezon. To cena bazowa z rynku pomnożona przez sezon: punkt odniesienia, a nie gotowa propozycja. Ostateczną cenę dnia silnik liczy dopiero po dodaniu popytu na konkretny termin (wydarzenia, wolne miejsca, pogoda) i Twoich granic.</span></li></ul>
     <div class="leg" style="margin-bottom:6px">${serie.map(x => `<span><span class="sw" style="background:${x.kol}${x.przer ? `;background:repeating-linear-gradient(90deg,${x.kol} 0 5px,transparent 5px 9px)` : ""}"></span>${esc(x.n)}</span>`).join("")}</div>
     ${wykresSezonu(t, serie)}
     <h3 style="margin:18px 0 0">Obiekty z wolnym miejscem w danym tygodniu</h3><p class="hint" style="margin:2px 0 14px">Dla 2 osób. Im mniej, tym więcej już sprzedano (albo obiekty zamknęły termin).</p>${slupki}
@@ -1240,13 +1306,21 @@ function kartaKalendarzaRynku(){
   const k = D.rynek.kalendarz; if (!k || !k.dni.length) return "";
   const miesiace = [...new Set(k.dni.map(d => d.slice(0, 7)))], ev = EV();
   if (!MIES_R || !miesiace.includes(MIES_R)) MIES_R = miesiace.find(x => k.dni.some(d => d.startsWith(x) && k.mediana[d])) || miesiace[0];
-  const wart = Object.values(k.mediana), lo = Math.min(...wart), hi = Math.max(...wart);
-  const kom = d => { const c = k.mediana[d], a = c ? (hi > lo ? (c - lo) / (hi - lo) : .5) : 0;
-    return `<div style="${c ? `background:rgba(124,58,237,${(.08 + .55 * a).toFixed(2)});${a > .6 ? "color:#fff" : ""}` : ""}" title="${dataPL(d)}${ev[d] ? ", " + ev[d] : ""}"><b>${dt(d).getDate()}${ev[d] ? '<i class="ev" style="background:#F2A33A"></i>' : ""}</b>${c ? zl(c) : '<span class="hint" style="margin:0">–</span>'}${k.z_oferta_proc[d] != null ? `<small class="ry" style="color:inherit">oferta ${k.z_oferta_proc[d]}%</small>` : ""}</div>`; };
+  // pięć równych przedziałów ceny od najtańszego do najdroższego dnia roku (bez 1% skrajnych z każdej strony),
+  // żeby w sezonie było widać różnice między tygodniami, a poza sezonem spokojne, jasne tło
+  const wart = Object.values(k.mediana).sort((a, b) => a - b), q = f => wart[Math.floor(f * (wart.length - 1))];
+  const a5 = q(.01), b95 = q(.99), kr = Math.max(10, Math.round((b95 - a5) / 5 / 10) * 10);
+  const progi = [...new Set([1, 2, 3, 4].map(i => Math.round((a5 + i * kr) / 10) * 10))], KOLR = ["#F1EDFD", "#D9CEFA", "#B39FF1", "#8662E3", "#5228BE"].slice(5 - progi.length - 1);
+  const poz = c => progi.filter(t => c >= t).length;
+  const przedz = progi.map((t, i) => i === 0 ? `do ${zl(t - 1)}` : `${zl(progi[i - 1])}–${zl(t - 1)}`).concat([`od ${zl(progi[progi.length - 1])}`]);
+  const kom = d => { const c = k.mediana[d], i = c ? poz(c) : -1, z = k.z_oferta_proc[d];
+    return `<div class="${i >= KOLR.length - 2 ? "ciemny" : ""}" style="${c ? `background:${KOLR[i]}` : ""}" title="${dataPL(d)}${ev[d] ? ", " + ev[d] : ""}${z != null ? `: wolny termin ma ${z}% obiektów` : ""}"><b>${dt(d).getDate()}${ev[d] ? '<i class="ev"></i>' : ""}</b>
+      <div class="wr"><span>Cena</span><b>${c ? zl(c) : "–"}</b></div>${z != null ? `<div class="wr"><span>Wolne</span><b>${z}%</b></div><div class="pz"><i style="width:${z}%"></i></div>` : ""}</div>`; };
+  const legk = `<div class="legk"><b style="color:var(--ink)">Poziom ceny w roku:</b>${KOLR.map((c, i) => `<span><i style="background:${c}"></i>${przedz[i]}</span>`).join("")}<span>${kropka("ev")}dni wolne albo wydarzenie</span></div>`;
   return `<div class="card"><h2>Ceny rynku dzień po dniu</h2>
     <div class="zrodlo">Źródło: kalendarze Booking.com, ${esc(RYNEK())} · odczyt ${dataPL(D.rynek.aktualizacja)}</div>
-    <p class="sub">Środkowa cena za noc wszystkich monitorowanych obiektów (przed rabatami) i jaki procent z nich ma ofertę na ten dzień. Ciemniej: drożej.</p>
-    ${przyciskiMies(miesiace, MIES_R, "data-mr")}${siatkaMiesiaca(k.dni, MIES_R, kom)}</div>`;
+    <p class="sub">Każdy dzień pokazuje dwie liczby dla ${D.rynek.obiektow_monitorowanych} obiektów z miejscowości ${esc(D.rynek.miejscowosc)}, których kalendarze sprawdzamy codziennie. <b>Cena</b>: środkowa cena za noc (połowa obiektów jest tańsza, połowa droższa), przy minimalnym pobycie i przed rabatami. <b>Wolne</b>: jaka część tych obiektów ma jeszcze wolny termin na ten dzień; im mniej, tym więcej terminów jest już sprzedanych albo zamkniętych (pasek pod liczbą). Kolor dnia to poziom ceny na tle całego roku: im ciemniejszy, tym drożej.</p>
+    ${przyciskiMies(miesiace, MIES_R, "data-mr")}${legk}${siatkaMiesiaca(k.dni, MIES_R, kom)}</div>`;
 }
 
 function kartaWydarzen(){
@@ -1254,7 +1328,7 @@ function kartaWydarzen(){
   const [p, ...reszta] = e;
   return `<div class="card"><h2>Wydarzenia i dni wolne</h2><p class="sub">Terminy, które silnik cen bierze pod uwagę w sezonie.</p>
     <div class="ev-dwa"><div class="ev-big"><small>NAJBLIŻEJ · za ${dniTxt(p.za_dni)}</small><div class="d" style="margin-top:14px">${dt(p.od).getDate()}</div><b style="font-size:13px;text-transform:uppercase">${MG[dt(p.od).getMonth()]} ${p.od.slice(0, 4)}</b>
-      <h3 style="margin:12px 0 4px;color:#fff">${esc(p.nazwa)}</h3><small>${dDl(p.od)}${p.do !== p.od ? ` – ${dDl(p.do)}` : ""} · ${esc(p.rodzaj)}</small></div>
+      <h3 style="margin:12px 0 4px">${esc(p.nazwa)}</h3><small>${dDl(p.od)}${p.do !== p.od ? ` – ${dDl(p.do)}` : ""} · ${esc(p.rodzaj)}</small></div>
     <ul class="ev-lista">${reszta.slice(0, 7).map(x => `<li><div class="dt"><small>${MGS[dt(x.od).getMonth()]}</small>${dt(x.od).getDate()}</div><div><b>${esc(x.nazwa)}</b><br><span class="hint" style="margin:0">${dKr(x.od)}${x.do !== x.od ? ` – ${dKr(x.do)}` : ""} · ${esc(x.rodzaj)}</span></div><span class="hint" style="margin:0">za ${dniTxt(x.za_dni)}</span></li>`).join("")}</ul></div></div>`;
 }
 
@@ -1284,9 +1358,9 @@ function kartaMapy(){
   const [t1, t2] = trzecie();
   return `<div class="card mapa"><h2>Mapa cen</h2>
     <div class="zrodlo">Źródło: wyszukiwarka Booking.com · tydzień od ${dM(r.kontrolny)}, 4 osoby · podkład © OpenStreetMap</div>
-    <p class="sub">Każda kropka to obiekt z wolnym miejscem. Kliknij kropkę, żeby zobaczyć nazwę i cenę za noc. Obwódka: obiekt obserwowany codziennie.</p>
+    <p class="sub">Każda kropka to obiekt z wolnym miejscem w tym tygodniu, a jej kolor to cena za noc. Obiekty dzielimy na trzy równe grupy: najtańsze, średnie i najdroższe. Kliknij kropkę, żeby zobaczyć nazwę i cenę. Czarna obwódka: obiekt, którego kalendarz sprawdzamy codziennie.</p>
     <div id="mapaR"></div>
-    <div class="leg"><span><span class="sw" style="background:#C4B5FD"></span>tańsza trzecia część: do ${zl(t1)}</span><span><span class="sw" style="background:#8B5CF6"></span>środkowa: ${zl(t1)}–${zl(t2)}</span><span><span class="sw" style="background:#4C1D95"></span>droższa: od ${zl(t2)}</span><span><span class="sw" style="background:${KOL.ja}"></span>${esc(JA())}</span></div></div>`;
+    <div class="legk" style="margin-top:12px"><span><i style="background:#C4B5FD;border-radius:50%"></i>najtańsza 1/3 obiektów: do ${zl(t1 - 1)}</span><span><i style="background:#8B5CF6;border-radius:50%"></i>środkowa 1/3: ${zl(t1)}–${zl(t2 - 1)}</span><span><i style="background:#4C1D95;border-radius:50%"></i>najdroższa 1/3: od ${zl(t2)}</span><span><i style="background:${KOL.ja};border-radius:50%"></i>${esc(JA())}</span></div></div>`;
 }
 function rysujMape(){
   const el = $("mapaR"); if (!el || !window.L) return;
@@ -1319,6 +1393,10 @@ function kartaRynku(){
 }
 
 // ---------- Obiekt ----------
+const statMed = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+// pierścień oceny 1–10 (grafika zamiast zdania z liczbami)
+const pierscien = v => { const r = 26, o = 2 * Math.PI * r, f = Math.max(0, Math.min(1, v / 10));
+  return `<svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="${r}" fill="none" stroke="#E7E4DE" stroke-width="7"/><circle cx="35" cy="35" r="${r}" fill="none" stroke="${KOL.ja}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(o * f).toFixed(1)} ${o.toFixed(1)}" transform="rotate(-90 35 35)"/><text x="35" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">${ocTxt(v)}</text></svg>`; };
 const UDOG_N = {klimatyzacja: "Klimatyzacja", parking: "Parking", basen: "Basen", zmywarka: "Zmywarka", pralka: "Pralka", balkon: "Balkon lub taras", morze: "Widok na morze", plac: "Plac zabaw"};
 // ---------- Obiekt planowany (w budowie): wycena, prognoza przychodu, cennik pierwszego sezonu ----------
 const WAR = [["ostrozny", "Ostrożny", "#FCD34D"], ["bazowy", "Bazowy", "#F2A33A"], ["dobry", "Dobry", "#C2410C"]];
@@ -1360,12 +1438,22 @@ function kartaObiektu(){
       <div><h2 style="margin-top:0">${esc(D.nazwa)}</h2><div class="zrodlo">Źródło: Booking.com, ${w.ids.length > 1 ? `${w.ids.length} ogłoszenia liczone razem` : "1 ogłoszenie"} · ${dataPL(P.policzono)}</div>
       <div class="kaf" style="grid-template-columns:1fr 1fr">
         <div class="tile"><small>Ocena gości</small><b>${w.ocena ? ocTxt(w.ocena) : "–"}</b><span>${w.opinii} ${opTxt(w.opinii)}</span></div>
-        <div class="tile"><small>Udogodnień na Booking.com</small><b>${w.udogodnien_razem}</b><span>wszystkich pozycji w ogłoszeniu</span></div>
+        <div class="tile"><small>Lista udogodnień w ogłoszeniu</small><b>${w.udogodnien_razem} ${(n => n === 1 ? "pozycja" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "pozycje" : "pozycji")(w.udogodnien_razem)}</b><span>wszystko, co obiekt wpisał w Booking.com, np. Wi-Fi, czajnik, ręczniki${(r => r ? `; konkurencja ma typowo ${r}` : "")(medZ(konk.map(c => c.udogodnien_razem).filter(v => v)))}</span></div>
         <div class="tile"><small>Zwierzęta</small><b>${w.zasady.zwierzeta === true ? "tak" : w.zasady.zwierzeta === false ? "nie" : "–"}</b><span>według zasad obiektu</span></div>
         <div class="tile"><small>Gości w jednym lokalu</small><b>${w.zasady.max_gosci || "–"}</b><span>najwięcej</span></div></div>
-      ${(w.typy_gosci || []).length ? `<p class="hint" style="margin:0">Oceny według gości: ${w.typy_gosci.map(t => `${t.nazwa.toLowerCase()} ${ocTxt(t.ocena)}`).join(", ")}.</p>` : ""}</div></div></div>`;
-    if ((w.kategorie || []).length) html += `<div class="card"><h2>Za co chwalą gości</h2><p class="sub">Oceny w kategoriach Booking.com (skala 1–10).</p>
-      ${w.kategorie.sort((a, b) => b.ocena - a.ocena).map(k => `<div style="display:grid;grid-template-columns:200px 1fr 50px;gap:12px;align-items:center;margin:8px 0"><span>${esc(k.nazwa)}</span><div class="pasek"><i style="width:${k.ocena * 10}%"></i></div><b>${ocTxt(k.ocena)}</b></div>`).join("")}</div>`;
+      </div></div></div>`;
+    // środkowa ocena wybranej konkurencji w tej samej kategorii albo grupie gości (co najmniej 3 obiekty z oceną)
+    const medKonk = (pole, nazwa) => { const v = konk.map(c => ((c[pole] || []).find(x => x.nazwa === nazwa) || {}).ocena).filter(x => x); return v.length >= 3 ? {v: statMed(v), n: v.length} : null; };
+    const roz = (a, b) => { const d = Math.round((a - b) * 10) / 10; return d === 0 ? `<span class="hint" style="margin:0">tyle samo</span>` : `<span class="${d > 0 ? "plus" : "minus"}">${d > 0 ? "+" : "−"}${ocTxt(Math.abs(d))}</span>`; };
+    if ((w.typy_gosci || []).length) html += `<div class="card"><h2>Jak oceniają Cię różni goście</h2><p class="sub">Średnia ocena od każdej grupy gości na Booking.com (skala 1–10) i liczba ich opinii. Pod spodem różnica względem środkowej oceny Twojej konkurencji w tej samej grupie.</p>
+      <div class="goscie">${w.typy_gosci.slice().sort((a, b) => (b.opinii || 0) - (a.opinii || 0)).map(t => { const k = medKonk("typy_gosci", t.nazwa); return `<div class="g">${pierscien(t.ocena)}<b style="font-size:14px">${esc(t.nazwa)}</b><small>${t.opinii ? `${t.opinii} ${opTxt(t.opinii)}` : ""}</small>${k ? `<span class="r">${roz(t.ocena, k.v)} <span class="hint" style="margin:0;font-weight:400">konkurencja ${ocTxt(k.v)}</span></span>` : ""}</div>`; }).join("")}</div></div>`;
+    if ((w.kategorie || []).length) { const kat = w.kategorie.slice().sort((a, b) => b.ocena - a.ocena), all = kat.flatMap(k => [k.ocena, (medKonk("kategorie", k.nazwa) || {}).v]).filter(x => x);
+      const lo = Math.max(0, Math.floor(Math.min(...all) - .5)), X = v => ((v - lo) / (10 - lo) * 100).toFixed(1) + "%", osie = []; for (let v = lo; v <= 10; v++) osie.push(v);
+      html += `<div class="card"><h2>Za co chwalą gości: ${esc(JA())} na tle konkurencji</h2><p class="sub">Oceny w kategoriach Booking.com. ${kropka("ja")}<b>${esc(JA())}</b>, ${kropka("konk")}<b>${KONK()}</b>: środkowa ocena obiektów wybranej konkurencji. Zielona linia: masz wyżej, czerwona: niżej. Skala od ${lo} do 10, żeby różnice były widoczne.</p>
+      ${kat.map(k => { const m = medKonk("kategorie", k.nazwa), a = k.ocena, b = m ? m.v : null, l = b == null ? null : Math.min(a, b), p = b == null ? null : Math.max(a, b);
+        return `<div class="hant"><span>${esc(k.nazwa)}</span><div class="tor">${osie.map(v => `<i class="os" style="left:${X(v)}"></i>`).join("")}${b != null ? `<i class="li" style="left:${X(l)};width:calc(${X(p)} - ${X(l)});background:${a >= b ? "#16A34A" : "#DC2626"}"></i><i class="pk" style="left:${X(b)};background:${KOL.konk}" title="Konkurencja: ${ocTxt(b)}"></i>` : ""}<i class="pk" style="left:${X(a)};background:${KOL.ja}" title="${esc(JA())}: ${ocTxt(a)}"></i></div>
+          <div class="wart"><b>${ocTxt(a)}</b>${b != null ? ` ${roz(a, b)}<br>konkurencja ${ocTxt(b)}` : ""}</div></div>`; }).join("")}
+      <div class="hant" style="padding-top:0"><span></span><div class="tor" style="height:16px">${osie.map(v => `<span style="position:absolute;left:${X(v)};transform:translateX(-50%);font-size:11.5px;color:var(--muted)">${v}</span>`).join("")}</div><span></span></div></div>`; }
     const udog = Object.keys(UDOG_N);
     html += `<div class="card"><h2>Udogodnienia na tle konkurencji</h2><p class="sub">Najważniejsze udogodnienia w tej miejscowości. Obok: ile z ${konk.length} obiektów wybranej konkurencji je ma.</p>
       <div class="kaf">${udog.map(k => { const ma = !!w.udogodnienia[k], ile = konk.filter(c => c.udogodnienia && c.udogodnienia[k]).length;
@@ -1424,7 +1512,7 @@ function okruszki(){
 
 // ---------- Konkurencja ----------
 const CZ_N = {czesto: "codziennie", srednio: "co kilka dni", rzadko: "raz w tygodniu"};
-function wyborKonk(){ if (!KW) { const w = (U.konkurencja || (D.konkurencja && D.konkurencja.wybor) || {}); KW = {przypnij: [...(w.przypnij || [])], wyklucz: [...(w.wyklucz || [])], nazwy: {...(w.nazwy || {})}}; } return KW; }
+function wyborKonk(){ if (!KW) { const w = (U.konkurencja || (D.konkurencja && D.konkurencja.wybor) || {}); KW = {przypnij: [...(w.przypnij || [])], wyklucz: [...(w.wyklucz || [])], nazwy: {...(w.nazwy || {})}, top3: [...(w.top3 || [])]}; } return KW; }
 function kartaKonkurenta(x, tryb){
   const w = wyborKonk(), ja = D.rynek && D.rynek.kafle && D.rynek.kafle.ja_kontrolny;
   const zWyboru = (D.konkurencja.wybor.przypnij || []).includes(x.id);
@@ -1433,9 +1521,11 @@ function kartaKonkurenta(x, tryb){
   const stan = x.poza_skanem && !x.monitorowany ? `<span class="etk cz">czeka na pierwszy odczyt</span>`
     : x.monitorowany ? `<span class="etk ok">kalendarz ${CZ_N[x.czestotliwosc] || "codziennie"}</span>`
     : tryb === "wybrany" ? `<span class="etk cz">czeka na pierwszy odczyt</span>` : "";
-  const akcje = tryb === "wybrany"
+  const T3 = top3(), nrTop = T3.auto ? -1 : T3.lista.findIndex(t => t.id === x.id);
+  const gw = tryb === "wybrany" && !usun ? `<button class="gw${nrTop >= 0 ? " on" : ""}" data-top="${x.id}" title="${nrTop >= 0 ? "Usuń z top 3" : "Dodaj do top 3: osobna linia na wykresach"}">${nrTop >= 0 ? `★ Top 3 (nr ${nrTop + 1})` : "☆ Do top 3"}</button>` : "";
+  const akcje = gw + (tryb === "wybrany"
     ? (usun ? `<button data-przywroc="${x.id}">Przywróć</button>` : zListy ? "" : `<button data-usun="${x.id}" title="${dodany ? "Usuń obiekt dodany przez Ciebie" : "Wyklucz z konkurencji"}">${dodany ? "Usuń" : "Wyklucz"}</button>`)
-    : (dodany ? `<button data-cofnij="${x.id}">Cofnij dodanie</button>` : x.wykluczony || w.wyklucz.includes(x.id) ? `<button data-przywroc="${x.id}">Przywróć</button>` : `<button class="dod" data-dodaj="${x.id}">Dodaj</button>`);
+    : (dodany ? `<button data-cofnij="${x.id}">Cofnij dodanie</button>` : x.wykluczony || w.wyklucz.includes(x.id) ? `<button data-przywroc="${x.id}">Przywróć</button>` : `<button class="dod" data-dodaj="${x.id}">Dodaj</button>`));
   return `<div class="kon${usun ? " wyl" : ""}"><div class="fot" style="${x.zdjecie ? `background-image:url('${esc(x.zdjecie)}')` : ""}">${x.podobienstwo != null ? `<span class="pod" title="Podobieństwo do Twojego obiektu, 0–100">${x.podobienstwo}</span>` : ""}</div>
     <div class="tr"><b class="n">${esc(nazwaKr(x.nazwa || x.id))}</b>
     <div>${dodany ? `<span class="etk ty">dodany przez Ciebie</span> ` : zListy ? `<span class="etk ty" title="Z listy bezpośrednich konkurentów podanej przez właściciela">z listy właściciela</span> ` : ""}${stan}</div>
@@ -1450,7 +1540,7 @@ function kartaKonkurencjiWyboru(){
   const w = wyborKonk();
   const wybrani = K.lista, monit = wybrani.filter(x => x.monitorowany).length;
   const kontr = D.rynek && D.rynek.kontrolny;
-  let html = `<div class="card"><h2>Twoja konkurencja</h2>
+  let html = kartaTop3() + kartaMapyKonk() + `<div class="card"><h2>Twoja konkurencja</h2>
     <p class="sub">Wybieramy ją automatycznie spośród wszystkich obiektów w miejscowości, które w sezonie mają wolne lokale. ${esc(K.zasada)} Z tych obiektów liczymy cenę bazową z konkurencji i linię „${esc(KONK())}” na wykresach.</p>
     <div class="zrodlo">Źródło: Booking.com, skan miejscowości z ${dataPL(K.skan)}${kontr ? `; ceny dla tygodnia od ${dM(kontr)} (4 osoby, 7 nocy)` : ""}</div>
     <div class="kaf"><div class="tile"><small>Obiektów w konkurencji</small><b>${wybrani.length}</b><span>podobieństwo co najmniej 70 albo dodane przez Ciebie</span></div>
@@ -1471,10 +1561,43 @@ function kartaKonkurencjiWyboru(){
   if (KW_ZMIANY) html += `<div class="pasekZm"><span>Masz niezapisane zmiany w konkurencji.</span><span><button class="btn btn-ghost-dark" id="konkCofnij" style="color:#fff;border-color:#555">Cofnij</button> <button class="btn" id="konkZapisz" style="background:#F2A33A;color:#0F1115">Zapisz i przelicz</button></span></div>`;
   return html;
 }
+function kartaTop3(){
+  const T3 = top3(), ja = D.rynek && D.rynek.kafle && D.rynek.kafle.ja_kontrolny; if (!T3.lista.length) return "";
+  return `<div class="card"><h2>Top 3 konkurentów do śledzenia</h2>
+    <p class="sub">${T3.auto ? "Na razie proponujemy 3 obiekty najbardziej podobne do Twojego. Własne top 3 wybierzesz gwiazdką na kartach niżej („☆ Do top 3”), potem kliknij „Zapisz i przelicz”." : "Twój wybór. Zmienisz go gwiazdką na kartach niżej."} Każdy z nich pokazujemy osobną linią na wykresie „${esc(JA())} na tle konkurencji” w zakładce Kalendarz i osobnym kolorem na mapie. W strategii cen możesz też porównywać się tylko z nimi.</p>
+    <div class="top3">${T3.lista.map((x, i) => `<div class="t" style="border-color:${KOL_TOP[i]}"><span class="nr" style="background:${KOL_TOP[i]}">${i + 1}</span>${x.zdjecie ? `<img src="${esc(x.zdjecie)}" alt="" loading="lazy">` : `<span class="bz"></span>`}
+      <div><b style="font-size:14.5px;line-height:1.3">${esc(nazwaKr(x.nazwa || x.id))}</b><br><span class="hint" style="margin:0">${[kmTxt(x.km), x.ocena ? "ocena " + ocTxt(x.ocena) : "", x.cena_tygodnia ? `lipiec ${zl(x.cena_tygodnia)}` : ""].filter(Boolean).join(" · ")}${ja && x.cena_tygodnia ? (r => `, ${r === 0 ? "tyle co Ty" : `${Math.abs(r)}% ${r > 0 ? "drożej" : "taniej"} niż ${esc(JA())}`}`)(Math.round((x.cena_tygodnia / ja - 1) * 100)) : ""}</span></div></div>`).join("")}</div></div>`;
+}
+function kartaMapyKonk(){
+  const r = D.rynek; if (!r || !r.mapa.length) return "";
+  const T3 = top3();
+  return `<div class="card mapa"><h2>Gdzie jest Twoja konkurencja</h2>
+    <div class="zrodlo">Źródło: wyszukiwarka Booking.com · tydzień od ${dM(r.kontrolny)}, 4 osoby · podkład © OpenStreetMap</div>
+    <p class="sub">Obiekty z wolnym miejscem w tym tygodniu. Kliknij kropkę, żeby zobaczyć nazwę i cenę za noc. Obiekty bez wolnego miejsca w tym tygodniu nie mają współrzędnych, więc ich tu nie ma.</p>
+    <div id="mapaK"></div>
+    <div class="legk" style="margin-top:12px"><span><i style="background:${KOL.ja};border-radius:50%"></i>${esc(JA())}</span>${T3.lista.map((x, i) => `<span><i style="background:${KOL_TOP[i]};border-radius:50%"></i>${i + 1}. ${esc(nazwaKr(x.nazwa || x.id))}</span>`).join("")}<span><i style="background:${KOL.konk};border-radius:50%"></i>pozostała konkurencja</span><span><i style="background:#CBD5E1;border-radius:50%"></i>inne obiekty w miejscowości</span></div></div>`;
+}
+function rysujMapeKonk(){
+  const el = $("mapaK"); if (!el || !window.L) return;
+  const r = D.rynek, ids = new Set(D.konkurencja.lista.map(x => x.id)), T3 = top3().lista.map(x => x.id), m = L.map(el, {scrollWheelZoom: false});
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(m);
+  const pop = p => `<b>${esc(nazwaKr(p.nazwa))}</b><br>${zl(p.cena)} za noc`;
+  const kolejnosc = p => T3.includes(p.id) ? 2 : ids.has(p.id) ? 1 : 0;
+  r.mapa.slice().sort((a, b) => kolejnosc(a) - kolejnosc(b)).forEach(p => { const t = T3.indexOf(p.id), k = ids.has(p.id);
+    L.circleMarker([p.lat, p.lon], t >= 0 ? {radius: 10, color: "#fff", weight: 2, fillColor: KOL_TOP[t], fillOpacity: 1} : k ? {radius: 8, color: "#fff", weight: 2, fillColor: KOL.konk, fillOpacity: .95} : {radius: 5, color: "#fff", weight: 1, fillColor: "#CBD5E1", fillOpacity: .9})
+      .bindPopup(pop(p) + (t >= 0 ? `<br><small>top 3, nr ${t + 1}</small>` : k ? "<br><small>Twoja konkurencja</small>" : "")).addTo(m); });
+  if (r.wlasny_punkt) L.circleMarker([r.wlasny_punkt.lat, r.wlasny_punkt.lon], {radius: 11, color: "#fff", weight: 3, fillColor: KOL.ja, fillOpacity: 1}).bindPopup(`<b>${esc(JA())}</b>`).addTo(m);
+  const pk = r.mapa.filter(p => ids.has(p.id)).map(p => [p.lat, p.lon]).concat(r.wlasny_punkt ? [[r.wlasny_punkt.lat, r.wlasny_punkt.lon]] : []);
+  if (pk.length >= 2) m.fitBounds(pk, {padding: [30, 30], maxZoom: 16}); else m.setView(pk[0] || [r.mapa[0].lat, r.mapa[0].lon], 14);
+}
 function zmienKonk(f){ f(wyborKonk()); KW_ZMIANY = true; rysujZakladke(); }
 function podepnijKonkurencje(){
   const bez = (l, id) => l.filter(x => x !== id);
-  document.querySelectorAll("[data-usun]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.usun; if (w.przypnij.includes(id)) w.przypnij = bez(w.przypnij, id); else w.wyklucz.push(id); }));
+  document.querySelectorAll("[data-usun]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.usun; w.top3 = bez(w.top3, id); if (w.przypnij.includes(id)) w.przypnij = bez(w.przypnij, id); else w.wyklucz.push(id); }));
+  document.querySelectorAll("[data-top]").forEach(b => b.onclick = () => { const id = b.dataset.top, w = wyborKonk();
+    if (w.top3.includes(id)) return zmienKonk(w => { w.top3 = bez(w.top3, id); });
+    if (w.top3.length >= 3) return alertKonk("W top 3 są już trzy obiekty. Najpierw usuń jeden z nich (kliknij jego gwiazdkę).");
+    zmienKonk(w => { w.top3.push(id); }); });
   document.querySelectorAll("[data-przywroc]").forEach(b => b.onclick = () => zmienKonk(w => { const id = b.dataset.przywroc; w.wyklucz = bez(w.wyklucz, id);
     if ((D.konkurencja.wybor.przypnij || []).includes(id) && !w.przypnij.includes(id)) w.przypnij.push(id); }));
   document.querySelectorAll("[data-cofnij]").forEach(b => b.onclick = () => zmienKonk(w => { w.przypnij = bez(w.przypnij, b.dataset.cofnij); }));
@@ -1587,14 +1710,16 @@ function rysujZakladke(){
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { MIES = b.dataset.m; rysujZakladke(); });
   document.querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { MIES_R = b.dataset.mr; rysujZakladke(); });
   document.querySelectorAll("[data-kal]").forEach(b => b.onclick = () => { KAL = b.dataset.kal; rysujZakladke(); });
+  document.querySelectorAll("[data-por]").forEach(b => b.onclick = () => { PORKAL = b.dataset.por; rysujZakladke(); });
   if (ZAKL === "rynek") rysujMape();
+  if (ZAKL === "konkurencja") rysujMapeKonk();
   if ($("rankSel")) $("rankSel").onchange = e => { RANK = e.target.value; rysujZakladke(); };
   if (ZAKL === "strategia") podepnijStrategie();
   if (ZAKL === "konkurencja") podepnijKonkurencje();
 }
 
 function rysuj(){
-  if (!["obiekt", "kalendarz", "strategia", "konkurencja", "rynek", "wyniki"].includes(ZAKL)) ZAKL = "obiekt";
+  if (!["obiekt", "konkurencja", "rynek", "kalendarz", "strategia", "wyniki"].includes(ZAKL)) ZAKL = "obiekt";
   document.title = `${D.nazwa} · Panel obiektu · SmartPortier`;
   $("tytul").innerHTML = `${D.logo ? `<img class="logo" src="${D.logo}" alt="${esc(D.nazwa)}">` : ""}${esc(D.nazwa)}<span class="lt">Panel cen i rynku.</span>`;
   $("lead").textContent = `Stan na ${dataPL(D.aktualizacja)} Dane odświeżamy codziennie rano.`;
