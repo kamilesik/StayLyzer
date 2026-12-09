@@ -24,7 +24,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .mies{margin-bottom:18px}.mies h3{margin:0 0 6px}
 .siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dn{font-size:11px;color:var(--s);text-align:center}
-.dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:58px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
+.dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:72px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
 .dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
 .dz .d{font-size:11px;color:var(--s)}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
 .dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
@@ -66,7 +66,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   </div>
   <div class="karta">
     <h2 id="tytKal"></h2>
-    <div class="legenda">Duża liczba: nasza propozycja ceny Booking.com. Mała: nasza propozycja ceny na stronie WWW. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
+    <div class="legenda">Duża liczba: nasza propozycja ceny Booking.com. „teraz”: Wasza cena na Booking.com dziś (przed promocją; „zajęte” = tego dnia nie da się u Was zacząć pobytu). „WWW”: nasza propozycja ceny na stronie. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
     <div id="kalendarz"></div>
   </div>
   <div class="karta"><p class="szary" id="zrodla" style="margin:0 0 10px"></p><button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button></div>
@@ -132,16 +132,17 @@ function opisKolumn() {
   return `
   <dt>[1] Booking.com, nasza propozycja: mediana dni</dt><dd>Najpierw dla każdego dnia miesiąca algorytm liczy proponowaną cenę do wpisania w Extranecie (z VAT, przed promocjami). Kolumna pokazuje medianę tych dziennych cen, czyli cenę zwykłego dnia w miesiącu: połowa dni ma cenę taką lub niższą, połowa taką lub wyższą. Pojedyncze święta (majówka, Boże Ciało) jej nie zawyżają. Skąd cena każdego dnia: kliknij dzień w kalendarzu.</dd>
   <dt>[2] Booking.com, nasza propozycja: najniższa – najwyższa</dt><dd>Najtańszy i najdroższy dzień miesiąca według algorytmu.</dd>
-  <dt>[3] Excel: cennik Booking.com 2027</dt><dd>Cena z Twojego pliku Cennik.xlsx (wiersz Booking.com, rok 2027), a nie ze skanu Booking.com. Gdy w miesiącu są dwa okresy (np. maj i majówka), mediana dni.</dd>
-  <dt>[4] Różnica</dt><dd>[1] wobec [3], w procentach. Plus: algorytm proponuje drożej niż Twój Excel.</dd>
-  <dt>[5] Konkurencja: 25.–75. percentyl</dt><dd>Ceny obiektów konkurencji z Booking.com w tej samej mierze co [1] (za noc, z VAT, po ich promocjach; w lipcu–sierpniu przeliczone na pobyt 7 nocy). Dla każdego dnia: granice środkowej połowy obiektów (wyjaśnienie z wykresem niżej), potem mediana dni miesiąca.</dd>
-  <dt>[6] Obiektów konkurencji w cenie dnia</dt><dd>Ile obiektów konkurencji ma tego dnia wolny apartament tego typu i bierze udział w medianie (najmniej – najwięcej w miesiącu). Konkurencja to ${Object.keys(dane.obiekty).length} ogłoszeń z kart konkurencji: lista wspólnika i obiekty dobrane automatycznie (apartamenty i domy do 1 km, podobny metraż). Każdy obiekt ma jeden głos (mediana jego wolnych apartamentów tego typu), żeby duża sieć z 20 apartamentami nie przegłosowała małych obiektów.</dd>
-  <dt>[7] Strona WWW, nasza propozycja: mediana dni</dt><dd>Cena algorytmu, nie z Excela: cena Booking.com × ${w.toFixed(3).replace(".", ",")}. Dlaczego ten mnożnik: z 1000 zł na Booking.com zostaje 1000 − VAT 74 − prowizja 120 = 806 zł; z 1000 zł na stronie zostaje 1000 − VAT 74 = 926 zł. Żeby zostało tyle samo, cena na stronie = 806 / 926 = ${w.toFixed(3).replace(".", ",")} ceny Booking.com. Gość płaci mniej na stronie, a Wy zarabiacie tyle samo. ${excelStrona()}</dd>
-  <dt>[8] Excel: cennik strona 2027</dt><dd>Cena z Cennik.xlsx, wiersz „strona”, rok 2027.</dd>
-  <dt>[9] Różnica</dt><dd>[7] wobec [8].</dd>
-  <dt>[10] Minimalny pobyt: nasza propozycja</dt><dd>Lipiec–sierpień 7 nocy (powód podany przy każdym dniu lipca i sierpnia). Pozostałe miesiące: mediana minimalnych pobytów obiektów konkurencji w dniu przyjazdu, nie mniej niż 2 noce.</dd>
-  <dt>[11] Minimalny pobyt: konkurencja</dt><dd>Mediana minimalnych pobytów obiektów konkurencji z Booking.com (mediana dni). Booking.com podaje minimalny pobyt dla całego ogłoszenia na dany dzień przyjazdu, nie dla pojedynczego apartamentu. Wartość dla każdego obiektu i dnia: kliknij dzień w kalendarzu.</dd>
-  <dt>[12] Minimalny pobyt: Wasz Booking.com dziś</dt><dd>Co dziś (odczyt ${dane.zrodla?.kalendarz_konkurencji || "–"}) ustawiliście w Extranecie dla wolnych dni (mediana dni). „–” = brak wolnych dni do odczytu.</dd>`;
+  <dt>[3] Wasz Booking.com dziś: mediana dni</dt><dd>Odczyt Waszego ogłoszenia na Booking.com z dnia ${dane.zrodla?.kalendarz_konkurencji || "–"}: cena za noc przy pobycie zaczynającym się tego dnia (na Wasz minimalny pobyt), przeliczona na cenę przed promocją Early Booker, czyli to, co macie w Extranecie w wierszu „Bezzwrotna”. Gdy pobyt obejmuje dwa okresy (np. koniec majówki), to średnia ich nocy. Dni zajęte albo zamknięte nie mają odczytu; wtedy pod ceną widać, z ilu dni jest mediana. Sprawdzone: na 901 odczytach 774 = Excel co do złotówki, reszta to właśnie pobyty na przełomie okresów.</dd>
+  <dt>[4] Excel: cennik Booking.com 2027</dt><dd>Cena z Twojego pliku Cennik.xlsx (wiersz Booking.com, rok 2027), a nie ze skanu Booking.com. Gdy w miesiącu są dwa okresy (np. maj i majówka), mediana dni.</dd>
+  <dt>[5] Różnica</dt><dd>[1] wobec [3], w procentach. Plus: algorytm proponuje drożej niż macie dziś na Booking.com.</dd>
+  <dt>[6] Konkurencja: 25.–75. percentyl</dt><dd>Ceny obiektów konkurencji z Booking.com w tej samej mierze co [1] (za noc, z VAT, po ich promocjach; w lipcu–sierpniu przeliczone na pobyt 7 nocy). Dla każdego dnia: granice środkowej połowy obiektów (wyjaśnienie z wykresem niżej), potem mediana dni miesiąca.</dd>
+  <dt>[7] Obiektów konkurencji w cenie dnia</dt><dd>Ile obiektów konkurencji ma tego dnia wolny apartament tego typu i bierze udział w medianie (najmniej – najwięcej w miesiącu). Konkurencja to ${Object.keys(dane.obiekty).length} ogłoszeń z kart konkurencji: lista wspólnika i obiekty dobrane automatycznie (apartamenty i domy do 1 km, podobny metraż). Każde ogłoszenie ma jeden głos (mediana jego wolnych apartamentów tego typu), żeby ogłoszenie z 17 apartamentami nie przegłosowało małych obiektów.</dd>
+  <dt>[8] Strona WWW, nasza propozycja: mediana dni</dt><dd>Cena algorytmu, nie z Excela: cena Booking.com × ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")}. Dlaczego ten mnożnik: z 1000 zł na Booking.com zostaje 1000 − VAT 74 − prowizja 120 = 806 zł; z 1000 zł na stronie zostaje 1000 − VAT 74 = 926 zł. Żeby zostało tyle samo, cena na stronie = 806 / 926 = ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")} ceny Booking.com. Gość płaci mniej na stronie, a Wy zarabiacie tyle samo. ${excelStrona()}</dd>
+  <dt>[9] Excel: cennik strona 2027</dt><dd>Cena z Cennik.xlsx, wiersz „strona”, rok 2027.</dd>
+  <dt>[10] Różnica</dt><dd>[8] wobec [9].</dd>
+  <dt>[11] Minimalny pobyt: nasza propozycja</dt><dd>Lipiec–sierpień 7 nocy (powód podany przy każdym dniu lipca i sierpnia). Pozostałe miesiące: mediana minimalnych pobytów obiektów konkurencji w dniu przyjazdu, nie mniej niż 2 noce.</dd>
+  <dt>[12] Minimalny pobyt: konkurencja</dt><dd>Mediana minimalnych pobytów obiektów konkurencji z Booking.com (mediana dni). Booking.com podaje minimalny pobyt dla całego ogłoszenia na dany dzień przyjazdu, nie dla pojedynczego apartamentu. Wartość dla każdego obiektu i dnia: kliknij dzień w kalendarzu.</dd>
+  <dt>[13] Minimalny pobyt: Wasz Booking.com dziś</dt><dd>Co dziś (odczyt ${dane.zrodla?.kalendarz_konkurencji || "–"}) macie w Extranecie dla wolnych dni (mediana dni). „–” = brak wolnych dni do odczytu.</dd>`;
 }
 
 function rysuj() {
@@ -151,19 +152,20 @@ function rysuj() {
   $("tytSum").textContent = `Podsumowanie miesięcy: apartament ${typ}-osobowy`;
   $("tytKal").textContent = `Kalendarz dzień po dniu: apartament ${typ}-osobowy`;
   const dni = dane.dni.filter(d => d.osob === typ);
-  let h = `<tr><th></th><th class="grupa sep" colspan="6">Booking.com</th><th class="grupa sep" colspan="3">Strona WWW</th><th class="grupa sep" colspan="3">Minimalny pobyt</th></tr>
-   <tr><th>Miesiąc</th><th class="sep">[1] Nasza propozycja:<br>mediana dni</th><th>[2] Nasza propozycja:<br>najniższa – najwyższa</th><th>[3] Excel: cennik<br>Booking.com 2027</th><th>[4] Różnica<br>[1] wobec [3]</th>
-   <th>[5] Konkurencja:<br>25.–75. percentyl</th><th>[6] Obiektów konkurencji<br>w cenie dnia</th>
-   <th class="sep">[7] Nasza propozycja:<br>mediana dni</th><th>[8] Excel: cennik<br>strona 2027</th><th>[9] Różnica<br>[7] wobec [8]</th>
-   <th class="sep">[10] Nasza<br>propozycja</th><th>[11] Konkurencja:<br>mediana</th><th>[12] Wasz Booking.com<br>dziś</th></tr>`;
+  let h = `<tr><th></th><th class="grupa sep" colspan="7">Booking.com</th><th class="grupa sep" colspan="3">Strona WWW</th><th class="grupa sep" colspan="3">Minimalny pobyt</th></tr>
+   <tr><th>Miesiąc</th><th class="sep">[1] Nasza propozycja:<br>mediana dni</th><th>[2] Nasza propozycja:<br>najniższa – najwyższa</th><th>[3] Wasz Booking.com<br>dziś: mediana dni</th><th>[4] Excel: cennik<br>Booking.com 2027</th><th>[5] Różnica<br>[1] wobec [3]</th>
+   <th>[6] Konkurencja:<br>25.–75. percentyl</th><th>[7] Obiektów konkurencji<br>w cenie dnia</th>
+   <th class="sep">[8] Nasza propozycja:<br>mediana dni</th><th>[9] Excel: cennik<br>strona 2027</th><th>[10] Różnica<br>[8] wobec [9]</th>
+   <th class="sep">[11] Nasza<br>propozycja</th><th>[12] Konkurencja:<br>mediana</th><th>[13] Wasz Booking.com<br>dziś</th></tr>`;
   for (let m = 4; m <= 10; m++) {
     const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const b = med(r.map(d => d.booking)), eb = med(r.filter(d => d.excel_booking).map(d => d.excel_booking));
+    const wd = r.filter(d => d.wasz_booking_dzis), wb = med(wd.map(d => d.wasz_booking_dzis));
     const s = med(r.map(d => d.strona)), es = med(r.filter(d => d.excel_strona).map(d => d.excel_strona));
     const p = r.filter(d => d.konkurencja_p25_p75), n = r.map(d => d.konkurencja.length);
     const wl = r.filter(d => d.min_pobyt_wasz_booking_dzis).map(d => Math.min(...d.min_pobyt_wasz_booking_dzis));
     h += `<tr><td>${MIES[m]}</td><td class="sep"><b>${zl(b)}</b></td><td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td>
-      <td>${zl(eb)}</td><td>${zmiana(proc(b, eb))}</td>
+      <td>${zl(wb)}${wd.length && wd.length < r.length ? `<br><span class="szary" style="font-size:11px">${wd.length} z ${r.length} dni wolnych</span>` : ""}</td><td>${zl(eb)}</td><td>${zmiana(proc(b, wb))}</td>
       <td class="szary">${p.length ? zl(med(p.map(d => d.konkurencja_p25_p75[0]))) + " – " + zl(med(p.map(d => d.konkurencja_p25_p75[1]))) : "–"}</td>
       <td class="szary">${Math.min(...n)} – ${Math.max(...n)}</td>
       <td class="sep"><b>${zl(s)}</b></td><td>${zl(es)}</td><td>${zmiana(proc(s, es))}</td>
@@ -183,7 +185,7 @@ function rysuj() {
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="bk">${d.booking}</div><div class="st">WWW ${d.strona}</div></button>`;
+      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="bk">${d.booking}</div><div class="st">teraz ${d.wasz_booking_dzis ?? "zajęte"}</div><div class="st">WWW ${d.strona}</div></button>`;
     }
     k += "</div></div>";
     if (wybrany && +wybrany.slice(5, 7) === m) k += szczegoly(dni.find(x => x.dzien === wybrany));
@@ -203,6 +205,7 @@ function szczegoly(d) {
   const w = (nazwa, f, kl = "") => `<tr class="${kl}"><td>${nazwa}</td>${kol.map(([, r]) => `<td>${f(r)}</td>`).join("")}</tr>`;
   const L = kol[0][1].przy_noclegach;
   return `<div class="uzas" id="uzas"><h3 style="margin-top:0">${dataPl(d.dzien)}, apartament ${typ}-osobowy: Booking.com ${zl(d.booking)}, strona WWW ${zl(d.strona)}, min. pobyt ${noce(d.min_pobyt)}</h3>
+    <p style="margin:0">Wasz Booking.com dziś: ${d.wasz_booking_dzis ? `<b>${zl(d.wasz_booking_dzis)}</b> (przed promocją, przy pobycie od tego dnia, min. ${noce(Math.min(...(d.min_pobyt_wasz_booking_dzis || [0])))}); propozycja ${zmiana(proc(d.booking, d.wasz_booking_dzis))}` : "tego dnia nie da się u Was zacząć pobytu (zajęte albo zamknięte)"}.</p>
     ${d.excel_booking ? `<p class="szary" style="margin:0">Excel 2027 (okres „${d.excel_okres}”): Booking.com ${zl(d.excel_booking)}, strona ${zl(d.excel_strona)}.</p>` : ""}
     <h3>1. Konkurencja tego dnia (${d.konkurencja.length} obiektów z wolnym apartamentem ${typ}-osobowym)</h3>
     ${typ === 5 ? '<p class="szary" style="margin:0 0 6px">Dla apartamentu 5-osobowego cenę liczymy jako środek między 4 a 6-osobowymi (krok 2); wykres pokazuje dla porównania obiekty z apartamentem 5-osobowym.</p>' : ""}
