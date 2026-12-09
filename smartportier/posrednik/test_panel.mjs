@@ -93,4 +93,12 @@ assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {ko
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: ["123", "456"], wyklucz: ["123"]}})).status, 400);
 assert.equal((await wyslij("/panel/mikroklimat/ustawienia", "kod-klienta-1", {konkurencja: {przypnij: Array.from({length: 11}, (_, i) => String(1000 + i))}})).status, 400);
 assert.equal((await zapytaj("/panel/inny/szukaj?q=abc", "kod-klienta-1")).status, 401, "wyszukiwarka tylko w swoim panelu");
+// zmiany zestawu konkurencji: zapis przez workflow (wejście zmiany w base64), bez zapisu pliku przez API
+wyzwolone.length = 0;
+r = await wyslij("/panel/mikroklimat/zestawy-zmiany", "kod-klienta-1", {"4": {dodaj: ["123456"], usun: ["x"], filtry: {ocena_min: 12}}});
+assert.equal(r.status, 200);
+assert.equal(wyzwolone.length, 1); assert.equal(wyzwolone[0].etap, "zmiany"); assert.equal(wyzwolone[0].klient, "mikroklimat");
+const zz = JSON.parse(decodeURIComponent(escape(atob(wyzwolone[0].zmiany))));
+assert.deepEqual(zz["4"].dodaj, ["123456"]); assert.deepEqual(zz["4"].usun, []); assert.equal(zz["4"].filtry.ocena_min, 10); assert.equal(zz.kto, "klient");
+assert.equal((await wyslij("/panel/inny/zestawy-zmiany", "kod-klienta-1", {"4": {dodaj: []}})).status, 401);
 console.log("test_panel: OK");

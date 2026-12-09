@@ -266,13 +266,14 @@ async function zmianyZestawow(env, req, klient, kto) {
   }
   if (Object.keys(nowe).length) out.nowe = nowe;
   if (!Object.keys(out).length && Object.keys(b || {}).length) return json(env, req, {blad: "Złe dane zmian."}, 400);
-  const tresc = JSON.stringify({...out, zmieniono: new Date().toISOString(), kto}, null, 1) + "\n";
-  const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
-    message: `Zestaw konkurencji ${klient} (panel, ${kto})`, content: btoa(unescape(encodeURIComponent(tresc))), ...(stary ? {sha: stary.sha} : {})})});
-  if (!w.ok) return json(env, req, {blad: `Nie udało się zapisać (GitHub ${w.status}). Spróbuj za chwilę.`}, 502);
+  // Zapis robi workflow (token pośrednika ma prawo tylko uruchamiać workflow, nie zapisywać plików):
+  // zmiany idą jako wejście w base64, workflow zapisuje zmiany.json i od razu przelicza zestaw i kalendarz.
+  const tresc = JSON.stringify({...out, zmieniono: new Date().toISOString(), kto});
+  if (tresc.length > 60000) return json(env, req, {blad: "Za dużo zmian naraz."}, 400);
   const d = await gh(env, `repos/${DANE}/actions/workflows/silnik-zestawy.yml/dispatches`, {
-    method: "POST", body: JSON.stringify({ref: "main", inputs: {etap: "zmiany"}})});
-  return json(env, req, {ok: true, przeliczenie: d.ok || d.status === 204});
+    method: "POST", body: JSON.stringify({ref: "main", inputs: {etap: "zmiany", klient, zmiany: btoa(unescape(encodeURIComponent(tresc)))}})});
+  if (!(d.ok || d.status === 204)) return json(env, req, {blad: `Nie udało się zapisać (błąd serwera ${d.status})`}, 502);
+  return json(env, req, {ok: true, przeliczenie: true});
 }
 
 async function panelKlienta(env, req, klient, nazwa = "panel.json") {
