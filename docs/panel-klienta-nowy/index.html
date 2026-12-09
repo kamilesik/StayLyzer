@@ -26,7 +26,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .dn{font-size:11px;color:var(--s);text-align:center}
 .dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:72px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
 .dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
-.dz .d{font-size:11px;color:var(--s)}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
+.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
 .dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
 .uzas{border:2px solid var(--a);border-radius:10px;padding:14px;margin-top:12px;background:var(--w)}
 .uzas ol{margin:6px 0 0;padding-left:20px}.uzas li{margin:3px 0}
@@ -116,7 +116,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   </div>
   <div class="karta" data-strona="bazowy">
     <h2 id="tytKal"></h2><div class="typmini"></div>
-    <div class="legenda">Duża liczba: nasza propozycja ceny Booking.com. „teraz”: Wasza cena na Booking.com dziś (przed promocją; „zajęte” = tego dnia nie da się u Was zacząć pobytu). Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
+    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena bazowa Booking.com z tego kalendarza; <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
     <div id="kalendarz"></div>
   </div>
   <div class="karta" data-strona="bazowy"><p class="szary" id="zrodla" style="margin:0 0 10px"></p><button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button></div>
@@ -126,7 +126,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <div class="opis" id="gotOpis"></div>
     <div class="przew"><table id="gotMies"></table></div>
     <h3>Dzień po dniu</h3>
-    <div class="legenda">Duża liczba: cena do wpisania w Extranecie (Booking.com, promocje wyłączone). Pod nią: minimalny pobyt. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
+    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena do wpisania w Extranecie (Booking.com, promocje wyłączone); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik w cenie Booking.com; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027 (stan z dnia wyliczenia); min. = minimalny pobyt. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
     <div id="gotKal"></div>
     <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
   </div>
@@ -198,9 +198,10 @@ function wykres(d) {
 
 // Wykres miesiąca: każda kropka to cena jednego ogłoszenia konkurencji z wolnym lokalem tego dnia; czerwona linia = mediana dnia;
 // pomarańczowa = nasza propozycja Booking.com; niebieska przerywana = Wasz Booking.com dziś.
-function wykresMiesiaca(r) {
-  const W = 1100, L = 54, R = 12, T = 14, H = 250, B = 44, n = r.length;
-  const wsz = r.flatMap(d => d.konkurencja.map(x => x[1])).concat(r.map(d => d.booking), r.map(d => d.wasz_booking_dzis).filter(Boolean));
+function wykresMiesiaca(r, g) {
+  const gb = d => g ? g[d.dzien]?.booking : d.booking, ge = d => (g ? g[d.dzien]?.excel_booking : null) ?? d.excel_booking;
+  const W = 1100, L = 54, R = 12, T = 14, H = 230, B = 26, n = r.length;
+  const wsz = r.flatMap(d => d.konkurencja.map(x => x[1])).concat(r.map(gb).filter(Boolean), r.map(d => d.wasz_booking_dzis).filter(Boolean), g ? r.map(ge).filter(Boolean) : []);
   if (!wsz.length) return "";
   const lo = Math.floor(Math.min(...wsz) / 100) * 100, hi = Math.ceil(Math.max(...wsz) / 100) * 100;
   const X = i => L + (W - L - R) * (i + 0.5) / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
@@ -214,8 +215,9 @@ function wykresMiesiaca(r) {
     return p ? `<path d="${p}" fill="none" stroke="${kol}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ""}/>` : ""; };
   s += linia(d => d.konkurencja.length ? med(d.konkurencja.map(x => x[1])) : null, "#b42318");
   s += linia(d => d.wasz_booking_dzis || null, "#1f6feb", "5 4");
-  s += linia(d => d.booking, "#e8a33d");
-  s += `<text x="${L}" y="${H - 6}" fill="#5b6776">● konkurencja: każda kropka to 1 ogłoszenie z wolnym lokalem tego dnia (najedź, żeby zobaczyć nazwę) <tspan fill="#b42318" font-weight="700">━ mediana dnia</tspan> <tspan fill="#a86a12" font-weight="700">━ nasza propozycja Booking.com</tspan> <tspan fill="#1f6feb" font-weight="700">┅ Wasz Booking.com dziś</tspan></text></svg></div>`;
+  if (g) s += linia(d => ge(d) || null, "#6b7280", "2 3");
+  s += linia(d => gb(d) || null, "#e8a33d");
+  s += `</svg></div><div class="legw">● konkurencja: każda kropka to 1 ogłoszenie z wolnym lokalem tego dnia (najedź, żeby zobaczyć nazwę) <b style="color:#b42318">━ mediana konkurencji</b> <b style="color:#a86a12">━ ${g ? "propozycja: kalendarz gotowy" : "propozycja: kalendarz bazowy"}</b> <b style="color:#1f6feb">┅ Wasz Booking.com dziś</b>${g ? ' <b style="color:#6b7280">┄ Excel</b>' : ""}</div>`;
   return s;
 }
 
@@ -260,6 +262,14 @@ function kartyTypow(kont, strz, tresc) {
   $(strz).innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
   $(kont).querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
 }
+// Linie w komórce dnia (te same w kalendarzu bazowym i gotowym): Wasza cena dziś, Excel, mediana konkurencji, wolne apartamenty typu
+function komorka(g, b) {
+  const dzis = b ? (b.wasz_booking_dzis ? b.wasz_booking_dzis : "brak przyjazdu") : "–";
+  const ex = (g && g.excel_booking) ?? (b && b.excel_booking), ryn = (g && g.rynek_mediana) ?? (b && b.konkurencja?.length ? med(b.konkurencja.map(x => x[1])) : null);
+  const wol = g && g.lokali_typu != null ? `<div class="st wol ${g.wolne_typu ? "" : "brak"}">wolne: ${g.wolne_typu} z ${g.lokali_typu}</div>` : "";
+  return `<div class="st"><span class="kd"></span>dziś: ${dzis}</div><div class="st"><span class="ke"></span>Excel: ${ex ?? "–"}</div><div class="st"><span class="kr"></span>rynek: ${ryn != null ? Math.round(ryn) : "–"}</div>${wol}`;
+}
+
 function rysujGotowy() {
   if (!gotowy) { $("gotOpis").innerHTML = '<p class="szary">Kalendarz gotowy jeszcze się liczy.</p>'; return; }
   const G = gotowy.dni.filter(d => d.osob === typ && d.booking);
@@ -294,11 +304,12 @@ function rysujGotowy() {
   for (let m = 4; m <= 10; m++) {
     const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
-    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3><div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
+    const rb = (dane?.dni || []).filter(d => d.osob === typ && +d.dzien.slice(5, 7) === m), gm = Object.fromEntries(r.map(d => [d.dzien, d]));
+    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${rb.length ? wykresMiesiaca(rb, gm) : ""}<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
-      const kl = m === 7 || m === 8 ? "lipsie" : d.potencjal ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="bk">${d.booking}</div><div class="st">min. ${d.min_pobyt} n.</div><div class="st">Excel ${d.excel_booking ?? "–"}</div></button>`;
+      const kl = m === 7 || m === 8 ? "lipsie" : d.potencjal ? "poza" : "", bz = rb.find(x => x.dzien === d.dzien);
+      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div>${komorka(d, bz)}<div class="st">min. ${d.min_pobyt} n.</div></button>`;
     }
     k += "</div></div>";
     const w = wybranyG && +wybranyG.slice(5, 7) === m ? r.find(x => x.dzien === wybranyG) : null;
@@ -554,7 +565,7 @@ function rysuj() {
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="bk">${d.booking}</div><div class="st">teraz ${d.wasz_booking_dzis ?? "zajęte"}</div>${POKAZ_WWW ? `<div class="st">WWW ${d.strona}</div>` : ""}</button>`;
+      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}${POKAZ_WWW ? `<div class="st">WWW ${d.strona}</div>` : ""}</button>`;
     }
     k += "</div></div>";
     if (wybrany && +wybrany.slice(5, 7) === m) k += szczegoly(dni.find(x => x.dzien === wybrany));
