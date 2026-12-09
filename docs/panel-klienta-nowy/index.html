@@ -65,6 +65,10 @@ details.zw{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8
 @media(max-width:800px){.typyk{grid-template-columns:1fr}.strz{display:none}}
 .dodajp{border:2px solid var(--g);background:#ecf8f1;border-radius:10px;padding:12px 14px;margin:12px 0}.dodajp b{color:var(--g);font-size:16px}
 .dodajp input{display:block;width:100%;max-width:560px;padding:10px 12px;font:inherit;font-size:16px;border:2px solid var(--g);border-radius:8px;margin-top:8px;background:#fff}.dodajp input:focus{outline:3px solid #1a7f4b33}
+.zest th.sort{color:var(--a);background:#eef4ff;border-bottom:2px solid #c9dcfb}.zest th.sort:hover{background:#dbe8fd}.zest th.sort.on{background:#dbe8fd;border-bottom-color:var(--a)}
+.zest th.sort .ikona{opacity:.55;font-size:11px;margin-left:3px}
+.zest tr.wy td{background:#fff1c7;border-bottom:3px solid var(--zl)}.zest tr.wy td:first-child{border-left:6px solid var(--zl)}.zest tr.wy img{width:56px;height:56px;border:2px solid var(--zl)}
+.tk .foto{width:calc(100% + 28px);margin:-14px -14px 10px;height:130px;object-fit:cover;border-radius:9px 9px 0 0;display:block;background:#eef0f3}.tk.on .foto{width:calc(100% + 26px);margin:-13px -13px 10px}
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
@@ -82,8 +86,9 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div id="tresc" hidden>
   <div class="strony" id="strony"></div>
   <div class="typbar"><div class="zakladki" id="typy"></div></div>
-  <div class="karta" data-strona="analiza">
-    <h2 id="tytSum"></h2><div class="typmini"></div>
+  <div data-strona="analiza"><p class="szary" style="margin:0 0 8px">Wybierz typ apartamentu. Tabela pod kartami dotyczy tylko wybranego typu.</p><div class="typyk" id="typyKartyA"></div><div class="strz" id="typyStrzA"></div></div>
+  <div class="karta ramka" data-strona="analiza">
+    <h2 id="tytSum"></h2>
     <p class="klucz szary" style="margin:0 0 8px;font-size:13px">Kolumny kluczowe:<span style="background:#fde9c4"></span>nasza propozycja<span style="background:#d6e6ff"></span>Wasz Booking.com dziś<span style="background:#e6e9ee"></span>Wasz Excel<span style="background:#fbe1de"></span>konkurencja (te same kolory co linie na wykresach w kalendarzu)</p>
     <div class="przew"><table id="miesiace"></table></div>
     <dl class="opis" id="opisKolumn"></dl>
@@ -137,7 +142,7 @@ const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
 let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = false;
 // Ceny strony WWW ukryte do czasu ustalenia rozliczeń podatkowych (prośba Kamila, 9.12.2026).
 const POKAZ_WWW = false;
-const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"]];
+const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"]];
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 
@@ -237,24 +242,37 @@ function medMies(z) {
     const v = wObl.map(o => (o.ceny_miesiace || {})[m]).filter(x => x && x[1] >= 3).map(x => x[0]);
     return [m, v.length ? [med(v), v.length] : null]; }));
 }
+const fotoTypu = c => (c?.zdjecia_typu || [])[0] || c?.zdjecie || "";
+function kartyTypow(kont, strz, tresc) {
+  $(kont).innerHTML = [4, 5, 6].map(t => {
+    const on = t === typ ? "on" : "", c = zestawy?.typy?.[t]?.klient, f = fotoTypu(c);
+    return `<button class="tk ${on}" data-t="${t}">${f ? `<img class="foto" src="${esc(f)}" alt="Apartament ${t}-osobowy">` : ""}<h3>Apartament ${t}-osobowy</h3>${tresc(t)}
+      <div class="p">${on ? "Wybrany: szczegóły niżej ▾" : "Wybierz"}</div></button>`; }).join("");
+  $(strz).innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
+  $(kont).querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
+}
+function rysujKartyAnalizy() {
+  kartyTypow("typyKartyA", "typyStrzA", t => {
+    const d = dane.dni.filter(x => x.osob === t), mm = (m, f) => { const v = d.filter(x => +x.dzien.slice(5, 7) === m).map(f).filter(Boolean); return v.length ? zl(med(v)) : "–"; };
+    const w = (n, f) => `<div class="r"><span>${n}</span><b>${mm(5, f)} / ${mm(7, f)}</b></div>`;
+    return `<p class="szary" style="margin:0 0 4px;font-size:12px">maj / lipiec, mediana dni, za noc</p>
+      ${w("Nasza propozycja Booking.com", x => x.booking)}${w("Wasz Booking.com dziś", x => x.wasz_booking_dzis)}${w("Excel: cennik Booking.com", x => x.excel_booking)}${w("Konkurencja: mediana", x => x.poziom_konkurencji)}
+      <div class="r"><span>Cena bazowa (maj–wrzesień)</span><b>${zl(dane.cena_bazowa_booking?.[t])}</b></div>`; });
+}
 function rysujKartyTypow() {
   const tz = zestawy?.typy || {};
-  $("typyKarty").innerHTML = [4, 5, 6].map(t => {
-    const z = tz[t], on = t === typ ? "on" : "";
-    if (!z) return `<button class="tk ${on}" data-t="${t}"><h3>Apartament ${t}-osobowy</h3><p class="szary">Zestaw konkurencji jeszcze się liczy.</p></button>`;
+  kartyTypow("typyKarty", "typyStrz", t => {
+    const z = tz[t];
+    if (!z) return `<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>`;
     const c = z.klient, n = s => z.obiekty.filter(o => s.includes(o.status)).length, mm = medMies(z);
     const cena = m => mm[m] ? `${zl(mm[m][0])} <span class="szary">(${mm[m][1]} ogł.)</span>` : "–";
-    return `<button class="tk ${on}" data-t="${t}"><h3>Apartament ${t}-osobowy</h3>
-      <div class="r"><span>Wasze apartamenty</span><b>${c.lokali} ${c.lokali === 1 ? "apartament" : c.lokali < 5 ? "apartamenty" : "apartamentów"}${c.m2 ? `, ok. ${przec(Math.round(c.m2))} m² (mediana)` : ""}</b></div>
+    return `<div class="r"><span>Wasze apartamenty</span><b>${c.lokali} ${c.lokali === 1 ? "apartament" : c.lokali < 5 ? "apartamenty" : "apartamentów"}${c.m2 ? `, ok. ${przec(Math.round(c.m2))} m² (mediana)` : ""}</b></div>
       <div class="r"><span>Ocena gości</span><b>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></b></div>
       <div class="r"><span>Liczba obiektów konkurencji</span><b>${n(["w_obliczeniach", "dodany"])}</b></div>
       <div class="r"><span>Promień</span><b>${z.promien_km ? `${przec(z.promien_km)} km` : "cała Jastarnia"}</b></div>
       ${z.wiekszy_typ ? `<div class="r" style="display:block"><span>Za mało ${t}-osobowych apartamentów w okolicy, dlatego wybraliśmy również ${z.wiekszy_typ.osob}-osobowe (ich cena liczy się bez zmian).</span></div>` : ""}
       <div class="r"><span>Mediana konkurencji: maj</span><b>${cena(5)}</b></div>
-      <div class="r"><span>Mediana konkurencji: lipiec</span><b>${cena(7)}</b></div>
-      <div class="p">${on ? "Wybrany: szczegóły niżej ▾" : "Wybierz"}</div></button>`; }).join("");
-  $("typyStrz").innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
-  $("typyKarty").querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
+      <div class="r"><span>Mediana konkurencji: lipiec</span><b>${cena(7)}</b></div>`; });
 }
 
 const ZNAK = {w_obliczeniach: ["w", "w obliczeniach"], dodany: ["d", "dodany przez Was"], pominiety: ["p", "pominięty"], usuniety: ["u", "usunięty przez Was"]};
@@ -379,10 +397,10 @@ function rysujKonkurencje() {
     status: o => ["w_obliczeniach", "dodany", "pominiety", "usuniety"].indexOf(o.status) * 1000 + o.km};
   const fk = KLUCZ[sortKonk.k] || KLUCZ.status;
   lista.sort((x, y) => { const a = fk(x), b = fk(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
-  const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}">${t}${sortKonk.k === k ? (sortKonk.kier > 0 ? " ▲" : " ▼") : ""}</th>`;
+  const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}" title="Kliknij, żeby posortować">${t}<span class="ikona">${sortKonk.k === k ? (sortKonk.kier > 0 ? "▲" : "▼") : "⇅"}</span></th>`;
   let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th></th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt<br>(mediana maj–wrz)")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
-  h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td></td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td class="szary">w miesiącach →</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
+  h += `<tr class="wy"><td>${fotoTypu(c) ? `<img src="${esc(fotoTypu(c))}" alt="">` : ""}<b>Wy</b><br><span class="szary">Wasz Booking.com dziś</span></td><td></td><td></td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td class="szary">w miesiącach →</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
   const wObl = z.obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status));
   const medM = medMies(z);
   h += `<tr class="medr"><td><b>Mediana konkurencji</b><br><span class="szary">ogłoszenia w obliczeniach (${wObl.length}), każde jeden głos</span></td><td></td><td></td><td></td><td></td><td></td><td></td>${[4, 5, 6, 7, 8, 9, 10].map(m => `<td class="mies-c" title="mediana cen miesiąca z ${medM[m]?.[1] || 0} ogłoszeń">${medM[m] ? `<b>${Math.round(medM[m][0]).toLocaleString("pl-PL")}</b><br><span class="szary">${medM[m][1]} ogł.</span>` : "–"}</td>`).join("")}<td></td></tr>`;
@@ -422,11 +440,12 @@ function rysujStrony() {
   $("strony").innerHTML = STRONY.map(([k, n], i) => `<button class="${k === strona ? "on" : ""}" data-s="${k}"><span class="nr">${i + 1}</span>${n}</button>`).join("");
   $("strony").querySelectorAll("button").forEach(b => b.onclick = () => { strona = b.dataset.s; history.replaceState(null, "", "#" + strona); rysujStrony(); window.scrollTo(0, 0); });
   document.querySelectorAll("[data-strona]").forEach(el => el.hidden = el.dataset.strona !== strona);
-  $("typy").parentElement.hidden = strona === "gotowy" || strona === "konkurencja";
+  $("typy").parentElement.hidden = ["gotowy", "konkurencja", "analiza"].includes(strona);
 }
 function rysuj() {
   rysujStrony();
   rysujKonkurencje();
+  rysujKartyAnalizy();
   $("typy").innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">Apartament ${t}-osobowy</button>`).join("") +
     `<span class="info">Wszystko poniżej dotyczy apartamentu <b>${typ}-osobowego</b>.</span>`;
   $("typy").querySelectorAll("button").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
@@ -434,7 +453,7 @@ function rysuj() {
     el.innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">${t}-osobowy</button>`).join("");
     el.querySelectorAll("button").forEach(b => b.onclick = () => { const y = el.getBoundingClientRect().top; typ = +b.dataset.t; wybrany = null; rysuj(); window.scrollBy(0, el.getBoundingClientRect().top - y); });
   });
-  $("tytSum").textContent = `Podsumowanie miesięcy: apartament ${typ}-osobowy`;
+  $("tytSum").textContent = `Analiza ceny apartamentu ${typ}-osobowego: podsumowanie miesięcy`;
   $("tytKal").textContent = `Kalendarz dzień po dniu: apartament ${typ}-osobowy`;
   const dni = dane.dni.filter(d => d.osob === typ);
   let h = `<tr><th></th><th class="grupa sep gb" colspan="7">Booking.com</th>${POKAZ_WWW ? `<th class="grupa sep gs" colspan="3">Strona WWW</th>` : ""}<th class="grupa sep gm" colspan="3">Minimalny pobyt</th></tr>
