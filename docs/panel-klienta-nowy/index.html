@@ -49,6 +49,7 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .mies-c{font-size:13px}.mies-c .szary{font-size:10px}tr.wy td{background:#fff8e6;border-bottom:2px solid var(--zl)}tr.medr td{background:#eef4ff;border-bottom:2px solid #1f4fa8}
 .strony{display:flex;gap:0;border-bottom:2px solid var(--l);margin:0 0 14px;overflow-x:auto}.strony button{border:0;background:none;padding:10px 18px;font:inherit;font-weight:600;color:var(--s);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
 .strony button.on{color:var(--a);border-bottom-color:var(--a)}.strony button .nr{display:inline-block;background:#eef0f3;border-radius:10px;padding:0 7px;margin-right:6px;font-size:12px}.strony button.on .nr{background:var(--a);color:#fff}
+#gotMies td.k-prop{background:#fde9c4}#gotMies th.k-prop{background:#fde9c4;color:#7a4d0b}#gotMies td.k-ex,#gotMies th.k-ex{background:#e6e9ee}#gotMies td.k-konk{background:#fbe1de}#gotMies th.k-konk{background:#fbe1de;color:var(--r)}
 #miesiace td.k-prop{background:#fde9c4;font-weight:700}#miesiace th.k-prop{background:#fde9c4;color:#7a4d0b}
 #miesiace td.k-wasz{background:#d6e6ff}#miesiace th.k-wasz{background:#d6e6ff;color:#1f4fa8}
 #miesiace td.k-konk{background:#fbe1de}#miesiace th.k-konk{background:#fbe1de;color:var(--r)}
@@ -119,10 +120,15 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <div id="kalendarz"></div>
   </div>
   <div class="karta" data-strona="bazowy"><p class="szary" id="zrodla" style="margin:0 0 10px"></p><button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button></div>
-  <div class="karta" data-strona="gotowy">
-    <h2>Kalendarz gotowy do wpisania: w przygotowaniu</h2>
-    <div class="opis"><p>Tu powstanie kalendarz cen startowych na sezon 2027 do wpisania w Booking.com: cena bazowa z zakładki „Kalendarz bazowy” poprawiona Waszą historią sprzedaży (obłożenie, tempo, długość pobytów), wydarzeniami, promocjami, cenami minimalnymi i minimalnym pobytem.</p>
-    <p>Metoda czeka na akceptację: <a href="https://claude.ai/artifact/XefQrncWHZpGk13riGyeHf" target="_blank" rel="noopener">opis metody kalendarza cen startowych 2027</a>.</p></div>
+  <div data-strona="gotowy"><p class="szary" style="margin:0 0 8px">Kalendarz cen startowych 2027 do wpisania w Booking.com: cena bazowa z konkurencji poprawiona Waszą historią sprzedaży, wydarzeniami i tempem sprzedaży 2027. Metoda: <a href="https://claude.ai/artifact/XefQrncWHZpGk13riGyeHf" target="_blank" rel="noopener">opis metody</a>. Wybierz typ apartamentu.</p><div class="typyk" id="typyKartyG"></div><div class="strz" id="typyStrzG"></div></div>
+  <div class="karta ramka" data-strona="gotowy">
+    <h2 id="tytGot"></h2>
+    <div class="opis" id="gotOpis"></div>
+    <div class="przew"><table id="gotMies"></table></div>
+    <h3>Dzień po dniu</h3>
+    <div class="legenda">Duża liczba: cena do wpisania w Extranecie (Booking.com, promocje wyłączone). Pod nią: minimalny pobyt. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
+    <div id="gotKal"></div>
+    <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
   </div>
 </div>
 </main>
@@ -144,6 +150,7 @@ let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = fa
 const POKAZ_WWW = false;
 const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"]];
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
+let gotowy = null, wybranyG = null;
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
@@ -159,6 +166,8 @@ async function wczytaj() {
       const [rz, rm] = await Promise.all([fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy`, {headers: {"X-Kod": kod}}),
                                           fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy-zmiany`, {headers: {"X-Kod": kod}})]);
       if (rz.ok) zestawy = await rz.json();
+      const rg = await fetch(`${POSREDNIK}/panel/${KLIENT}/kalendarz-gotowy-2027`, {headers: {"X-Kod": kod}});
+      if (rg.ok) gotowy = await rg.json();
       if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k) || k === "nowe") zmiany[k] = v; }
       zmianyZapisane = JSON.stringify(zmiany);
     } catch (e) { /* bez zestawów: karta konkurencji pokaże brak */ }
@@ -250,6 +259,59 @@ function kartyTypow(kont, strz, tresc) {
       <div class="p">${on ? "Wybrany: szczegóły niżej ▾" : "Wybierz"}</div></button>`; }).join("");
   $(strz).innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
   $(kont).querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
+}
+function rysujGotowy() {
+  if (!gotowy) { $("gotOpis").innerHTML = '<p class="szary">Kalendarz gotowy jeszcze się liczy.</p>'; return; }
+  const G = gotowy.dni.filter(d => d.osob === typ && d.booking);
+  kartyTypow("typyKartyG", "typyStrzG", t => {
+    const d = gotowy.dni.filter(x => x.osob === t && x.booking), mm = (m, f) => { const v = d.filter(x => +x.dzien.slice(5, 7) === m).map(f).filter(Boolean); return v.length ? zl(med(v)) : "–"; };
+    return `<p class="szary" style="margin:0 0 4px;font-size:12px">mediana dni, za noc: maj / lipiec / wrzesień</p>
+      <div class="r"><span>Cena do Extranetu</span><b>${mm(5, x => x.booking)} / ${mm(7, x => x.booking)} / ${mm(9, x => x.booking)}</b></div>
+      <div class="r"><span>Excel dziś</span><b>${mm(5, x => x.excel_booking)} / ${mm(7, x => x.excel_booking)} / ${mm(9, x => x.excel_booking)}</b></div>
+      <div class="r"><span>Konkurencja: mediana</span><b>${mm(5, x => x.rynek_mediana)} / ${mm(7, x => x.rynek_mediana)} / ${mm(9, x => x.rynek_mediana)}</b></div>`; });
+  $("tytGot").textContent = `Kalendarz gotowy 2027: apartament ${typ}-osobowy`;
+  $("gotOpis").innerHTML = `<ul class="punkty">
+    <li><b>Cena do Extranetu</b> = cena dla gościa, bo promocje Booking.com wyłączamy (Wasza decyzja). Stawka bezzwrotna: −10%.</li>
+    <li><b>Wasza historia</b> (obłożenie 2024–2026) wybiera pozycję wśród cen konkurencji i ogranicza zmianę wobec Excela: w okresach zawsze pełnych do +15%, w słabych bez podwyżek.</li>
+    <li><b>Kwiecień i październik</b> to tylko potencjał (obiekt dotąd zamknięty): mediana konkurencji, bez historii.</li>
+    <li><b>Ostatnie 30 dni</b> (maj, czerwiec, wrzesień): do tej ceny schodzimy stopniowo, jeśli tydzień jest poniżej celu. To robi już cena dynamiczna.</li></ul>
+    <p class="szary">Wyliczono ${esc(gotowy.wygenerowano)} z odczytu konkurencji ${esc(gotowy.zrodla?.konkurencja || "–")}. Ceny strony WWW są ukryte do ustalenia rozliczeń.</p>`;
+  let h = `<tr><th>Miesiąc</th><th class="k-prop">Cena do Extranetu:<br>mediana dni</th><th>najniższa –<br>najwyższa</th><th class="k-ex">Excel dziś:<br>mediana dni</th><th>Zmiana<br>wobec Excela</th><th>Stawka<br>bezzwrotna</th>
+    <th class="k-konk">Konkurencja:<br>mediana dni</th><th>Wasze obłożenie<br>2024–2026</th><th>Pozycja<br>na rynku</th><th>Min. pobyt</th><th>Ostatnie 30 dni:<br>do ceny</th><th>Zajęte 2027 dziś / typowo<br>(cały obiekt, 9 apt.; mediana dni)</th></tr>`;
+  for (let m = 4; m <= 10; m++) {
+    const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
+    const b = med(r.map(d => d.booking)), ex = med(r.filter(d => d.excel_booking).map(d => d.excel_booking));
+    const ob = r.filter(d => d.oblozenie_hist != null), l30 = r.filter(d => d.ostatnie_30_dni);
+    h += `<tr><td>${MIES[m]}${r[0].potencjal ? `<br><span class="szary" style="font-size:11px">potencjał</span>` : ""}</td><td class="k-prop"><b>${zl(b)}</b></td>
+      <td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td><td class="k-ex">${zl(ex)}</td><td>${zmiana(proc(b, ex))}</td>
+      <td>${zl(med(r.map(d => d.bezzwrotna)))}</td><td class="k-konk">${zl(med(r.map(d => d.rynek_mediana)))}</td>
+      <td>${ob.length ? Math.round(med(ob.map(d => d.oblozenie_hist))) + "%" : "–"}</td><td>${ob.length ? med(ob.map(d => d.pozycja_percentyl)) + ". percentyl" : "mediana"}</td>
+      <td>${noce(med(r.map(d => d.min_pobyt)))}</td><td>${l30.length ? zl(med(l30.map(d => d.ostatnie_30_dni))) : "–"}</td>
+      <td>${med(r.map(d => d.zajete_2027))} / ${przec(Math.round(10 * med(r.map(d => d.zajete_typowo))) / 10)}</td></tr>`;
+  }
+  $("gotMies").innerHTML = h;
+  let k = "";
+  for (let m = 4; m <= 10; m++) {
+    const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
+    const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
+    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3><div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
+    k += '<div class="dz puste"></div>'.repeat(off);
+    for (const d of r) {
+      const kl = m === 7 || m === 8 ? "lipsie" : d.potencjal ? "poza" : "";
+      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="bk">${d.booking}</div><div class="st">min. ${d.min_pobyt} n.</div><div class="st">Excel ${d.excel_booking ?? "–"}</div></button>`;
+    }
+    k += "</div></div>";
+    const w = wybranyG && +wybranyG.slice(5, 7) === m ? r.find(x => x.dzien === wybranyG) : null;
+    if (w) k += `<div class="uzas"><h3 style="margin-top:0">${dataPl(w.dzien)}, apartament ${typ}-osobowy: ${zl(w.booking)} w Extranecie, min. pobyt ${noce(w.min_pobyt)}</h3><ol>${w.uzasadnienie.map(u => `<li>${esc(u)}</li>`).join("")}</ol></div>`;
+  }
+  $("gotKal").innerHTML = k;
+  $("gotKal").querySelectorAll(".dz[data-g]").forEach(b => b.onclick = () => { wybranyG = wybranyG === b.dataset.g ? null : b.dataset.g; rysujGotowy(); });
+  $("csvG").onclick = () => {
+    const kol = ["dzien", "osob", "booking", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
+    const e = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const txt = [kol.join(";"), ...gotowy.dni.filter(d => d.booking).map(d => kol.map(c => e(c === "uzasadnienie" ? d[c].join(" | ") : d[c])).join(";"))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], {type: "text/csv"})); a.download = `${KLIENT}-kalendarz-gotowy-2027.csv`; a.click();
+  };
 }
 function rysujKartyAnalizy() {
   kartyTypow("typyKartyA", "typyStrzA", t => {
@@ -441,6 +503,7 @@ function rysujStrony() {
   $("strony").querySelectorAll("button").forEach(b => b.onclick = () => { strona = b.dataset.s; history.replaceState(null, "", "#" + strona); rysujStrony(); window.scrollTo(0, 0); });
   document.querySelectorAll("[data-strona]").forEach(el => el.hidden = el.dataset.strona !== strona);
   $("typy").parentElement.hidden = ["gotowy", "konkurencja", "analiza"].includes(strona);
+  if (strona === "gotowy") rysujGotowy();
 }
 function rysuj() {
   rysujStrony();
