@@ -235,7 +235,33 @@ async function kodKlienta(env, klient, podany) {
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
-const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "analiza": "analiza/krok1.json"};
+const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json"};
+
+// Zmiany zestawu konkurencji przez klienta (silnik/zestawy.py): klienci/<id>/konkurencja/zmiany.json
+// {"4": {"dodaj": [booking_id], "usun": [booking_id]}, ...}. Po zapisie przeliczenie zestawów i kalendarza cen bez zapytań do Booking.com.
+async function zmianyZestawow(env, req, klient, kto) {
+  if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
+  const sciezka = `klienci/${klient}/konkurencja/zmiany.json`;
+  const r = await gh(env, `repos/${DANE}/contents/${sciezka}`);
+  const stary = r.ok ? await r.json() : null;
+  const tekst = stary ? decodeURIComponent(escape(atob(stary.content.replace(/\n/g, "")))) : null;
+  if (req.method === "GET") return json(env, req, tekst ? JSON.parse(tekst) : {});
+  const b = await req.json().catch(() => null);
+  const out = {};
+  for (const [typ, z] of Object.entries(b && typeof b === "object" ? b : {})) {
+    if (!/^[1-9][0-9]?$/.test(typ) || !z || typeof z !== "object") continue;
+    const lista = v => [...new Set((Array.isArray(v) ? v : []).map(String).filter(x => /^[0-9]{3,12}$/.test(x)))].slice(0, 60);
+    out[typ] = {dodaj: lista(z.dodaj), usun: lista(z.usun)};
+  }
+  if (!Object.keys(out).length && Object.keys(b || {}).length) return json(env, req, {blad: "Złe dane zmian."}, 400);
+  const tresc = JSON.stringify({...out, zmieniono: new Date().toISOString(), kto}, null, 1) + "\n";
+  const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
+    message: `Zestaw konkurencji ${klient} (panel, ${kto})`, content: btoa(unescape(encodeURIComponent(tresc))), ...(stary ? {sha: stary.sha} : {})})});
+  if (!w.ok) return json(env, req, {blad: `Nie udało się zapisać (GitHub ${w.status}). Spróbuj za chwilę.`}, 502);
+  const d = await gh(env, `repos/${DANE}/actions/workflows/silnik-zestawy.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ref: "main", inputs: {etap: "ocen"}})});
+  return json(env, req, {ok: true, przeliczenie: d.ok || d.status === 204});
+}
 
 async function panelKlienta(env, req, klient, nazwa = "panel.json") {
   if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
@@ -896,6 +922,7 @@ export default {
       // wyszukiwarka obiektów do dodania jako konkurencja (zakładka Konkurencja)
       if (req.method === "GET" && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
+      if (p[2] === "zestawy-zmiany" && !p[3] && ["GET", "POST"].includes(req.method)) return await zmianyZestawow(env, req, p[1], "klient");
     }
     if (env.KOD) {
       const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
@@ -917,6 +944,8 @@ export default {
       if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[0] === "panel" && p[1] && p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method))
         return await ustawieniaKlienta(env, req, p[1], "administrator");
+      if (p[0] === "panel" && p[1] && p[2] === "zestawy-zmiany" && !p[3] && ["GET", "POST"].includes(req.method))
+        return await zmianyZestawow(env, req, p[1], "administrator");
       if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
       if (req.method === "POST" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaZmiana(env, req);
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));
