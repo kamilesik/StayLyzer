@@ -10,7 +10,7 @@
 :root{--t:#1d2733;--s:#5b6776;--l:#e3e7ec;--b:#f6f8fa;--a:#1f6feb;--g:#1a7f4b;--r:#b42318;--w:#fff;--pas:#dbe8fd;--zl:#e8a33d}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:var(--b)}
 .glowa{background:var(--w);border-bottom:1px solid var(--l);padding:14px 20px}.glowa h1{margin:0;font-size:20px}.glowa p{margin:2px 0 0;color:var(--s);font-size:13px}
-main{max-width:1180px;margin:0 auto;padding:16px}
+main{max-width:1440px;margin:0 auto;padding:16px}
 .karta{background:var(--w);border:1px solid var(--l);border-radius:10px;padding:16px;margin-bottom:16px}
 .karta h2{margin:0 0 10px;font-size:18px}.karta h3{font-size:15px;margin:14px 0 6px}
 .typbar{position:sticky;top:0;z-index:5;background:var(--b);padding:8px 0}
@@ -44,7 +44,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .gb{background:#eef4ff}.gs{background:#ecf8f1}.gm{background:#fbf5e8}th.gb,th.gs,th.gm{background:none}
 th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{background:#d3efdf;border-bottom-color:var(--g)}th.grupa.gm{background:#f6e6c3;border-bottom-color:#a86a12}
 .typmini{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}.typmini button{border:1px solid var(--l);background:var(--w);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.typmini button.on{background:var(--a);border-color:var(--a);color:#fff}
-.chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.udk{white-space:normal;min-width:170px;max-width:260px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
+.chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.udk{white-space:normal;min-width:150px;max-width:220px;text-align:left}.zest td.stat{white-space:normal;min-width:120px;max-width:170px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
 .filtr{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:var(--b)}.filtr summary{cursor:pointer}.filtrud{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13px}
 .mies-c{font-size:13px}.mies-c .szary{font-size:10px}tr.wy td{background:#fff8e6;border-bottom:2px solid var(--zl)}tr.medr td{background:#eef4ff;border-bottom:2px solid #1f4fa8}
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
@@ -320,14 +320,14 @@ function rysujKonkurencje() {
   const fk = KLUCZ[sortKonk.k] || KLUCZ.status;
   lista.sort((x, y) => { const a = fk(x), b = fk(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
   const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}">${t}${sortKonk.k === k ? (sortKonk.kier > 0 ? " ▲" : " ▼") : ""}</th>`;
-  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}${th("status", "Status")}<th></th></tr>`;
+  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th></th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
-  h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td>${noce(c.min_pobyt)}</td>${komMies(c.ceny_miesiace)}<td></td><td></td><td></td></tr>`;
+  h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td></td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td>${noce(c.min_pobyt)}</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
   const wObl = z.obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status));
   const medM = Object.fromEntries([4, 5, 6, 7, 8, 9, 10].map(m => {
     const v = wObl.map(o => (o.ceny_miesiace || {})[m]).filter(x => x && x[1] >= 3).map(x => x[0]);
     return [m, v.length ? [med(v), v.length] : null]; }));
-  h += `<tr class="medr"><td><b>Mediana konkurencji</b><br><span class="szary">ogłoszenia w obliczeniach (${wObl.length}), każde jeden głos</span></td><td></td><td></td><td></td><td></td>${[4, 5, 6, 7, 8, 9, 10].map(m => `<td class="mies-c" title="mediana cen miesiąca z ${medM[m]?.[1] || 0} ogłoszeń">${medM[m] ? `<b>${Math.round(medM[m][0]).toLocaleString("pl-PL")}</b><br><span class="szary">${medM[m][1]} ogł.</span>` : "–"}</td>`).join("")}<td></td><td></td><td></td></tr>`;
+  h += `<tr class="medr"><td><b>Mediana konkurencji</b><br><span class="szary">ogłoszenia w obliczeniach (${wObl.length}), każde jeden głos</span></td><td></td><td></td><td></td><td></td><td></td><td></td>${[4, 5, 6, 7, 8, 9, 10].map(m => `<td class="mies-c" title="mediana cen miesiąca z ${medM[m]?.[1] || 0} ogłoszeń">${medM[m] ? `<b>${Math.round(medM[m][0]).toLocaleString("pl-PL")}</b><br><span class="szary">${medM[m][1]} ogł.</span>` : "–"}</td>`).join("")}<td></td></tr>`;
   const filtrAktywny = f.udogodnienia.length || f.ocena_min != null || f.km_max != null;
   for (const o of lista) {
     const [klz, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
@@ -337,16 +337,16 @@ function rysujKonkurencje() {
       : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">Dodaj</button>`;
     const odpadnie = filtrAktywny && w && o.status !== "dodany" && !spelniaFiltr(o, f);
     const kluczowe = (o.kluczowe || []).map(k => `<span class="chip">${KLUCZOWE[k] || k}</span>`).join("");
-    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${esc(o.nazwa.slice(0, 48))}</a></td><td>${przec(o.km)} km</td>
+    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${esc(o.nazwa.slice(0, 48))}</a></td>
+<td class="stat"><span class="znak ${klz}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${odpadnie ? `<div class="pkt"><b>wypadnie przez Wasz filtr po zapisaniu</b></div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td><td>${przec(o.km)} km</td>
       <td>${o.osob_lokalu} os., ${o.m2 ? przec(o.m2) + " m²" : "m² ?"}${o.lokali > 1 ? `<br><span class="szary">${o.lokali} lokale</span>` : ""}</td>
       <td>${o.ocena ? przec(o.ocena) : "–"} <span class="szary">(${o.opinii})</span></td><td>${noce(o.min_pobyt)}</td>${komMies(o.ceny_miesiace)}
       <td class="udk">${kluczowe}<details><summary>${(o.udogodnienia || []).length} pozycji</summary><div class="pkt">${(o.udogodnienia || []).map(esc).join(", ")}</div></details></td>
-      <td><span class="znak ${klz}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${odpadnie ? `<div class="pkt"><b>wypadnie przez Wasz filtr po zapisaniu</b></div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td></tr>`;
+</tr>`;
   }
   for (const id of ((zmiany[typ] || {}).dodaj || []).filter(id => !z.obiekty.some(o => o.booking_id === id))) {
     const m = (zmiany.nowe || {})[id] || {nazwa: id};
-    h += `<tr><td>${m.zdjecie ? `<img src="${esc(m.zdjecie)}" alt="">` : ""}<a href="${link({booking_id: id})}" target="_blank" rel="noopener">${esc(m.nazwa)}</a></td><td colspan="12" class="szary" style="white-space:normal">nowe ogłoszenie: po zapisaniu silnik odczyta jego lokale, udogodnienia i kalendarz 2027 (ok. 5–10 minut), potem będzie w tabeli i w cenach</td>
-      <td><span class="znak d">dodacie po zapisaniu</span></td><td><button class="mala" data-h="${id}" data-a="">Cofnij</button></td></tr>`;
+    h += `<tr><td>${m.zdjecie ? `<img src="${esc(m.zdjecie)}" alt="">` : ""}<a href="${link({booking_id: id})}" target="_blank" rel="noopener">${esc(m.nazwa)}</a></td><td class="stat"><span class="znak d">dodacie po zapisaniu</span></td><td><button class="mala" data-h="${id}" data-a="">Cofnij</button></td><td colspan="12" class="szary" style="white-space:normal">nowe ogłoszenie: po zapisaniu silnik odczyta jego lokale, udogodnienia i kalendarz 2027 (ok. 5–10 minut), potem będzie w tabeli i w cenach</td></tr>`;
   }
   const ukryte = z.obiekty.length - lista.length;
   if (ukryte) h += `<tr><td colspan="15"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi, domki i lokale bez kuchni (${ukryte})</button></td></tr>`;
