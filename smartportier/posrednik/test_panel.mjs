@@ -11,6 +11,7 @@ const PLIKI = {
   "klienci/mikroklimat/skrot.json": JSON.stringify({klient: "mikroklimat", nazwa: "mikroKlimat", uwagi: []}),
   "klienci/inny/skrot.json": JSON.stringify({klient: "inny", nazwa: "Inny", uwagi: []}),
   "monitoring/panel.json": JSON.stringify({miejscowosci: []}),
+  "klienci/mikroklimat/kalendarz-2027.json": JSON.stringify({klient: "mikroklimat", dni: []}),
 };
 let zapisane = null;
 const wyzwolone = [];
@@ -36,6 +37,11 @@ assert.equal((await zapytaj("/panel/mikroklimat", "zly")).status, 401);
 assert.equal((await zapytaj("/panel/mikroklimat")).status, 401);
 assert.equal((await zapytaj("/panel/mikroklimat", "admin")).status, 200, "administrator widzi każdy panel");
 assert.equal((await zapytaj("/panel/inny", "admin")).status, 200);
+// kalendarz cen 2027: kod klienta i administrator; inne nazwy plików nie wychodzą
+assert.equal((await (await zapytaj("/panel/mikroklimat/kalendarz-2027", "kod-klienta-1")).json()).klient, "mikroklimat");
+assert.equal((await zapytaj("/panel/mikroklimat/kalendarz-2027", "admin")).status, 200);
+assert.equal((await zapytaj("/panel/inny/kalendarz-2027", "kod-klienta-1")).status, 401);
+assert.notEqual((await zapytaj("/panel/mikroklimat/dostep", "kod-klienta-1")).status, 200, "dowolny plik nie wychodzi");
 // ustawienia cen: zapis i odczyt kodem klienta, walidacja zakresów, brak dostępu do cudzych ustawień
 const wyslij = (sciezka, kod, body) => worker.fetch(new Request("https://p.example" + sciezka, {method: "POST",
   headers: {"X-Kod": kod, "Content-Type": "application/json"}, body: JSON.stringify(body)}), env, {});
