@@ -35,6 +35,10 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .legenda{font-size:13px;color:var(--s);margin:6px 0 10px}.legenda span{display:inline-block;width:12px;height:12px;border:1px solid var(--l);vertical-align:-2px;margin:0 4px 0 10px}
 .rozb{border-collapse:collapse;margin:8px 0;font-size:13px;width:auto}.rozb td,.rozb th{padding:4px 10px}.rozb .suma td{font-weight:700;border-top:1px solid var(--t)}
 .odrz{font-size:13px;color:var(--s);margin:4px 0 0;padding-left:18px}
+.zest td{vertical-align:top}.zest img{width:44px;height:44px;object-fit:cover;border-radius:6px;margin-right:8px;vertical-align:middle}
+.znak{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600}.znak.w{background:#dcf3e5;color:var(--g)}.znak.p{background:#eef0f3;color:var(--s)}.znak.d{background:#dbe8fd;color:#1f4fa8}.znak.u{background:#fde4e1;color:var(--r)}
+.pkt{font-size:11px;color:var(--s);white-space:normal;max-width:240px;text-align:left}.mala{font-size:12px;padding:4px 10px;border:1px solid var(--l);background:var(--w);border-radius:6px;cursor:pointer;font:inherit}
+.zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
 </style>
@@ -54,6 +58,12 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <h2 id="tytSum"></h2>
     <div class="przew"><table id="miesiace"></table></div>
     <dl class="opis" id="opisKolumn"></dl>
+  </div>
+  <div class="karta" id="kartaKonk">
+    <h2 id="tytKonk"></h2>
+    <div class="opis" id="konkOpis"></div>
+    <div class="przew"><table class="zest" id="konkTab"></table></div>
+    <div class="zmiany" id="konkZmiany" hidden></div>
   </div>
   <div class="karta">
     <h2>Mediana i percentyle: co to jest i dlaczego ich używamy</h2>
@@ -85,7 +95,7 @@ const proc = (a, b) => a && b ? Math.round(100 * (a / b - 1)) : null;
 const zmiana = z => z == null ? "–" : `<span class="${z > 0 ? "plus" : z < 0 ? "minus" : ""}">${z > 0 ? "+" : ""}${z}%</span>`;
 const dataPl = k => { const d = new Date(k + "T12:00"); return `${d.toLocaleDateString("pl-PL", {weekday: "long"})}, ${+k.slice(8)} ${MIESD[+k.slice(5, 7)]}`; };
 const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
-let dane = null, typ = 4, wybrany = null;
+let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
 async function wczytaj() {
@@ -95,7 +105,15 @@ async function wczytaj() {
     const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/kalendarz-2027`, {headers: {"X-Kod": kod}});
     const j = await r.json();
     if (!r.ok) { if (r.status === 401) localStorage.removeItem("sp_kod"); return pokazKod(j.blad || "Nie udało się wczytać danych."); }
-    dane = j; $("kodKarta").hidden = true; $("tresc").hidden = false; rysuj();
+    dane = j; $("kodKarta").hidden = true; $("tresc").hidden = false;
+    try {
+      const [rz, rm] = await Promise.all([fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy`, {headers: {"X-Kod": kod}}),
+                                          fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy-zmiany`, {headers: {"X-Kod": kod}})]);
+      if (rz.ok) zestawy = await rz.json();
+      if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k)) zmiany[k] = v; }
+      zmianyZapisane = JSON.stringify(zmiany);
+    } catch (e) { /* bez zestawów: karta konkurencji pokaże brak */ }
+    rysuj();
   } catch (e) { pokazKod("Brak połączenia z serwerem. Spróbuj za chwilę."); }
 }
 
@@ -136,7 +154,7 @@ function opisKolumn() {
   <dt>[4] Excel: cennik Booking.com 2027</dt><dd>Cena z Twojego pliku Cennik.xlsx (wiersz Booking.com, rok 2027), a nie ze skanu Booking.com. Gdy w miesiącu są dwa okresy (np. maj i majówka), mediana dni.</dd>
   <dt>[5] Różnica</dt><dd>[1] wobec [3], w procentach. Plus: algorytm proponuje drożej niż macie dziś na Booking.com.</dd>
   <dt>[6] Konkurencja: 25.–75. percentyl</dt><dd>Ceny obiektów konkurencji z Booking.com w tej samej mierze co [1] (za noc, z VAT, po ich promocjach; w lipcu–sierpniu przeliczone na pobyt 7 nocy). Dla każdego dnia: granice środkowej połowy obiektów (wyjaśnienie z wykresem niżej), potem mediana dni miesiąca.</dd>
-  <dt>[7] Obiektów konkurencji w cenie dnia</dt><dd>Ile obiektów konkurencji ma tego dnia wolny apartament tego typu i bierze udział w medianie (najmniej – najwięcej w miesiącu). Konkurencja to ${Object.keys(dane.obiekty).length} ogłoszeń z kart konkurencji: lista wspólnika i obiekty dobrane automatycznie (apartamenty i domy do 1 km, podobny metraż). Każde ogłoszenie ma jeden głos (mediana jego wolnych apartamentów tego typu), żeby ogłoszenie z 17 apartamentami nie przegłosowało małych obiektów.</dd>
+  <dt>[7] Obiektów konkurencji w cenie dnia</dt><dd>Ile obiektów konkurencji ma tego dnia wolny apartament tego typu i bierze udział w medianie (najmniej – najwięcej w miesiącu). Konkurencja to ogłoszenia z zestawu dobranego dla tego typu (karta „Konkurencja” wyżej: ${zestawy?.typy?.[typ]?.w_obliczeniach?.length ?? "–"} ogłoszeń). Każde ogłoszenie ma jeden głos (mediana jego wolnych apartamentów tego typu), żeby ogłoszenie z 17 apartamentami nie przegłosowało małych obiektów.</dd>
   <dt>[8] Strona WWW, nasza propozycja: mediana dni</dt><dd>Cena algorytmu, nie z Excela: cena Booking.com × ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")}. Dlaczego ten mnożnik: z 1000 zł na Booking.com zostaje 1000 − VAT 74 − prowizja 120 = 806 zł; z 1000 zł na stronie zostaje 1000 − VAT 74 = 926 zł. Żeby zostało tyle samo, cena na stronie = 806 / 926 = ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")} ceny Booking.com. Gość płaci mniej na stronie, a Wy zarabiacie tyle samo. ${excelStrona()}</dd>
   <dt>[9] Excel: cennik strona 2027</dt><dd>Cena z Cennik.xlsx, wiersz „strona”, rok 2027.</dd>
   <dt>[10] Różnica</dt><dd>[8] wobec [9].</dd>
@@ -145,7 +163,67 @@ function opisKolumn() {
   <dt>[13] Minimalny pobyt: Wasz Booking.com dziś</dt><dd>Co dziś (odczyt ${dane.zrodla?.kalendarz_konkurencji || "–"}) macie w Extranecie dla wolnych dni (mediana dni). „–” = brak wolnych dni do odczytu.</dd>`;
 }
 
+const PKT = [["standard", "standard"], ["udogodnienia", "udogodnienia"], ["odleglosc", "odległość"], ["ocena", "ocena"], ["metraz", "metraż"], ["zasady", "min. pobyt"]];
+const ZNAK = {w_obliczeniach: ["w", "w obliczeniach"], dodany: ["d", "dodany przez Was"], pominiety: ["p", "pominięty"], usuniety: ["u", "usunięty przez Was"]};
+const przec = v => String(v).replace(".", ",");
+function stanZmian(h) {
+  const z = zmiany[typ] || {};
+  return (z.dodaj || []).includes(h) ? "dodaj" : (z.usun || []).includes(h) ? "usun" : null;
+}
+function przelacz(h, akcja) {
+  const z = zmiany[typ] = zmiany[typ] || {dodaj: [], usun: []};
+  z.dodaj = (z.dodaj || []).filter(x => x !== h); z.usun = (z.usun || []).filter(x => x !== h);
+  if (akcja) z[akcja].push(h);
+  rysujKonkurencje();
+}
+async function zapiszZmiany() {
+  $("konkZmiany").innerHTML = "Zapisuję…";
+  try {
+    const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy-zmiany`, {method: "POST", headers: {"X-Kod": localStorage.getItem("sp_kod") || "", "Content-Type": "application/json"}, body: JSON.stringify(zmiany)});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.blad || r.status);
+    zmianyZapisane = JSON.stringify(zmiany);
+    $("konkZmiany").hidden = false;
+    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw i kalendarz cen przeliczają się teraz (ok. 3 minuty). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
+  } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${e.message}. Spróbuj za chwilę.`; }
+}
+function rysujKonkurencje() {
+  $("tytKonk").textContent = `Konkurencja: z kim porównujemy apartament ${typ}-osobowy`;
+  const z = zestawy?.typy?.[typ];
+  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; return; }
+  const c = z.klient, zs = zestawy.zasady, ile = s => z.obiekty.filter(o => o.status === s).length;
+  const ud = (c.udogodnienia || []).join(", ") || "brak z listy kluczowych";
+  $("konkOpis").innerHTML = `
+    <p><b>Wasz apartament ${typ}-osobowy według Booking.com:</b> ${c.lokali} ${c.lokali === 1 ? "lokal" : "lokale"}, ${c.m2 ? przec(c.m2) + " m² (mediana)" : "metraż nieznany"}, ocena gości ${przec(c.ocena)} (${c.ocena_zrodlo}), udogodnienia z listy kluczowych: ${ud}; minimalny pobyt w sezonie (mediana): ${noce(c.min_pobyt)}; cena przewidziana z cech: ${zl(c.cena_przewidziana)} za noc w czerwcowym terminie odniesienia.</p>
+    <p><b>Jak wybieramy</b> (ta sama zasada dla każdego obiektu): bierzemy wszystkie ogłoszenia z Jastarni na Booking.com, które mają cały lokal z aneksem lub kuchnią na ${typ} osób${z.wiekszy_typ ? ` (oraz na ${z.wiekszy_typ.osob} osób, patrz niżej)` : ""} i sprzedają sezon 2027. Odrzucamy kempingi, ogłoszenia z oceną różną od Waszej o więcej niż ${przec(zs.ocena_max_roznica)} pkt i ${zs.cena_percentyle[0]}% najtańszych oraz ${100 - zs.cena_percentyle[1]}% najdroższych. Pozostałe dostają punkty podobieństwa (0–100). Do obliczeń wchodzą te z co najmniej ${zs.prog_podobienstwa} punktami, najwyżej ${zs.max_w_obliczeniach}, a gdy takich jest mniej niż ${zs.min_ogloszen}, dobieramy kolejne najbardziej podobne.</p>
+    <p><b>Promień:</b> ${z.promien_opis}.${z.wiekszy_typ ? ` <b>Większe apartamenty:</b> ${z.wiekszy_typ.opis}.` : ""}${z.uwaga ? ` <b>Uwaga:</b> ${z.uwaga}.` : ""}</p>
+    <p><b>Wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}. Punkty: standard ${zs.punkty.standard} (cena przewidziana z cech lokalu: pełne przy różnicy do 10%, zero od 50%), udogodnienia ${zs.punkty.udogodnienia}, odległość ${zs.punkty.odleglosc} (zero na granicy promienia), ocena ${zs.punkty.ocena} (zero przy różnicy ${przec(zs.ocena_max_roznica)} pkt), metraż ${zs.punkty.metraz} (zero przy różnicy 50%), minimalny pobyt ${zs.punkty.zasady}. Możecie dodać albo usunąć dowolne ogłoszenie; zmiana zostaje na stałe i przelicza kalendarz cen.</p>`;
+  const lista = z.obiekty.filter(o => pokazWszystkie || ["w_obliczeniach", "dodany", "usuniety"].includes(o.status) || stanZmian(o.booking_id) || o.powod !== "kemping" && o.powod !== "brak_kuchni");
+  let h = `<tr><th>Ogłoszenie</th><th>Odległość</th><th>Lokal</th><th>Ocena</th><th>Cena typowa<br>maj–wrz, za noc</th><th>Punkty</th><th>Status</th><th></th></tr>`;
+  for (const o of lista) {
+    const [kl, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
+    const w = o.status === "w_obliczeniach" || o.status === "dodany";
+    const btn = zm ? `<button class="mala" data-h="${o.booking_id}" data-a="">Cofnij</button>`
+      : w ? `<button class="mala" data-h="${o.booking_id}" data-a="usun">Usuń</button>` : o.status === "usuniety" ? `<button class="mala" data-h="${o.booking_id}" data-a="">Przywróć</button>`
+      : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">Dodaj</button>`;
+    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}${o.nazwa.slice(0, 48)}</td><td>${przec(o.km)} km</td>
+      <td>${o.osob_lokalu} os., ${o.m2 ? przec(o.m2) + " m²" : "m² ?"}${o.mnoznik && o.mnoznik !== 1 ? `<br><span class="szary">cena × ${przec(o.mnoznik)}</span>` : ""}</td>
+      <td>${o.ocena ? przec(o.ocena) : "–"} <span class="szary">(${o.opinii})</span></td><td>${zl(o.cena_typowa)}</td>
+      <td><b>${o.punkty.razem}</b><div class="pkt">${PKT.map(([k, n]) => `${n} ${przec(o.punkty[k])}`).join(" · ")}</div></td>
+      <td><span class="znak ${kl}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td></tr>`;
+  }
+  const ukryte = z.obiekty.length - lista.length;
+  if (ukryte) h += `<tr><td colspan="8"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi i lokale bez kuchni (${ukryte})</button></td></tr>`;
+  $("konkTab").innerHTML = h;
+  $("konkTab").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => przelacz(b.dataset.h, b.dataset.a || null));
+  const wsz = $("konkWszystkie"); if (wsz) wsz.onclick = () => { pokazWszystkie = !pokazWszystkie; rysujKonkurencje(); };
+  const zm = JSON.stringify(zmiany) !== zmianyZapisane;
+  $("konkZmiany").hidden = !zm;
+  if (zm) { $("konkZmiany").innerHTML = `Macie niezapisane zmiany zestawu. <button class="btn" id="konkZapisz">Zapisz i przelicz ceny</button>`; $("konkZapisz").onclick = zapiszZmiany; }
+}
+
 function rysuj() {
+  rysujKonkurencje();
   $("typy").innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">Apartament ${t}-osobowy</button>`).join("") +
     `<span class="info">Wszystko poniżej dotyczy apartamentu <b>${typ}-osobowego</b>.</span>`;
   $("typy").querySelectorAll("button").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
@@ -208,7 +286,7 @@ function szczegoly(d) {
     <p style="margin:0">Wasz Booking.com dziś: ${d.wasz_booking_dzis ? `<b>${zl(d.wasz_booking_dzis)}</b> (przed promocją, przy pobycie od tego dnia, min. ${noce(Math.min(...(d.min_pobyt_wasz_booking_dzis || [0])))}); propozycja ${zmiana(proc(d.booking, d.wasz_booking_dzis))}` : "tego dnia nie da się u Was zacząć pobytu (zajęte albo zamknięte)"}.</p>
     ${d.excel_booking ? `<p class="szary" style="margin:0">Excel 2027 (okres „${d.excel_okres}”): Booking.com ${zl(d.excel_booking)}, strona ${zl(d.excel_strona)}.</p>` : ""}
     <h3>1. Konkurencja tego dnia (${d.konkurencja.length} obiektów z wolnym apartamentem ${typ}-osobowym)</h3>
-    ${typ === 5 ? '<p class="szary" style="margin:0 0 6px">Dla apartamentu 5-osobowego cenę liczymy jako środek między 4 a 6-osobowymi (krok 2); wykres pokazuje dla porównania obiekty z apartamentem 5-osobowym.</p>' : ""}
+    ${zestawy?.typy?.[typ]?.wiekszy_typ ? `<p class="szary" style="margin:0 0 6px">W zestawie są też apartamenty ${zestawy.typy[typ].wiekszy_typ.osob}-osobowe z ceną przeliczoną (× ${przec(zestawy.typy[typ].wiekszy_typ.mnoznik)}): ${zestawy.typy[typ].wiekszy_typ.opis}.</p>` : ""}
     <div class="przew">${wykres(d)}</div>
     <div class="przew"><table style="width:auto"><tr><th>Obiekt</th><th>Cena za noc</th><th>Min. pobyt tego dnia</th><th>Wolnych apartamentów ${typ}-os.</th></tr>
       ${d.konkurencja.map(x => `<tr><td>${dane.obiekty[x[0]] || x[0]}</td><td>${zl(x[1])}</td><td>${noce(x[2])}</td><td>${x[3]}</td></tr>`).join("")}</table></div>
