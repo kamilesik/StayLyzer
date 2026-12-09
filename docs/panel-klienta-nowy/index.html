@@ -46,7 +46,7 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .typmini{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}.typmini button{border:1px solid var(--l);background:var(--w);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.typmini button.on{background:var(--a);border-color:var(--a);color:#fff}
 .chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.udk{white-space:normal;min-width:170px;max-width:260px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
 .filtr{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:var(--b)}.filtr summary{cursor:pointer}.filtrud{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13px}
-.mies-c{font-size:13px}.mies-c .szary{font-size:10px}tr.wy td{background:#fff8e6;border-bottom:2px solid var(--zl)}
+.mies-c{font-size:13px}.mies-c .szary{font-size:10px}tr.wy td{background:#fff8e6;border-bottom:2px solid var(--zl)}tr.medr td{background:#eef4ff;border-bottom:2px solid #1f4fa8}
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
@@ -149,6 +149,29 @@ function wykres(d) {
     <text x="${X(m)}" y="${top + ob.length * H + 16}" text-anchor="middle" fill="var(--r)" font-weight="700">mediana ${Math.round(m)} zł</text>`;
   s += `<line x1="${X(d.booking)}" x2="${X(d.booking)}" y1="${top - 6}" y2="${top + ob.length * H + 2}" stroke="var(--zl)" stroke-width="2" stroke-dasharray="5 3"/>
     <text x="${X(d.booking)}" y="${top + ob.length * H + 28}" text-anchor="middle" fill="#a86a12" font-weight="700">nasza propozycja ${d.booking} zł</text></svg>`;
+  return s;
+}
+
+// Wykres miesiąca: każda kropka to cena jednego ogłoszenia konkurencji z wolnym lokalem tego dnia; czerwona linia = mediana dnia;
+// pomarańczowa = nasza propozycja Booking.com; niebieska przerywana = Wasz Booking.com dziś.
+function wykresMiesiaca(r) {
+  const W = 1100, L = 54, R = 12, T = 14, H = 250, B = 44, n = r.length;
+  const wsz = r.flatMap(d => d.konkurencja.map(x => x[1])).concat(r.map(d => d.booking), r.map(d => d.wasz_booking_dzis).filter(Boolean));
+  if (!wsz.length) return "";
+  const lo = Math.floor(Math.min(...wsz) / 100) * 100, hi = Math.ceil(Math.max(...wsz) / 100) * 100;
+  const X = i => L + (W - L - R) * (i + 0.5) / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  let s = `<div class="przew"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:640px" role="img" aria-label="Ceny konkurencji dzień po dniu">`;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ec"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#5b6776">${Math.round(v)}</text>`; }
+  r.forEach((d, i) => {
+    for (const x of d.konkurencja) s += `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#8a96a3" fill-opacity=".55"><title>${dataPl(d.dzien)}: ${esc(dane.obiekty[x[0]] || x[0])} ${x[1]} zł</title></circle>`;
+    if (+d.dzien.slice(8) % 2 === 1) s += `<text x="${X(i)}" y="${H - B + 16}" text-anchor="middle" fill="#5b6776">${+d.dzien.slice(8)}</text>`;
+  });
+  const linia = (f, kol, dash) => { let p = ""; r.forEach((d, i) => { const v = f(d); if (v != null) p += `${p && i && f(r[i - 1]) != null ? "L" : "M"}${X(i)},${Y(v)}`; });
+    return p ? `<path d="${p}" fill="none" stroke="${kol}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ""}/>` : ""; };
+  s += linia(d => d.konkurencja.length ? med(d.konkurencja.map(x => x[1])) : null, "#b42318");
+  s += linia(d => d.wasz_booking_dzis || null, "#1f6feb", "5 4");
+  s += linia(d => d.booking, "#e8a33d");
+  s += `<text x="${L}" y="${H - 6}" fill="#5b6776">● konkurencja: każda kropka to 1 ogłoszenie z wolnym lokalem tego dnia (najedź, żeby zobaczyć nazwę) <tspan fill="#b42318" font-weight="700">━ mediana dnia</tspan> <tspan fill="#a86a12" font-weight="700">━ nasza propozycja Booking.com</tspan> <tspan fill="#1f6feb" font-weight="700">┅ Wasz Booking.com dziś</tspan></text></svg></div>`;
   return s;
 }
 
@@ -280,7 +303,7 @@ function rysujKonkurencje() {
       <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li></ul>
     <p><b>Ocena, udogodnienia, metraż, minimalny pobyt i cena</b> nie decydują automatycznie o niczym. Są w tabeli, żebyście mogli sami ocenić ogłoszenia: możecie ustawić filtr (niżej) albo dodać lub usunąć pojedyncze ogłoszenie. Zmiana zostaje na stałe i przelicza kalendarz cen. Przed pojedynczą błędną ceną na portalu chroni mediana: jedno ogłoszenie prawie jej nie przesuwa.</p>
     <p class="szary">Nazwa ogłoszenia to link do Booking.com (termin 8–11 czerwca 2027, ${typ} osoby dorosłe). Kliknij nagłówek kolumny, żeby posortować.</p>
-    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni. Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś.</p>`;
+    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni. Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p>`;
   const f = filtryTypu();
   $("konkFiltr").innerHTML = rysujFiltr(z);
   $("konkFiltr").querySelectorAll("input[data-u]").forEach(i => i.onchange = () => ustawFiltr(ff => { ff.udogodnienia = ff.udogodnienia.filter(x => x !== i.dataset.u); if (i.checked) ff.udogodnienia.push(i.dataset.u); }));
@@ -300,6 +323,11 @@ function rysujKonkurencje() {
   let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}${th("status", "Status")}<th></th></tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
   h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td>${noce(c.min_pobyt)}</td>${komMies(c.ceny_miesiace)}<td></td><td></td><td></td></tr>`;
+  const wObl = z.obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status));
+  const medM = Object.fromEntries([4, 5, 6, 7, 8, 9, 10].map(m => {
+    const v = wObl.map(o => (o.ceny_miesiace || {})[m]).filter(x => x && x[1] >= 3).map(x => x[0]);
+    return [m, v.length ? [med(v), v.length] : null]; }));
+  h += `<tr class="medr"><td><b>Mediana konkurencji</b><br><span class="szary">ogłoszenia w obliczeniach (${wObl.length}), każde jeden głos</span></td><td></td><td></td><td></td><td></td>${[4, 5, 6, 7, 8, 9, 10].map(m => `<td class="mies-c" title="mediana cen miesiąca z ${medM[m]?.[1] || 0} ogłoszeń">${medM[m] ? `<b>${Math.round(medM[m][0]).toLocaleString("pl-PL")}</b><br><span class="szary">${medM[m][1]} ogł.</span>` : "–"}</td>`).join("")}<td></td><td></td><td></td></tr>`;
   const filtrAktywny = f.udogodnienia.length || f.ocena_min != null || f.km_max != null;
   for (const o of lista) {
     const [klz, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
@@ -374,7 +402,7 @@ function rysuj() {
   for (let m = 4; m <= 10; m++) {
     const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
-    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3><div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
+    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${wykresMiesiaca(r)}<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
