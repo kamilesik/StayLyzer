@@ -251,7 +251,10 @@ async function zmianyZestawow(env, req, klient, kto) {
   for (const [typ, z] of Object.entries(b && typeof b === "object" ? b : {})) {
     if (!/^[1-9][0-9]?$/.test(typ) || !z || typeof z !== "object") continue;
     const lista = v => [...new Set((Array.isArray(v) ? v : []).map(String).filter(x => /^[0-9]{3,12}$/.test(x)))].slice(0, 60);
-    out[typ] = {dodaj: lista(z.dodaj), usun: lista(z.usun)};
+    const f = z.filtry && typeof z.filtry === "object" ? z.filtry : {};
+    const liczba = (v, lo, hi) => { const n = Number(v); return v === null || v === "" || v === undefined || !isFinite(n) ? null : Math.min(hi, Math.max(lo, n)); };
+    const ud = [...new Set((Array.isArray(f.udogodnienia) ? f.udogodnienia : []).map(x => String(x).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80)).filter(Boolean))].slice(0, 30);
+    out[typ] = {dodaj: lista(z.dodaj), usun: lista(z.usun), filtry: {udogodnienia: ud, ocena_min: liczba(f.ocena_min, 0, 10), km_max: liczba(f.km_max, 0, 30)}};
   }
   if (!Object.keys(out).length && Object.keys(b || {}).length) return json(env, req, {blad: "Złe dane zmian."}, 400);
   const tresc = JSON.stringify({...out, zmieniono: new Date().toISOString(), kto}, null, 1) + "\n";

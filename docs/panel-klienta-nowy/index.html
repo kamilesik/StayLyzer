@@ -35,7 +35,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .legenda{font-size:13px;color:var(--s);margin:6px 0 10px}.legenda span{display:inline-block;width:12px;height:12px;border:1px solid var(--l);vertical-align:-2px;margin:0 4px 0 10px}
 .rozb{border-collapse:collapse;margin:8px 0;font-size:13px;width:auto}.rozb td,.rozb th{padding:4px 10px}.rozb .suma td{font-weight:700;border-top:1px solid var(--t)}
 .odrz{font-size:13px;color:var(--s);margin:4px 0 0;padding-left:18px}
-.zest td{vertical-align:top}.zest img{width:44px;height:44px;object-fit:cover;border-radius:6px;margin-right:8px;vertical-align:middle}
+.zest td{vertical-align:top}.zest td:first-child{white-space:normal;min-width:200px;max-width:280px}.zest img{width:44px;height:44px;object-fit:cover;border-radius:6px;margin-right:8px;vertical-align:middle}
 .znak{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600}.znak.w{background:#dcf3e5;color:var(--g)}.znak.p{background:#eef0f3;color:var(--s)}.znak.d{background:#dbe8fd;color:#1f4fa8}.znak.u{background:#fde4e1;color:var(--r)}
 .pkt{font-size:11px;color:var(--s);white-space:normal;min-width:190px;max-width:260px;text-align:left}.mala{font-size:12px;padding:4px 10px;border:1px solid var(--l);background:var(--w);border-radius:6px;cursor:pointer;font:inherit}
 .opis ul.punkty{margin:4px 0 10px;padding-left:20px}.opis ul.punkty li{margin:3px 0}
@@ -44,6 +44,8 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .gb{background:#eef4ff}.gs{background:#ecf8f1}.gm{background:#fbf5e8}th.gb,th.gs,th.gm{background:none}
 th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{background:#d3efdf;border-bottom-color:var(--g)}th.grupa.gm{background:#f6e6c3;border-bottom-color:#a86a12}
 .typmini{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}.typmini button{border:1px solid var(--l);background:var(--w);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.typmini button.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.udk{white-space:normal;min-width:170px;max-width:260px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
+.filtr{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:var(--b)}.filtr summary{cursor:pointer}.filtrud{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13px}
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
@@ -68,6 +70,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   <div class="karta" id="kartaKonk">
     <h2 id="tytKonk"></h2><div class="typmini"></div>
     <div class="opis" id="konkOpis"></div>
+    <div id="konkFiltr"></div>
     <div class="przew"><table class="zest" id="konkTab"></table></div>
     <div class="zmiany" id="konkZmiany" hidden></div>
   </div>
@@ -101,7 +104,7 @@ const proc = (a, b) => a && b ? Math.round(100 * (a / b - 1)) : null;
 const zmiana = z => z == null ? "–" : `<span class="${z > 0 ? "plus" : z < 0 ? "minus" : ""}">${z > 0 ? "+" : ""}${z}%</span>`;
 const dataPl = k => { const d = new Date(k + "T12:00"); return `${d.toLocaleDateString("pl-PL", {weekday: "long"})}, ${+k.slice(8)} ${MIESD[+k.slice(5, 7)]}`; };
 const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
-let sortKonk = {k: "punkty", kier: -1};
+let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = false;
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
@@ -170,18 +173,26 @@ function opisKolumn() {
   <dt>[13] Minimalny pobyt: Wasz Booking.com dziś</dt><dd>Co dziś (odczyt ${dane.zrodla?.kalendarz_konkurencji || "–"}) macie w Extranecie dla wolnych dni (mediana dni). „–” = brak wolnych dni do odczytu.</dd>`;
 }
 
-const PKT = [["standard", "standard"], ["udogodnienia", "udogodnienia"], ["odleglosc", "odległość"], ["ocena", "ocena"], ["metraz", "metraż"], ["zasady", "min. pobyt"]];
 const ZNAK = {w_obliczeniach: ["w", "w obliczeniach"], dodany: ["d", "dodany przez Was"], pominiety: ["p", "pominięty"], usuniety: ["u", "usunięty przez Was"]};
+const KLUCZOWE = {klimatyzacja: "klimatyzacja", parking: "parking", basen: "basen", zmywarka: "zmywarka", pralka: "pralka", balkon: "balkon", morze: "widok na morze", plac: "plac zabaw", zwierzeta: "zwierzęta"};
 const przec = v => String(v).replace(".", ",");
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const zmTypu = () => (zmiany[typ] = zmiany[typ] || {dodaj: [], usun: [], filtry: {}});
+const filtryTypu = () => ({udogodnienia: [], ocena_min: null, km_max: null, ...((zmiany[typ] || {}).filtry || {})});
 function stanZmian(h) {
   const z = zmiany[typ] || {};
   return (z.dodaj || []).includes(h) ? "dodaj" : (z.usun || []).includes(h) ? "usun" : null;
 }
 function przelacz(h, akcja) {
-  const z = zmiany[typ] = zmiany[typ] || {dodaj: [], usun: []};
+  const z = zmTypu();
   z.dodaj = (z.dodaj || []).filter(x => x !== h); z.usun = (z.usun || []).filter(x => x !== h);
   if (akcja) z[akcja].push(h);
   rysujKonkurencje();
+}
+function spelniaFiltr(o, f) {
+  if (f.ocena_min != null && (o.ocena || 0) < f.ocena_min) return false;
+  if (f.km_max != null && o.km > f.km_max) return false;
+  return (f.udogodnienia || []).every(u => (o.udogodnienia || []).includes(u));
 }
 async function zapiszZmiany() {
   $("konkZmiany").innerHTML = "Zapisuję…";
@@ -194,65 +205,86 @@ async function zapiszZmiany() {
     $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw i kalendarz cen przeliczają się teraz (ok. 3 minuty). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
   } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${e.message}. Spróbuj za chwilę.`; }
 }
+function rysujFiltr(z) {
+  const f = filtryTypu();
+  const licz = {};
+  for (const o of z.obiekty) if (!["kemping", "domek", "brak_kuchni"].includes(o.powod)) for (const u of o.udogodnienia || []) licz[u] = (licz[u] || 0) + 1;
+  const nk = Math.max(1, z.obiekty.filter(o => !["kemping", "domek", "brak_kuchni"].includes(o.powod)).length);
+  const WAZNE = /klimatyzac|parking|basen|zmywark|pralk|balkon|taras|widok na morze|plac zabaw|zwierz|ogród|grill|sauna|winda|rower|wanna|ładowa/i;
+  const ranga = ([u, n]) => (WAZNE.test(u) ? 0 : 2) + (n / nk >= 0.9 ? 1 : 0);
+  const wsz = Object.entries(licz).sort((a, b) => ranga(a) - ranga(b) || b[1] - a[1] || a[0].localeCompare(b[0], "pl"));
+  const pok = filtrWszystkie ? wsz : wsz.slice(0, 24);
+  for (const u of f.udogodnienia) if (!pok.some(x => x[0] === u)) pok.unshift([u, licz[u] || 0]);
+  return `<details class="filtr" ${f.udogodnienia.length || f.ocena_min != null || f.km_max != null || filtrOtwarty ? "open" : ""}><summary><b>Wasz filtr</b> (opcjonalnie): ${f.udogodnienia.length || f.ocena_min != null || f.km_max != null ? `aktywny: ${[...f.udogodnienia, f.ocena_min != null ? "ocena ≥ " + przec(f.ocena_min) : null, f.km_max != null ? "do " + przec(f.km_max) + " km" : null].filter(Boolean).join(", ")}` : "brak, liczą się wszystkie apartamenty tego typu"}</summary>
+    <p class="szary" style="margin:6px 0">Zaznaczcie, co musi mieć konkurencja. Ogłoszenia, które tego nie spełniają, wypadną z obliczeń po zapisaniu. Liczba w nawiasie: ile ogłoszeń ma to udogodnienie.</p>
+    <div class="filtrud">${pok.map(([u, n]) => `<label><input type="checkbox" data-u="${esc(u)}" ${f.udogodnienia.includes(u) ? "checked" : ""}> ${esc(u)} <span class="szary">(${n})</span></label>`).join("")}</div>
+    ${wsz.length > 24 ? `<button class="mala" id="filtrWiecej">${filtrWszystkie ? "Pokaż tylko najczęstsze" : `Pokaż wszystkie udogodnienia (${wsz.length})`}</button>` : ""}
+    <p style="margin:8px 0 0">Ocena gości co najmniej <input id="filtrOcena" type="number" min="0" max="10" step="0.1" value="${f.ocena_min ?? ""}" placeholder="dowolna" style="width:80px">
+      &nbsp; Odległość najwyżej <input id="filtrKm" type="number" min="0" max="30" step="0.1" value="${f.km_max ?? ""}" placeholder="dowolna" style="width:80px"> km
+      &nbsp; <button class="mala" id="filtrCzysc">Wyczyść filtr</button></p></details>`;
+}
+function ustawFiltr(zmien) {
+  const z = zmTypu(); z.filtry = filtryTypu(); zmien(z.filtry); filtrOtwarty = true; rysujKonkurencje();
+}
 function rysujKonkurencje() {
   $("tytKonk").textContent = `Konkurencja: z kim porównujemy apartament ${typ}-osobowy`;
   const z = zestawy?.typy?.[typ];
-  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; return; }
+  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; $("konkFiltr").innerHTML = ""; return; }
   const c = z.klient, zs = zestawy.zasady, ile = s => z.obiekty.filter(o => o.status === s).length;
-  const ud = (c.udogodnienia || []).join(", ") || "brak z listy kluczowych";
-  const pr = zs.punkty;
+  const kl = (c.kluczowe || []).map(k => KLUCZOWE[k] || k).join(", ") || "żadnego z listy";
   $("konkOpis").innerHTML = `
     <p><b>Wasz apartament ${typ}-osobowy według Booking.com</b></p><ul class="punkty">
       <li>${c.lokali} ${c.lokali === 1 ? "lokal" : "lokale"}, ${c.m2 ? przec(c.m2) + " m² (mediana)" : "metraż nieznany"}</li>
-      <li>ocena gości ${przec(c.ocena)} (${c.ocena_zrodlo})</li>
-      <li>udogodnienia z listy kluczowych: ${ud}</li>
-      <li>minimalny pobyt w sezonie (mediana): ${noce(c.min_pobyt)}</li>
-      <li>cena przewidziana z cech: ${zl(c.cena_przewidziana)} za noc (wtorek 8 czerwca 2027, 3 noce)</li></ul>
-    <p><b>Kto może być konkurencją</b> (ta sama zasada dla każdego obiektu)</p><ul class="punkty">
-      <li>ogłoszenie z Jastarni na Booking.com, cały lokal z aneksem lub kuchnią na ${typ} osób${z.wiekszy_typ ? ` (oraz na ${z.wiekszy_typ.osob} osób, patrz niżej)` : ""}</li>
+      <li>ocena gości ${c.ocena ? przec(c.ocena) : "–"} (${c.opinii} opinii)</li>
+      <li>udogodnienia: ${(c.udogodnienia || []).length} pozycji na Booking.com; z najważniejszych: ${kl}</li>
+      <li>minimalny pobyt w sezonie (mediana): ${noce(c.min_pobyt)}</li></ul>
+    <p><b>Kto jest konkurencją</b> (ta sama zasada dla każdego obiektu, bez ocen i bez porównywania cen)</p><ul class="punkty">
+      <li>ogłoszenie z Jastarni na Booking.com, cały apartament z aneksem lub kuchnią</li>
+      <li>dokładnie na ${typ} gości${z.wiekszy_typ ? ` (oraz na ${z.wiekszy_typ.osob}, patrz niżej)` : ""}</li>
       <li>sprzedaje sezon 2027 (ma choć jeden wolny dzień kwiecień–październik)</li>
-      <li>nie kemping</li>
-      <li>ocena różni się od Waszej najwyżej o ${przec(zs.ocena_max_roznica)} pkt</li>
-      <li>cena typowa nie wśród ${zs.cena_percentyle[0]}% najtańszych ani ${100 - zs.cena_percentyle[1]}% najdroższych</li></ul>
-    <p><b>Punkty podobieństwa: 0–100</b> (liczba przy nazwie to maksimum, jakie daje składnik)</p><ul class="punkty">
-      <li><b>standard, do ${pr.standard} pkt:</b> porównanie „ceny przewidzianej z cech” ogłoszenia z Waszą. Cena z cech to cena, jaką model wyliczony ze wszystkich ogłoszeń Jastarni daje lokalowi o takiej liczbie osób, metrażu, łóżkach, ocenie, liczbie opinii, położeniu i udogodnieniach, w jednym terminie (wtorek 8 czerwca, 3 noce). Pełne ${pr.standard} pkt przy różnicy do 10%, zero przy różnicy 50% lub większej (w górę albo w dół), pomiędzy proporcjonalnie. Brak ceny z cech = 0 pkt.</li>
-      <li><b>udogodnienia, do ${pr.udogodnienia} pkt:</b> na ilu z kluczowych udogodnień (klimatyzacja, parking, basen, zmywarka, pralka, balkon, widok na morze, plac zabaw, zwierzęta) ogłoszenie zgadza się z Wami (ma albo nie ma tego samego)</li>
-      <li><b>odległość, do ${pr.odleglosc} pkt:</b> pełne tuż obok Was, zero na granicy promienia</li>
-      <li><b>ocena, do ${pr.ocena} pkt:</b> pełne przy tej samej ocenie, zero przy różnicy ${przec(zs.ocena_max_roznica)} pkt; połowa, gdy ogłoszenie ma mniej niż 10 opinii</li>
-      <li><b>metraż, do ${pr.metraz} pkt:</b> pełne przy tym samym metrażu, zero przy różnicy 50%; połowa, gdy metraż nieznany</li>
-      <li><b>minimalny pobyt, do ${pr.zasady} pkt:</b> pełne przy tym samym, zero przy różnicy 6 nocy</li></ul>
-    <p><b>Kto wchodzi do obliczeń</b></p><ul class="punkty">
-      <li>ogłoszenia z co najmniej ${zs.prog_podobienstwa} punktami, najwyżej ${zs.max_w_obliczeniach}; gdy takich jest mniej niż ${zs.min_ogloszen}, dobieramy kolejne najbardziej podobne</li>
-      <li><b>promień:</b> ${z.promien_opis}</li>
+      <li>nie kemping i nie domek (inny rodzaj noclegu)</li>
+      <li><b>promień:</b> ${z.promien_opis}; do obliczeń wchodzą wszystkie apartamenty w tym promieniu, każdy ma jeden głos</li>
       ${z.wiekszy_typ ? `<li><b>większe apartamenty:</b> ${z.wiekszy_typ.opis}</li>` : ""}${z.uwaga ? `<li><b>uwaga:</b> ${z.uwaga}</li>` : ""}
-      <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li>
-      <li>możecie dodać albo usunąć dowolne ogłoszenie; zmiana zostaje na stałe i przelicza kalendarz cen</li></ul>
+      <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li></ul>
+    <p><b>Ocena, udogodnienia, metraż, minimalny pobyt i cena</b> nie decydują automatycznie o niczym. Są w tabeli, żebyście mogli sami ocenić ogłoszenia: możecie ustawić filtr (niżej) albo dodać lub usunąć pojedyncze ogłoszenie. Zmiana zostaje na stałe i przelicza kalendarz cen. Przed pojedynczą błędną ceną na portalu chroni mediana: jedno ogłoszenie prawie jej nie przesuwa.</p>
     <p class="szary">Nazwa ogłoszenia to link do Booking.com (termin 8–11 czerwca 2027, ${typ} osoby dorosłe). Kliknij nagłówek kolumny, żeby posortować.</p>`;
-  const lista = z.obiekty.filter(o => pokazWszystkie || ["w_obliczeniach", "dodany", "usuniety"].includes(o.status) || stanZmian(o.booking_id) || o.powod !== "kemping" && o.powod !== "brak_kuchni");
+  const f = filtryTypu();
+  $("konkFiltr").innerHTML = rysujFiltr(z);
+  $("konkFiltr").querySelectorAll("input[data-u]").forEach(i => i.onchange = () => ustawFiltr(ff => { ff.udogodnienia = ff.udogodnienia.filter(x => x !== i.dataset.u); if (i.checked) ff.udogodnienia.push(i.dataset.u); }));
+  const liczba = v => v === "" ? null : +v;
+  $("filtrOcena").onchange = e => ustawFiltr(ff => { ff.ocena_min = liczba(e.target.value); });
+  $("filtrKm").onchange = e => ustawFiltr(ff => { ff.km_max = liczba(e.target.value); });
+  $("filtrCzysc").onclick = () => ustawFiltr(ff => { ff.udogodnienia = []; ff.ocena_min = null; ff.km_max = null; });
+  const fw = $("filtrWiecej"); if (fw) fw.onclick = () => { filtrWszystkie = !filtrWszystkie; filtrOtwarty = true; rysujKonkurencje(); };
+  const lista = z.obiekty.filter(o => pokazWszystkie || ["w_obliczeniach", "dodany", "usuniety"].includes(o.status) || stanZmian(o.booking_id) || !["kemping", "domek", "brak_kuchni"].includes(o.powod));
   const KLUCZ = {nazwa: o => o.nazwa.toLowerCase(), km: o => o.km, osob: o => o.osob_lokalu * 1000 + (o.m2 || 0), ocena: o => o.ocena ?? -1,
-    cena: o => o.cena_typowa ?? -1, std: o => o.cena_przewidziana ?? -1, punkty: o => o.punkty.razem, status: o => ["w_obliczeniach", "dodany", "pominiety", "usuniety"].indexOf(o.status) * 1000 - o.punkty.razem};
-  const f = KLUCZ[sortKonk.k];
-  lista.sort((x, y) => { const a = f(x), b = f(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
+    minp: o => o.min_pobyt ?? 99, cena: o => o.cena_typowa ?? -1, ud: o => (o.udogodnienia || []).length,
+    status: o => ["w_obliczeniach", "dodany", "pominiety", "usuniety"].indexOf(o.status) * 1000 + o.km};
+  const fk = KLUCZ[sortKonk.k] || KLUCZ.status;
+  lista.sort((x, y) => { const a = fk(x), b = fk(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
   const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}">${t}${sortKonk.k === k ? (sortKonk.kier > 0 ? " ▲" : " ▼") : ""}</th>`;
-  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena")}${th("cena", "Cena typowa<br>maj–wrz, za noc")}${th("std", `Cena z cech<br>(Wasza ${zl(c.cena_przewidziana)})`)}${th("punkty", "Punkty")}${th("status", "Status")}<th></th></tr>`;
+  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt")}${th("cena", "Cena typowa<br>maj–wrz, za noc")}${th("ud", "Udogodnienia")}${th("status", "Status")}<th></th></tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
+  const filtrAktywny = f.udogodnienia.length || f.ocena_min != null || f.km_max != null;
   for (const o of lista) {
-    const [kl, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
+    const [klz, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
     const w = o.status === "w_obliczeniach" || o.status === "dodany";
     const btn = zm ? `<button class="mala" data-h="${o.booking_id}" data-a="">Cofnij</button>`
       : w ? `<button class="mala" data-h="${o.booking_id}" data-a="usun">Usuń</button>` : o.status === "usuniety" ? `<button class="mala" data-h="${o.booking_id}" data-a="">Przywróć</button>`
       : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">Dodaj</button>`;
-    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${o.nazwa.slice(0, 48)}</a></td><td>${przec(o.km)} km</td>
-      <td>${o.osob_lokalu} os., ${o.m2 ? przec(o.m2) + " m²" : "m² ?"}${o.mnoznik && o.mnoznik !== 1 ? `<br><span class="szary">cena × ${przec(o.mnoznik)}</span>` : ""}</td>
-      <td>${o.ocena ? przec(o.ocena) : "–"} <span class="szary">(${o.opinii})</span></td><td>${zl(o.cena_typowa)}</td><td>${zl(o.cena_przewidziana)}${o.cena_przewidziana && c.cena_przewidziana ? `<br><span class="szary">${zmiana(proc(o.cena_przewidziana, c.cena_przewidziana))}</span>` : ""}</td>
-      <td><b>${o.punkty.razem}</b><div class="pkt">${PKT.map(([k, n]) => `${n} ${przec(o.punkty[k])} z ${zs.punkty[k]}`).join(" · ")}</div></td>
-      <td><span class="znak ${kl}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td></tr>`;
+    const odpadnie = filtrAktywny && w && o.status !== "dodany" && !spelniaFiltr(o, f);
+    const kluczowe = (o.kluczowe || []).map(k => `<span class="chip">${KLUCZOWE[k] || k}</span>`).join("");
+    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${esc(o.nazwa.slice(0, 48))}</a></td><td>${przec(o.km)} km</td>
+      <td>${o.osob_lokalu} os., ${o.m2 ? przec(o.m2) + " m²" : "m² ?"}${o.lokali > 1 ? `<br><span class="szary">${o.lokali} lokale</span>` : ""}</td>
+      <td>${o.ocena ? przec(o.ocena) : "–"} <span class="szary">(${o.opinii})</span></td><td>${noce(o.min_pobyt)}</td><td>${zl(o.cena_typowa)}</td>
+      <td class="udk">${kluczowe}<details><summary>${(o.udogodnienia || []).length} pozycji</summary><div class="pkt">${(o.udogodnienia || []).map(esc).join(", ")}</div></details></td>
+      <td><span class="znak ${klz}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${odpadnie ? `<div class="pkt"><b>wypadnie przez Wasz filtr po zapisaniu</b></div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td></tr>`;
   }
   const ukryte = z.obiekty.length - lista.length;
-  if (ukryte) h += `<tr><td colspan="9"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi i lokale bez kuchni (${ukryte})</button></td></tr>`;
+  if (ukryte) h += `<tr><td colspan="9"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi, domki i lokale bez kuchni (${ukryte})</button></td></tr>`;
   $("konkTab").innerHTML = h;
   $("konkTab").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => przelacz(b.dataset.h, b.dataset.a || null));
-  $("konkTab").querySelectorAll("th[data-s]").forEach(t => t.onclick = () => { const k = t.dataset.s; sortKonk = sortKonk.k === k ? {k, kier: -sortKonk.kier} : {k, kier: ["nazwa", "km", "status"].includes(k) ? 1 : -1}; rysujKonkurencje(); });
+  $("konkTab").querySelectorAll("th[data-s]").forEach(t => t.onclick = () => { const k = t.dataset.s; sortKonk = sortKonk.k === k ? {k, kier: -sortKonk.kier} : {k, kier: ["nazwa", "km", "status", "minp"].includes(k) ? 1 : -1}; rysujKonkurencje(); });
   const wsz = $("konkWszystkie"); if (wsz) wsz.onclick = () => { pokazWszystkie = !pokazWszystkie; rysujKonkurencje(); };
   const zm = JSON.stringify(zmiany) !== zmianyZapisane;
   $("konkZmiany").hidden = !zm;
