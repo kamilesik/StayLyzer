@@ -70,6 +70,9 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   <div class="karta" id="kartaKonk">
     <h2 id="tytKonk"></h2><div class="typmini"></div>
     <div class="opis" id="konkOpis"></div>
+    <div class="filtr"><b>Dodaj ogłoszenie z Booking.com</b> <span class="szary">(dowolne, także spoza Jastarni; wpiszcie nazwę)</span><br>
+      <input id="szukajObiekt" autocomplete="off" placeholder="np. Willa Cove Jastarnia" style="width:100%;max-width:420px;padding:7px;font:inherit;border:1px solid var(--l);border-radius:6px;margin-top:6px">
+      <div id="szukajWyniki"></div></div>
     <div id="konkFiltr"></div>
     <div class="przew"><table class="zest" id="konkTab"></table></div>
     <div class="zmiany" id="konkZmiany" hidden></div>
@@ -120,7 +123,7 @@ async function wczytaj() {
       const [rz, rm] = await Promise.all([fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy`, {headers: {"X-Kod": kod}}),
                                           fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy-zmiany`, {headers: {"X-Kod": kod}})]);
       if (rz.ok) zestawy = await rz.json();
-      if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k)) zmiany[k] = v; }
+      if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k) || k === "nowe") zmiany[k] = v; }
       zmianyZapisane = JSON.stringify(zmiany);
     } catch (e) { /* bez zestawów: karta konkurencji pokaże brak */ }
     rysuj();
@@ -187,6 +190,7 @@ function przelacz(h, akcja) {
   const z = zmTypu();
   z.dodaj = (z.dodaj || []).filter(x => x !== h); z.usun = (z.usun || []).filter(x => x !== h);
   if (akcja) z[akcja].push(h);
+  if (!akcja && zmiany.nowe && zmiany.nowe[h] && !Object.values(zmiany).some(t => (t.dodaj || []).includes(h))) delete zmiany.nowe[h];
   rysujKonkurencje();
 }
 function spelniaFiltr(o, f) {
@@ -202,7 +206,7 @@ async function zapiszZmiany() {
     if (!r.ok) throw new Error(j.blad || r.status);
     zmianyZapisane = JSON.stringify(zmiany);
     $("konkZmiany").hidden = false;
-    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw i kalendarz cen przeliczają się teraz (ok. 3 minuty). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
+    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw i kalendarz cen przeliczają się teraz (ok. 3 minuty, z nowym ogłoszeniem do 10 minut). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
   } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${e.message}. Spróbuj za chwilę.`; }
 }
 function rysujFiltr(z) {
@@ -225,6 +229,30 @@ function rysujFiltr(z) {
 }
 function ustawFiltr(zmien) {
   const z = zmTypu(); z.filtry = filtryTypu(); zmien(z.filtry); filtrOtwarty = true; rysujKonkurencje();
+}
+let szukajT = null;
+async function szukajBooking(q) {
+  const el = $("szukajWyniki");
+  if (q.trim().length < 3) { el.innerHTML = ""; return; }
+  el.innerHTML = '<p class="szary">Szukam…</p>';
+  try {
+    const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/szukaj?q=${encodeURIComponent(q.trim())}`, {headers: {"X-Kod": localStorage.getItem("sp_kod") || ""}});
+    const j = await r.json();
+    const ob = (j.obiekty || []).flatMap(o => String(o.id).split(",").map(id => ({...o, id})));
+    if (!ob.length) { el.innerHTML = `<p class="szary">Nic nie znaleziono${(j.miasta || []).length ? ": wpiszcie nazwę obiektu, nie samą miejscowość" : ""}.</p>`; return; }
+    el.innerHTML = `<table class="zest" style="width:auto;margin-top:6px">${ob.map(o => {
+      const juz = (zestawy?.typy?.[typ]?.obiekty || []).find(x => x.booking_id === o.id);
+      const dod = ((zmiany[typ] || {}).dodaj || []).includes(o.id);
+      return `<tr><td>${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}${esc(o.nazwa)}<br><span class="szary">${esc(o.miejsce || "")}</span></td>
+        <td>${dod ? '<span class="znak d">dodacie po zapisaniu</span>' : juz && ["w_obliczeniach", "dodany"].includes(juz.status) ? '<span class="znak w">już w obliczeniach</span>'
+          : `<button class="mala" data-n="${esc(o.id)}">Dodaj</button>`}</td></tr>`; }).join("")}</table>`;
+    el.querySelectorAll("button[data-n]").forEach(b => b.onclick = () => {
+      const o = ob.find(x => x.id === b.dataset.n);
+      zmiany.nowe = zmiany.nowe || {};
+      if (!(zestawy?.typy?.[typ]?.obiekty || []).some(x => x.booking_id === o.id)) zmiany.nowe[o.id] = {nazwa: o.nazwa, lat: o.lat, lon: o.lon, zdjecie: o.zdjecie || ""};
+      przelacz(o.id, "dodaj"); szukajBooking($("szukajObiekt").value);
+    });
+  } catch (e) { el.innerHTML = '<p class="szary">Wyszukiwarka chwilowo nie odpowiada. Spróbujcie za chwilę.</p>'; }
 }
 function rysujKonkurencje() {
   $("tytKonk").textContent = `Konkurencja: z kim porównujemy apartament ${typ}-osobowy`;
@@ -280,12 +308,18 @@ function rysujKonkurencje() {
       <td class="udk">${kluczowe}<details><summary>${(o.udogodnienia || []).length} pozycji</summary><div class="pkt">${(o.udogodnienia || []).map(esc).join(", ")}</div></details></td>
       <td><span class="znak ${klz}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${odpadnie ? `<div class="pkt"><b>wypadnie przez Wasz filtr po zapisaniu</b></div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td></tr>`;
   }
+  for (const id of ((zmiany[typ] || {}).dodaj || []).filter(id => !z.obiekty.some(o => o.booking_id === id))) {
+    const m = (zmiany.nowe || {})[id] || {nazwa: id};
+    h += `<tr><td>${m.zdjecie ? `<img src="${esc(m.zdjecie)}" alt="">` : ""}<a href="${link({booking_id: id})}" target="_blank" rel="noopener">${esc(m.nazwa)}</a></td><td colspan="6" class="szary" style="white-space:normal">nowe ogłoszenie: po zapisaniu silnik odczyta jego lokale, udogodnienia i kalendarz 2027 (ok. 5–10 minut), potem będzie w tabeli i w cenach</td>
+      <td><span class="znak d">dodacie po zapisaniu</span></td><td><button class="mala" data-h="${id}" data-a="">Cofnij</button></td></tr>`;
+  }
   const ukryte = z.obiekty.length - lista.length;
   if (ukryte) h += `<tr><td colspan="9"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi, domki i lokale bez kuchni (${ukryte})</button></td></tr>`;
   $("konkTab").innerHTML = h;
   $("konkTab").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => przelacz(b.dataset.h, b.dataset.a || null));
   $("konkTab").querySelectorAll("th[data-s]").forEach(t => t.onclick = () => { const k = t.dataset.s; sortKonk = sortKonk.k === k ? {k, kier: -sortKonk.kier} : {k, kier: ["nazwa", "km", "status", "minp"].includes(k) ? 1 : -1}; rysujKonkurencje(); });
   const wsz = $("konkWszystkie"); if (wsz) wsz.onclick = () => { pokazWszystkie = !pokazWszystkie; rysujKonkurencje(); };
+  const si = $("szukajObiekt"); si.oninput = () => { clearTimeout(szukajT); szukajT = setTimeout(() => szukajBooking(si.value), 400); };
   const zm = JSON.stringify(zmiany) !== zmianyZapisane;
   $("konkZmiany").hidden = !zm;
   if (zm) { $("konkZmiany").innerHTML = `Macie niezapisane zmiany zestawu. <button class="btn" id="konkZapisz">Zapisz i przelicz ceny</button>`; $("konkZapisz").onclick = zapiszZmiany; }
