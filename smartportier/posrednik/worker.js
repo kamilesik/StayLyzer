@@ -234,9 +234,12 @@ async function kodKlienta(env, klient, podany) {
   try { return (JSON.parse(txt).kody_sha256 || []).includes(await sha256(kod)); } catch (e) { return false; }
 }
 
-async function panelKlienta(env, req, klient) {
+// Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
+const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "analiza": "analiza/krok1.json"};
+
+async function panelKlienta(env, req, klient, nazwa = "panel.json") {
   if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
-  const txt = await plik(env, `klienci/${klient}/panel.json`);
+  const txt = await plik(env, `klienci/${klient}/${nazwa}`);
   if (!txt) return json(env, req, {blad: "Panel tego klienta jeszcze nie jest gotowy."}, 404);
   return new Response(txt, {headers: {...cors(env, req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}});
 }
@@ -889,6 +892,7 @@ export default {
     if (req.method === "GET" && p[0] === "panel" && !p[1]) return await listaPaneli(env, req);
     if (p[0] === "panel" && p[1] && await kodKlienta(env, p[1], req.headers.get("X-Kod"))) {
       if (req.method === "GET" && !p[2]) return await panelKlienta(env, req, p[1]);
+      if (req.method === "GET" && PLIKI_PANELU[p[2]] && !p[3]) return await panelKlienta(env, req, p[1], PLIKI_PANELU[p[2]]);
       // wyszukiwarka obiektów do dodania jako konkurencja (zakładka Konkurencja)
       if (req.method === "GET" && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
@@ -908,6 +912,8 @@ export default {
       if (req.method === "POST" && p[0] === "monitoring" && !p[1]) return await monitoringZmiana(env, req);
       if (req.method === "GET" && p[0] === "kod") return json(env, req, {ok: true});
       if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2]) return await panelKlienta(env, req, p[1]);
+      if (req.method === "GET" && p[0] === "panel" && p[1] && PLIKI_PANELU[p[2]] && !p[3])
+        return await panelKlienta(env, req, p[1], PLIKI_PANELU[p[2]]);
       if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[0] === "panel" && p[1] && p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method))
         return await ustawieniaKlienta(env, req, p[1], "administrator");

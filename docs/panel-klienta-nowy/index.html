@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>SmartPortier · kalendarz cen 2027</title>
+<style>
+:root{--t:#1d2733;--s:#5b6776;--l:#e3e7ec;--b:#f6f8fa;--a:#1f6feb;--g:#1a7f4b;--r:#b42318;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:var(--b)}
+.glowa{background:var(--w);border-bottom:1px solid var(--l);padding:14px 20px}.glowa h1{margin:0;font-size:20px}.glowa p{margin:2px 0 0;color:var(--s);font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.karta{background:var(--w);border:1px solid var(--l);border-radius:10px;padding:16px;margin-bottom:16px}
+.karta h2{margin:0 0 10px;font-size:17px}
+.zakladki{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.zakladki button{border:1px solid var(--l);background:var(--w);border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}
+.zakladki button.on{background:var(--a);border-color:var(--a);color:#fff}
+.przew{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--s);font-weight:600;font-size:12px}
+.plus{color:var(--g)}.minus{color:var(--r)}.szary{color:var(--s)}
+.mies{margin-bottom:18px}.mies h3{margin:0 0 6px;font-size:15px}
+.siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dn{font-size:11px;color:var(--s);text-align:center}
+.dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:58px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
+.dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.dz .d{font-size:11px;color:var(--s)}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
+.dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
+.uzas{position:sticky;bottom:0;background:var(--w);border:1px solid var(--a);border-radius:10px;padding:12px 14px;margin-top:10px}
+.uzas ul{margin:6px 0 0;padding-left:18px}.uzas li{margin:2px 0}
+.kod{max-width:420px;margin:60px auto}.kod input{width:100%;padding:10px;font:inherit;border:1px solid var(--l);border-radius:8px;margin:8px 0}
+.kod button,.btn{background:var(--a);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+.legenda{font-size:12px;color:var(--s);margin:6px 0 10px}.legenda span{display:inline-block;width:12px;height:12px;border:1px solid var(--l);vertical-align:-2px;margin:0 4px 0 10px}
+.metoda ol{padding-left:20px}.metoda li{margin:4px 0}
+@media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="glowa"><h1>mikroKlimat Jastarnia · kalendarz cen startowych 2027</h1>
+<p id="podtytul">Wersja robocza do akceptacji. Ceny dzień po dniu dla apartamentów 4, 5 i 6-osobowych, 1 kwietnia – 31 października 2027.</p></div>
+<main>
+<div class="karta kod" id="kodKarta" hidden>
+  <h2>Podaj kod dostępu</h2>
+  <p class="szary" id="kodBlad">Dane obiektu są prywatne. Kod jest ten sam co do panelu klienta.</p>
+  <input id="kod" autocomplete="off" placeholder="kod dostępu"><button id="kodBtn">Otwórz</button>
+</div>
+<div id="tresc" hidden>
+  <div class="karta">
+    <div class="zakladki" id="typy"></div>
+    <h2>Podsumowanie miesięcy</h2>
+    <div class="przew"><table id="miesiace"></table></div>
+    <p class="szary" style="font-size:13px;margin:8px 0 0">Cena Booking.com = cena do wpisania w Extranecie (z VAT, bez promocji, bez opłaty miejscowej). Cena na stronie daje ten sam przychód netto co Booking po prowizji 12%. „Obecny cennik” = Twój cennik 2027 z Excela.</p>
+  </div>
+  <div class="karta">
+    <h2>Kalendarz dzień po dniu</h2>
+    <div class="legenda">Kliknij dzień, żeby zobaczyć uzasadnienie.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
+    <div id="kalendarz"></div>
+    <div class="uzas" id="uzas" hidden></div>
+  </div>
+  <div class="karta metoda">
+    <h2>Jak liczymy cenę</h2>
+    <ol>
+      <li><b>Konkurencja z tego samego dnia.</b> Dla każdego dnia przyjazdu czytamy z Booking.com ceny lokali o tej samej liczbie osób w obiektach konkurencji (karty konkurencji: lista wspólnika i obiekty dobrane automatycznie do 1 km, podobny metraż). Każdy obiekt ma jeden głos, żeby duża sieć nie zagłuszyła małych obiektów. Bierzemy środek (medianę).</li>
+      <li><b>Wygładzenie.</b> Mediana z dnia poprzedniego, tego dnia i następnego, żeby cena nie skakała, gdy jeden obiekt zniknie z oferty.</li>
+      <li><b>Apartamenty 5-osobowe</b> = środek między ceną 4 i 6-osobowych. W całej Jastarni jest tylko 8 apartamentów 5-osobowych, za mało na pewną cenę.</li>
+      <li><b>Lipiec–sierpień na 7 nocy.</b> Konkurencja za tydzień bierze 4–6% mniej za noc niż przy swoim minimalnym pobycie (odczyt 10 sobót wakacji), więc tyle odejmujemy.</li>
+      <li><b>Cena Booking.com</b> = cena dla gościa − opłata miejscowa za 2 osoby. <b>Cena na stronie</b> = Booking × 0,88.</li>
+      <li><b>Cena minimalna</b>: nigdy poniżej kosztu nocy po VAT i prowizji ani poniżej 60% ceny bazowej typu.</li>
+      <li><b>Minimalny pobyt</b>: lipiec–sierpień 7 nocy (od lat 89–100% obłożenia), poza tym tyle, ile wymaga konkurencja tego dnia (2–3 noce).</li>
+    </ol>
+    <p class="szary" id="zrodla"></p>
+    <button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button>
+  </div>
+</div>
+</main>
+<script>
+const POSREDNIK = "https://smartportier.kamilesik.workers.dev";
+const KLIENT = new URLSearchParams(location.search).get("k") || "mikroklimat";
+const $ = id => document.getElementById(id);
+const MIES = ["", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+const zl = v => v == null ? "–" : Math.round(v).toLocaleString("pl-PL") + " zł";
+const med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
+let dane = null, typ = 4, wybrany = null;
+
+function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
+async function wczytaj() {
+  const kod = localStorage.getItem("sp_kod") || "";
+  if (!kod) return pokazKod();
+  try {
+    const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/kalendarz-2027`, {headers: {"X-Kod": kod}});
+    const j = await r.json();
+    if (!r.ok) { if (r.status === 401) localStorage.removeItem("sp_kod"); return pokazKod(j.blad || "Nie udało się wczytać danych."); }
+    dane = j; $("kodKarta").hidden = true; $("tresc").hidden = false; rysuj();
+  } catch (e) { pokazKod("Brak połączenia z serwerem. Spróbuj za chwilę."); }
+}
+function rysuj() {
+  $("typy").innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">Apartament ${t}-osobowy</button>`).join("");
+  $("typy").querySelectorAll("button").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
+  const dni = dane.dni.filter(d => d.osob === typ);
+  let h = "<tr><th>Miesiąc</th><th>Booking.com (zwykle)</th><th>od – do</th><th>Strona</th><th>Obecny cennik Booking</th><th>Zmiana</th><th>Obecny cennik strona</th><th>Min. pobyt</th><th>Konkurencja (środkowa połowa)</th></tr>";
+  for (let m = 4; m <= 10; m++) {
+    const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
+    const b = med(r.map(d => d.booking)), ob = med(r.filter(d => d.obecny_cennik_booking).map(d => d.obecny_cennik_booking));
+    const zm = ob ? Math.round(100 * (b / ob - 1)) : null;
+    const p = r.filter(d => d.p25_p75), p25 = med(p.map(d => d.p25_p75[0])), p75 = med(p.map(d => d.p25_p75[1]));
+    const mp = med(r.map(d => d.min_pobyt));
+    h += `<tr><td>${MIES[m]}</td><td><b>${zl(b)}</b></td><td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td>
+      <td>${zl(med(r.map(d => d.strona)))}</td><td>${zl(ob)}</td><td class="${zm > 0 ? "plus" : zm < 0 ? "minus" : ""}">${zm == null ? "–" : (zm > 0 ? "+" : "") + zm + "%"}</td>
+      <td>${zl(med(r.filter(d => d.obecny_cennik_strona).map(d => d.obecny_cennik_strona)))}</td><td>${mp} ${mp >= 5 ? "nocy" : "noce"}</td>
+      <td class="szary">${p.length ? zl(p25) + " – " + zl(p75) : "–"}</td></tr>`;
+  }
+  $("miesiace").innerHTML = h;
+  let k = "";
+  for (let m = 4; m <= 10; m++) {
+    const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
+    const pierwszy = new Date(2027, m - 1, 1), off = (pierwszy.getDay() + 6) % 7;
+    k += `<div class="mies"><h3>${MIES[m]} 2027</h3><div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
+    k += '<div class="dz puste"></div>'.repeat(off);
+    for (const d of r) {
+      const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
+      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="bk">${d.booking}</div><div class="st">www ${d.strona}</div></button>`;
+    }
+    k += "</div></div>";
+  }
+  $("kalendarz").innerHTML = k;
+  $("kalendarz").querySelectorAll(".dz[data-d]").forEach(b => b.onclick = () => { wybrany = b.dataset.d; rysuj(); });
+  if (wybrany) {
+    const d = dni.find(x => x.dzien === wybrany);
+    const dt = new Date(wybrany + "T12:00");
+    $("uzas").hidden = false;
+    $("uzas").innerHTML = `<b>${dt.toLocaleDateString("pl-PL", {weekday: "long", day: "numeric", month: "long"})}, apartament ${typ}-os.:</b>
+      Booking.com <b>${zl(d.booking)}</b>, strona <b>${zl(d.strona)}</b>, min. pobyt ${d.min_pobyt}, cena minimalna ${zl(d.cena_minimalna)}.
+      ${d.obecny_cennik_booking ? `Obecny cennik: Booking ${zl(d.obecny_cennik_booking)}, strona ${zl(d.obecny_cennik_strona)}.` : ""}
+      ${d.p25_p75 ? `Konkurencja dla gościa: środkowa połowa ${zl(d.p25_p75[0])} – ${zl(d.p25_p75[1])}.` : ""}
+      <ul>${d.uzasadnienie.map(u => `<li>${u}</li>`).join("")}</ul>`;
+  } else $("uzas").hidden = true;
+  const z = dane.zrodla || {};
+  $("zrodla").textContent = `Dane: kalendarz konkurencji z ${z.kalendarz_konkurencji || "–"}, rynek Jastarni z ${String(z.okna_rynku || "–").replace(".csv", "")}, wyliczono ${dane.wygenerowano}.`;
+}
+$("kodBtn").onclick = () => { const k = czystyKod($("kod").value); if (!k) return; localStorage.setItem("sp_kod", k); wczytaj(); };
+$("kod").onkeydown = e => { if (e.key === "Enter") $("kodBtn").click(); };
+$("csv").onclick = () => {
+  const kol = ["dzien", "osob", "booking", "strona", "min_pobyt", "cena_minimalna", "obecny_cennik_booking", "obecny_cennik_strona", "uzasadnienie"];
+  const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const txt = [kol.join(";"), ...dane.dni.map(d => kol.map(c => esc(c === "uzasadnienie" ? d[c].join(" | ") : d[c])).join(";"))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + txt], {type: "text/csv"})); a.download = "mikroklimat-kalendarz-2027.csv"; a.click();
+};
+wczytaj();
+</script>
+</body>
+</html>
