@@ -256,13 +256,22 @@ async function zmianyZestawow(env, req, klient, kto) {
     const ud = [...new Set((Array.isArray(f.udogodnienia) ? f.udogodnienia : []).map(x => String(x).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80)).filter(Boolean))].slice(0, 30);
     out[typ] = {dodaj: lista(z.dodaj), usun: lista(z.usun), filtry: {udogodnienia: ud, ocena_min: liczba(f.ocena_min, 0, 10), km_max: liczba(f.km_max, 0, 30)}};
   }
+  // ogłoszenia dodane z wyszukiwarki Booking.com: nazwa i położenie potrzebne silnikowi, zanim sam odczyta ogłoszenie
+  const nowe = {};
+  for (const [id, m] of Object.entries(b && b.nowe && typeof b.nowe === "object" ? b.nowe : {}).slice(0, 60)) {
+    if (!/^[0-9]{3,12}$/.test(id) || !m || typeof m !== "object") continue;
+    const lat = Number(m.lat), lon = Number(m.lon);
+    nowe[id] = {nazwa: String(m.nazwa || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 120), lat: isFinite(lat) ? lat : null, lon: isFinite(lon) ? lon : null,
+      zdjecie: /^https:\/\/[a-z0-9.-]+\.bstatic\.com\//.test(String(m.zdjecie || "")) ? String(m.zdjecie).slice(0, 400) : ""};
+  }
+  if (Object.keys(nowe).length) out.nowe = nowe;
   if (!Object.keys(out).length && Object.keys(b || {}).length) return json(env, req, {blad: "Złe dane zmian."}, 400);
   const tresc = JSON.stringify({...out, zmieniono: new Date().toISOString(), kto}, null, 1) + "\n";
   const w = await gh(env, `repos/${DANE}/contents/${sciezka}`, {method: "PUT", body: JSON.stringify({
     message: `Zestaw konkurencji ${klient} (panel, ${kto})`, content: btoa(unescape(encodeURIComponent(tresc))), ...(stary ? {sha: stary.sha} : {})})});
   if (!w.ok) return json(env, req, {blad: `Nie udało się zapisać (GitHub ${w.status}). Spróbuj za chwilę.`}, 502);
   const d = await gh(env, `repos/${DANE}/actions/workflows/silnik-zestawy.yml/dispatches`, {
-    method: "POST", body: JSON.stringify({ref: "main", inputs: {etap: "ocen"}})});
+    method: "POST", body: JSON.stringify({ref: "main", inputs: {etap: "zmiany"}})});
   return json(env, req, {ok: true, przeliczenie: d.ok || d.status === 204});
 }
 
