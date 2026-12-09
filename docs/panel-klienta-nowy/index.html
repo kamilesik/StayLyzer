@@ -26,7 +26,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .dn{font-size:11px;color:var(--s);text-align:center}
 .dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:72px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
 .dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
-.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
+.miesbar{position:sticky;top:0;z-index:5;background:var(--w);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:4px 0 6px;border-bottom:1px solid var(--l)}.miesbar button{border:1px solid var(--l);background:var(--w);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.miesbar button.on{background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}.miesbar button.nav{color:#1f6feb}.miesbar button:disabled{opacity:.35;cursor:default}#mcB{top:var(--typbar-h,58px)}.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
 .dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
 .uzas{border:2px solid var(--a);border-radius:10px;padding:14px;margin-top:12px;background:var(--w)}
 .uzas ol{margin:6px 0 0;padding-left:20px}.uzas li{margin:3px 0}
@@ -117,7 +117,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   <div class="karta" data-strona="bazowy">
     <h2 id="tytKal"></h2><div class="typmini"></div>
     <div class="legenda">W każdym dniu: <b>propozycja</b> = cena bazowa Booking.com z tego kalendarza; <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
-    <div id="kalendarz"></div>
+    <div class="miesbar" id="mcB"></div><div id="kalendarz"></div>
   </div>
   <div class="karta" data-strona="bazowy"><p class="szary" id="zrodla" style="margin:0 0 10px"></p><button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button></div>
   <div data-strona="gotowy"><p class="szary" style="margin:0 0 8px">Kalendarz cen startowych 2027 do wpisania w Booking.com: cena bazowa z konkurencji poprawiona Waszą historią sprzedaży, wydarzeniami i tempem sprzedaży 2027. Metoda: <a href="https://claude.ai/artifact/XefQrncWHZpGk13riGyeHf" target="_blank" rel="noopener">opis metody</a>. Wybierz typ apartamentu.</p><div class="typyk" id="typyKartyG"></div><div class="strz" id="typyStrzG"></div></div>
@@ -127,7 +127,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <div class="przew"><table id="gotMies"></table></div>
     <h3>Dzień po dniu</h3>
     <div class="legenda">W każdym dniu: <b>propozycja</b> = cena do wpisania w Extranecie (Booking.com, promocje wyłączone); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik w cenie Booking.com; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027 (stan z dnia wyliczenia); min. = minimalny pobyt. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
-    <div id="gotKal"></div>
+    <div class="miesbar" id="mcG"></div><div id="gotKal"></div>
     <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
   </div>
 </div>
@@ -150,7 +150,14 @@ let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = fa
 const POKAZ_WWW = false;
 const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"]];
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
-let gotowy = null, wybranyG = null;
+let gotowy = null, wybranyG = null, miesiacKal = 5;
+// Przełącznik miesięcy kalendarza (jeden miesiąc naraz, wspólny dla kalendarza bazowego i gotowego)
+const MIES_KR = {4: "kwi", 5: "maj", 6: "cze", 7: "lip", 8: "sie", 9: "wrz", 10: "paź"};
+function pasekMiesiecy(id, odswiez) {
+  const b = (m, t, cl = "") => `<button class="${cl}" data-m="${m}" ${m < 4 || m > 10 ? "disabled" : ""}>${t}</button>`;
+  $(id).innerHTML = b(miesiacKal - 1, "‹ poprzedni", "nav") + [4, 5, 6, 7, 8, 9, 10].map(m => b(m, MIES_KR[m], m === miesiacKal ? "on" : "")).join("") + b(miesiacKal + 1, "następny ›", "nav");
+  $(id).querySelectorAll("button[data-m]").forEach(x => x.onclick = () => { miesiacKal = +x.dataset.m; wybrany = wybranyG = null; odswiez(); $(id).scrollIntoView({block: "start", behavior: "smooth"}); });
+}
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
@@ -301,7 +308,8 @@ function rysujGotowy() {
   }
   $("gotMies").innerHTML = h;
   let k = "";
-  for (let m = 4; m <= 10; m++) {
+  pasekMiesiecy("mcG", rysujGotowy);
+  for (let m = miesiacKal; m <= miesiacKal; m++) {
     const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
     const rb = (dane?.dni || []).filter(d => d.osob === typ && +d.dzien.slice(5, 7) === m), gm = Object.fromEntries(r.map(d => [d.dzien, d]));
@@ -511,7 +519,7 @@ function rysujKonkurencje() {
 
 function rysujStrony() {
   $("strony").innerHTML = STRONY.map(([k, n], i) => `<button class="${k === strona ? "on" : ""}" data-s="${k}"><span class="nr">${i + 1}</span>${n}</button>`).join("");
-  $("strony").querySelectorAll("button").forEach(b => b.onclick = () => { strona = b.dataset.s; history.replaceState(null, "", "#" + strona); rysujStrony(); window.scrollTo(0, 0); });
+  $("strony").querySelectorAll("button").forEach(b => b.onclick = () => { strona = b.dataset.s; history.replaceState(null, "", "#" + strona); if (strona === "bazowy" && dane) rysuj(); else rysujStrony(); window.scrollTo(0, 0); });
   document.querySelectorAll("[data-strona]").forEach(el => el.hidden = el.dataset.strona !== strona);
   $("typy").parentElement.hidden = ["gotowy", "konkurencja", "analiza"].includes(strona);
   if (strona === "gotowy") rysujGotowy();
@@ -558,7 +566,8 @@ function rysuj() {
   const prz = dni.find(d => d.dzien === "2027-05-12" && d.konkurencja.length >= 5) || dni.find(d => d.konkurencja.length >= 5);
   if (prz) { $("przykDzien").textContent = `${dataPl(prz.dzien)}, apartament ${typ}-osobowy`; $("przykWykres").innerHTML = wykres(prz); }
   let k = "";
-  for (let m = 4; m <= 10; m++) {
+  pasekMiesiecy("mcB", rysuj);
+  for (let m = miesiacKal; m <= miesiacKal; m++) {
     const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
     k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${wykresMiesiaca(r)}<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
