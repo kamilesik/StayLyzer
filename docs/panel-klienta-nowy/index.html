@@ -58,11 +58,13 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .tk{display:flex;flex-direction:column;justify-content:flex-start;background:var(--w);border:1px solid var(--l);border-radius:10px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .tk:hover{border-color:var(--a)}.tk.on{border:2px solid var(--a);background:#f3f8ff;padding:13px}
 .tk h3{margin:0 0 8px;font-size:16px}.tk .r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef0f3;padding:4px 0;font-size:13px}.tk .r span{color:var(--s)}
-.tk .r b{text-align:right}.tk .p{margin-top:auto;position:relative;top:10px;margin-bottom:10px;text-align:center;border-radius:8px;padding:7px;font-weight:600;background:#eef0f3}.tk.on .p{background:var(--a);color:#fff}
+.tk .r b{text-align:right}.tk .p{margin-top:auto;position:relative;top:10px;margin-bottom:10px;text-align:center;border-radius:8px;padding:7px;font-weight:600;background:var(--g);color:#fff}.tk:hover .p{filter:brightness(1.1)}.tk.on .p{background:none;color:var(--a);padding:7px 0}
 .strz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:16px}.strz div{justify-self:center;width:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:14px solid transparent}.strz div.on{border-top-color:var(--a)}
 .karta.ramka{border:2px solid var(--a)}
 details.zw{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--w)}details.zw>summary{cursor:pointer;color:var(--a);font-weight:600}details.zw[open]>summary{margin-bottom:6px}
 @media(max-width:800px){.typyk{grid-template-columns:1fr}.strz{display:none}}
+.dodajp{border:2px solid var(--g);background:#ecf8f1;border-radius:10px;padding:12px 14px;margin:12px 0}.dodajp b{color:var(--g);font-size:16px}
+.dodajp input{display:block;width:100%;max-width:560px;padding:10px 12px;font:inherit;font-size:16px;border:2px solid var(--g);border-radius:8px;margin-top:8px;background:#fff}.dodajp input:focus{outline:3px solid #1a7f4b33}
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
@@ -90,8 +92,8 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   <div class="karta ramka" id="kartaKonk" data-strona="konkurencja">
     <h2 id="tytKonk"></h2>
     <div class="opis" id="konkOpis"></div>
-    <div class="filtr"><b>Dodaj ogłoszenie z Booking.com</b> <span class="szary">(dowolne, także spoza Jastarni; wpiszcie nazwę)</span><br>
-      <input id="szukajObiekt" autocomplete="off" placeholder="np. Willa Cove Jastarnia" style="width:100%;max-width:420px;padding:7px;font:inherit;border:1px solid var(--l);border-radius:6px;margin-top:6px">
+    <div class="dodajp"><b>＋ Dodaj ogłoszenie z Booking.com</b> <span class="szary">(dowolne, także spoza Jastarni; wpiszcie nazwę, a potem wybierzcie z listy)</span><br>
+      <input id="szukajObiekt" autocomplete="off" placeholder="🔍  np. Willa Cove Jastarnia">
       <div id="szukajWyniki"></div></div>
     <div id="konkFiltr"></div>
     <div class="przew"><table class="zest" id="konkTab"></table></div>
@@ -243,14 +245,14 @@ function rysujKartyTypow() {
     const c = z.klient, n = s => z.obiekty.filter(o => s.includes(o.status)).length, mm = medMies(z);
     const cena = m => mm[m] ? `${zl(mm[m][0])} <span class="szary">(${mm[m][1]} ogł.)</span>` : "–";
     return `<button class="tk ${on}" data-t="${t}"><h3>Apartament ${t}-osobowy</h3>
-      <div class="r"><span>Wasze lokale</span><b>${c.lokali}${c.m2 ? ` · ${przec(c.m2)} m²` : ""}</b></div>
+      <div class="r"><span>Wasze apartamenty</span><b>${c.lokali} ${c.lokali === 1 ? "apartament" : c.lokali < 5 ? "apartamenty" : "apartamentów"}${c.m2 ? `, ok. ${przec(Math.round(c.m2))} m² (mediana)` : ""}</b></div>
       <div class="r"><span>Ocena gości</span><b>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></b></div>
-      <div class="r"><span>Konkurencja w obliczeniach</span><b>${n(["w_obliczeniach", "dodany"])}</b></div>
+      <div class="r"><span>Liczba obiektów konkurencji</span><b>${n(["w_obliczeniach", "dodany"])}</b></div>
       <div class="r"><span>Promień</span><b>${z.promien_km ? `${przec(z.promien_km)} km` : "cała Jastarnia"}</b></div>
-      ${z.wiekszy_typ ? `<div class="r"><span>Dołożone większe</span><b>${z.wiekszy_typ.osob}-osobowe</b></div>` : ""}
+      ${z.wiekszy_typ ? `<div class="r" style="display:block"><span>Za mało ${t}-osobowych apartamentów w okolicy, dlatego wybraliśmy również ${z.wiekszy_typ.osob}-osobowe (ich cena liczy się bez zmian).</span></div>` : ""}
       <div class="r"><span>Mediana konkurencji: maj</span><b>${cena(5)}</b></div>
       <div class="r"><span>Mediana konkurencji: lipiec</span><b>${cena(7)}</b></div>
-      <div class="p">${on ? "Pokazany niżej ▾" : "Pokaż ten typ"}</div></button>`; }).join("");
+      <div class="p">${on ? "Wybrany: szczegóły niżej ▾" : "Wybierz"}</div></button>`; }).join("");
   $("typyStrz").innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
   $("typyKarty").querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
 }
@@ -288,8 +290,8 @@ async function zapiszZmiany() {
     if (!r.ok) throw new Error(j.blad || r.status);
     zmianyZapisane = JSON.stringify(zmiany);
     $("konkZmiany").hidden = false;
-    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw i kalendarz cen przeliczają się teraz (ok. 3 minuty, z nowym ogłoszeniem do 10 minut). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
-  } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${e.message}. Spróbuj za chwilę.`; }
+    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zmiany zapisują się i zestaw oraz kalendarz cen przeliczają się teraz (ok. 5 minut, z nowym ogłoszeniem do 10 minut). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
+  } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${String(e.message).replace(/\.?\s*Spróbuj za chwilę\.?$/, "")}. Spróbuj za chwilę.`; }
 }
 function rysujFiltr(z) {
   const f = filtryTypu();
@@ -360,7 +362,7 @@ function rysujKonkurencje() {
       ${z.wiekszy_typ ? `<li><b>większe apartamenty:</b> ${z.wiekszy_typ.opis}</li>` : ""}${z.uwaga ? `<li><b>uwaga:</b> ${z.uwaga}</li>` : ""}
       <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li></ul>
     <p><b>Ocena, udogodnienia, metraż, minimalny pobyt i cena</b> nie decydują automatycznie o niczym. Są w tabeli, żebyście mogli sami ocenić ogłoszenia: możecie ustawić filtr (niżej) albo dodać lub usunąć pojedyncze ogłoszenie. Zmiana zostaje na stałe i przelicza kalendarz cen. Przed pojedynczą błędną ceną na portalu chroni mediana: jedno ogłoszenie prawie jej nie przesuwa.</p></details>
-    <details class="zw"><summary>Jak czytać tabelę (rozwiń)</summary><p class="szary">Nazwa ogłoszenia to link do Booking.com (termin 8–11 czerwca 2027, ${typ} osoby dorosłe). Kliknij nagłówek kolumny, żeby posortować.</p>
+    <details class="zw"><summary>Jak czytać tabelę (rozwiń)</summary><p class="szary">Nazwa ogłoszenia to link do Booking.com z wpisanym terminem 8–11 czerwca 2027 (wtorek–piątek, 3 noce) i ${typ} osobami dorosłymi. Link musi mieć jakiś termin, żeby Booking.com pokazał ceny i wolne apartamenty; wybraliśmy zwykły dzień tygodnia w czerwcu, bo wtedy większość ogłoszeń ma wolne lokale, a 3 noce mieszczą się w minimalnym pobycie prawie wszystkich. Termin możecie zmienić na stronie Booking.com. Kliknij nagłówek kolumny, żeby posortować.</p>
     <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni i minimalny pobyt w tym miesiącu (mediana dni przyjazdu, „n.” = nocy). Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p></details>`;
   const f = filtryTypu();
   $("konkFiltr").innerHTML = rysujFiltr(z);
