@@ -205,7 +205,7 @@ const KLUCZOWE = {klimatyzacja: "klimatyzacja", parking: "parking", basen: "base
 const przec = v => String(v).replace(".", ",");
 // cena miesiąca: mediana dni z wolnym lokalem, za noc, bez opłaty miejscowej; mniej niż 3 dni = „–” (za mało, żeby mówić o cenie miesiąca)
 const komMies = cm => [4, 5, 6, 7, 8, 9, 10].map(m => { const x = (cm || {})[m];
-  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni</span>` : "–"}</td>`; }).join("");
+  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem; minimalny pobyt: mediana dni przyjazdu` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni${x[2] != null ? ` · min. ${przec(x[2])} n.` : ""}</span>` : "–"}</td>`; }).join("");
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const zmTypu = () => (zmiany[typ] = zmiany[typ] || {dodaj: [], usun: [], filtry: {}});
 const filtryTypu = () => ({udogodnienia: [], ocena_min: null, km_max: null, ...((zmiany[typ] || {}).filtry || {})});
@@ -292,7 +292,8 @@ function rysujKonkurencje() {
       <li>${c.lokali} ${c.lokali === 1 ? "lokal" : "lokale"}, ${c.m2 ? przec(c.m2) + " m² (mediana)" : "metraż nieznany"}</li>
       <li>ocena gości ${c.ocena ? przec(c.ocena) : "–"} (${c.opinii} opinii)</li>
       <li>udogodnienia: ${(c.udogodnienia || []).length} pozycji na Booking.com; z najważniejszych: ${kl}</li>
-      <li>minimalny pobyt w sezonie (mediana): ${noce(c.min_pobyt)}</li></ul>
+      <li>minimalny pobyt na Booking.com (dzień przyjazdu, tylko dni dziś wolne): ${(c.min_pobyt_okresy || []).length ? (c.min_pobyt_okresy || []).map(([a, b, n]) => `${a === b ? `${+a.slice(8)}.${a.slice(5, 7)}` : `${+a.slice(8)}.${a.slice(5, 7)}–${+b.slice(8)}.${b.slice(5, 7)}`}: ${noce(n)}`).join("; ") : "brak wolnych dni"}</li></ul>
+    <p class="szary" style="margin-top:-4px">Co wiemy z Booking.com o minimalnym pobycie: kalendarz ogłoszenia podaje dla każdego dnia przyjazdu, ile nocy trzeba co najmniej zarezerwować przy przyjeździe tego dnia. Wartość jest dla całego ogłoszenia (nie dla pojedynczego apartamentu) i widać ją tylko dla dni, w które da się dziś przyjechać; dni zajęte albo zamknięte jej nie mają. Booking.com nie pokazuje maksymalnego pobytu ani zakazu wyjazdu w dany dzień.</p>
     <p><b>Kto jest konkurencją</b> (ta sama zasada dla każdego obiektu, bez ocen i bez porównywania cen)</p><ul class="punkty">
       <li>ogłoszenie z Jastarni na Booking.com, cały apartament z aneksem lub kuchnią</li>
       <li>dokładnie na ${typ} gości${z.wiekszy_typ ? ` (oraz na ${z.wiekszy_typ.osob}, patrz niżej)` : ""}</li>
@@ -303,7 +304,7 @@ function rysujKonkurencje() {
       <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li></ul>
     <p><b>Ocena, udogodnienia, metraż, minimalny pobyt i cena</b> nie decydują automatycznie o niczym. Są w tabeli, żebyście mogli sami ocenić ogłoszenia: możecie ustawić filtr (niżej) albo dodać lub usunąć pojedyncze ogłoszenie. Zmiana zostaje na stałe i przelicza kalendarz cen. Przed pojedynczą błędną ceną na portalu chroni mediana: jedno ogłoszenie prawie jej nie przesuwa.</p>
     <p class="szary">Nazwa ogłoszenia to link do Booking.com (termin 8–11 czerwca 2027, ${typ} osoby dorosłe). Kliknij nagłówek kolumny, żeby posortować.</p>
-    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni. Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p>`;
+    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni i minimalny pobyt w tym miesiącu (mediana dni przyjazdu, „n.” = nocy). Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p>`;
   const f = filtryTypu();
   $("konkFiltr").innerHTML = rysujFiltr(z);
   $("konkFiltr").querySelectorAll("input[data-u]").forEach(i => i.onchange = () => ustawFiltr(ff => { ff.udogodnienia = ff.udogodnienia.filter(x => x !== i.dataset.u); if (i.checked) ff.udogodnienia.push(i.dataset.u); }));
@@ -320,9 +321,9 @@ function rysujKonkurencje() {
   const fk = KLUCZ[sortKonk.k] || KLUCZ.status;
   lista.sort((x, y) => { const a = fk(x), b = fk(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
   const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}">${t}${sortKonk.k === k ? (sortKonk.kier > 0 ? " ▲" : " ▼") : ""}</th>`;
-  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th></th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
+  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th></th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt<br>(mediana maj–wrz)")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
-  h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td></td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td>${noce(c.min_pobyt)}</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
+  h += `<tr class="wy"><td><b>Wy</b> (Wasz Booking.com dziś)</td><td></td><td></td><td></td><td>${typ} os., ${c.m2 ? przec(c.m2) + " m²" : ""}</td><td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td class="szary">w miesiącach →</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
   const wObl = z.obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status));
   const medM = Object.fromEntries([4, 5, 6, 7, 8, 9, 10].map(m => {
     const v = wObl.map(o => (o.ceny_miesiace || {})[m]).filter(x => x && x[1] >= 3).map(x => x[0]);
