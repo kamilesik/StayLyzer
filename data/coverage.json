@@ -1,7 +1,7 @@
 {
  "g815488-d12535581": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
+  "last_price": "2026-12-10",
   "last_probe": "2026-12-06",
   "open_until": "2027-09-24",
   "since": "2026-12-06",
@@ -25,7 +25,7 @@
  },
  "g815488-d15828037": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
+  "last_price": "2026-12-10",
   "last_probe": "2026-12-08",
   "open_until": "2027-09-13",
   "since": "2026-12-08",
@@ -33,8 +33,8 @@
  },
  "g815488-d15847702": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-09-28",
   "since": "2026-12-03",
   "status": "active"
@@ -89,24 +89,24 @@
  },
  "g815488-d23284300": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
   "status": "active"
  },
  "g815488-d23791593": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
   "status": "active"
  },
  "g815488-d26578160": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
   "status": "active"
@@ -121,15 +121,15 @@
  },
  "g815488-d4508810": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
   "status": "active"
  },
  "g815488-d4739436": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
+  "last_price": "2026-12-10",
   "last_probe": "2026-12-07",
   "open_until": "2027-09-28",
   "since": "2026-12-07",
@@ -137,8 +137,8 @@
  },
  "g815488-d617599": {
   "empty_probes": 0,
-  "last_price": "2026-12-09",
-  "last_probe": "2026-12-03",
+  "last_price": "2026-12-10",
+  "last_probe": "2026-12-10",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
   "status": "active"
