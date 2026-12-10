@@ -254,7 +254,7 @@ async function przeliczanie(env, req, klient) {
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
-const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json"};
+const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json"};
 
 // Zmiany zestawu konkurencji przez klienta (silnik/zestawy.py): klienci/<id>/konkurencja/zmiany.json
 // {"4": {"dodaj": [booking_id], "usun": [booking_id]}, ...}. Po zapisie przeliczenie zestawów i kalendarza cen bez zapytań do Booking.com.

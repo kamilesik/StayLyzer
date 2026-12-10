@@ -12,6 +12,7 @@ const PLIKI = {
   "klienci/inny/skrot.json": JSON.stringify({klient: "inny", nazwa: "Inny", uwagi: []}),
   "monitoring/panel.json": JSON.stringify({miejscowosci: []}),
   "klienci/mikroklimat/kalendarz-2027.json": JSON.stringify({klient: "mikroklimat", dni: []}),
+  "klienci/mikroklimat/konkurencja/tempo.json": JSON.stringify({klient: "mikroklimat", odczyty: []}),
 };
 let zapisane = null;
 const wyzwolone = [];
@@ -37,6 +38,9 @@ assert.equal((await zapytaj("/panel/mikroklimat", "zly")).status, 401);
 assert.equal((await zapytaj("/panel/mikroklimat")).status, 401);
 assert.equal((await zapytaj("/panel/mikroklimat", "admin")).status, 200, "administrator widzi każdy panel");
 assert.equal((await zapytaj("/panel/inny", "admin")).status, 200);
+// tempo sprzedaży konkurencji: kod klienta tak, kod innego klienta nie
+assert.equal((await (await zapytaj("/panel/mikroklimat/tempo", "kod-klienta-1")).json()).klient, "mikroklimat");
+assert.equal((await zapytaj("/panel/inny/tempo", "kod-klienta-1")).status, 401);
 // kalendarz cen 2027: kod klienta i administrator; inne nazwy plików nie wychodzą
 assert.equal((await (await zapytaj("/panel/mikroklimat/kalendarz-2027", "kod-klienta-1")).json()).klient, "mikroklimat");
 assert.equal((await zapytaj("/panel/mikroklimat/kalendarz-2027", "admin")).status, 200);
