@@ -26,7 +26,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .dn{font-size:11px;color:var(--s);text-align:center}
 .dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:72px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
 .dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
-.miesbar{position:sticky;top:0;z-index:5;background:var(--w);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:4px 0 6px;border-bottom:1px solid var(--l)}.miesbar button{border:1px solid var(--l);background:var(--w);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.miesbar button.on{background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}.miesbar button.nav{color:#1f6feb}.miesbar button:disabled{opacity:.35;cursor:default}#mcB{top:var(--typbar-h,58px)}.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
+.miesbar{position:sticky;top:0;z-index:5;background:var(--w);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:4px 0 6px;border-bottom:1px solid var(--l)}.miesbar button{border:1px solid var(--l);background:var(--w);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.miesbar button.on{background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}.miesbar button.nav{color:#1f6feb}.miesbar button:disabled{opacity:.35;cursor:default}#mcB{top:var(--typbar-h,58px)}th.k-www,td.k-www{background:#e9f7ee}.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .www{font-size:12px;color:#1b7a3e;font-weight:600;margin-bottom:2px}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
 .dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
 .uzas{border:2px solid var(--a);border-radius:10px;padding:14px;margin-top:12px;background:var(--w)}
 .uzas ol{margin:6px 0 0;padding-left:20px}.uzas li{margin:3px 0}
@@ -116,7 +116,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   </div>
   <div class="karta" data-strona="bazowy">
     <h2 id="tytKal"></h2><div class="typmini"></div>
-    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena bazowa Booking.com z tego kalendarza; <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
+    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena bazowa Booking.com z tego kalendarza; <b>WWW</b> = cena na stronie (Booking.com − 14%); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027. Kliknij dzień, żeby zobaczyć, z czego wynika cena.<span style="background:#fff8e6"></span>lipiec–sierpień (min. 7 nocy)<span style="background:#f1f3f5"></span>kwiecień i październik (dotąd zamknięte)</div>
     <div class="miesbar" id="mcB"></div><div id="kalendarz"></div>
   </div>
   <div class="karta" data-strona="bazowy"><p class="szary" id="zrodla" style="margin:0 0 10px"></p><button class="btn" id="csv">Pobierz cały kalendarz (CSV)</button></div>
@@ -129,7 +129,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <p class="szary" style="margin-top:-4px">Daty wyznacza kalendarz (święta ruchome, koniec roku szkolnego), ta sama zasada co roku. Obłożenie: cały obiekt (9 apartamentów), te same noce w latach 2024–2026 według zeszytów; „reszta miesiąca” = pozostałe noce tego miesiąca. Ceny: mediana nocy okresu dla wybranego typu. Kliknij nazwę, żeby przejść do miesiąca.</p>
     <div class="przew"><table id="gotOkresy"></table></div>
     <h3>Dzień po dniu</h3>
-    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena do wpisania w Extranecie (Booking.com, promocje wyłączone); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik w cenie Booking.com; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027 (stan z dnia wyliczenia); min. = minimalny pobyt. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
+    <div class="legenda">W każdym dniu: <b>propozycja</b> = cena do wpisania w Extranecie (Booking.com, promocje wyłączone); <b>WWW</b> = cena na stronie (Booking.com − 14%); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik w cenie Booking.com; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027 (stan z dnia wyliczenia); min. = minimalny pobyt. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
     <div class="miesbar" id="mcG"></div><div id="gotKal"></div>
     <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
   </div>
@@ -149,8 +149,8 @@ const zmiana = z => z == null ? "–" : `<span class="${z > 0 ? "plus" : z < 0 ?
 const dataPl = k => { const d = new Date(k + "T12:00"); return `${d.toLocaleDateString("pl-PL", {weekday: "long"})}, ${+k.slice(8)} ${MIESD[+k.slice(5, 7)]}`; };
 const czystyKod = v => String(v || "").replace(/[\s"']/g, "");
 let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = false;
-// Ceny strony WWW ukryte do czasu ustalenia rozliczeń podatkowych (prośba Kamila, 9.12.2026).
-const POKAZ_WWW = false;
+// Ceny strony WWW: Booking.com − 14%, obie z VAT (decyzja Kamila 10.12.2026).
+const POKAZ_WWW = true;
 const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"]];
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
 let gotowy = null, wybranyG = null, miesiacKal = 5;
@@ -248,7 +248,7 @@ function opisKolumn() {
   <dt>[5] Różnica</dt><dd>[1] wobec [3], w procentach. Plus: algorytm proponuje drożej niż macie dziś na Booking.com.</dd>
   <dt>[6] Konkurencja: 25.–75. percentyl</dt><dd>Ceny obiektów konkurencji z Booking.com w tej samej mierze co [1] (za noc, z VAT, po ich promocjach; w lipcu–sierpniu przeliczone na pobyt 7 nocy). Dla każdego dnia: granice środkowej połowy obiektów (wyjaśnienie z wykresem w zakładce „Konkurencja”), potem mediana dni miesiąca.</dd>
   <dt>[7] Obiektów konkurencji w cenie dnia</dt><dd>Liczone osobno dla każdego dnia miesiąca jako dnia przyjazdu, z odczytu kalendarzy konkurencji z Booking.com z dnia ${dane.zrodla?.kalendarz_konkurencji || "–"}. Każdego dnia liczymy, ile obiektów konkurencji ma wolny apartament tego typu z możliwym przyjazdem i bierze udział w medianie tego dnia; kolumna pokazuje najmniejszą i największą z tych liczb w miesiącu. Liczba zmienia się z dnia na dzień, bo część obiektów ma ten dzień już sprzedany, zamknięty albo nie przyjmuje w nim przyjazdów. Pokazujemy ją, bo mówi, na ilu cenach stoi mediana: im mniej obiektów, tym mniej pewna cena. Konkurencja to ogłoszenia z zestawu dobranego dla tego typu (zakładka „Konkurencja”: ${zestawy?.typy?.[typ]?.w_obliczeniach?.length ?? "–"} ogłoszeń). Każde ogłoszenie ma jeden głos (mediana jego wolnych apartamentów tego typu), żeby ogłoszenie z 17 apartamentami nie przegłosowało małych obiektów.</dd>
-  ${POKAZ_WWW ? `<dt>[8] Strona WWW, nasza propozycja: mediana dni</dt><dd>Cena algorytmu, nie z Excela: cena Booking.com × ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")}. Dlaczego ten mnożnik: z 1000 zł na Booking.com zostaje 1000 − VAT 74 − prowizja 120 = 806 zł; z 1000 zł na stronie zostaje 1000 − VAT 74 = 926 zł. Żeby zostało tyle samo, cena na stronie = 806 / 926 = ${(dane.wsp_strony || 0.870).toFixed(3).replace(".", ",")} ceny Booking.com. Gość płaci mniej na stronie, a Wy zarabiacie tyle samo. ${excelStrona()}</dd>
+  ${POKAZ_WWW ? `<dt>[8] Strona WWW, nasza propozycja: mediana dni</dt><dd>Cena algorytmu, nie z Excela: cena Booking.com − 14% (Wasza decyzja z 10.12.2026). Obie ceny są z VAT, więc VAT nie zmienia tego przeliczenia. Zaokrąglona do 5 zł. ${excelStrona()}</dd>
   <dt>[9] Excel: cennik strona 2027</dt><dd>Cena z Cennik.xlsx, wiersz „strona”, rok 2027.</dd>
   <dt>[10] Różnica</dt><dd>[8] wobec [9].</dd>` : ""}
   <dt>[11] Minimalny pobyt: nasza propozycja</dt><dd>Lipiec–sierpień 7 nocy (powód podany przy każdym dniu lipca i sierpnia). Pozostałe miesiące: mediana minimalnych pobytów obiektów konkurencji w dniu przyjazdu, nie mniej niż 2 noce.</dd>
@@ -287,28 +287,31 @@ function rysujGotowy() {
     const d = gotowy.dni.filter(x => x.osob === t && x.booking), mm = (m, f) => { const v = d.filter(x => +x.dzien.slice(5, 7) === m).map(f).filter(Boolean); return v.length ? zl(med(v)) : "–"; };
     return `<p class="szary" style="margin:0 0 4px;font-size:12px">mediana dni, za noc: maj / lipiec / wrzesień</p>
       <div class="r"><span>Cena do Extranetu</span><b>${mm(5, x => x.booking)} / ${mm(7, x => x.booking)} / ${mm(9, x => x.booking)}</b></div>
+      <div class="r"><span>Strona WWW (−14%)</span><b>${mm(5, x => x.strona)} / ${mm(7, x => x.strona)} / ${mm(9, x => x.strona)}</b></div>
       <div class="r"><span>Excel dziś</span><b>${mm(5, x => x.excel_booking)} / ${mm(7, x => x.excel_booking)} / ${mm(9, x => x.excel_booking)}</b></div>
       <div class="r"><span>Konkurencja: mediana</span><b>${mm(5, x => x.rynek_mediana)} / ${mm(7, x => x.rynek_mediana)} / ${mm(9, x => x.rynek_mediana)}</b></div>`; });
   $("tytGot").textContent = `Kalendarz gotowy 2027: apartament ${typ}-osobowy`;
   $("gotOpis").innerHTML = `<ul class="punkty">
     <li><b>Cena do Extranetu</b> = cena dla gościa, bo promocje Booking.com wyłączamy (Wasza decyzja). Stawka bezzwrotna: −10%.</li>
-    <li><b>Wasza historia</b> (obłożenie 2024–2026) wybiera pozycję wśród cen konkurencji i ogranicza zmianę wobec Excela: w okresach zawsze pełnych do +15%, w słabych bez podwyżek.</li>
+    <li><b>Wasza historia:</b> obłożenie tej nocy w latach 2024–2026 wybiera pozycję wśród cen konkurencji, a ceny, które goście naprawdę zapłacili w 2026 r. za te noce, są kotwicą (Excel jest tylko punktem odniesienia).</li>
+    <li><b>Tempo 2027:</b> gdy termin sprzedaje się szybciej niż w typowym roku o tej porze, cena rośnie o 1% za każde 2 punkty procentowe przewagi (od 10 punktów, najwyżej +20%). Gdy wolniej, nie obniżamy z góry.</li>
     <li><b>Długie weekendy i okresy sezonu</b> (majówka, Boże Ciało, początek i koniec wakacji): obłożenie liczone dla tych konkretnych nocy z poprzednich lat (ten sam odstęp od święta), a nie dla całego miesiąca. Lista z liczbami niżej.</li>
     <li><b>Kwiecień i październik</b> to tylko potencjał (obiekt dotąd zamknięty): mediana konkurencji, bez historii.</li>
-    <li><b>Ostatnie 30 dni</b> (maj, czerwiec, wrzesień): do tej ceny schodzimy stopniowo, jeśli tydzień jest poniżej celu. To robi już cena dynamiczna.</li></ul>
-    <p class="szary">Wyliczono ${esc(gotowy.wygenerowano)} z odczytu konkurencji ${esc(gotowy.zrodla?.konkurencja || "–")}. Ceny strony WWW są ukryte do ustalenia rozliczeń.</p>`;
-  let h = `<tr><th>Miesiąc</th><th class="k-prop">Cena do Extranetu:<br>mediana dni</th><th>najniższa –<br>najwyższa</th><th class="k-ex">Excel dziś:<br>mediana dni</th><th>Zmiana<br>wobec Excela</th><th>Stawka<br>bezzwrotna</th>
-    <th class="k-konk">Konkurencja:<br>mediana dni</th><th>Wasze obłożenie<br>2024–2026</th><th>Pozycja<br>na rynku</th><th>Min. pobyt</th><th>Ostatnie 30 dni:<br>do ceny</th><th>Zajęte 2027 dziś / typowo<br>(cały obiekt, 9 apt.; mediana dni)</th></tr>`;
+    <li><b>Ostatnie 30 dni</b> (maj, czerwiec, wrzesień): do tej ceny (mediana rynku) schodzimy stopniowo, jeśli tydzień jest poniżej celu. Konkurencja w 2026 r. nie obniżała cen w ostatnich 30 dniach. To robi już cena dynamiczna.</li></ul>
+    <p class="szary">Wyliczono ${esc(gotowy.wygenerowano)} z odczytu konkurencji ${esc(gotowy.zrodla?.konkurencja || "–")}. Cena na stronie WWW = cena Booking.com − 14% (obie z VAT).</p>`;
+  let h = `<tr><th>Miesiąc</th><th class="k-prop">Cena do Extranetu<br>(Booking.com): mediana dni</th><th class="k-www">Strona WWW<br>(−14%): mediana dni</th><th>najniższa –<br>najwyższa</th><th>Zapłacone w 2026<br>za te noce (kotwica)</th><th class="k-ex">Excel (odniesienie):<br>mediana dni</th><th>Zmiana<br>wobec Excela</th><th>Stawka<br>bezzwrotna</th>
+    <th class="k-konk">Konkurencja:<br>mediana dni</th><th>Wasze obłożenie<br>2024–2026</th><th>Pozycja<br>na rynku</th><th>Min. pobyt</th><th>Ostatnie 30 dni:<br>do ceny</th><th>Tempo: zajęte 2027 dziś / typowo<br>o tej porze (cały obiekt)</th><th>Dopłata<br>za tempo</th></tr>`;
   for (let m = 4; m <= 10; m++) {
     const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const b = med(r.map(d => d.booking)), ex = med(r.filter(d => d.excel_booking).map(d => d.excel_booking));
     const ob = r.filter(d => d.oblozenie_hist != null), l30 = r.filter(d => d.ostatnie_30_dni);
-    h += `<tr><td>${MIES[m]}${r[0].potencjal ? `<br><span class="szary" style="font-size:11px">potencjał</span>` : ""}</td><td class="k-prop"><b>${zl(b)}</b></td>
-      <td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td><td class="k-ex">${zl(ex)}</td><td>${zmiana(proc(b, ex))}</td>
+    h += `<tr><td>${MIES[m]}${r[0].potencjal ? `<br><span class="szary" style="font-size:11px">potencjał</span>` : ""}</td><td class="k-prop"><b>${zl(b)}</b></td><td class="k-www"><b>${zl(med(r.map(d => d.strona)))}</b></td>
+      <td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td><td>${r.some(d => d.kotwica) ? zl(med(r.filter(d => d.kotwica).map(d => d.kotwica))) : "–"}</td><td class="k-ex">${zl(ex)}</td><td>${zmiana(proc(b, ex))}</td>
       <td>${zl(med(r.map(d => d.bezzwrotna)))}</td><td class="k-konk">${zl(med(r.map(d => d.rynek_mediana)))}</td>
       <td>${ob.length ? Math.round(med(ob.map(d => d.oblozenie_hist))) + "%" : "–"}</td><td>${ob.length ? med(ob.map(d => d.pozycja_percentyl)) + ". percentyl" : "mediana"}</td>
       <td>${noce(med(r.map(d => d.min_pobyt)))}</td><td>${l30.length ? zl(med(l30.map(d => d.ostatnie_30_dni))) : "–"}</td>
-      <td>${med(r.map(d => d.zajete_2027))} / ${przec(Math.round(10 * med(r.map(d => d.zajete_typowo))) / 10)}</td></tr>`;
+      <td>${Math.round(med(r.map(d => d.tempo_2027_proc ?? 0)))}% / ${Math.round(med(r.map(d => d.tempo_typowo_proc ?? 0)))}%</td>
+      <td>${(() => { const v = r.map(d => d.tempo_doplata || 0), n = v.filter(x => x > 0).length; return n ? `do +${Math.round(100 * Math.max(...v))}% (${n} dni)` : "–"; })()}</td></tr>`;
   }
   $("gotMies").innerHTML = h;
   const ok = gotowy.okresy || [], dk = x => `${+x.slice(8)}.${x.slice(5, 7)}`;
@@ -329,7 +332,7 @@ function rysujGotowy() {
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : d.potencjal ? "poza" : "", bz = rb.find(x => x.dzien === d.dzien);
-      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div>${komorka(d, bz)}<div class="st">min. ${d.min_pobyt} n.</div></button>`;
+      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka(d, bz)}<div class="st">min. ${d.min_pobyt} n.</div></button>`;
     }
     k += "</div></div>";
     const w = wybranyG && +wybranyG.slice(5, 7) === m ? r.find(x => x.dzien === wybranyG) : null;
@@ -338,7 +341,7 @@ function rysujGotowy() {
   $("gotKal").innerHTML = k;
   $("gotKal").querySelectorAll(".dz[data-g]").forEach(b => b.onclick = () => { wybranyG = wybranyG === b.dataset.g ? null : b.dataset.g; rysujGotowy(); });
   $("csvG").onclick = () => {
-    const kol = ["dzien", "osob", "booking", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
+    const kol = ["dzien", "osob", "booking", "strona", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
     const e = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const txt = [kol.join(";"), ...gotowy.dni.filter(d => d.booking).map(d => kol.map(c => e(c === "uzasadnienie" ? d[c].join(" | ") : d[c])).join(";"))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], {type: "text/csv"})); a.download = `${KLIENT}-kalendarz-gotowy-2027.csv`; a.click();
@@ -586,7 +589,7 @@ function rysuj() {
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}${POKAZ_WWW ? `<div class="st">WWW ${d.strona}</div>` : ""}</button>`;
+      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}${POKAZ_WWW ? `<div class="st">WWW ${d.strona}</div>` : ""}</button>`;
     }
     k += "</div></div>";
     if (wybrany && +wybrany.slice(5, 7) === m) k += szczegoly(dni.find(x => x.dzien === wybrany));
