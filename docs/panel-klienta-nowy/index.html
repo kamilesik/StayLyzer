@@ -32,7 +32,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .leg.on .pole{background:#1f6feb;border-color:#1f6feb}.leg.on .pole::after{content:"✓"}.leg:not(.on){color:#8a96a3}.leg:not(.on) i{opacity:.35}
 .wyrk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}.wk{border:1px solid #e2dcf8;background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}.wk.brak{background:#fafafa}.wk .ft{height:110px;background:#eef0f3 center/cover no-repeat;position:relative}.wk .ft .kol{position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
 .wk .tr{padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;flex:1}.wk .tr a{font-weight:600;font-size:13.5px;color:#1f2933}.bd{display:inline-block;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600}.bd.ok{background:#e6f4ea;color:#1b7a3e}.bd.nie{background:#fdecea;color:#b42318}.bd.sz{background:#eef0f3;color:#5b6776}.bd.zm{background:#fff4d6;color:#8a5a00}.wk .mala{align-self:flex-start;margin-top:auto}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
-.dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
+.dz.puste{visibility:hidden}.dz.ka{min-height:0;padding:6px;font-size:11.5px;line-height:1.3;display:flex;flex-direction:column;gap:2px;overflow:hidden}.dz.ka .dd{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.dz.ka .dd b{font-size:14px;color:#1f2933}.dz.ka .dd .tp{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dz.ka .wd{font-size:10.5px;color:#8a5a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbox{border:2px solid #e8a33d;background:#fff8eb;border-radius:7px;padding:3px 6px}.cbox .l{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.cbox small{font-size:9.5px;color:#7a5a20;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}.cbox .cb{font-size:16px;font-weight:800;color:#7a4c06}.cbox .cw{font-size:13.5px;font-weight:700;color:#1b7a3e}.dz.ka .mn{font-size:11px;color:#5b6776}.dz.ka .sk{font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;color:#8a96a3;margin-top:3px}.dz.ka .wl{display:flex;gap:3px}.dz.ka .wl span{flex:1;min-width:0;text-align:center;border-radius:5px;padding:2px 1px;background:rgba(0,0,0,.045);font-size:9.5px;line-height:1.2;color:#5b6776}.dz.ka .wl b{display:block;font-size:13px;color:#1f2933}.dz.ka .wl .zero b{color:#b42318}.dz.ka .w{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.dz.ka .w>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.dz.ka .w b{font-weight:600}.dz.ka .w .zj{color:#b42318;font-weight:400}.dz.ka .k{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}.dz.ka .n{color:#8a96a3}.dz.ka.t-szybko{background:#e6f4ea}.dz.ka.t-wolno{background:#fff4d6}.dz.ka.t-poza{background:#f1f3f5}.legt{font-size:12.5px;color:#5b6776;margin:8px 0 0}.legt i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 12px;border:1px solid #c9ced6}.szuf{grid-column:1/-1;border:2px solid #1f6feb;border-radius:12px;padding:14px 16px;margin:4px 0 8px;background:var(--w);font-size:13px}.szuf .kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}.szuf h3{margin:0 0 8px}.szuf table{width:100%}.szuf td.n{text-align:right;font-variant-numeric:tabular-nums}.szuf .bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}.szuf ol{margin:4px 0;padding-left:20px}.szuf li{margin:3px 0}.szuf .zamk{float:right;border:1px solid var(--l);background:var(--w);border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit}.szuf details{margin-top:12px}.szuf summary{cursor:pointer;color:#1f6feb;font-weight:600}@media(max-width:900px){.szuf .kol{grid-template-columns:1fr}}@media(max-width:700px){.dz.ka{padding:3px}.dz.ka .sk,.dz.ka .wl,.dz.ka .w,.dz.ka .mn,.dz.ka .wd,.dz.ka .dd .tp{display:none}.cbox{padding:2px 3px;border-width:1px}.cbox small{display:none}.cbox .cb{font-size:12px}.cbox .cw{font-size:11px}}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
 .uzas{border:2px solid var(--a);border-radius:10px;padding:14px;margin-top:12px;background:var(--w)}
 .uzas ol{margin:6px 0 0;padding-left:20px}.uzas li{margin:3px 0}
 .kod{max-width:420px;margin:60px auto}.kod input{width:100%;padding:10px;font:inherit;border:1px solid var(--l);border-radius:8px;margin:8px 0}
@@ -318,6 +318,67 @@ function komorka(g, b) {
   return `<div class="st"><span class="kd"></span>dziś: ${dzis}</div><div class="st"><span class="ke"></span>Excel: ${ex ?? "–"}</div><div class="st"><span class="kr"></span>rynek: ${ryn != null ? Math.round(ryn) : "–"}</div>${wyr}${wol}`;
 }
 
+// Kafelek dnia (wariant A), wspólny dla kalendarza bazowego (zakładka 3) i gotowego (zakładka 4).
+// p = {dzien, bk (cena Booking.com), www, min (min. pobyt), g (wiersz kalendarza gotowego), b (wiersz kalendarza bazowego)}
+const TEMPO = {szybko: ["#1b7a3e", "sprzedaje się szybciej niż zwykle"], wolno: ["#8a5a00", "sprzedaje się wolniej niż zwykle"], poza: ["#5b6776", "potencjał (obiekt dotąd zamknięty)"], norm: ["#5b6776", ""]};
+function stanTempa(g) {
+  if (!g) return "norm";
+  if (g.potencjal) return "poza";
+  if (g.tempo_doplata > 0) return "szybko";
+  if (g.tempo_2027_proc != null && g.tempo_typowo_proc != null && g.tempo_2027_proc - g.tempo_typowo_proc <= -10) return "wolno";
+  return "norm";
+}
+const legendaTempa = () => `<p class="legt">Kolor dnia = tempo sprzedaży 2027 (cały obiekt, ta noc ±3 dni) wobec typowego roku o tej porze:<i style="background:#e6f4ea"></i>szybciej (dopłata za tempo w kalendarzu gotowym)<i style="background:#fff"></i>normalnie<i style="background:#fff4d6"></i>wolniej o co najmniej 10 punktów procentowych (bez automatycznej obniżki)<i style="background:#f1f3f5"></i>kwiecień i październik: potencjał</p>`;
+const wyrTypu = () => listaWyr().filter(w => (w.w_typach || []).includes(typ));
+// krótka nazwa do kafelka: bez słów wspólnych dla wszystkich ogłoszeń (pełna nazwa w podpowiedzi i w panelu dnia)
+const krotko = n => { n = String(n || ""); let k = n.replace(/\b(apartamenty|apartament|apartments|apartamentowy|pokoje gościnne|w budynku|jastarnia|jastarni)\b/gi, " ").replace(/\s+/g, " ").trim().replace(/^(i|na|w|z)\s+|\s+(i|na|w|z)$/gi, "").trim();
+  if (!k) k = n; return k.length > 24 ? k.slice(0, 23) + "…" : k; };
+function rynekDnia(p) {
+  const b = p.b, g = p.g, ceny = Object.fromEntries((b?.konkurencja || []).map(x => [x[0], x[1]]));
+  const wy = wyrTypu().map(w => [w, ceny[w.booking_id] ?? null]);
+  return {ryn: g?.rynek_mediana ?? (b?.konkurencja?.length ? Math.round(med(b.konkurencja.map(x => x[1]))) : null), nr: g?.obiektow ?? b?.konkurencja?.length ?? 0,
+    wm: g?.wyroznieni_mediana ?? b?.wyroznieni?.[0] ?? null, wn: g?.wyroznieni_n ?? b?.wyroznieni?.[1] ?? 0, ex: g?.excel_booking ?? b?.excel_booking ?? null,
+    dzis: b ? (b.wasz_booking_dzis || null) : null, wy, wyWolne: wy.filter(x => x[1] != null).length};
+}
+function kafelDnia(p, sel, attr) {
+  const g = p.g, b = p.b, st = stanTempa(g), r = rynekDnia(p), W = pokazWyr && r.wy.length;
+  const tp = st === "szybko" ? `▲ +${Math.round(100 * g.tempo_doplata)}% tempo` : st === "wolno" ? "▼ wolniej" : st === "poza" ? "potencjał" : "";
+  const wiersz = (kol, nazwa, v, n) => `<div class="w"><span><span class="k" style="background:${kol}"></span>${nazwa}${n != null ? ` <span class="n">(${n})</span>` : ""}</span><b>${v != null ? zl(v).replace(" zł", "") : "–"}</b></div>`;
+  return `<button class="dz ka t-${st} ${sel ? "on" : ""}" ${attr}="${p.dzien}" title="${esc(TEMPO[st][1] || "Kliknij: wszyscy konkurenci i uzasadnienie")}">
+    <div class="dd"><b>${+p.dzien.slice(8)}</b><span class="tp" style="color:${TEMPO[st][0]}">${tp}</span></div>${g?.wydarzenie ? `<div class="wd">★ ${esc(g.wydarzenie)}</div>` : ""}
+    <div class="cbox"><div class="l"><small>Booking.com:</small><span class="cb">${zl(p.bk).replace(" zł", "")}</span></div><div class="l"><small>Twoje WWW:</small><span class="cw">${zl(p.www).replace(" zł", "")}</span></div></div>
+    <div class="mn">min. ${noce(p.min)}</div>
+    <div class="sk">Wolne</div><div class="wl"><span class="${g && !g.wolne_typu ? "zero" : ""}" title="Wasze wolne apartamenty ${typ}-osobowe (wszystkie kanały)">Ty<b>${g?.lokali_typu != null ? `${g.wolne_typu}/${g.lokali_typu}` : "–"}</b></span>${W ? `<span title="Wyróżnione obiekty, które tego dnia mają wolny apartament ${typ}-osobowy">Wyróżn.<b>${r.wyWolne}/${r.wy.length}</b></span>` : ""}<span title="Obiekty w Jastarni z wolnym miejscem dla ${typ} osób na 2 noce od tego dnia (wyszukiwarka Booking.com)">Jastarnia<b>${b?.rynek_2n ?? "–"}</b></span></div>
+    <div class="sk">Porównanie</div>
+    <div class="w"><span><span class="k" style="background:#1f6feb"></span>Booking dziś</span><b>${r.dzis != null ? zl(r.dzis).replace(" zł", "") : b ? '<span class="zj">zajęte</span>' : "–"}</b></div>
+    ${wiersz("#6b7280", "Excel", r.ex)}${wiersz("#b42318", "Mediana rynku", r.ryn, r.nr)}${W ? wiersz("#5b21b6", "Mediana wyróżn.", r.wm, r.wn) : ""}
+    ${W ? `<div class="sk">Wyróżnieni</div>${r.wy.map(([w, c]) => `<div class="w"><span title="${esc(w.nazwa)}"><span class="k" style="background:${kolorWyr(w.booking_id)}"></span>${esc(krotko(w.nazwa))}</span><b>${c != null ? zl(c).replace(" zł", "") : '<span class="zj">zajęte</span>'}</b></div>`).join("")}` : ""}
+  </button>`;
+}
+// Panel pod tygodniem po kliknięciu dnia: wszyscy konkurenci z dokładną ceną + uzasadnienie (+ dodatek, np. rozbicie w zakładce 3)
+function panelDnia(p, uzas, dodatek) {
+  const b = p.b, r = rynekDnia(p), wyr = new Set(wyrTypu().map(w => w.booking_id)), kon = (b?.konkurencja || []).slice();
+  kon.sort((x, y) => (wyr.has(y[0]) - wyr.has(x[0])) || x[1] - y[1]);
+  const mx = Math.max(1, ...kon.map(x => x[1]));
+  const naz = h => (dane?.obiekty || {})[h] || (listaWyr().find(w => w.booking_id === h) || {}).nazwa || h;
+  const tab = kon.map(([h, c, m, n]) => { const w = wyr.has(h) && pokazWyr, kol = w ? kolorWyr(h) : "#aab3bd";
+    return `<tr><td>${w ? `<b style="color:${kol}">★ ${esc(naz(h))}</b>` : esc(naz(h))}</td><td class="n"><b>${zl(c)}</b></td><td><span class="bar" style="width:${Math.round(60 * c / mx)}px;background:${kol}"></span></td><td class="n">${noce(m)}</td><td class="n">${n}</td></tr>`; }).join("");
+  const zaj = pokazWyr ? r.wy.filter(x => x[1] == null).map(([w]) => `<tr><td><b style="color:${kolorWyr(w.booking_id)}">★ ${esc(w.nazwa)}</b></td><td colspan="4" style="color:#b42318">brak wolnego apartamentu ${typ}-os. tego dnia</td></tr>`).join("") : "";
+  return `<div class="szuf"><button type="button" class="zamk" data-zamknij="1">Zamknij ✕</button>
+    <h3>${dataPl(p.dzien)}, apartament ${typ}-osobowy: Booking.com ${zl(p.bk)}, Twoje WWW ${zl(p.www)}, min. pobyt ${noce(p.min)}</h3>
+    <div class="kol"><div><b>Wszyscy konkurenci z wolnym apartamentem ${typ}-osobowym tego dnia (${kon.length})</b>: cena za noc bez opłaty miejscowej${pokazWyr && wyr.size ? ", wyróżnieni na górze" : ""}
+      <div class="przew"><table><tr><th>Obiekt</th><th class="n">Cena za noc</th><th></th><th class="n">Min. pobyt</th><th class="n">Wolnych</th></tr>${tab}${zaj}</table></div>
+      <p class="szary" style="margin:6px 0 0">Mediana rynku: ${zl(r.ryn)} z ${r.nr} obiektów.${pokazWyr && wyr.size ? ` Mediana wyróżnionych: ${r.wm != null ? zl(r.wm) : "–"} z ${r.wn}.` : ""} Wasz Booking.com dziś: ${r.dzis != null ? zl(r.dzis) : "zajęte albo zamknięte"}. Excel: ${zl(r.ex)}.</p></div>
+    <div><b>Skąd ta cena</b><ol>${(uzas || []).map(u => `<li>${u}</li>`).join("")}</ol></div></div>${dodatek || ""}</div>`;
+}
+// Siatka miesiąca z kafelkami; panel klikniętego dnia wstawiony pod jego tygodniem
+function siatkaMiesiaca(m, lista, sel, attr, panel) {
+  const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
+  let k = `<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}` + '<div class="dz puste"></div>'.repeat(off), tydz = [];
+  lista.forEach((p, i) => { k += kafelDnia(p, sel === p.dzien, attr); tydz.push(p.dzien);
+    if ((i + off) % 7 === 6 || i === lista.length - 1) { if (sel && tydz.includes(sel)) k += panel(lista.find(x => x.dzien === sel)); tydz = []; } });
+  return k + "</div>";
+}
 function rysujGotowy() {
   if (!gotowy) { $("gotOpis").innerHTML = '<p class="szary">Kalendarz gotowy jeszcze się liczy.</p>'; return; }
   const G = gotowy.dni.filter(d => d.osob === typ && d.booking);
@@ -365,20 +426,15 @@ function rysujGotowy() {
   pasekMiesiecy("mcG", rysujGotowy);
   for (let m = miesiacKal; m <= miesiacKal; m++) {
     const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
-    const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
     const rb = (dane?.dni || []).filter(d => d.osob === typ && +d.dzien.slice(5, 7) === m), gm = Object.fromEntries(r.map(d => [d.dzien, d]));
-    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${rb.length ? wykresMiesiaca(rb, gm) : ""}<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
-    k += '<div class="dz puste"></div>'.repeat(off);
-    for (const d of r) {
-      const kl = m === 7 || m === 8 ? "lipsie" : d.potencjal ? "poza" : "", bz = rb.find(x => x.dzien === d.dzien);
-      k += `<button class="dz ${kl} ${wybranyG === d.dzien ? "on" : ""}" data-g="${d.dzien}"><div class="d">${+d.dzien.slice(8)}${d.wydarzenie ? " ★" : ""}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka(d, bz)}<div class="st">min. ${d.min_pobyt} n.</div></button>`;
-    }
-    k += "</div></div>";
-    const w = wybranyG && +wybranyG.slice(5, 7) === m ? r.find(x => x.dzien === wybranyG) : null;
-    if (w) k += `<div class="uzas"><h3 style="margin-top:0">${dataPl(w.dzien)}, apartament ${typ}-osobowy: ${zl(w.booking)} w Extranecie, min. pobyt ${noce(w.min_pobyt)}</h3><ol>${w.uzasadnienie.map(u => `<li>${esc(u)}</li>`).join("")}</ol></div>`;
+    const lista = r.map(d => ({dzien: d.dzien, bk: d.booking, www: d.strona, min: d.min_pobyt, g: d, b: rb.find(x => x.dzien === d.dzien)}));
+    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${rb.length ? wykresMiesiaca(rb, gm) : ""}`;
+    k += siatkaMiesiaca(m, lista, wybranyG, "data-g", p => panelDnia(p, p.g.uzasadnienie.map(esc)));
+    k += legendaTempa() + "</div>";
   }
   $("gotKal").innerHTML = k;
   $("gotKal").querySelectorAll(".dz[data-g]").forEach(b => b.onclick = () => { wybranyG = wybranyG === b.dataset.g ? null : b.dataset.g; rysujGotowy(); });
+  $("gotKal").querySelectorAll("[data-zamknij]").forEach(b => b.onclick = () => { wybranyG = null; rysujGotowy(); });
   $("csvG").onclick = () => {
     const kol = ["dzien", "osob", "booking", "strona", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "wyroznieni_mediana", "wyroznieni_n", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
     const e = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -423,7 +479,7 @@ const KLUCZOWE = {klimatyzacja: "klimatyzacja", parking: "parking", basen: "base
 const przec = v => String(v).replace(".", ",");
 // cena miesiąca: mediana dni z wolnym lokalem, za noc, bez opłaty miejscowej; mniej niż 3 dni = „–” (za mało, żeby mówić o cenie miesiąca)
 const komMies = cm => [4, 5, 6, 7, 8, 9, 10].map(m => { const x = (cm || {})[m];
-  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem; minimalny pobyt: mediana dni przyjazdu` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni${x[2] != null ? ` · min. ${przec(x[2])} n.` : ""}</span>` : "–"}</td>`; }).join("");
+  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem; minimalny pobyt: mediana dni przyjazdu` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni${x[2] != null ? ` · min. ${noce(x[2]).replace(".", ",")}` : ""}</span>` : "–"}</td>`; }).join("");
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const zmTypu = () => (zmiany[typ] = zmiany[typ] || {dodaj: [], usun: [], filtry: {}});
 const filtryTypu = () => ({udogodnienia: [], ocena_min: null, km_max: null, ...((zmiany[typ] || {}).filtry || {})});
@@ -683,18 +739,16 @@ function rysuj() {
   pasekMiesiecy("mcB", rysuj);
   for (let m = miesiacKal; m <= miesiacKal; m++) {
     const r = dni.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
-    const off = (new Date(2027, m - 1, 1).getDay() + 6) % 7;
-    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${wykresMiesiaca(r)}<div class="siatka">${["pn", "wt", "śr", "cz", "pt", "so", "nd"].map(x => `<div class="dn">${x}</div>`).join("")}`;
-    k += '<div class="dz puste"></div>'.repeat(off);
-    for (const d of r) {
-      const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}</button>`;
-    }
-    k += "</div></div>";
-    if (wybrany && +wybrany.slice(5, 7) === m) k += szczegoly(dni.find(x => x.dzien === wybrany));
+    const gd = (gotowy?.dni || []).filter(x => x.osob === typ);
+    const lista = r.map(d => ({dzien: d.dzien, bk: d.booking, www: d.strona, min: d.min_pobyt, g: gd.find(x => x.dzien === d.dzien), b: d}));
+    k += `<div class="mies"><h3>${MIES[m]} 2027 · apartament ${typ}-osobowy</h3>${wykresMiesiaca(r)}`;
+    k += siatkaMiesiaca(m, lista, wybrany, "data-d", p => panelDnia(p, p.b.uzasadnienie.filter(u => POKAZ_WWW || !/^strona\b/.test(u)),
+      `<details><summary>Wykres cen konkurencji, obiekty, które się nie liczą, i ile zostaje z 1 nocy</summary>${szczegoly(p.b)}</details>`));
+    k += legendaTempa() + "</div>";
   }
   $("kalendarz").innerHTML = k;
   $("kalendarz").querySelectorAll(".dz[data-d]").forEach(b => b.onclick = () => { wybrany = wybrany === b.dataset.d ? null : b.dataset.d; rysuj(); });
+  $("kalendarz").querySelectorAll("[data-zamknij]").forEach(b => b.onclick = () => { wybrany = null; rysuj(); });
   const z = dane.zrodla || {};
   $("zrodla").textContent = `Dane: dokładny kalendarz konkurencji z Booking.com z dnia ${z.kalendarz_konkurencji || "–"}, ceny za 7 nocy od sobót wakacji, Cennik.xlsx 2027 i Wasze arkusze kosztów. Wyliczono ${dane.wygenerowano}.`;
 }
