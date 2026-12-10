@@ -67,7 +67,7 @@ th.grupa.gb{background:#E3E9F3;border-bottom-color:#293755}th.grupa.gs{backgroun
 .wpis .wyb{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .wpis button{font:inherit;cursor:pointer;border-radius:12px;padding:10px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;border:2px solid var(--l);background:#fff;color:#1f2933;opacity:.75}
 .wpis button:hover{opacity:1;border-color:var(--a)}.wpis button.on{opacity:1}.wpis button em{font-style:normal;font-size:12px;color:var(--s)}
-.wpis .kanb.bk{background:#003580;border-color:#003580}.wpis .kanb.bk em{color:#cfdcf2}.wpis .kanb.ww{background:#fff;border-color:#389a87}
+.wpis .kanb.bk{background:#003580;border-color:#003580}.wpis .kanb.bk em{color:#cfdcf2}.wpis .kanb.ww{background:#293755;border-color:#389a87}.wpis .kanb.ww em{color:#d6dbe6}.logomk{height:30px;width:auto;max-width:100%;object-fit:contain;align-self:flex-start;display:block;margin:0 0 4px}.sezonT .logomk{height:22px;display:inline-block;vertical-align:middle;margin:0 4px 0 0}
 .logo-bk{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:22px;color:#fff;letter-spacing:-.3px}.logo-bk span{color:#fff}
 .logo-mk{font-family:Comfortaa,"Varela Round",Nunito,Arial,sans-serif;font-size:22px;color:#293755;letter-spacing:-.2px}.logo-mk b{color:#389a87;font-weight:800}
 .wpis .typb .osoby{display:flex;align-items:center;gap:1px;color:#293755}.wpis .typb .osoby b{margin-left:auto;font-size:24px;line-height:1}.wpis .typb .tn{font-weight:700;font-size:15px}
@@ -140,6 +140,39 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
 .karta.ramka{border:0}
 
 @media(max-width:900px){.glowa{padding:22px 16px 56px}.glowa .wn{grid-template-columns:minmax(0,1fr);gap:18px}.glowa .fakty{grid-template-columns:repeat(3,minmax(0,1fr))}.glowa .fakty span{padding:10px;font-size:11.5px}.glowa .fakty b{font-size:16px}.glowa img.logo{height:28px;margin-bottom:16px}main{margin-top:-36px}}
+
+/* Konkurencja: sekcje Wyróżnieni i Konkurencja */
+.sekK{border-radius:14px;margin:14px 0;padding:0 0 14px}
+.sekH{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.sekH h3{margin:2px 0 4px;font-size:18px}.sekH p{margin:0;font-size:13px;opacity:.9;max-width:760px}
+.sekN{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:2px 9px;border-radius:999px}
+.sekW .sekH{background:#F1EEFB;border:1px solid #D9D1F3}.sekW .sekN{background:#6B4FC7;color:#fff}.sekW h3{color:#4b3699}
+.sekC .sekH{background:#293755;color:#fff}.sekC .sekN{background:#F7DB93;color:#293755}.sekC h3{color:#fff}
+.wyrk{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px}
+.wc{display:flex;gap:10px;align-items:center;border:1px solid #D9D1F3;background:#fff;border-radius:12px;padding:8px 10px;min-width:0}
+.wc.brak{background:#FAFAFA}
+.wc .fk{position:relative;flex:none;width:46px;height:46px;border-radius:10px;background:#eef0f3 center/cover no-repeat}
+.wc .fk .kol{position:absolute;left:-3px;top:-3px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;display:block}
+.wc .wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.wc .wt a{font-weight:600;font-size:13px;color:#293755;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.wc .wt a:hover{text-decoration:underline}.wc .bdr{display:flex;gap:4px;flex-wrap:wrap}.wc .bd{font-size:11px;padding:1px 6px}.wc .mn{font-size:11px}
+.wc .x{flex:none;width:30px;height:30px;border-radius:999px;border:1.5px solid #B42318;color:#B42318;background:#fff;font-size:14px;cursor:pointer;line-height:1}
+.wc .x:hover{background:#B42318;color:#fff}
+.typbig{display:flex;gap:8px;margin:8px 0 6px}
+.typbig button{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:8px 16px;border:2px solid #C9D3E3;border-radius:12px;background:#fff;color:#293755;cursor:pointer;font:inherit;line-height:1.15}
+.typbig button b{font-size:22px}.typbig button small{font-size:11px;color:#5d6a85}
+.typbig button:hover{border-color:#389A87}
+.typbig button.on{background:#389A87;border-color:#389A87;color:#fff}.typbig button.on small{color:#e6f4f1}
+.sekC .typbig button{border-color:#3E4E72;background:#3E4E72;color:#fff}.sekC .typbig button small{color:#d6dbe6}
+.sekC .typbig button.on{background:#F7DB93;border-color:#F7DB93;color:#293755}.sekC .typbig button.on small{color:#293755}
+.zest button.mala[data-a=usun]{border:1.5px solid #B42318;color:#B42318;background:#fff;font-weight:600;padding:6px 10px}
+.zest button.mala[data-a=usun]:hover{background:#B42318;color:#fff}
+.zest button.mala[data-a=dodaj]{border:1.5px solid #389A87;background:#389A87;color:#fff;font-weight:600;padding:6px 10px}
+.zest button.mala[data-a=""]{border:1.5px solid #E8A33D;background:#FFF8E6;font-weight:600;padding:6px 10px}
+.zest .gwiazda{margin-top:4px;border:1.5px solid #6B4FC7;color:#6B4FC7;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.zest .gwiazda.on{background:#6B4FC7;color:#fff}
+.dodajp input{max-width:640px}
+@media(max-width:700px){.typbig button{min-width:0;flex:1;padding:8px 6px}.wyrk{grid-template-columns:1fr}.sekH{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -176,13 +209,20 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
   <div data-strona="konkurencja"><p class="szary" style="margin:0 0 8px">Wybierz typ apartamentu. Wszystko pod kartami (opis, lista konkurencji, ceny i wykres mediany) dotyczy tylko wybranego typu.</p><div class="typyk" id="typyKarty"></div><div class="strz" id="typyStrz"></div></div>
   <div class="karta ramka" id="kartaKonk" data-strona="konkurencja">
     <h2 id="tytKonk"></h2>
+    <div class="typmini typbig" aria-label="Wybór typu apartamentu"></div>
     <div class="opis" id="konkOpis"></div>
-    <div class="dodajp"><b>＋ Dodaj ogłoszenie z Booking.com</b> <span class="szary">(dowolne, także spoza Jastarni; wpiszcie nazwę, a potem wybierzcie z listy)</span><br>
-      <input id="szukajObiekt" autocomplete="off" placeholder="🔍  np. Willa Cove Jastarnia">
-      <div id="szukajWyniki"></div></div>
-    <div id="konkFiltr"></div>
-    <div class="przew konkp"><table class="zest" id="konkTab"></table></div>
-    <div class="zmiany" id="konkZmiany" hidden></div>
+    <section class="sekK sekW"><div id="konkWyr"></div></section>
+    <section class="sekK sekC">
+      <div class="sekH"><div><span class="sekN">Konkurencja</span><h3>Kto liczy się do mediany: wybierz i usuń ogłoszenia</h3>
+        <p>Wszystkie ogłoszenia poniżej (poza wyróżnionymi, które są wyżej) wyznaczają medianę ceny. Usuń te, które nie są dla Was konkurencją, albo dodaj własne. Zmiany zapiszesz na dole.</p></div>
+        <div class="typmini typbig" aria-label="Wybór typu apartamentu"></div></div>
+      <div class="dodajp"><b>＋ Dodaj ogłoszenie z Booking.com</b> <span class="szary">(dowolne, także spoza Jastarni; wpisz nazwę, a potem wybierz z listy)</span><br>
+        <input id="szukajObiekt" autocomplete="off" placeholder="np. Willa Cove Jastarnia">
+        <div id="szukajWyniki"></div></div>
+      <div id="konkFiltr"></div>
+      <div class="przew konkp"><table class="zest" id="konkTab"></table></div>
+      <div class="zmiany" id="konkZmiany" hidden></div>
+    </section>
   </div>
   <div class="karta ramka" data-strona="konkurencja">
     <h2 id="tytMed">Mediana i percentyle: co to jest i dlaczego ich używamy</h2>
@@ -210,12 +250,14 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
   </div>
   <div data-strona="gotowy"><p class="szary" style="margin:0 0 8px">Szczegóły dla jednego typu apartamentu: okresy specjalne, wykres i kalendarz dzień po dniu, analiza miesięcy. Metoda: <a href="https://claude.ai/artifact/XefQrncWHZpGk13riGyeHf" target="_blank" rel="noopener">opis metody</a>. Wybierz typ apartamentu.</p><div class="typyk" id="typyKartyG"></div><div class="strz" id="typyStrzG"></div></div>
   <div class="karta ramka" data-strona="gotowy">
+    <h2 id="tytDzien">Dzień po dniu</h2>
+    <div class="miesbar" id="mcG"></div><div id="gotKal"></div>
+    <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
+  </div>
+  <div class="karta ramka" data-strona="gotowy">
     <h2 id="tytOkr">Długie weekendy i okresy specjalne 2027</h2>
     <p class="szary" style="margin-top:-4px">Daty wyznacza kalendarz (święta ruchome, koniec roku szkolnego), ta sama zasada co roku. Słupki: obłożenie całego obiektu (9 apartamentów) w tych samych nocach w latach 2024–2026 według zeszytów; kreska = średnia reszty miesiąca. Kliknij kafelek, żeby przejść do miesiąca.</p>
     <div class="okrK" id="gotOkresy"></div>
-    <h3 style="margin-top:18px" id="tytDzien">Dzień po dniu</h3>
-    <div class="miesbar" id="mcG"></div><div id="gotKal"></div>
-    <p style="margin-top:12px"><button class="btn" id="csvG">Pobierz kalendarz gotowy (CSV)</button></p>
   </div>
   <div class="karta" data-strona="gotowy">
     <h2 id="tytAnal">Analiza miesięcy</h2>
@@ -245,6 +287,7 @@ const STRONY_OPIS = {konkurencja: ["🏘️", "Kto jest naprawdę podobny: ten s
   bazowy: ["📅", "Cena bazowa na każdy dzień 2027, z cen konkurencji tego dnia."], gotowy: ["✅", "Ceny do wpisania: dodana Wasza historia, wydarzenia i tempo 2027."]};
 const NAZWA_KROKU = {konkurencja: "Konkurencja", analiza: "Cena bazowa", bazowy: "Kalendarz bazowy", gotowy: "Kalendarz gotowy"};
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
+const LOGO_MK = document.querySelector(".glowa img.logo")?.src || "";
 let gotowy = null, wybranyG = null, miesiacKal = 5, kanalG = localStorage.getItem("sp_kanal") === "ww" ? "ww" : "bk";
 // Przełącznik miesięcy kalendarza (jeden miesiąc naraz, wspólny dla kalendarza bazowego i gotowego)
 const MIES_KR = {4: "kwi", 5: "maj", 6: "cze", 7: "lip", 8: "sie", 9: "wrz", 10: "paź"};
@@ -605,12 +648,12 @@ function rysujGotowy() {
       <div class="wpisN"><span class="etyk">✍️ Ceny do wpisania</span><span>Wybierzcie, gdzie wpisujecie i który apartament. Wybrane pola migają na złoto.</span></div>
       <div class="wpisR"><small>1. Gdzie wpisujecie</small><div class="wyb">
         <button type="button" data-kan="bk" class="kanb bk ${kanalG === "bk" ? "on" : ""}"><span class="logo-bk">Booking<span>.com</span></span><em>kalendarz cen w Extranecie</em></button>
-        <button type="button" data-kan="ww" class="kanb ww ${kanalG === "ww" ? "on" : ""}"><span class="logo-mk">mikro<b>Klimat</b></span><em>cennik na stronie WWW (−14%)</em></button></div></div>
+        <button type="button" data-kan="ww" class="kanb ww ${kanalG === "ww" ? "on" : ""}"><img class="logomk" alt="mikroKlimat" src="${LOGO_MK}"><em>cennik na stronie WWW (−14%)</em></button></div></div>
       <div class="wpisR"><small>2. Który apartament</small><div class="wyb">${[4, 5, 6].map(t => `<button type="button" data-typg="${t}" class="typb ${t === typ ? "on" : ""}"><span class="osoby">${OSOBA.repeat(t)}<b>${t}</b></span><span class="tn">Apartament ${t}-osobowy</span><em>nr ${NR_TYPU[t]}</em></button>`).join("")}</div></div>
       <div class="wpisO">Wpisujecie kwoty z kalendarza poniżej ${kanalG === "ww" ? "w <b>cenniku na stronie WWW</b>" : "w <b>kalendarzu cen Booking.com</b>"} dla <b>apartamentów nr ${({4: "2, 3, 6 i 7", 5: "1, 5 i 9", 6: "4 i 8"})[typ]}</b> (${typ}-osobowych).</div>
     </div>
     <p class="szary" style="margin:0 0 8px">W kalendarzu: kwota za noc do wpisania na każdy dzień (z VAT, bez opłaty miejscowej). Pod ceną: minimalny pobyt przy przyjeździe tego dnia. Kolor: od najtańszych (niebieskie) do najdroższych dni sezonu (maj–wrzesień). Kwiecień i październik wyszarzone: to tylko potencjał, nie ustawiacie ich. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć, skąd ta cena.</p>
-    <div class="sezonR ${kanalG}"><div class="sezonT">${kanalG === "ww" ? '<span class="logo-mk">mikro<b>Klimat</b></span> strona WWW' : '<span class="logo-bk">Booking<span>.com</span></span>'} · apartament ${typ}-osobowy (nr ${NR_TYPU[typ]}) · kwota za noc</div><div class="sezon">${kal}</div></div>
+    <div class="sezonR ${kanalG}"><div class="sezonT">${kanalG === "ww" ? `<img class="logomk" alt="mikroKlimat" src="${LOGO_MK}"> strona WWW` : '<span class="logo-bk">Booking<span>.com</span></span>'} · apartament ${typ}-osobowy (nr ${NR_TYPU[typ]}) · kwota za noc</div><div class="sezon">${kal}</div></div>
     <details class="okd"><summary>Cennik w okresach (jak w Excelu, do skopiowania)</summary>
       <div class="cennik" style="grid-template-columns:minmax(0,760px);margin-top:10px"><div>${tabelaCennika(okG, kanalG === "ww" ? "Rezerwacja indywidualna (strona WWW)" : "Rezerwacja Booking.com (Extranet)", kanalG === "ww" ? "ww" : "bk", f)}<button class="btn kop" data-kop="1">Kopiuj do Excela</button></div></div>
       <p class="szary" style="margin:8px 0 0"><b>Ta tabela to uproszczenie, dlatego jej ceny nie zgadzają się z kalendarzem co do dnia:</b> okres = dni o podobnej cenie, a cena okresu = mediana cen jego dni. W ${nw} z ${gotowy.dni.filter(d => d.osob === 4 && d.booking).length} dni cena dzienna różni się o ponad 10% od ceny okresu. Do wpisania używajcie kalendarza wyżej.</p></details>`;
@@ -751,17 +794,18 @@ function rysujWyroznione() {
   const kafel = h => {
     const w = zap.get(h), dod = nowe.has(h) && !w, us = !nowe.has(h) && w;
     const foto = w?.zdjecie || (zmiany.nowe || {})[h]?.zdjecie || "";
-    const med_ = !w ? `<span class="bd zm">po zapisaniu sprawdzimy</span>` : w.w_typach.length ? `<span class="bd ok">✓ liczy się w medianie: ${w.w_typach.map(t => t + " os.").join(", ")}</span>` : `<span class="bd sz">✗ nie liczy się w medianie</span>`;
-    const sprz = !w ? "" : w.sprzedaje_2027 ? `<span class="bd ok">✓ sprzedaje 2027 na Booking.com (${w.dni_otwartych_2027} dni z wolnym lokalem IV–X)</span>` : `<span class="bd nie">✗ brak sprzedaży 2027 na Booking.com</span>`;
-    const inf = w && (w.km != null || w.ocena) ? `<span class="szary">${w.km != null ? przec(w.km) + " km od Was" : ""}${w.km != null && w.ocena ? " · " : ""}${w.ocena ? "ocena " + przec(w.ocena) + (w.opinii ? ` (${w.opinii})` : "") : ""}${w.typy_lokali?.length ? ` · lokale ${w.typy_lokali.join("/")} os.` : ""}</span>` : "";
-    return `<div class="wk ${w && !w.sprzedaje_2027 ? "brak" : ""}"><div class="ft" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}><span class="kol" style="background:${kolorWyr(h)}"></span></div>
-      <div class="tr"><a href="https://www.booking.com/searchresults.pl.html?dest_id=${esc(h)}&dest_type=hotel" target="_blank" rel="noopener">★ ${esc(nazwa(h))}</a>${inf}${sprz}${med_}
-      ${w && !w.w_typach.length && w.uwaga ? `<span class="szary">${esc(w.uwaga)}</span>` : ""}${dod ? `<span class="bd zm">wyróżnicie po zapisaniu</span>` : us ? `<span class="bd zm">usuniecie wyróżnienie po zapisaniu</span>` : ""}
-      <button class="mala" data-wl="${esc(h)}">${us ? "Przywróć" : dod ? "Cofnij" : "Usuń wyróżnienie"}</button></div></div>`; };
+    const med_ = !w ? `<span class="bd zm">po zapisaniu sprawdzimy</span>` : w.w_typach.length ? `<span class="bd ok">w medianie: ${w.w_typach.join(", ")} os.</span>` : `<span class="bd sz">poza medianą</span>`;
+    const sprz = !w ? "" : w.sprzedaje_2027 ? `<span class="bd ok">sprzedaje 2027 · ${w.dni_otwartych_2027} dni</span>` : `<span class="bd nie">brak sprzedaży 2027</span>`;
+    const inf = w && (w.km != null || w.ocena) ? `<span class="szary">${w.km != null ? przec(w.km) + " km" : ""}${w.km != null && w.ocena ? " · " : ""}${w.ocena ? "ocena " + przec(w.ocena) + (w.opinii ? ` (${w.opinii})` : "") : ""}${w.typy_lokali?.length ? ` · ${w.typy_lokali.join("/")} os.` : ""}</span>` : "";
+    return `<div class="wc ${w && !w.sprzedaje_2027 ? "brak" : ""}"><span class="fk" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}><i class="kol" style="background:${kolorWyr(h)}"></i></span>
+      <div class="wt"><a href="https://www.booking.com/searchresults.pl.html?dest_id=${esc(h)}&dest_type=hotel" target="_blank" rel="noopener" title="${esc(nazwa(h))}">${esc(nazwa(h))}</a>${inf}
+      <span class="bdr">${sprz}${med_}${dod ? `<span class="bd zm">po zapisaniu</span>` : us ? `<span class="bd zm">usunięcie po zapisaniu</span>` : ""}</span>
+      ${w && !w.w_typach.length && w.uwaga ? `<span class="szary mn">${esc(w.uwaga)}</span>` : ""}</div>
+      <button class="x" data-wl="${esc(h)}" title="${us ? "Przywróć wyróżnienie" : dod ? "Cofnij" : "Usuń wyróżnienie"}">${us ? "↺" : "✕"}</button></div>`; };
   const ile = ids.filter(h => zap.get(h)?.w_typach?.length).length;
-  return `<div class="wyrlista"><b class="gw">★ Wyróżnione obiekty (${ids.length}; w medianie ${ile})</b>
-    <p class="szary" style="margin:4px 0">Na start: obiekty z listy klienta, które są na Booking.com. Liczą się do mediany jak pozostałe (w typach, w których mają apartament, także spoza promienia i filtra). Na wykresach w kalendarzach każdy ma własną linię w kolorze kropki ze zdjęcia, a wszystkie razem grubą fioletową linię mediany. Wyróżnić możecie każde ogłoszenie z tabeli (przycisk ☆ pod nazwą) albo z wyszukiwarki.</p>
-    <div class="wyrk">${ids.map(kafel).join("") || "<span class='szary'>brak</span>"}</div></div>`;
+  return `<div class="sekH w"><div><span class="sekN">Wyróżnieni</span><h3>★ Wyróżnione obiekty: ${ids.length}, w medianie ${ile}</h3>
+    <p>Obiekty z listy klienta, które są na Booking.com. Liczą się do mediany tak samo jak pozostałe, a w kalendarzach mają własną linię w kolorze kropki. Wyróżnisz każde ogłoszenie przyciskiem „☆ Wyróżnij” w tabeli konkurencji albo w wyszukiwarce.</p></div></div>
+    <div class="wyrk">${ids.map(kafel).join("") || "<span class='szary'>brak</span>"}</div>`;
 }
 function spelniaFiltr(o, f) {
   if (f.ocena_min != null && (o.ocena || 0) < f.ocena_min) return false;
@@ -838,7 +882,7 @@ function rysujKonkurencje() {
   $("tytMed").textContent = `Mediana i percentyle: co to jest i dlaczego ich używamy (przykład: apartament ${typ}-osobowy)`;
   $("tytKonk").textContent = `Konkurencja apartamentu ${typ}-osobowego` + (zestawy?.typy?.[typ] ? ` (${zestawy.typy[typ].obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status)).length} ogłoszeń w obliczeniach)` : "");
   const z = zestawy?.typy?.[typ];
-  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; $("konkFiltr").innerHTML = ""; return; }
+  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; $("konkFiltr").innerHTML = ""; $("konkWyr").innerHTML = ""; return; }
   const c = z.klient, zs = zestawy.zasady, ile = s => z.obiekty.filter(o => o.status === s).length;
   const kl = (c.kluczowe || []).map(k => KLUCZOWE[k] || k).join(", ") || "żadnego z listy";
   $("konkOpis").innerHTML = `
@@ -858,9 +902,10 @@ function rysujKonkurencje() {
       <li><b>wynik:</b> w obliczeniach ${ile("w_obliczeniach") + ile("dodany")} ogłoszeń (w tym ${ile("dodany")} dodanych przez Was), pominiętych ${ile("pominiety")}, usuniętych przez Was ${ile("usuniety")}</li></ul>
     <p><b>Ocena, udogodnienia, metraż, minimalny pobyt i cena</b> nie decydują automatycznie o niczym. Są w tabeli, żebyście mogli sami ocenić ogłoszenia: możecie ustawić filtr (niżej) albo dodać lub usunąć pojedyncze ogłoszenie. Zmiana zostaje na stałe i przelicza kalendarz cen. Przed pojedynczą błędną ceną na portalu chroni mediana: jedno ogłoszenie prawie jej nie przesuwa.</p></details>
     <details class="zw"><summary>Jak czytać tabelę (rozwiń)</summary><p class="szary">Nazwa ogłoszenia to link do Booking.com z wpisanym terminem 8–11 czerwca 2027 (wtorek–piątek, 3 noce) i ${typ} osobami dorosłymi. Link musi mieć jakiś termin, żeby Booking.com pokazał ceny i wolne apartamenty; wybraliśmy zwykły dzień tygodnia w czerwcu, bo wtedy większość ogłoszeń ma wolne lokale, a 3 noce mieszczą się w minimalnym pobycie prawie wszystkich. Termin możecie zmienić na stronie Booking.com. Kliknij nagłówek kolumny, żeby posortować. Kolumna „Wielkość” pochodzi z listy pokoi Booking.com: metraż (od–do, gdy ogłoszenie ma kilka lokali tego typu), liczba sypialni lub pokoi, jeśli Booking.com podaje ją w nazwie lokalu, i łóżka pierwszego lokalu. To tylko informacja: nie wpływa na dobór konkurencji ani na ceny. „brak” = Booking.com tego nie podaje.</p>
-    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni i minimalny pobyt w tym miesiącu (mediana dni przyjazdu, „n.” = nocy). Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p></details>`;
+    <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni i minimalny pobyt w tym miesiącu (mediana dni przyjazdu, „n.” = nocy). Mniej niż 3 dni = „–”. Żółty wiersz „mikroKlimat” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p></details>`;
   const f = filtryTypu();
-  $("konkFiltr").innerHTML = rysujWyroznione() + rysujFiltr(z) + `<div class="filtr-m2">Pokaż w tabeli tylko lokale od <input id="widokM2od" type="number" min="0" step="1" style="width:5em" value="${widokM2.od ?? ""}"> do <input id="widokM2do" type="number" min="0" step="1" style="width:5em" value="${widokM2.do ?? ""}"> m² <span class="szary">(tylko widok tabeli: nie zmienia zestawu ani cen; ogłoszenia bez metrażu są wtedy ukryte)</span></div>`;
+  $("konkWyr").innerHTML = rysujWyroznione();
+  $("konkFiltr").innerHTML = rysujFiltr(z) + `<div class="filtr-m2">Pokaż w tabeli tylko lokale od <input id="widokM2od" type="number" min="0" step="1" style="width:5em" value="${widokM2.od ?? ""}"> do <input id="widokM2do" type="number" min="0" step="1" style="width:5em" value="${widokM2.do ?? ""}"> m² <span class="szary">(tylko widok tabeli: nie zmienia zestawu ani cen; ogłoszenia bez metrażu są wtedy ukryte)</span></div>`;
   const m2wart = v => v === "" ? null : +v;
   $("widokM2od").onchange = e => { widokM2.od = m2wart(e.target.value); rysujKonkurencje(); };
   $("widokM2do").onchange = e => { widokM2.do = m2wart(e.target.value); rysujKonkurencje(); };
@@ -868,7 +913,7 @@ function rysujKonkurencje() {
   const liczba = v => v === "" ? null : +v;
   $("filtrOcena").onchange = e => ustawFiltr(ff => { ff.ocena_min = liczba(e.target.value); });
   $("filtrKm").onchange = e => ustawFiltr(ff => { ff.km_max = liczba(e.target.value); });
-  $("konkFiltr").querySelectorAll("button[data-wl]").forEach(b => b.onclick = () => przelaczWyr(b.dataset.wl, (zestawy?.wyroznione || []).find(w => w.booking_id === b.dataset.wl)?.nazwa));
+  $("konkWyr").querySelectorAll("button[data-wl]").forEach(b => b.onclick = () => przelaczWyr(b.dataset.wl, (zestawy?.wyroznione || []).find(w => w.booking_id === b.dataset.wl)?.nazwa));
   $("filtrCzysc").onclick = () => ustawFiltr(ff => { ff.udogodnienia = []; ff.ocena_min = null; ff.km_max = null; });
   const fw = $("filtrWiecej"); if (fw) fw.onclick = () => { filtrWszystkie = !filtrWszystkie; filtrOtwarty = true; rysujKonkurencje(); };
   const m2Widok = o => (widokM2.od == null && widokM2.do == null) || (o.m2_do != null && (widokM2.od == null || o.m2_do >= widokM2.od) && (widokM2.do == null || o.m2_od <= widokM2.do));
@@ -880,9 +925,9 @@ function rysujKonkurencje() {
   const fk = KLUCZ[sortKonk.k] || KLUCZ.status;
   lista.sort((x, y) => { const a = fk(x), b = fk(y); return (a < b ? -1 : a > b ? 1 : 0) * sortKonk.kier; });
   const th = (k, t) => `<th class="sort ${sortKonk.k === k ? "on" : ""}" data-s="${k}" title="Kliknij, żeby posortować">${t}<span class="ikona">${sortKonk.k === k ? (sortKonk.kier > 0 ? "▲" : "▼") : "⇅"}</span></th>`;
-  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th></th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("m2", "Wielkość<br>(Booking.com)")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt<br>(mediana maj–wrz)")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
+  let h = `<tr>${th("nazwa", "Ogłoszenie")}${th("status", "Status")}<th>Wybór<br>do mediany</th>${th("km", "Odległość")}${th("osob", "Lokal")}${th("m2", "Wielkość<br>(Booking.com)")}${th("ocena", "Ocena<br>(opinii)")}${th("minp", "Min. pobyt<br>(mediana maj–wrz)")}${[4, 5, 6, 7, 8, 9, 10].map(m => th(`m${m}`, MIES[m].slice(0, 3) + ".")).join("")}${th("ud", "Udogodnienia")}</tr>`;
   const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
-  h += `<tr class="wy"><td>${fotoTypu(c) ? `<img src="${esc(fotoTypu(c))}" alt="">` : ""}<b>Wy</b><br><span class="szary">Wasz Booking.com dziś</span></td><td></td><td></td><td></td><td>${typ} os.${c.lokali > 1 ? `<br><span class="szary">${c.lokali} lokale</span>` : ""}</td>${wielkosc(c)}<td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td class="szary">w miesiącach →</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
+  h += `<tr class="wy"><td>${fotoTypu(c) ? `<img src="${esc(fotoTypu(c))}" alt="">` : ""}<b>mikroKlimat</b><br><span class="szary">Wasz Booking.com dziś</span></td><td></td><td></td><td></td><td>${typ} os.${c.lokali > 1 ? `<br><span class="szary">${c.lokali} lokale</span>` : ""}</td>${wielkosc(c)}<td>${c.ocena ? przec(c.ocena) : "–"} <span class="szary">(${c.opinii})</span></td><td class="szary">w miesiącach →</td>${komMies(c.ceny_miesiace)}<td></td></tr>`;
   const wObl = z.obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status));
   const medM = medMies(z);
   h += `<tr class="medr"><td><b>Mediana konkurencji</b><br><span class="szary">ogłoszenia w obliczeniach (${wObl.length}), każde jeden głos</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>${[4, 5, 6, 7, 8, 9, 10].map(m => `<td class="mies-c" title="mediana cen miesiąca z ${medM[m]?.[1] || 0} ogłoszeń">${medM[m] ? `<b>${Math.round(medM[m][0]).toLocaleString("pl-PL")}</b><br><span class="szary">${medM[m][1]} ogł.</span>` : "–"}</td>`).join("")}<td></td></tr>`;
@@ -891,8 +936,8 @@ function rysujKonkurencje() {
     const [klz, txt] = ZNAK[o.status] || ["p", o.status], zm = stanZmian(o.booking_id);
     const w = o.status === "w_obliczeniach" || o.status === "dodany";
     const btn = zm ? `<button class="mala" data-h="${o.booking_id}" data-a="">Cofnij</button>`
-      : w ? `<button class="mala" data-h="${o.booking_id}" data-a="usun">Usuń</button>` : o.status === "usuniety" ? `<button class="mala" data-h="${o.booking_id}" data-a="">Przywróć</button>`
-      : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">Dodaj</button>`;
+      : w ? `<button class="mala" data-h="${o.booking_id}" data-a="usun">✕ Usuń z mediany</button>` : o.status === "usuniety" ? `<button class="mala" data-h="${o.booking_id}" data-a="">Przywróć</button>`
+      : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">＋ Dodaj do mediany</button>`;
     const odpadnie = filtrAktywny && w && o.status !== "dodany" && !spelniaFiltr(o, f);
     const kluczowe = (o.kluczowe || []).map(k => `<span class="chip">${KLUCZOWE[k] || k}</span>`).join("");
     const gw = (zmiany.wyroznione || []).includes(o.booking_id);
@@ -947,7 +992,7 @@ function rysuj() {
     `<span class="info">Wszystko poniżej dotyczy apartamentu <b>${typ}-osobowego</b>.</span>`;
   $("typy").querySelectorAll("button").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
   document.querySelectorAll(".typmini").forEach(el => {
-    el.innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">${t}-osobowy</button>`).join("");
+    el.innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">${el.classList.contains("typbig") ? `<b>${t}</b> os.<small>apartament ${t}-osobowy</small>` : `${t}-osobowy`}</button>`).join("");
     el.querySelectorAll("button").forEach(b => b.onclick = () => { const y = el.getBoundingClientRect().top; typ = +b.dataset.t; wybrany = null; rysuj(); window.scrollBy(0, el.getBoundingClientRect().top - y); });
   });
   $("tytSum").textContent = `Analiza ceny apartamentu ${typ}-osobowego: podsumowanie miesięcy`;
