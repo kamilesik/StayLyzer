@@ -233,6 +233,11 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
       <div class="zmiany" id="konkZmiany" hidden></div>
     </section>
   </div>
+  <div class="karta ramka" id="kartaTempo" data-strona="konkurencja">
+    <h2 id="tytTempo">Jak sprzedaje się konkurencja</h2>
+    <div class="typmini" aria-label="Wybór typu apartamentu"></div>
+    <div id="tempoTresc"><p class="szary">Brak odczytów wolnych lokali.</p></div>
+  </div>
   <div class="karta ramka" data-strona="konkurencja">
     <h2 id="tytMed">Mediana i percentyle: co to jest i dlaczego ich używamy</h2>
     <div class="opis">
@@ -315,6 +320,7 @@ const legendaKafla = got => `<div class="legK">
   <div><b>Porównanie</b>Booking dziś (Wasza cena teraz), Excel, mediana konkurencji i wyróżnionych; w nawiasie liczba obiektów.</div>
   <div><b>Wyróżnieni</b>Dokładna cena każdego wyróżnionego obiektu tego dnia albo „zajęte”.</div>
   <div><b>Kliknij dzień</b>Pod tygodniem otworzy się lista wszystkich konkurentów z ceną i uzasadnienie.${got ? " ★ = wydarzenie." : ""}</div></div>`;
+let tempo = null;
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
 // Wyróżnione obiekty (np. lista klienta, dodawane i usuwane przez właściciela): liczą się w medianie jak inne,
 // a w wykresach i kalendarzach można je osobno pokazać (fioletowe). Przełącznik zapamiętany w przeglądarce.
@@ -382,6 +388,7 @@ async function wczytaj() {
       const [rz, rm] = await Promise.all([fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy`, {headers: {"X-Kod": kod}}),
                                           fetch(`${POSREDNIK}/panel/${KLIENT}/zestawy-zmiany`, {headers: {"X-Kod": kod}})]);
       if (rz.ok) zestawy = await rz.json();
+      try { const rt = await fetch(`${POSREDNIK}/panel/${KLIENT}/tempo`, {headers: {"X-Kod": kod}}); if (rt.ok) tempo = await rt.json(); } catch (e) { /* bez tempa */ }
       const rg = await fetch(`${POSREDNIK}/panel/${KLIENT}/kalendarz-gotowy-2027`, {headers: {"X-Kod": kod}});
       if (rg.ok) gotowy = await rg.json();
       if (gotowy && gotowy.wygenerowano) { const [yy, mm, dd] = gotowy.wygenerowano.split("-"); $("stanDanych").textContent = `${+dd}.${mm}.${yy}`; }
@@ -886,6 +893,40 @@ async function szukajBooking(q) {
     });
   } catch (e) { el.innerHTML = '<p class="szary">Wyszukiwarka chwilowo nie odpowiada. Spróbujcie za chwilę.</p>'; }
 }
+// Tempo sprzedaży konkurencji (konkurencja/tempo.json z silnik/tempo_konkurencji.py).
+// Lokalonoc = jeden lokal na jedną noc. Niedostępne = pojemność lokali − wolne w odczycie (sprzedane albo zamknięte przez właściciela).
+function rysujTempo() {
+  const el = $("tempoTresc"); if (!el) return;
+  $("tytTempo").textContent = `Jak sprzedaje się konkurencja: apartament ${typ}-osobowy`;
+  const T = tempo && tempo.typy && tempo.typy[typ];
+  if (!T || !tempo.odczyty || !tempo.odczyty.length) { el.innerHTML = '<p class="szary">Brak odczytów wolnych lokali dla tego typu.</p>'; return; }
+  const W = (tempo.wlasny || {})[typ] || null, dataPl = d => { const [y, m, dd] = d.split("-"); return `${+dd}.${m}.${y}`; };
+  const odczyty = tempo.odczyty.map(o => o.data), ost = odczyty[odczyty.length - 1], prz = odczyty.length > 1 ? odczyty[odczyty.length - 2] : null;
+  const mies = Object.keys(T.miesiace).sort();
+  const proc = v => v == null ? "–" : `${String(v.toFixed(1)).replace(".", ",")}%`;
+  const pasek = (v, kol) => v == null ? "–" : `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span>${proc(v)}</span><span style="display:inline-block;width:60px;height:8px;background:#eef0f3;border-radius:4px;overflow:hidden"><span style="display:block;height:8px;width:${Math.min(100, v) * 0.6}px;background:${kol}"></span></span></div>`;
+  const kom = (M, m, d) => (M[m] || {})[d];
+  let h = `<div class="opis"><p>Co odczytujemy: w każdym odczycie sprawdzamy w Booking.com, ile lokali tego typu ma wolnych każdy obiekt konkurencji na każdą noc od kwietnia do października 2027. Pojemność obiektu to najwięcej wolnych lokali, jakie kiedykolwiek widzieliśmy u niego naraz. <b>Niedostępne</b> = pojemność minus wolne lokale, czyli lokale <b>sprzedane albo zamknięte przez właściciela</b>: z Booking.com nie da się tego rozróżnić. Obiekt bez żadnego otwartego dnia w danym odczycie nie jest liczony.</p>
+    <p>Jak czytać: jeden odczyt to stan na dany dzień. Tempo sprzedaży widać dopiero przy kolejnych odczytach: o ile punktów procentowych wzrósł udział niedostępnych lokalonocy (lokalonoc = jeden lokal na jedną noc). Odczyty: ${odczyty.map(dataPl).join(", ")}. Następne co 14 dni, od marca co tydzień.</p></div>`;
+  h += `<div class="przew"><table><tr><th style="text-align:left">Miesiąc 2027</th>${odczyty.map(d => `<th>Konkurencja:<br>niedostępne ${dataPl(d)}</th>`).join("")}${prz ? `<th>Zmiana od ${dataPl(prz)}<br>(punkty proc.)</th>` : ""}<th>Obiektów<br>konkurencji</th><th>Lokalonocy<br>konkurencji</th>${W ? `<th>Wasze lokale<br>na Booking.com ${dataPl(ost)}</th>` : ""}</tr>`;
+  for (const m of mies) {
+    const r = kom(T.miesiace, m, ost) || {}, p = prz ? kom(T.miesiace, m, prz) : null, w = W ? kom(W.miesiace, m, ost) : null;
+    const zm = p && r.niedostepne_proc != null ? r.niedostepne_proc - p.niedostepne_proc : null;
+    h += `<tr><td style="text-align:left">${MIES[+m.slice(5)]}</td>${odczyty.map(d => { const x = kom(T.miesiace, m, d); return `<td>${pasek(x ? x.niedostepne_proc : null, "#5b6b8c")}</td>`; }).join("")}
+      ${prz ? `<td><b>${zm == null ? "–" : (zm > 0 ? "+" : "") + String(zm.toFixed(1)).replace(".", ",")}</b></td>` : ""}<td>${r.obiektow ?? "–"}</td><td class="szary">${r.lokalonocy ?? "–"}</td>${W ? `<td>${pasek(w ? w.niedostepne_proc : null, "#c8902a")}</td>` : ""}</tr>`;
+  }
+  h += `</table></div>`;
+  if (!prz) h += `<p class="szary">Na razie jest jeden odczyt, więc nie widać jeszcze tempa: kolumna „Zmiana” pojawi się po kolejnym odczycie. W kwietniu i październiku duża część niedostępnych to obiekty zamknięte poza sezonem, nie sprzedaż.</p>`;
+  if (W) h += `<p class="szary">„Wasze lokale na Booking.com”: ten sam sposób liczenia dla Waszych ogłoszeń. Zamknięte miesiące (kwiecień, październik) liczą się jako 100% niedostępne. Rezerwacje telefoniczne widać tu tylko wtedy, gdy lokal został zamknięty w kalendarzu Booking.com.</p>`;
+  const ob = Object.entries(T.obiekty || {}).sort((a, b) => a[1].nazwa.localeCompare(b[1].nazwa, "pl"));
+  h += `<details style="margin-top:8px"><summary>Szczegóły: niedostępne lokalonoce w każdym obiekcie (odczyt ${dataPl(ost)}, ${ob.length} obiektów)</summary><div class="przew"><table><tr><th style="text-align:left">Obiekt</th><th>Lokali<br>tego typu</th>${mies.map(m => `<th>${MIES_KR[+m.slice(5)]}</th>`).join("")}</tr>`;
+  for (const [id, o] of ob) {
+    h += `<tr><td style="text-align:left;white-space:normal">${esc(o.nazwa)}${o.osob !== typ ? ` <span class="szary">(${o.osob}-os.)</span>` : ""}</td><td>${o.pojemnosc}</td>${mies.map(m => { const x = kom(o.miesiace, m, ost); return `<td>${x && x[1] ? Math.round(100 * x[0] / x[1]) + "%" : "–"}</td>`; }).join("")}</tr>`;
+  }
+  h += `</table></div><p class="szary">100% w danym miesiącu zwykle oznacza obiekt zamknięty w tym okresie albo całkiem wyprzedany. Kreska: obiekt bez danych w tym miesiącu.</p></details>`;
+  el.innerHTML = h;
+}
+
 function rysujKonkurencje() {
   rysujKartyTypow();
   $("tytMed").textContent = `Mediana i percentyle: co to jest i dlaczego ich używamy (przykład: apartament ${typ}-osobowy)`;
@@ -995,6 +1036,7 @@ function rysujStrony() {
 function rysuj() {
   rysujStrony();
   rysujKonkurencje();
+  rysujTempo();
   rysujKartyAnalizy();
   rysujKartyBazowe();
   $("typy").innerHTML = [4, 5, 6].map(t => `<button class="${t === typ ? "on" : ""}" data-t="${t}">Apartament ${t}-osobowy</button>`).join("") +
