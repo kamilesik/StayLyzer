@@ -10,6 +10,7 @@
 //                            zwraca id; jeśli ta sama analiza ma dane młodsze niż SWIEZE_GODZIN (24), zwraca ją od
 //                            razu ({gotowe: true, czas}); nowe: true = zawsze sprawdź na nowo
 //                            (tryb "sam" = tylko własny obiekt, bez konkurencji)
+//   GET  /panel/<id>/przeliczanie  postęp przeliczania zestawu i kalendarzy klienta
 //   GET  /status/<id>        postęp (ile obiektów zeskanowano) albo gotowe podsumowanie
 //   GET  /raport/<id>        pełny raport HTML
 //   POST /monitoring/<id>    dopisuje obiekty analizy do codziennego zbierania cen ({usun: true} = wyłącza)
@@ -232,6 +233,24 @@ async function kodKlienta(env, klient, podany) {
   const txt = await plik(env, `klienci/${klient}/dostep.json`);
   if (!txt) return false;
   try { return (JSON.parse(txt).kody_sha256 || []).includes(await sha256(kod)); } catch (e) { return false; }
+}
+
+// Postęp przeliczania zestawu i kalendarzy (workflow silnik-zestawy.yml, run-name „Zestawy <klient> <etap>”) dla paska w panelu.
+async function przeliczanie(env, req, klient) {
+  if (!/^[a-z0-9_-]{2,40}$/.test(klient)) return json(env, req, {blad: "Zły identyfikator klienta."}, 400);
+  const l = await gh(env, `repos/${DANE}/actions/workflows/silnik-zestawy.yml/runs?per_page=10&event=workflow_dispatch`);
+  if (!l.ok) return json(env, req, {stan: "nieznany"});
+  const run = ((await l.json()).workflow_runs || []).find(r => !String(r.display_title || "").startsWith("Zestawy ") || String(r.display_title).split(" ")[1] === klient);
+  if (!run) return json(env, req, {stan: "brak"});
+  const out = {stan: run.status !== "completed" ? "w_toku" : run.conclusion === "success" ? "gotowe" : "blad",
+               start: run.run_started_at || run.created_at, koniec: run.status === "completed" ? run.updated_at : null};
+  if (out.stan === "w_toku") {
+    const j = await gh(env, `repos/${DANE}/actions/runs/${run.id}/jobs?per_page=5`);
+    const kroki = j.ok ? (((await j.json()).jobs || [])[0] || {}).steps || [] : [];
+    const tu = kroki.find(k => k.status !== "completed");
+    Object.assign(out, {krok: kroki.filter(k => k.status === "completed").length + (tu ? 1 : 0), krokow: kroki.length, nazwa_kroku: tu ? tu.name : ""});
+  }
+  return json(env, req, out);
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
@@ -942,6 +961,7 @@ export default {
       if (req.method === "GET" && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
       if (p[2] === "zestawy-zmiany" && !p[3] && ["GET", "POST"].includes(req.method)) return await zmianyZestawow(env, req, p[1], "klient");
+      if (req.method === "GET" && p[2] === "przeliczanie" && !p[3]) return await przeliczanie(env, req, p[1]);
     }
     if (env.KOD) {
       const czysty = v => String(v || "").replace(/[\s"']/g, "");   // spacje, nowe linie i cudzysłowy nie mają znaczenia
@@ -965,6 +985,7 @@ export default {
         return await ustawieniaKlienta(env, req, p[1], "administrator");
       if (p[0] === "panel" && p[1] && p[2] === "zestawy-zmiany" && !p[3] && ["GET", "POST"].includes(req.method))
         return await zmianyZestawow(env, req, p[1], "administrator");
+      if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "przeliczanie" && !p[3]) return await przeliczanie(env, req, p[1]);
       if (req.method === "GET" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaMonitoring(env, req);
       if (req.method === "POST" && p[0] === "konsola" && p[1] === "monitoring") return await konsolaZmiana(env, req);
       if (req.method === "GET" && p[0] === "szukaj") return await szukaj(env, req, url.searchParams.get("q"));

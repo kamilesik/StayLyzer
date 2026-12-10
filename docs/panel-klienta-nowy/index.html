@@ -51,7 +51,11 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .typmini{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}.typmini button{border:1px solid var(--l);background:var(--w);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.typmini button.on{background:var(--a);border-color:var(--a);color:#fff}
 .chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.wielk{white-space:normal;min-width:120px;max-width:170px;text-align:left;font-size:12px}.filtr-m2{margin:6px 0;font-size:13px}.udk{white-space:normal;min-width:150px;max-width:220px;text-align:left}.zest td.stat{white-space:normal;min-width:120px;max-width:170px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
 .filtr{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:var(--b)}.filtr summary{cursor:pointer}.filtrud{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13px}
-.konkp{max-height:80vh;overflow:auto;border:1px solid var(--l);border-radius:8px}.konkp th{position:sticky;top:0;z-index:2;background:#eef4ff}.konkp .zest th,.konkp .zest td{padding:6px 5px}.konkp .zest td:first-child{min-width:170px;max-width:220px}.konkp .zest .pkt{min-width:0;max-width:150px}.konkp .zest td.stat{min-width:96px;max-width:130px}.konkp .wielk{min-width:100px;max-width:130px}.konkp .udk{min-width:110px;max-width:150px}.konkp .zest th{white-space:normal;font-size:12px}.konkp .zest td{white-space:normal;font-size:13px}.konkp .zest td.mies-c{min-width:52px}.konkp .zest img{width:36px;height:36px;margin-right:6px}.konkp .mies-c .szary{white-space:nowrap}
+@media(min-width:1180px){.konkp{overflow:visible}}.konkp th{position:sticky;top:0;z-index:2;background:#eef4ff}.konkp .zest th,.konkp .zest td{padding:6px 5px}.konkp .zest td:first-child{min-width:170px;max-width:220px}.konkp .zest .pkt{min-width:0;max-width:150px}.konkp .zest td.stat{min-width:96px;max-width:130px}.konkp .wielk{min-width:100px;max-width:130px}.konkp .udk{min-width:110px;max-width:150px}.konkp .zest th{white-space:normal;font-size:12px}.konkp .zest td{white-space:normal;font-size:13px}.konkp .zest td.mies-c{min-width:52px}.konkp .zest img{width:36px;height:36px;margin-right:6px}.konkp .mies-c .szary{white-space:nowrap}
+.przelicz{position:sticky;top:0;z-index:20;background:#fff8e6;border:2px solid var(--zl);border-radius:12px;padding:10px 14px;margin:0 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.przelicz.ok{background:#e9f7ef;border-color:#2e9e5b}.przelicz.zle{background:#fdecec;border-color:#c0392b}.przelicz b{font-size:15px}.przelicz .szary{font-size:13px}
+.przelicz .bar{height:8px;background:#f1e3bd;border-radius:6px;margin-top:8px;overflow:hidden}.przelicz .bar i{display:block;height:100%;background:#e8a33d;border-radius:6px;transition:width .6s}
+.przelicz .bar.ruch i{width:35%!important;animation:ruch 1.4s ease-in-out infinite}@keyframes ruch{0%{margin-left:-35%}100%{margin-left:100%}}
 .wpis{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center;border-radius:14px;padding:16px 18px;margin:14px 0 10px;color:#fff;background:#003580}.wpis.ww{background:#1f7a5c}
 .wpis .etyk{display:inline-block;background:#feba02;color:#1b1b1b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:12px;border-radius:6px;padding:3px 8px}.wpis.ww .etyk{background:#f7db93}
 .wpis b{display:block;font-size:22px;margin:8px 0 4px;line-height:1.25}.wpis .wpisG>span:last-child{font-size:13px;opacity:.9}
@@ -72,7 +76,7 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .typyk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tk{display:flex;flex-direction:column;justify-content:flex-start;background:var(--w);border:1px solid var(--l);border-radius:10px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .tk:hover{border-color:var(--a)}.tk.on{border:2px solid var(--a);background:#f3f8ff;padding:13px}
-.tk h3{margin:0 0 8px;font-size:16px}.tk .r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef0f3;padding:4px 0;font-size:13px}.tk .r span{color:var(--s)}
+.tk .osoby{display:flex;align-items:center;gap:1px;color:#1f4fa8;background:#eef4ff;border-radius:8px;padding:8px 10px;margin-bottom:10px}.tk.on .osoby{background:#dbe8fd}.tk .osoby span{margin-left:auto;font-size:26px;font-weight:800;line-height:1}.tk .nry{font-size:12px;color:var(--s);margin:-4px 0 6px}.tk h3{margin:0 0 8px;font-size:16px}.tk .r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef0f3;padding:4px 0;font-size:13px}.tk .r span{color:var(--s)}
 .tk .r b{text-align:right}.tk .p{margin-top:auto;position:relative;top:10px;margin-bottom:10px;text-align:center;border-radius:8px;padding:7px;font-weight:600;background:var(--g);color:#fff}.tk:hover .p{filter:brightness(1.1)}.tk.on .p{background:none;color:var(--a);padding:7px 0}
 .strz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:16px}.strz div{justify-self:center;width:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:14px solid transparent}.strz div.on{border-top-color:var(--a)}
 .karta.ramka{border:2px solid var(--a)}
@@ -99,6 +103,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   <input id="kod" autocomplete="off" placeholder="kod dostępu"><button id="kodBtn">Otwórz</button>
 </div>
 <div id="tresc" hidden>
+  <div class="przelicz" id="przelicz" hidden></div>
   <div class="strony" id="strony"></div>
   <div class="typbar"><div class="zakladki" id="typy"></div></div>
   <div class="karta" data-strona="analiza" id="cbOpis"></div>
@@ -228,6 +233,40 @@ document.addEventListener("click", e => {
   if (strona === "gotowy") rysujGotowy(); else if (dane) rysuj();
 });
 
+// Pasek przeliczania: widoczny na każdej zakładce, gdy w tle liczy się zestaw konkurencji i kalendarze (workflow w danych).
+let przeliczOd = +localStorage.getItem("sp_przelicz_od") || 0, przeliczTimer = null, przeliczTrwa = false;
+const KROKI_PRZEL = n => /zapisz_zmiany|Zmiany z panelu/.test(n) ? "zapis Waszych zmian" : /silnik\.zestawy/.test(n) ? "zestaw konkurencji"
+  : /kalendarz_cen/.test(n) ? "kalendarz bazowy" : /kalendarz_gotowy/.test(n) ? "kalendarz gotowy" : /Zapisz/.test(n) ? "zapis wyników" : "przygotowanie";
+async function sprawdzPrzeliczanie() {
+  clearTimeout(przeliczTimer);
+  const el = $("przelicz");
+  let j;
+  try { const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/przeliczanie`, {headers: {"X-Kod": localStorage.getItem("sp_kod") || ""}}); if (!r.ok) return; j = await r.json(); }
+  catch (e) { return; }
+  const swiezy = przeliczOd && Date.now() - przeliczOd < 15 * 60000;
+  const poZapisie = j.start && przeliczOd && Date.parse(j.start) >= przeliczOd - 20000;
+  const czeka = swiezy && !poZapisie && Date.now() - przeliczOd < 3 * 60000;   // zlecone, ale jeszcze niewidoczne w kolejce
+  if (j.stan === "w_toku" || czeka) {
+    przeliczTrwa = true; el.hidden = false; el.className = "przelicz";
+    const pr = j.stan === "w_toku" && j.krokow ? Math.max(5, Math.round(100 * j.krok / j.krokow)) : 0;
+    const min = j.start ? Math.max(0, Math.round((Date.now() - Date.parse(j.start)) / 1000)) : 0;
+    el.innerHTML = `<b>⏳ W tle przeliczają się zestaw konkurencji i kalendarze cen.</b>
+      <div class="szary">${j.stan === "w_toku" ? `Teraz: ${KROKI_PRZEL(j.nazwa_kroku || "")} (krok ${j.krok} z ${j.krokow}), trwa ${min < 60 ? min + " s" : Math.round(min / 60) + " min"}.` : "Czeka w kolejce."}
+      Zwykle trwa to około minuty, z nowym ogłoszeniem do 10 minut. Do tego czasu widzicie poprzednie liczby. Po zakończeniu strona sama wczyta nowe dane.</div>
+      <div class="bar ${pr ? "" : "ruch"}"><i style="width:${pr}%"></i></div>`;
+    przeliczTimer = setTimeout(sprawdzPrzeliczanie, 5000);
+  } else if (przeliczTrwa && j.stan === "gotowe") {
+    przeliczOd = 0; localStorage.removeItem("sp_przelicz_od");
+    el.hidden = false; el.className = "przelicz ok"; el.innerHTML = "<b>✓ Przeliczone.</b> <span class=\"szary\">Wczytuję nowe dane…</span>";
+    await wczytaj(); przeliczTrwa = false;
+    el.innerHTML = "<b>✓ Przeliczone.</b> <span class=\"szary\">Na wszystkich zakładkach są już nowe liczby.</span>";
+    przeliczTimer = setTimeout(() => { el.hidden = true; }, 10000);
+  } else if (j.stan === "blad" && (przeliczTrwa || poZapisie)) {
+    przeliczTrwa = false; przeliczOd = 0; localStorage.removeItem("sp_przelicz_od");
+    el.hidden = false; el.className = "przelicz zle"; el.innerHTML = "<b>Przeliczenie się nie udało.</b> <span class=\"szary\">Zmiany są zapisane; dane zostały poprzednie. Dajcie nam znać, sprawdzimy to.</span>";
+  } else { el.hidden = true; if (!swiezy) { przeliczOd = 0; localStorage.removeItem("sp_przelicz_od"); } }
+}
+
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
 async function wczytaj() {
   const kod = localStorage.getItem("sp_kod") || "";
@@ -247,6 +286,7 @@ async function wczytaj() {
       zmianyZapisane = JSON.stringify(zmiany);
     } catch (e) { /* bez zestawów: karta konkurencji pokaże brak */ }
     rysuj();
+    if (!przeliczTrwa) sprawdzPrzeliczanie();
   } catch (e) { pokazKod("Brak połączenia z serwerem. Spróbuj za chwilę."); }
 }
 
@@ -341,11 +381,13 @@ function medMies(z) {
     const v = wObl.map(o => (o.ceny_miesiace || {})[m]).filter(x => x && x[1] >= 3).map(x => x[0]);
     return [m, v.length ? [med(v), v.length] : null]; }));
 }
+const OSOBA = '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" fill="currentColor"/></svg>';
+const NR_TYPU = {4: "2, 3, 6, 7", 5: "1, 5, 9", 6: "4, 8"};
 const fotoTypu = c => (c?.zdjecia_typu || [])[0] || c?.zdjecie || "";
 function kartyTypow(kont, strz, tresc) {
   $(kont).innerHTML = [4, 5, 6].map(t => {
     const on = t === typ ? "on" : "", c = zestawy?.typy?.[t]?.klient, f = fotoTypu(c);
-    return `<button class="tk ${on}" data-t="${t}">${f ? `<img class="foto" src="${esc(f)}" alt="Apartament ${t}-osobowy">` : ""}<h3>Apartament ${t}-osobowy</h3>${tresc(t)}
+    return `<button class="tk ${on}" data-t="${t}"><div class="osoby" aria-hidden="true">${OSOBA.repeat(t)}<span>${t}</span></div><h3>Apartament ${t}-osobowy</h3><div class="nry">apartamenty nr ${NR_TYPU[t]}</div>${tresc(t)}
       <div class="p">${on ? "Wybrany: szczegóły niżej ▾" : "Wybierz"}</div></button>`; }).join("");
   $(strz).innerHTML = [4, 5, 6].map(t => `<div class="${t === typ ? "on" : ""}"></div>`).join("");
   $(kont).querySelectorAll(".tk").forEach(b => b.onclick = () => { typ = +b.dataset.t; wybrany = null; rysuj(); });
@@ -680,8 +722,9 @@ async function zapiszZmiany() {
     const j = await r.json();
     if (!r.ok) throw new Error(j.blad || r.status);
     zmianyZapisane = JSON.stringify(zmiany);
+    if (j.przeliczenie) { przeliczOd = Date.now(); localStorage.setItem("sp_przelicz_od", przeliczOd); sprawdzPrzeliczanie(); }
     $("konkZmiany").hidden = false;
-    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zmiany zapisują się i zestaw oraz kalendarz cen przeliczają się teraz (ok. 5 minut, z nowym ogłoszeniem do 10 minut). Odśwież stronę po tym czasie." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
+    $("konkZmiany").innerHTML = `Zapisano. ${j.przeliczenie ? "Zestaw konkurencji i kalendarze przeliczają się teraz. Postęp widać na pasku u góry strony, a po zakończeniu strona sama wczyta nowe dane." : "Przeliczenie uruchomi się przy najbliższym odczycie."}`;
   } catch (e) { $("konkZmiany").innerHTML = `Nie zapisano: ${String(e.message).replace(/\.?\s*Spróbuj za chwilę\.?$/, "")}. Spróbuj za chwilę.`; }
 }
 function rysujFiltr(z) {
