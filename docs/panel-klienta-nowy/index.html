@@ -125,6 +125,9 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <h2 id="tytGot"></h2>
     <div class="opis" id="gotOpis"></div>
     <div class="przew"><table id="gotMies"></table></div>
+    <h3>Długie weekendy i okresy specjalne 2027</h3>
+    <p class="szary" style="margin-top:-4px">Daty wyznacza kalendarz (święta ruchome, koniec roku szkolnego), ta sama zasada co roku. Obłożenie: cały obiekt (9 apartamentów), te same noce w latach 2024–2026 według zeszytów; „reszta miesiąca” = pozostałe noce tego miesiąca. Ceny: mediana nocy okresu dla wybranego typu. Kliknij nazwę, żeby przejść do miesiąca.</p>
+    <div class="przew"><table id="gotOkresy"></table></div>
     <h3>Dzień po dniu</h3>
     <div class="legenda">W każdym dniu: <b>propozycja</b> = cena do wpisania w Extranecie (Booking.com, promocje wyłączone); <b>dziś</b> = Wasza cena na Booking.com dziś (przed promocją; „brak przyjazdu” = tego dnia nie da się u Was zacząć pobytu); <b>Excel</b> = Wasz cennik w cenie Booking.com; <b>rynek</b> = mediana cen konkurencji z wolnym lokalem tego dnia; <b>wolne</b> = ile Waszych apartamentów tego typu jest wolnych tej nocy według zeszytu 2027 (stan z dnia wyliczenia); min. = minimalny pobyt. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć każdy krok obliczenia.<span style="background:#fff8e6"></span>lipiec–sierpień<span style="background:#f1f3f5"></span>kwiecień i październik: tylko potencjał</div>
     <div class="miesbar" id="mcG"></div><div id="gotKal"></div>
@@ -290,6 +293,7 @@ function rysujGotowy() {
   $("gotOpis").innerHTML = `<ul class="punkty">
     <li><b>Cena do Extranetu</b> = cena dla gościa, bo promocje Booking.com wyłączamy (Wasza decyzja). Stawka bezzwrotna: −10%.</li>
     <li><b>Wasza historia</b> (obłożenie 2024–2026) wybiera pozycję wśród cen konkurencji i ogranicza zmianę wobec Excela: w okresach zawsze pełnych do +15%, w słabych bez podwyżek.</li>
+    <li><b>Długie weekendy i okresy sezonu</b> (majówka, Boże Ciało, początek i koniec wakacji): obłożenie liczone dla tych konkretnych nocy z poprzednich lat (ten sam odstęp od święta), a nie dla całego miesiąca. Lista z liczbami niżej.</li>
     <li><b>Kwiecień i październik</b> to tylko potencjał (obiekt dotąd zamknięty): mediana konkurencji, bez historii.</li>
     <li><b>Ostatnie 30 dni</b> (maj, czerwiec, wrzesień): do tej ceny schodzimy stopniowo, jeśli tydzień jest poniżej celu. To robi już cena dynamiczna.</li></ul>
     <p class="szary">Wyliczono ${esc(gotowy.wygenerowano)} z odczytu konkurencji ${esc(gotowy.zrodla?.konkurencja || "–")}. Ceny strony WWW są ukryte do ustalenia rozliczeń.</p>`;
@@ -307,6 +311,14 @@ function rysujGotowy() {
       <td>${med(r.map(d => d.zajete_2027))} / ${przec(Math.round(10 * med(r.map(d => d.zajete_typowo))) / 10)}</td></tr>`;
   }
   $("gotMies").innerHTML = h;
+  const ok = gotowy.okresy || [], dk = x => `${+x.slice(8)}.${x.slice(5, 7)}`;
+  $("gotOkresy").innerHTML = ok.length ? `<tr><th>Okres</th><th>Noce</th><th>Obłożenie 2024 / 2025 / 2026</th><th>Reszta miesiąca<br>(średnio)</th><th>Zajęte 2027<br>dziś</th>
+    <th class="k-prop">Cena do Extranetu</th><th class="k-ex">Excel</th><th class="k-konk">Konkurencja:<br>mediana</th><th>Min. pobyt</th></tr>` + ok.map(o => {
+      const t = o.typy[typ] || {};
+      return `<tr><td><a href="#" data-mo="${+o.od.slice(5, 7) === 4 && +o.do.slice(5, 7) === 5 ? 5 : +o.od.slice(5, 7)}">${esc(o.nazwa)}</a></td><td>${dk(o.od)}–${dk(o.do)}</td>
+        <td>${Object.values(o.oblozenie_lata).map(v => v + "%").join(" / ")}</td><td>${o.oblozenie_reszta_miesiaca}%</td><td>${o.zajete_2027_proc ?? "–"}%</td>
+        <td class="k-prop"><b>${zl(t.booking)}</b></td><td class="k-ex">${zl(t.excel)}</td><td class="k-konk">${zl(t.rynek)}</td><td>${t.min_pobyt ? noce(t.min_pobyt) : "–"}</td></tr>`; }).join("") : "";
+  $("gotOkresy").querySelectorAll("a[data-mo]").forEach(a => a.onclick = e => { e.preventDefault(); miesiacKal = +a.dataset.mo; rysujGotowy(); $("mcG").scrollIntoView({block: "start"}); });
   let k = "";
   pasekMiesiecy("mcG", rysujGotowy);
   for (let m = miesiacKal; m <= miesiacKal; m++) {
