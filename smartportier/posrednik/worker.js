@@ -265,6 +265,12 @@ async function zmianyZestawow(env, req, klient, kto) {
       zdjecie: /^https:\/\/[a-z0-9.-]+\.bstatic\.com\//.test(String(m.zdjecie || "")) ? String(m.zdjecie).slice(0, 400) : ""};
   }
   if (Object.keys(nowe).length) out.nowe = nowe;
+  // wyróżnione przez właściciela (lista wspólnika i własne): liczą się w medianie, panel pokazuje je osobno
+  if (b && Array.isArray(b.wyroznione)) {
+    out.wyroznione = [...new Set(b.wyroznione.map(String).filter(x => /^[0-9]{3,12}$/.test(x)))].slice(0, 60);
+    const nz = b.wyroznione_nazwy && typeof b.wyroznione_nazwy === "object" ? b.wyroznione_nazwy : {};
+    out.wyroznione_nazwy = Object.fromEntries(out.wyroznione.filter(id => nz[id]).map(id => [id, String(nz[id]).replace(/[\u0000-\u001f<>]/g, "").slice(0, 120)]));
+  }
   if (!Object.keys(out).length && Object.keys(b || {}).length) return json(env, req, {blad: "Złe dane zmian."}, 400);
   // Zapis robi workflow (token pośrednika ma prawo tylko uruchamiać workflow, nie zapisywać plików):
   // zmiany idą jako wejście w base64, workflow zapisuje zmiany.json i od razu przelicza zestaw i kalendarz.

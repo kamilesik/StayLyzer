@@ -26,7 +26,7 @@ th.grupa{text-align:center;color:var(--t);font-size:13px;border-bottom:2px solid
 .dn{font-size:11px;color:var(--s);text-align:center}
 .dz{border:1px solid var(--l);border-radius:6px;padding:4px 5px;min-height:72px;cursor:pointer;background:var(--w);text-align:left;font:inherit}
 .dz:hover,.dz.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
-.miesbar{position:sticky;top:0;z-index:5;background:var(--w);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:4px 0 6px;border-bottom:1px solid var(--l)}.miesbar button{border:1px solid var(--l);background:var(--w);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.miesbar button.on{background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}.miesbar button.nav{color:#1f6feb}.miesbar button:disabled{opacity:.35;cursor:default}#mcB{top:var(--typbar-h,58px)}th.k-www,td.k-www{background:#e9f7ee}.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .www{font-size:12px;color:#1b7a3e;font-weight:600;margin-bottom:2px}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
+.miesbar{position:sticky;top:0;z-index:5;background:var(--w);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:4px 0 6px;border-bottom:1px solid var(--l)}.miesbar button{border:1px solid var(--l);background:var(--w);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.miesbar button.on{background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}.miesbar button.nav{color:#1f6feb}.miesbar button:disabled{opacity:.35;cursor:default}#mcB{top:var(--typbar-h,58px)}th.k-www,td.k-www{background:#e9f7ee}.legw{font-size:13px;color:#5b6776;margin:2px 0 10px 50px}.dz .d{font-size:11px;color:var(--s)}.dz .lab{font-size:10px;color:#a86a12;text-transform:uppercase;letter-spacing:.3px;margin-top:1px}.dz .bk{color:#7a4c06}.dz .www{font-size:12px;color:#1b7a3e;font-weight:600;margin-bottom:2px}.dz .wol{color:#1b7a3e;font-weight:600}.dz .wol.brak{color:#b42318}.dz .st span{display:inline-block;width:8px;height:2px;margin:0 4px 3px 0;vertical-align:middle}.dz .kd{background:#1f6feb}.dz .ke{background:#6b7280}.dz .kr{background:#b42318}.dz .kw{background:#7c3aed}.dz .wyr{color:#6d28d9}tr.wyr td:first-child{box-shadow:inset 4px 0 0 #7c3aed}.gw{color:#7c3aed;font-weight:700}.gwiazda{border:1px solid #c4b5fd;background:#f5f3ff;color:#6d28d9;border-radius:6px;padding:2px 7px;cursor:pointer;font:inherit;font-size:12px;margin-top:4px}.gwiazda.on{background:#7c3aed;color:#fff;border-color:#7c3aed}.wyrlista{border:1px solid #ddd6fe;background:#faf8ff;border-radius:10px;padding:10px 14px;margin:8px 0 12px}.wyrlista li{margin:3px 0}th.k-wyr,td.k-wyr{background:#f3efff}label.przel{cursor:pointer;color:#6d28d9;font-weight:700;white-space:nowrap}.dz .bk{font-weight:600;font-size:14px}.dz .st{font-size:11px;color:var(--s)}
 .dz.puste{visibility:hidden}.dz.lipsie{background:#fff8e6}.dz.poza{background:#f1f3f5}
 .uzas{border:2px solid var(--a);border-radius:10px;padding:14px;margin-top:12px;background:var(--w)}
 .uzas ol{margin:6px 0 0;padding-left:20px}.uzas li{margin:3px 0}
@@ -162,6 +162,16 @@ function pasekMiesiecy(id, odswiez) {
   $(id).querySelectorAll("button[data-m]").forEach(x => x.onclick = () => { miesiacKal = +x.dataset.m; wybrany = wybranyG = null; odswiez(); $(id).scrollIntoView({block: "start", behavior: "smooth"}); });
 }
 let dane = null, typ = 4, wybrany = null, zestawy = null, zmiany = {}, zmianyZapisane = "{}", pokazWszystkie = false;
+// Wyróżnione obiekty (np. lista wspólnika, dodawane i usuwane przez właściciela): liczą się w medianie jak inne,
+// a w wykresach i kalendarzach można je osobno pokazać (fioletowe). Przełącznik zapamiętany w przeglądarce.
+let pokazWyr = localStorage.getItem("sp_pokaz_wyr") !== "0";
+const wyrZapisane = () => new Set(((zestawy && zestawy.wyroznione) || (dane && dane.wyroznione) || []).map(w => w.booking_id));
+const przelWyr = () => `<label class="przel"><input type="checkbox" class="przelWyr" ${pokazWyr ? "checked" : ""}> ━ wyróżnieni (mediana)</label>`;
+document.addEventListener("change", e => {
+  if (!e.target.classList || !e.target.classList.contains("przelWyr")) return;
+  pokazWyr = e.target.checked; localStorage.setItem("sp_pokaz_wyr", pokazWyr ? "1" : "0");
+  if (strona === "gotowy") rysujGotowy(); else if (dane) rysuj();
+});
 
 function pokazKod(blad) { $("tresc").hidden = true; $("kodKarta").hidden = false; if (blad) $("kodBlad").textContent = blad; }
 async function wczytaj() {
@@ -178,7 +188,7 @@ async function wczytaj() {
       if (rz.ok) zestawy = await rz.json();
       const rg = await fetch(`${POSREDNIK}/panel/${KLIENT}/kalendarz-gotowy-2027`, {headers: {"X-Kod": kod}});
       if (rg.ok) gotowy = await rg.json();
-      if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k) || k === "nowe") zmiany[k] = v; }
+      if (rm.ok) { const m = await rm.json(); zmiany = {}; for (const [k, v] of Object.entries(m)) if (/^\d+$/.test(k) || ["nowe", "wyroznione", "wyroznione_nazwy"].includes(k)) zmiany[k] = v; }
       zmianyZapisane = JSON.stringify(zmiany);
     } catch (e) { /* bez zestawów: karta konkurencji pokaże brak */ }
     rysuj();
@@ -195,14 +205,15 @@ function wykres(d) {
   if (p) s += `<rect x="${X(p[0])}" y="${top - 6}" width="${X(p[1]) - X(p[0])}" height="${ob.length * H + 8}" fill="var(--pas)"/>
     <text x="${X(p[0]) - 3}" y="${top - 10}" text-anchor="end" fill="#1f4fa8">25. percentyl ${p[0]} zł</text><text x="${X(p[1]) + 3}" y="${top - 10}" text-anchor="start" fill="#1f4fa8">75. percentyl ${p[1]} zł</text>`;
   ob.forEach((x, i) => {
-    const y = top + i * H, nazwa = (dane.obiekty[x[0]] || x[0]).slice(0, 34);
-    s += `<text x="${L - 8}" y="${y + 13}" text-anchor="end">${nazwa}</text><rect x="${L}" y="${y + 3}" width="${X(x[1]) - L}" height="${H - 8}" rx="3" fill="#8a96a3"/>
+    const y = top + i * H, wy = pokazWyr && wyrZapisane().has(x[0]), nazwa = esc((wy ? "★ " : "") + (dane.obiekty[x[0]] || x[0]).slice(0, 34));
+    s += `<text x="${L - 8}" y="${y + 13}" text-anchor="end" ${wy ? 'fill="#6d28d9" font-weight="700"' : ""}>${nazwa}</text><rect x="${L}" y="${y + 3}" width="${X(x[1]) - L}" height="${H - 8}" rx="3" fill="${wy ? "#7c3aed" : "#8a96a3"}"/>
       <text x="${X(x[1]) + 5}" y="${y + 13}">${x[1]} zł</text>`;
   });
   s += `<line x1="${X(m)}" x2="${X(m)}" y1="${top - 6}" y2="${top + ob.length * H + 2}" stroke="var(--r)" stroke-width="2"/>
     <text x="${X(m)}" y="${top + ob.length * H + 16}" text-anchor="middle" fill="var(--r)" font-weight="700">mediana ${Math.round(m)} zł</text>`;
   s += `<line x1="${X(d.booking)}" x2="${X(d.booking)}" y1="${top - 6}" y2="${top + ob.length * H + 2}" stroke="var(--zl)" stroke-width="2" stroke-dasharray="5 3"/>
     <text x="${X(d.booking)}" y="${top + ob.length * H + 28}" text-anchor="middle" fill="#a86a12" font-weight="700">nasza propozycja ${d.booking} zł</text></svg>`;
+  if (wyrZapisane().size) s += `<div class="legw" style="margin-left:0">${przelWyr()} ${d.wyroznieni ? `mediana ${d.wyroznieni[1]} wyróżnionych z wolnym lokalem tego dnia: <b class="gw">${d.wyroznieni[0]} zł</b> (fioletowe paski)` : "tego dnia żaden wyróżniony obiekt nie ma wolnego lokalu tego typu"}</div>`;
   return s;
 }
 
@@ -210,7 +221,8 @@ function wykres(d) {
 // pomarańczowa = nasza propozycja Booking.com; niebieska przerywana = Wasz Booking.com dziś.
 function wykresMiesiaca(r, g) {
   const gb = d => g ? g[d.dzien]?.booking : d.booking, ge = d => (g ? g[d.dzien]?.excel_booking : null) ?? d.excel_booking;
-  const W = 1100, L = 54, R = 12, T = 14, H = 230, B = 26, n = r.length;
+  const W = 1100, L = 54, R = 12, T = 14, H = 230, B = 26, n = r.length, wyr = wyrZapisane();
+  const gw = d => g ? g[d.dzien]?.wyroznieni_mediana : d.wyroznieni?.[0];
   const wsz = r.flatMap(d => d.konkurencja.map(x => x[1])).concat(r.map(gb).filter(Boolean), r.map(d => d.wasz_booking_dzis).filter(Boolean), g ? r.map(ge).filter(Boolean) : []);
   if (!wsz.length) return "";
   const lo = Math.floor(Math.min(...wsz) / 100) * 100, hi = Math.ceil(Math.max(...wsz) / 100) * 100;
@@ -218,7 +230,7 @@ function wykresMiesiaca(r, g) {
   let s = `<div class="przew"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:640px" role="img" aria-label="Ceny konkurencji dzień po dniu">`;
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ec"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#5b6776">${Math.round(v)}</text>`; }
   r.forEach((d, i) => {
-    for (const x of d.konkurencja) s += `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#8a96a3" fill-opacity=".55"><title>${dataPl(d.dzien)}: ${esc(dane.obiekty[x[0]] || x[0])} ${x[1]} zł</title></circle>`;
+    for (const x of d.konkurencja) s += `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="${pokazWyr && wyr.has(x[0]) ? "#7c3aed" : "#8a96a3"}" fill-opacity=".55"><title>${pokazWyr && wyr.has(x[0]) ? "★ " : ""}${dataPl(d.dzien)}: ${esc(dane.obiekty[x[0]] || x[0])} ${x[1]} zł</title></circle>`;
     if (+d.dzien.slice(8) % 2 === 1) s += `<text x="${X(i)}" y="${H - B + 16}" text-anchor="middle" fill="#5b6776">${+d.dzien.slice(8)}</text>`;
   });
   const linia = (f, kol, dash) => { let p = ""; r.forEach((d, i) => { const v = f(d); if (v != null) p += `${p && i && f(r[i - 1]) != null ? "L" : "M"}${X(i)},${Y(v)}`; });
@@ -226,8 +238,9 @@ function wykresMiesiaca(r, g) {
   s += linia(d => d.konkurencja.length ? med(d.konkurencja.map(x => x[1])) : null, "#b42318");
   s += linia(d => d.wasz_booking_dzis || null, "#1f6feb", "5 4");
   if (g) s += linia(d => ge(d) || null, "#6b7280", "2 3");
+  if (pokazWyr) s += linia(d => gw(d) || null, "#7c3aed", "7 3");
   s += linia(d => gb(d) || null, "#e8a33d");
-  s += `</svg></div><div class="legw">● konkurencja: każda kropka to 1 ogłoszenie z wolnym lokalem tego dnia (najedź, żeby zobaczyć nazwę) <b style="color:#b42318">━ mediana konkurencji</b> <b style="color:#a86a12">━ ${g ? "propozycja: kalendarz gotowy" : "propozycja: kalendarz bazowy"}</b> <b style="color:#1f6feb">┅ Wasz Booking.com dziś</b>${g ? ' <b style="color:#6b7280">┄ Excel</b>' : ""}</div>`;
+  s += `</svg></div><div class="legw">${wyr.size ? przelWyr() + " " : ""}● konkurencja: każda kropka to 1 ogłoszenie z wolnym lokalem tego dnia (najedź, żeby zobaczyć nazwę) <b style="color:#b42318">━ mediana konkurencji</b> <b style="color:#a86a12">━ ${g ? "propozycja: kalendarz gotowy" : "propozycja: kalendarz bazowy"}</b> <b style="color:#1f6feb">┅ Wasz Booking.com dziś</b>${g ? ' <b style="color:#6b7280">┄ Excel</b>' : ""}</div>`;
   return s;
 }
 
@@ -277,7 +290,9 @@ function komorka(g, b) {
   const dzis = b ? (b.wasz_booking_dzis ? b.wasz_booking_dzis : "brak przyjazdu") : "–";
   const ex = (g && g.excel_booking) ?? (b && b.excel_booking), ryn = (g && g.rynek_mediana) ?? (b && b.konkurencja?.length ? med(b.konkurencja.map(x => x[1])) : null);
   const wol = g && g.lokali_typu != null ? `<div class="st wol ${g.wolne_typu ? "" : "brak"}">wolne: ${g.wolne_typu} z ${g.lokali_typu}</div>` : "";
-  return `<div class="st"><span class="kd"></span>dziś: ${dzis}</div><div class="st"><span class="ke"></span>Excel: ${ex ?? "–"}</div><div class="st"><span class="kr"></span>rynek: ${ryn != null ? Math.round(ryn) : "–"}</div>${wol}`;
+  const wv = (g && g.wyroznieni_mediana) ?? (b && b.wyroznieni ? b.wyroznieni[0] : null);
+  const wyr = pokazWyr && wyrZapisane().size ? `<div class="st wyr"><span class="kw"></span>wyróżn.: ${wv != null ? wv : "–"}</div>` : "";
+  return `<div class="st"><span class="kd"></span>dziś: ${dzis}</div><div class="st"><span class="ke"></span>Excel: ${ex ?? "–"}</div><div class="st"><span class="kr"></span>rynek: ${ryn != null ? Math.round(ryn) : "–"}</div>${wyr}${wol}`;
 }
 
 function rysujGotowy() {
@@ -289,7 +304,8 @@ function rysujGotowy() {
       <div class="r"><span>Cena do Extranetu</span><b>${mm(5, x => x.booking)} / ${mm(7, x => x.booking)} / ${mm(9, x => x.booking)}</b></div>
       <div class="r"><span>Strona WWW (−14%)</span><b>${mm(5, x => x.strona)} / ${mm(7, x => x.strona)} / ${mm(9, x => x.strona)}</b></div>
       <div class="r"><span>Excel dziś</span><b>${mm(5, x => x.excel_booking)} / ${mm(7, x => x.excel_booking)} / ${mm(9, x => x.excel_booking)}</b></div>
-      <div class="r"><span>Konkurencja: mediana</span><b>${mm(5, x => x.rynek_mediana)} / ${mm(7, x => x.rynek_mediana)} / ${mm(9, x => x.rynek_mediana)}</b></div>`; });
+      <div class="r"><span>Konkurencja: mediana</span><b>${mm(5, x => x.rynek_mediana)} / ${mm(7, x => x.rynek_mediana)} / ${mm(9, x => x.rynek_mediana)}</b></div>
+      ${pokazWyr && wyrZapisane().size ? `<div class="r"><span class="gw">Wyróżnieni: mediana</span><b class="gw">${mm(5, x => x.wyroznieni_mediana)} / ${mm(7, x => x.wyroznieni_mediana)} / ${mm(9, x => x.wyroznieni_mediana)}</b></div>` : ""}`; });
   $("tytGot").textContent = `Kalendarz gotowy 2027: apartament ${typ}-osobowy`;
   $("gotOpis").innerHTML = `<ul class="punkty">
     <li><b>Cena do Extranetu</b> = cena dla gościa, bo promocje Booking.com wyłączamy (Wasza decyzja). Stawka bezzwrotna: −10%.</li>
@@ -300,14 +316,14 @@ function rysujGotowy() {
     <li><b>Ostatnie 30 dni</b> (maj, czerwiec, wrzesień): do tej ceny (mediana rynku) schodzimy stopniowo, jeśli tydzień jest poniżej celu. Konkurencja w 2026 r. nie obniżała cen w ostatnich 30 dniach. To robi już cena dynamiczna.</li></ul>
     <p class="szary">Wyliczono ${esc(gotowy.wygenerowano)} z odczytu konkurencji ${esc(gotowy.zrodla?.konkurencja || "–")}. Cena na stronie WWW = cena Booking.com − 14% (obie z VAT).</p>`;
   let h = `<tr><th>Miesiąc</th><th class="k-prop">Cena do Extranetu<br>(Booking.com): mediana dni</th><th class="k-www">Strona WWW<br>(−14%): mediana dni</th><th>najniższa –<br>najwyższa</th><th>Zapłacone w 2026<br>za te noce (kotwica)</th><th class="k-ex">Excel (odniesienie):<br>mediana dni</th><th>Zmiana<br>wobec Excela</th><th>Stawka<br>bezzwrotna</th>
-    <th class="k-konk">Konkurencja:<br>mediana dni</th><th>Wasze obłożenie<br>2024–2026</th><th>Pozycja<br>na rynku</th><th>Min. pobyt</th><th>Ostatnie 30 dni:<br>do ceny</th><th>Tempo: zajęte 2027 dziś / typowo<br>o tej porze (cały obiekt)</th><th>Dopłata<br>za tempo</th></tr>`;
+    <th class="k-konk">Konkurencja:<br>mediana dni</th>${pokazWyr && wyrZapisane().size ? '<th class="k-wyr">Wyróżnieni:<br>mediana dni</th>' : ""}<th>Wasze obłożenie<br>2024–2026</th><th>Pozycja<br>na rynku</th><th>Min. pobyt</th><th>Ostatnie 30 dni:<br>do ceny</th><th>Tempo: zajęte 2027 dziś / typowo<br>o tej porze (cały obiekt)</th><th>Dopłata<br>za tempo</th></tr>`;
   for (let m = 4; m <= 10; m++) {
     const r = G.filter(d => +d.dzien.slice(5, 7) === m); if (!r.length) continue;
     const b = med(r.map(d => d.booking)), ex = med(r.filter(d => d.excel_booking).map(d => d.excel_booking));
     const ob = r.filter(d => d.oblozenie_hist != null), l30 = r.filter(d => d.ostatnie_30_dni);
     h += `<tr><td>${MIES[m]}${r[0].potencjal ? `<br><span class="szary" style="font-size:11px">potencjał</span>` : ""}</td><td class="k-prop"><b>${zl(b)}</b></td><td class="k-www"><b>${zl(med(r.map(d => d.strona)))}</b></td>
       <td class="szary">${zl(Math.min(...r.map(d => d.booking)))} – ${zl(Math.max(...r.map(d => d.booking)))}</td><td>${r.some(d => d.kotwica) ? zl(med(r.filter(d => d.kotwica).map(d => d.kotwica))) : "–"}</td><td class="k-ex">${zl(ex)}</td><td>${zmiana(proc(b, ex))}</td>
-      <td>${zl(med(r.map(d => d.bezzwrotna)))}</td><td class="k-konk">${zl(med(r.map(d => d.rynek_mediana)))}</td>
+      <td>${zl(med(r.map(d => d.bezzwrotna)))}</td><td class="k-konk">${zl(med(r.map(d => d.rynek_mediana)))}</td>${pokazWyr && wyrZapisane().size ? `<td class="k-wyr">${(() => { const v = r.filter(d => d.wyroznieni_mediana).map(d => d.wyroznieni_mediana); return v.length ? zl(med(v)) + `<br><span class="szary">${v.length} dni</span>` : "–"; })()}</td>` : ""}
       <td>${ob.length ? Math.round(med(ob.map(d => d.oblozenie_hist))) + "%" : "–"}</td><td>${ob.length ? med(ob.map(d => d.pozycja_percentyl)) + ". percentyl" : "mediana"}</td>
       <td>${noce(med(r.map(d => d.min_pobyt)))}</td><td>${l30.length ? zl(med(l30.map(d => d.ostatnie_30_dni))) : "–"}</td>
       <td>${Math.round(med(r.map(d => d.tempo_2027_proc ?? 0)))}% / ${Math.round(med(r.map(d => d.tempo_typowo_proc ?? 0)))}%</td>
@@ -341,7 +357,7 @@ function rysujGotowy() {
   $("gotKal").innerHTML = k;
   $("gotKal").querySelectorAll(".dz[data-g]").forEach(b => b.onclick = () => { wybranyG = wybranyG === b.dataset.g ? null : b.dataset.g; rysujGotowy(); });
   $("csvG").onclick = () => {
-    const kol = ["dzien", "osob", "booking", "strona", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
+    const kol = ["dzien", "osob", "booking", "strona", "bezzwrotna", "min_pobyt", "ostatnie_30_dni", "excel_booking", "rynek_mediana", "wyroznieni_mediana", "wyroznieni_n", "oblozenie_hist", "pozycja_percentyl", "zajete_2027", "zajete_typowo", "potencjal", "uzasadnienie"];
     const e = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const txt = [kol.join(";"), ...gotowy.dni.filter(d => d.booking).map(d => kol.map(c => e(c === "uzasadnienie" ? d[c].join(" | ") : d[c])).join(";"))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], {type: "text/csv"})); a.download = `${KLIENT}-kalendarz-gotowy-2027.csv`; a.click();
@@ -352,7 +368,7 @@ function rysujKartyAnalizy() {
     const d = dane.dni.filter(x => x.osob === t), mm = (m, f) => { const v = d.filter(x => +x.dzien.slice(5, 7) === m).map(f).filter(Boolean); return v.length ? zl(med(v)) : "–"; };
     const w = (n, f) => `<div class="r"><span>${n}</span><b>${mm(5, f)} / ${mm(7, f)}</b></div>`;
     return `<p class="szary" style="margin:0 0 4px;font-size:12px">maj / lipiec, mediana dni, za noc</p>
-      ${w("Nasza propozycja Booking.com", x => x.booking)}${w("Wasz Booking.com dziś", x => x.wasz_booking_dzis)}${w("Excel: cennik Booking.com", x => x.excel_booking)}${w("Konkurencja: mediana", x => x.poziom_konkurencji)}
+      ${w("Nasza propozycja Booking.com", x => x.booking)}${w("Wasz Booking.com dziś", x => x.wasz_booking_dzis)}${w("Excel: cennik Booking.com", x => x.excel_booking)}${w("Konkurencja: mediana", x => x.poziom_konkurencji)}${pokazWyr && wyrZapisane().size ? w("Wyróżnieni: mediana", x => x.wyroznieni?.[0]) : ""}
       <div class="r"><span>Cena bazowa (maj–wrzesień)</span><b>${zl(dane.cena_bazowa_booking?.[t])}</b></div>`; });
 }
 function rysujKartyTypow() {
@@ -390,6 +406,27 @@ function przelacz(h, akcja) {
   if (akcja) z[akcja].push(h);
   if (!akcja && zmiany.nowe && zmiany.nowe[h] && !Object.values(zmiany).some(t => (t.dodaj || []).includes(h))) delete zmiany.nowe[h];
   rysujKonkurencje();
+}
+function przelaczWyr(h, nazwa) {
+  const w = new Set(zmiany.wyroznione || []);
+  zmiany.wyroznione_nazwy = zmiany.wyroznione_nazwy || {};
+  if (w.has(h)) { w.delete(h); delete zmiany.wyroznione_nazwy[h]; } else { w.add(h); if (nazwa) zmiany.wyroznione_nazwy[h] = String(nazwa).slice(0, 120); }
+  zmiany.wyroznione = [...w];
+  rysujKonkurencje();
+}
+function rysujWyroznione() {
+  const zap = new Map(((zestawy && zestawy.wyroznione) || []).map(w => [w.booking_id, w])), nowe = new Set(zmiany.wyroznione || []);
+  const ids = [...new Set([...zap.keys(), ...nowe])];
+  const nazwa = h => zap.get(h)?.nazwa || (zmiany.wyroznione_nazwy || {})[h] || (zmiany.nowe || {})[h]?.nazwa || h;
+  const li = ids.map(h => {
+    const w = zap.get(h), dod = nowe.has(h) && !w, us = !nowe.has(h) && w;
+    const stan = dod ? "<b>wyróżnicie po zapisaniu</b>" : us ? "<b>usuniecie wyróżnienie po zapisaniu</b>"
+      : w.w_typach.length ? `liczy się w medianie: ${w.w_typach.map(t => t + " os.").join(", ")}` : `nie liczy się: ${esc(w.uwaga)}`;
+    return `<li><span class="gw">★</span> <a href="https://www.booking.com/searchresults.pl.html?dest_id=${esc(h)}&dest_type=hotel" target="_blank" rel="noopener">${esc(nazwa(h))}</a> <span class="szary">· ${stan}</span>
+      <button class="mala" data-wl="${esc(h)}">${us ? "Przywróć" : dod ? "Cofnij" : "Usuń wyróżnienie"}</button></li>`; }).join("");
+  return `<div class="wyrlista"><b class="gw">★ Wyróżnione obiekty (${ids.length})</b> ${przelWyr()}
+    <p class="szary" style="margin:4px 0">Na start: obiekty z listy wspólnika, które są na Booking.com. Liczą się do mediany jak pozostałe (w typach, w których mają apartament, także spoza promienia i filtra), a w kalendarzach i wykresach można je pokazać osobno fioletową linią. Wyróżnić możecie każde ogłoszenie z tabeli (przycisk ☆ pod nazwą) albo z wyszukiwarki.</p>
+    <ul style="margin:4px 0 0;padding-left:18px">${li || "<li class='szary'>brak</li>"}</ul></div>`;
 }
 function spelniaFiltr(o, f) {
   if (f.ocena_min != null && (o.ocena || 0) < f.ocena_min) return false;
@@ -443,7 +480,15 @@ async function szukajBooking(q) {
       const dod = ((zmiany[typ] || {}).dodaj || []).includes(o.id);
       return `<tr><td>${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}${esc(o.nazwa)}<br><span class="szary">${esc(o.miejsce || "")}</span></td>
         <td>${dod ? '<span class="znak d">dodacie po zapisaniu</span>' : juz && ["w_obliczeniach", "dodany"].includes(juz.status) ? '<span class="znak w">już w obliczeniach</span>'
-          : `<button class="mala" data-n="${esc(o.id)}">Dodaj</button>`}</td></tr>`; }).join("")}</table>`;
+          : `<button class="mala" data-n="${esc(o.id)}">Dodaj</button>`}
+          <button class="gwiazda ${(zmiany.wyroznione || []).includes(o.id) ? "on" : ""}" data-sw="${esc(o.id)}">${(zmiany.wyroznione || []).includes(o.id) ? "★ wyróżniony" : "☆ wyróżnij"}</button></td></tr>`; }).join("")}</table>`;
+    el.querySelectorAll("button[data-sw]").forEach(b => b.onclick = () => {
+      const o = ob.find(x => x.id === b.dataset.sw);
+      const znany = Object.values(zestawy?.typy || {}).some(z => z.obiekty.some(x => x.booking_id === o.id));
+      zmiany.nowe = zmiany.nowe || {};
+      if (!znany && !(zmiany.wyroznione || []).includes(o.id)) zmiany.nowe[o.id] = {nazwa: o.nazwa, lat: o.lat, lon: o.lon, zdjecie: o.zdjecie || ""};
+      przelaczWyr(o.id, o.nazwa); szukajBooking($("szukajObiekt").value);
+    });
     el.querySelectorAll("button[data-n]").forEach(b => b.onclick = () => {
       const o = ob.find(x => x.id === b.dataset.n);
       zmiany.nowe = zmiany.nowe || {};
@@ -479,7 +524,7 @@ function rysujKonkurencje() {
     <details class="zw"><summary>Jak czytać tabelę (rozwiń)</summary><p class="szary">Nazwa ogłoszenia to link do Booking.com z wpisanym terminem 8–11 czerwca 2027 (wtorek–piątek, 3 noce) i ${typ} osobami dorosłymi. Link musi mieć jakiś termin, żeby Booking.com pokazał ceny i wolne apartamenty; wybraliśmy zwykły dzień tygodnia w czerwcu, bo wtedy większość ogłoszeń ma wolne lokale, a 3 noce mieszczą się w minimalnym pobycie prawie wszystkich. Termin możecie zmienić na stronie Booking.com. Kliknij nagłówek kolumny, żeby posortować. Kolumna „Wielkość” pochodzi z listy pokoi Booking.com: metraż (od–do, gdy ogłoszenie ma kilka lokali tego typu), liczba sypialni lub pokoi, jeśli Booking.com podaje ją w nazwie lokalu, i łóżka pierwszego lokalu. To tylko informacja: nie wpływa na dobór konkurencji ani na ceny. „brak” = Booking.com tego nie podaje.</p>
     <p class="szary">Kolumny kwi.–paź.: cena za noc w danym miesiącu (mediana dni, w które ogłoszenie ma wolny lokal tego typu; bez opłaty miejscowej; odczyt kalendarza Booking.com ${esc(zestawy.zrodla?.kalendarz || "")}). Pod ceną: z ilu dni i minimalny pobyt w tym miesiącu (mediana dni przyjazdu, „n.” = nocy). Mniej niż 3 dni = „–”. Żółty wiersz „Wy” to Wasz Booking.com dziś. Niebieski wiersz „Mediana konkurencji”: dla każdego miesiąca środkowa wartość cen miesiąca ogłoszeń, które są w obliczeniach (liczą się te, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem; pod ceną ich liczba). To podsumowanie miesiąca; cena dnia w kalendarzu powstaje z mediany ogłoszeń wolnych tego konkretnego dnia.</p></details>`;
   const f = filtryTypu();
-  $("konkFiltr").innerHTML = rysujFiltr(z) + `<div class="filtr-m2">Pokaż w tabeli tylko lokale od <input id="widokM2od" type="number" min="0" step="1" style="width:5em" value="${widokM2.od ?? ""}"> do <input id="widokM2do" type="number" min="0" step="1" style="width:5em" value="${widokM2.do ?? ""}"> m² <span class="szary">(tylko widok tabeli: nie zmienia zestawu ani cen; ogłoszenia bez metrażu są wtedy ukryte)</span></div>`;
+  $("konkFiltr").innerHTML = rysujWyroznione() + rysujFiltr(z) + `<div class="filtr-m2">Pokaż w tabeli tylko lokale od <input id="widokM2od" type="number" min="0" step="1" style="width:5em" value="${widokM2.od ?? ""}"> do <input id="widokM2do" type="number" min="0" step="1" style="width:5em" value="${widokM2.do ?? ""}"> m² <span class="szary">(tylko widok tabeli: nie zmienia zestawu ani cen; ogłoszenia bez metrażu są wtedy ukryte)</span></div>`;
   const m2wart = v => v === "" ? null : +v;
   $("widokM2od").onchange = e => { widokM2.od = m2wart(e.target.value); rysujKonkurencje(); };
   $("widokM2do").onchange = e => { widokM2.do = m2wart(e.target.value); rysujKonkurencje(); };
@@ -487,6 +532,7 @@ function rysujKonkurencje() {
   const liczba = v => v === "" ? null : +v;
   $("filtrOcena").onchange = e => ustawFiltr(ff => { ff.ocena_min = liczba(e.target.value); });
   $("filtrKm").onchange = e => ustawFiltr(ff => { ff.km_max = liczba(e.target.value); });
+  $("konkFiltr").querySelectorAll("button[data-wl]").forEach(b => b.onclick = () => przelaczWyr(b.dataset.wl, (zestawy?.wyroznione || []).find(w => w.booking_id === b.dataset.wl)?.nazwa));
   $("filtrCzysc").onclick = () => ustawFiltr(ff => { ff.udogodnienia = []; ff.ocena_min = null; ff.km_max = null; });
   const fw = $("filtrWiecej"); if (fw) fw.onclick = () => { filtrWszystkie = !filtrWszystkie; filtrOtwarty = true; rysujKonkurencje(); };
   const m2Widok = o => (widokM2.od == null && widokM2.do == null) || (o.m2_do != null && (widokM2.od == null || o.m2_do >= widokM2.od) && (widokM2.do == null || o.m2_od <= widokM2.do));
@@ -513,7 +559,9 @@ function rysujKonkurencje() {
       : `<button class="mala" data-h="${o.booking_id}" data-a="dodaj">Dodaj</button>`;
     const odpadnie = filtrAktywny && w && o.status !== "dodany" && !spelniaFiltr(o, f);
     const kluczowe = (o.kluczowe || []).map(k => `<span class="chip">${KLUCZOWE[k] || k}</span>`).join("");
-    h += `<tr><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${esc(o.nazwa.slice(0, 48))}</a></td>
+    const gw = (zmiany.wyroznione || []).includes(o.booking_id);
+    h += `<tr class="${gw ? "wyr" : ""}"><td>${o.zdjecie ? `<img src="${o.zdjecie}" alt="">` : ""}<a href="${link(o)}" target="_blank" rel="noopener">${esc(o.nazwa.slice(0, 48))}</a>
+      <br><button class="gwiazda ${gw ? "on" : ""}" data-w="${o.booking_id}" title="Wyróżnione liczą się w medianie i można je osobno pokazać w kalendarzach">${gw ? "★ wyróżniony" : "☆ wyróżnij"}</button>${gw !== !!o.wyrozniony ? `<span class="pkt"> po zapisaniu</span>` : ""}</td>
 <td class="stat"><span class="znak ${klz}">${txt}</span>${o.powod && o.status !== "usuniety" ? `<div class="pkt">${zestawy.powody[o.powod] || o.powod}</div>` : ""}${odpadnie ? `<div class="pkt"><b>wypadnie przez Wasz filtr po zapisaniu</b></div>` : ""}${zm ? `<div class="pkt"><b>${zm === "dodaj" ? "dodacie" : "usuniecie"} po zapisaniu</b></div>` : ""}</td><td>${btn}</td><td>${przec(o.km)} km</td>
       <td>${o.osob_lokalu} os.${o.lokali > 1 ? `<br><span class="szary">${o.lokali} lokale</span>` : ""}</td>${wielkosc(o)}
       <td>${o.ocena ? przec(o.ocena) : "–"} <span class="szary">(${o.opinii})</span></td><td>${noce(o.min_pobyt)}</td>${komMies(o.ceny_miesiace)}
@@ -528,6 +576,7 @@ function rysujKonkurencje() {
   if (ukryte) h += `<tr><td colspan="16"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi, domki i lokale bez kuchni (${ukryte})</button></td></tr>`;
   $("konkTab").innerHTML = h;
   $("konkTab").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => przelacz(b.dataset.h, b.dataset.a || null));
+  $("konkTab").querySelectorAll("button[data-w]").forEach(b => b.onclick = () => przelaczWyr(b.dataset.w, z.obiekty.find(o => o.booking_id === b.dataset.w)?.nazwa));
   $("konkTab").querySelectorAll("th[data-s]").forEach(t => t.onclick = () => { const k = t.dataset.s; sortKonk = sortKonk.k === k ? {k, kier: -sortKonk.kier} : {k, kier: ["nazwa", "km", "status", "minp"].includes(k) ? 1 : -1}; rysujKonkurencje(); });
   const wsz = $("konkWszystkie"); if (wsz) wsz.onclick = () => { pokazWszystkie = !pokazWszystkie; rysujKonkurencje(); };
   const si = $("szukajObiekt"); si.oninput = () => { clearTimeout(szukajT); szukajT = setTimeout(() => szukajBooking(si.value), 400); };
@@ -602,7 +651,7 @@ function rysuj() {
     k += '<div class="dz puste"></div>'.repeat(off);
     for (const d of r) {
       const kl = m === 7 || m === 8 ? "lipsie" : m === 4 || m === 10 ? "poza" : "";
-      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}${POKAZ_WWW ? `<div class="st">WWW ${d.strona}</div>` : ""}</button>`;
+      k += `<button class="dz ${kl} ${wybrany === d.dzien ? "on" : ""}" data-d="${d.dzien}"><div class="d">${+d.dzien.slice(8)}</div><div class="lab">propozycja</div><div class="bk">${d.booking}</div><div class="www">WWW ${d.strona}</div>${komorka((gotowy?.dni || []).find(x => x.dzien === d.dzien && x.osob === d.osob), d)}</button>`;
     }
     k += "</div></div>";
     if (wybrany && +wybrany.slice(5, 7) === m) k += szczegoly(dni.find(x => x.dzien === wybrany));
