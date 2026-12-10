@@ -51,6 +51,15 @@ th.grupa.gb{background:#dbe8fd;border-bottom-color:#1f4fa8}th.grupa.gs{backgroun
 .typmini{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}.typmini button{border:1px solid var(--l);background:var(--w);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.typmini button.on{background:var(--a);border-color:var(--a);color:#fff}
 .chip{display:inline-block;background:#eef0f3;border-radius:8px;padding:0 6px;margin:1px 2px 1px 0;font-size:11px}.wielk{white-space:normal;min-width:120px;max-width:170px;text-align:left;font-size:12px}.filtr-m2{margin:6px 0;font-size:13px}.udk{white-space:normal;min-width:150px;max-width:220px;text-align:left}.zest td.stat{white-space:normal;min-width:120px;max-width:170px;text-align:left}.udk summary{font-size:12px;color:var(--a);cursor:pointer}
 .filtr{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:var(--b)}.filtr summary{cursor:pointer}.filtrud{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13px}
+.konkp{max-height:80vh;overflow:auto;border:1px solid var(--l);border-radius:8px}.konkp th{position:sticky;top:0;z-index:2;background:#eef4ff}.konkp .zest th,.konkp .zest td{padding:6px 5px}.konkp .zest td:first-child{min-width:170px;max-width:220px}.konkp .zest .pkt{min-width:0;max-width:150px}.konkp .zest td.stat{min-width:96px;max-width:130px}.konkp .wielk{min-width:100px;max-width:130px}.konkp .udk{min-width:110px;max-width:150px}.konkp .zest th{white-space:normal;font-size:12px}.konkp .zest td{white-space:normal;font-size:13px}.konkp .zest td.mies-c{min-width:52px}.konkp .zest img{width:36px;height:36px;margin-right:6px}.konkp .mies-c .szary{white-space:nowrap}
+.wpis{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center;border-radius:14px;padding:16px 18px;margin:14px 0 10px;color:#fff;background:#003580}.wpis.ww{background:#1f7a5c}
+.wpis .etyk{display:inline-block;background:#feba02;color:#1b1b1b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:12px;border-radius:6px;padding:3px 8px}.wpis.ww .etyk{background:#f7db93}
+.wpis b{display:block;font-size:22px;margin:8px 0 4px;line-height:1.25}.wpis .wpisG>span:last-child{font-size:13px;opacity:.9}
+.wpis .wpisP{display:grid;gap:10px}.wpis small{display:block;font-size:12px;opacity:.85;margin-bottom:4px}
+.wpis .przelg{background:none;border:0;padding:0;box-shadow:none;display:flex;flex-wrap:wrap;gap:6px;margin:0}.wpis .przelg button{font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:9px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer}
+.wpis .przelg button:hover{background:rgba(255,255,255,.15)}.wpis .przelg button.on{background:#fff;color:#003580;border-color:#fff}.wpis.ww .przelg button.on{color:#1f7a5c}.wpis .przelg button.on::before{content:"✓ "}
+.sezonR{border:3px solid #003580;border-radius:14px;overflow:hidden;margin-top:8px}.sezonR.ww{border-color:#1f7a5c}.sezonR .sezonT{background:#003580;color:#fff;font-weight:700;padding:6px 12px;font-size:14px;position:sticky;top:0;z-index:3}.sezonR.ww .sezonT{background:#1f7a5c}.sezonR .sezon{padding:10px;margin:0}
+@media(max-width:760px){.wpis{grid-template-columns:1fr}.wpis b{font-size:18px}}
 .mies-c{font-size:13px}.mies-c .szary{font-size:10px}tr.wy td{background:#fff8e6;border-bottom:2px solid var(--zl)}tr.medr td{background:#eef4ff;border-bottom:2px solid #1f4fa8}
 .strony{display:flex;gap:0;border-bottom:2px solid var(--l);margin:0 0 14px;overflow-x:auto}.strony button{border:0;background:none;padding:10px 18px;font:inherit;font-weight:600;color:var(--s);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
 .strony button.on{color:var(--a);border-bottom-color:var(--a)}.strony button .nr{display:inline-block;background:#eef0f3;border-radius:10px;padding:0 7px;margin-right:6px;font-size:12px}.strony button.on .nr{background:var(--a);color:#fff}
@@ -117,7 +126,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
       <input id="szukajObiekt" autocomplete="off" placeholder="🔍  np. Willa Cove Jastarnia">
       <div id="szukajWyniki"></div></div>
     <div id="konkFiltr"></div>
-    <div class="przew"><table class="zest" id="konkTab"></table></div>
+    <div class="przew konkp"><table class="zest" id="konkTab"></table></div>
     <div class="zmiany" id="konkZmiany" hidden></div>
   </div>
   <div class="karta ramka" data-strona="konkurencja">
@@ -135,7 +144,6 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     <div><b class="t">✍️ Czego tu nie wpisujecie</b>Tych cen nie wpisujcie w Extranecie. Ceny do wpisania są w kalendarzu gotowym, który dodaje Waszą historię, wydarzenia i tempo sprzedaży 2027.<br><button type="button" class="dalej" data-idz="gotowy" style="margin-top:8px">Przejdź do kalendarza gotowego ›</button></div>
   </div><p class="szary" style="margin:0 0 8px">Wybierz typ apartamentu.</p><div class="typyk" id="typyKartyB"></div><div class="strz" id="typyStrzB"></div></div>
   <div class="karta" data-strona="bazowy">
-    <h2>Cena bazowa w okresach 2027</h2><div id="bazOkresy"></div>
     <h2 id="tytKal" style="margin-top:18px"></h2>
     
     <div class="miesbar" id="mcB"></div><div id="kalendarz"></div>
@@ -499,9 +507,15 @@ function rysujGotowy() {
       ${co("🛏️", "Minimalny pobyt", "7 nocy w szczycie, 2 noce w słabych okresach, inaczej 3–5 nocy.")}
       ${co("🛡️", "Granice", "Nie niżej niż koszt (350 zł, przy 2 nocach 380 zł) i nie wyżej niż górna część rynku.")}
     </div>
-    <div class="ster">${przel("kan", [["bk", "Booking.com (Extranet)"], ["ww", "Strona WWW (−14%)"]], kanalG)}${przel("typg", [[4, "4 os."], [5, "5 os."], [6, "6 os."]], typ)}</div>
-    <p class="szary" style="margin:0 0 8px">${kanalG === "ww" ? "Strona WWW" : "Booking.com"}, apartament ${typ}-osobowy: kwota za noc do wpisania na każdy dzień (z VAT, bez opłaty miejscowej). Pod ceną: minimalny pobyt przy przyjeździe tego dnia. Kolor: od najtańszych (niebieskie) do najdroższych dni sezonu (maj–wrzesień). Kwiecień i październik wyszarzone: to tylko potencjał, nie ustawiacie ich. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć, skąd ta cena.</p>
-    <div class="sezon">${kal}</div>
+    <div class="wpis ${kanalG}">
+      <div class="wpisG"><span class="etyk">✍️ Ceny do wpisania</span>
+        <b>Teraz otwarte: ${kanalG === "ww" ? "strona WWW" : "Booking.com (Extranet)"} · apartament ${typ}-osobowy</b>
+        <span>Wpisujecie te kwoty ${kanalG === "ww" ? "w cenniku na stronie WWW" : "w kalendarzu cen Booking.com"} dla apartamentów nr ${({4: "2, 3, 6 i 7", 5: "1, 5 i 9", 6: "4 i 8"})[typ]}. Przed wpisaniem sprawdźcie, czy oba wybory (kanał i apartament) są dobrze ustawione.</span></div>
+      <div class="wpisP"><div><small>1. Gdzie wpisujecie</small>${przel("kan", [["bk", "Booking.com"], ["ww", "Strona WWW (−14%)"]], kanalG)}</div>
+        <div><small>2. Który apartament</small>${przel("typg", [[4, "4-osobowy"], [5, "5-osobowy"], [6, "6-osobowy"]], typ)}</div></div>
+    </div>
+    <p class="szary" style="margin:0 0 8px">W kalendarzu: kwota za noc do wpisania na każdy dzień (z VAT, bez opłaty miejscowej). Pod ceną: minimalny pobyt przy przyjeździe tego dnia. Kolor: od najtańszych (niebieskie) do najdroższych dni sezonu (maj–wrzesień). Kwiecień i październik wyszarzone: to tylko potencjał, nie ustawiacie ich. ★ = wydarzenie. Kliknij dzień, żeby zobaczyć, skąd ta cena.</p>
+    <div class="sezonR ${kanalG}"><div class="sezonT">${kanalG === "ww" ? "Strona WWW" : "Booking.com"} · apartament ${typ}-osobowy · kwota za noc</div><div class="sezon">${kal}</div></div>
     <details class="okd"><summary>Cennik w okresach (jak w Excelu, do skopiowania)</summary>
       <div class="cennik" style="grid-template-columns:minmax(0,760px);margin-top:10px"><div>${tabelaCennika(okG, kanalG === "ww" ? "Rezerwacja indywidualna (strona WWW)" : "Rezerwacja Booking.com (Extranet)", kanalG === "ww" ? "ww" : "bk", f)}<button class="btn kop" data-kop="1">Kopiuj do Excela</button></div></div>
       <p class="szary" style="margin:8px 0 0"><b>Ta tabela to uproszczenie, dlatego jej ceny nie zgadzają się z kalendarzem co do dnia:</b> okres = dni o podobnej cenie, a cena okresu = mediana cen jego dni. W ${nw} z ${gotowy.dni.filter(d => d.osob === 4 && d.booking).length} dni cena dzienna różni się o ponad 10% od ceny okresu. Do wpisania używajcie kalendarza wyżej.</p></details>`;
@@ -613,7 +627,7 @@ const KLUCZOWE = {klimatyzacja: "klimatyzacja", parking: "parking", basen: "base
 const przec = v => String(v).replace(".", ",");
 // cena miesiąca: mediana dni z wolnym lokalem, za noc, bez opłaty miejscowej; mniej niż 3 dni = „–” (za mało, żeby mówić o cenie miesiąca)
 const komMies = cm => [4, 5, 6, 7, 8, 9, 10].map(m => { const x = (cm || {})[m];
-  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem; minimalny pobyt: mediana dni przyjazdu` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni${x[2] != null ? ` · min. ${noce(x[2]).replace(".", ",")}` : ""}</span>` : "–"}</td>`; }).join("");
+  return `<td class="mies-c" title="${x ? `mediana z ${x[1]} dni z wolnym lokalem; minimalny pobyt: mediana dni przyjazdu` : "brak wolnych dni"}">${x && x[1] >= 3 ? Math.round(x[0]).toLocaleString("pl-PL") + `<br><span class="szary">${x[1]} dni${x[2] != null ? `<br>min. ${noce(x[2]).replace(".", ",")}` : ""}</span>` : "–"}</td>`; }).join("");
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const zmTypu = () => (zmiany[typ] = zmiany[typ] || {dodaj: [], usun: [], filtry: {}});
 const filtryTypu = () => ({udogodnienia: [], ocena_min: null, km_max: null, ...((zmiany[typ] || {}).filtry || {})});
@@ -842,9 +856,6 @@ function rysuj() {
   });
   $("tytSum").textContent = `Analiza ceny apartamentu ${typ}-osobowego: podsumowanie miesięcy`;
   $("tytKal").textContent = `Kalendarz dzień po dniu: apartament ${typ}-osobowy`;
-  const okB = okresyCen(wierszeCen(dane.dni, "booking"));
-  $("bazOkresy").innerHTML = `<p class="szary" style="margin:0 0 8px">Cena bazowa to poziom cen z rynku (mediana konkurencji), <b>nie cena do wpisania</b>. Służy do porównań i jako punkt wyjścia dla kalendarza gotowego, w którym jest cennik do wpisania.</p>
-    <div class="cennik" style="grid-template-columns:minmax(0,560px)"><div>${tabelaCennika(okB, "Cena bazowa (rynek), za noc", "", v => v, true)}</div></div>`;
   const dni = dane.dni.filter(d => d.osob === typ);
   let h = `<tr><th></th><th class="grupa sep gb" colspan="7">Booking.com</th>${POKAZ_WWW ? `<th class="grupa sep gs" colspan="3">Strona WWW</th>` : ""}<th class="grupa sep gm" colspan="3">Minimalny pobyt</th></tr>
    <tr><th>Miesiąc</th><th class="sep">[1] Nasza propozycja:<br>mediana dni</th><th>[2] Nasza propozycja:<br>najniższa – najwyższa</th><th>[3] Wasz Booking.com<br>dziś: mediana dni</th><th>[4] Excel: cennik<br>Booking.com 2027</th><th>[5] Różnica<br>[1] wobec [3]</th>
