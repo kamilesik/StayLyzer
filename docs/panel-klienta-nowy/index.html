@@ -366,9 +366,11 @@ async function sprawdzPrzeliczanie() {
   } else if (przeliczTrwa && j.stan === "gotowe") {
     przeliczOd = 0; localStorage.removeItem("sp_przelicz_od");
     el.hidden = false; el.className = "przelicz ok"; el.innerHTML = "<b>✓ Przeliczone.</b> <span class=\"szary\">Wczytuję nowe dane…</span>";
-    await wczytaj(); przeliczTrwa = false;
-    el.innerHTML = "<b>✓ Przeliczone.</b> <span class=\"szary\">Na wszystkich zakładkach są już nowe liczby.</span>";
-    przeliczTimer = setTimeout(() => { el.hidden = true; }, 10000);
+    await wczytaj(); przeliczTrwa = false; if (dane) rysuj();
+    const poza = niedodane();
+    el.innerHTML = "<b>✓ Przeliczone.</b> <span class=\"szary\">Na wszystkich zakładkach są już nowe liczby.</span>" +
+      (poza.length ? `<div><b>Nie weszły do mediany:</b> ${poza.map(esc).join("; ")}. Szczegóły przy ogłoszeniu w zakładce konkurencji.</div>` : "");
+    if (!poza.length) przeliczTimer = setTimeout(() => { el.hidden = true; }, 10000);
   } else if (j.stan === "blad" && (przeliczTrwa || poZapisie)) {
     przeliczTrwa = false; przeliczOd = 0; localStorage.removeItem("sp_przelicz_od");
     el.hidden = false; el.className = "przelicz zle"; el.innerHTML = "<b>Przeliczenie się nie udało.</b> <span class=\"szary\">Zmiany są zapisane; dane zostały poprzednie. Dajcie nam znać, sprawdzimy to.</span>";
@@ -789,6 +791,20 @@ function stanZmian(h) {
   const z = zmiany[typ] || {};
   return (z.dodaj || []).includes(h) ? "dodaj" : (z.usun || []).includes(h) ? "usun" : null;
 }
+// Dodane i zapisane ogłoszenia, które po przeliczeniu nie liczą się do mediany (nazwa, typ i powód).
+function niedodane() {
+  const out = [];
+  for (const [t, zm] of Object.entries(zmiany)) {
+    if (!/^\d+$/.test(t)) continue;
+    for (const id of zm.dodaj || []) {
+      const k = (zestawy?.typy?.[t]?.obiekty || []).find(x => x.booking_id === id);
+      if (k && ["w_obliczeniach", "dodany"].includes(k.status)) continue;
+      const nazwa = k?.nazwa || zmiany.nowe?.[id]?.nazwa || id;
+      out.push(`${nazwa} (apartament ${t}-osobowy: ${k ? (zestawy.powody?.[k.powod] || k.powod || "nie spełnia warunków") : "brak wolnych lokali dla tej liczby gości na Booking.com"})`);
+    }
+  }
+  return out;
+}
 function przelacz(h, akcja) {
   const z = zmTypu();
   z.dodaj = (z.dodaj || []).filter(x => x !== h); z.usun = (z.usun || []).filter(x => x !== h);
@@ -827,6 +843,16 @@ function spelniaFiltr(o, f) {
   if (f.ocena_min != null && (o.ocena || 0) < f.ocena_min) return false;
   if (f.km_max != null && o.km > f.km_max) return false;
   return (f.udogodnienia || []).every(u => (o.udogodnienia || []).includes(u));
+}
+// Stan ogłoszenia dodanego przez Was: niezapisane, przelicza się, w obliczeniach albo zapisane, ale poza medianą (z powodem).
+function stanDodanego(id) {
+  const juz = (zestawy?.typy?.[typ]?.obiekty || []).find(x => x.booking_id === id);
+  if (juz && ["w_obliczeniach", "dodany"].includes(juz.status)) return '<span class="znak w">już w obliczeniach</span>';
+  let zap = {}; try { zap = JSON.parse(zmianyZapisane || "{}"); } catch (e) { /* brak */ }
+  if (!((zap[typ] || {}).dodaj || []).includes(id)) return '<span class="znak d">dodacie po zapisaniu</span>';
+  if (przeliczTrwa) return '<span class="znak d">zapisane, trwa przeliczanie</span>';
+  const pow = juz ? (zestawy.powody?.[juz.powod] || juz.powod || "nie spełnia warunków") : "Booking.com nie pokazuje wolnych lokali tego obiektu dla tej liczby gości w sezonie 2027";
+  return `<span class="znak u">zapisane, ale nie liczy się do mediany</span><div class="pkt">${esc(pow)}</div>`;
 }
 async function zapiszZmiany() {
   $("konkZmiany").innerHTML = "Zapisuję…";
@@ -875,7 +901,7 @@ async function szukajBooking(q) {
       const juz = (zestawy?.typy?.[typ]?.obiekty || []).find(x => x.booking_id === o.id);
       const dod = ((zmiany[typ] || {}).dodaj || []).includes(o.id);
       return `<tr><td>${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="">` : ""}${esc(o.nazwa)}<br><span class="szary">${esc(o.miejsce || "")}</span></td>
-        <td>${dod ? '<span class="znak d">dodacie po zapisaniu</span>' : juz && ["w_obliczeniach", "dodany"].includes(juz.status) ? '<span class="znak w">już w obliczeniach</span>'
+        <td>${dod ? stanDodanego(o.id) : juz && ["w_obliczeniach", "dodany"].includes(juz.status) ? '<span class="znak w">już w obliczeniach</span>'
           : `<button class="mala" data-n="${esc(o.id)}">Dodaj</button>`}
           <button class="gwiazda ${(zmiany.wyroznione || []).includes(o.id) ? "on" : ""}" data-sw="${esc(o.id)}">${(zmiany.wyroznione || []).includes(o.id) ? "★ wyróżniony" : "☆ wyróżnij"}</button></td></tr>`; }).join("")}</table>`;
     el.querySelectorAll("button[data-sw]").forEach(b => b.onclick = () => {
@@ -1001,7 +1027,7 @@ function rysujKonkurencje() {
   }
   for (const id of ((zmiany[typ] || {}).dodaj || []).filter(id => !z.obiekty.some(o => o.booking_id === id))) {
     const m = (zmiany.nowe || {})[id] || {nazwa: id};
-    h += `<tr><td>${m.zdjecie ? `<img src="${esc(m.zdjecie)}" alt="">` : ""}<a href="${link({booking_id: id})}" target="_blank" rel="noopener">${esc(m.nazwa)}</a></td><td class="stat"><span class="znak d">dodacie po zapisaniu</span></td><td><button class="mala" data-h="${id}" data-a="">Cofnij</button></td><td colspan="13" class="szary" style="white-space:normal">nowe ogłoszenie: po zapisaniu silnik odczyta jego lokale, udogodnienia i kalendarz 2027 (ok. 5–10 minut), potem będzie w tabeli i w cenach</td></tr>`;
+    h += `<tr><td>${m.zdjecie ? `<img src="${esc(m.zdjecie)}" alt="">` : ""}<a href="${link({booking_id: id})}" target="_blank" rel="noopener">${esc(m.nazwa)}</a></td><td class="stat">${stanDodanego(id)}</td><td><button class="mala" data-h="${id}" data-a="">Cofnij</button></td><td colspan="13" class="szary" style="white-space:normal">nowe ogłoszenie: po zapisaniu silnik odczyta jego lokale, udogodnienia i kalendarz 2027 (ok. 5–10 minut), potem będzie w tabeli i w cenach</td></tr>`;
   }
   const ukryte = z.obiekty.length - lista.length;
   if (ukryte) h += `<tr><td colspan="16"><button class="mala" id="konkWszystkie">${pokazWszystkie ? "Ukryj" : "Pokaż"} kempingi, domki i lokale bez kuchni (${ukryte})</button></td></tr>`;
