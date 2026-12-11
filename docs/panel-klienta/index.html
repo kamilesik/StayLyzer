@@ -1077,7 +1077,7 @@ const SKL = [
   {id: "wydarzenia", gr: "Popyt", n: "Wydarzenia i dni wolne", o: "Długie weekendy, ferie i wakacje w Polsce, Niemczech i Czechach oraz wydarzenia w miejscowości."},
   {id: "pogoda", gr: "Popyt", n: "Pogoda", o: "Prognoza na najbliższe dni: ładna pogoda podnosi cenę wolnych nocy."},
   {id: "zainteresowanie", gr: "Popyt", n: "Zainteresowanie w internecie", o: "Google Trends i dane GUS. Na razie tylko obserwujemy, nie zmieniają ceny."},
-  {id: "tempo", gr: "Czas", n: "Tempo sprzedaży", o: "Jak szybko sprzedają się Twoje noce. Po podłączeniu Twojego kalendarza liczymy z prawdziwego obłożenia."},
+  {id: "tempo", gr: "Czas", n: "Tempo sprzedaży i obniżki", o: "Jak szybko sprzedają się Twoje noce w porównaniu z tym samym momentem w poprzednich latach."},
   {id: "wyprzedzenie", gr: "Czas", n: "Wyprzedzenie rezerwacji", o: "Ostatnia chwila i daleka przyszłość jako jedna krzywa. W przygotowaniu.", nie: true},
   {id: "luki", gr: "Czas", n: "Luki między rezerwacjami", o: "Rabat na krótkie wolne terminy między rezerwacjami. Wymaga Twojego kalendarza, w przygotowaniu.", nie: true},
 ];
@@ -1087,11 +1087,13 @@ const sklU = id => (U.skladniki || {})[id] || (D.strategia && D.strategia.skladn
 const poziom = () => U.poziom || (D.strategia && D.strategia.poziom) || "zalecany";
 const typU = id => (U.typy || {})[id] || {};
 const SEKCJE = [["Ogólne", [["jak", "Jak powstaje cena"], ["przeglad", "Przegląd"], ["poziom", "Poziom zmian"]]], ["Cena", [["baza", "Cena bazowa"], ["granice", "Cena minimalna i maksymalna"], ["sezon", "Sezon"], ["dzien_tygodnia", "Dzień tygodnia"]]],
-  ["Popyt", SKL.filter(x => x.gr === "Popyt").map(x => [x.id, x.n])], ["Czas i pobyt", [["tempo", "Tempo sprzedaży"], ["ostatnia_chwila", "Ostatnia chwila"], ["dlugi_pobyt", "Rabaty za długi pobyt"], ["min_pobyt", "Minimalny pobyt"], ["luki", "Luki"], ["wyprzedzenie", "Wyprzedzenie"]]],
+  ["Popyt", SKL.filter(x => x.gr === "Popyt").map(x => [x.id, x.n])], ["Czas i pobyt", [["tempo", "Tempo sprzedaży i obniżki"], ["ostatnia_chwila", "Ostatnia chwila"], ["dlugi_pobyt", "Rabaty za długi pobyt"], ["min_pobyt", "Minimalny pobyt"], ["luki", "Luki"], ["wyprzedzenie", "Wyprzedzenie"]]],
   ["Konkurencja", [["zestaw", "Cena rynkowa"], ["konkurencja", "Twoja konkurencja"]]]];
 const ZESTAWY = {auto: "Automatycznie", top5: "Top 5", konkurencja: "Konkurencja dzień po dniu", rynek: "Cała miejscowość"};
 const zestaw = () => trybCR();
-const stanTxt = id => { const sk = SKL.find(x => x.id === id); if (sk) { const u = sklU(id); return sk.nie ? "wkrótce" : u.stan === "auto" ? (POZ[u.poziom] || "auto") : STANY[u.stan].toLowerCase(); }
+const TRYBY_T = {podglad: "Tylko podgląd", propozycje: "Propozycje", auto: "Automatycznie w granicach"};
+const stanTxt = id => { if (id === "tempo") { const u = sklU("tempo"); return u.stan === "wylaczony" ? "wyłączony" : (u.stan === "zasada" ? "moja zasada" : "auto") + ", " + TRYBY_T[(u.wartosci || {}).tryb || "podglad"].toLowerCase(); }
+  const sk = SKL.find(x => x.id === id); if (sk) { const u = sklU(id); return sk.nie ? "wkrótce" : u.stan === "auto" ? (POZ[u.poziom] || "auto") : STANY[u.stan].toLowerCase(); }
   if (id === "poziom") return POZ[poziom()]; if (id === "zestaw") return ZESTAWY[zestaw()].toLowerCase(); if (id === "ostatnia_chwila") return STANY[(U.ostatnia_chwila || {}).stan || "wylaczony"].toLowerCase(); return ""; };
 
 function wariant4(){ const c = D.cena_bazowa; return c && (c.warianty.find(w => w.osob === 4 && !w.blad) || c.warianty.find(w => !w.blad)); }
@@ -1155,6 +1157,43 @@ function sekcjaOstatnia(){
   return `<h2>Ostatnia chwila</h2><p class="sub">Rabat na wolne noce tuż przed przyjazdem. Na rynku najmu krótkoterminowego ceny zaczynają spadać ok. 2 tygodnie przed przyjazdem. Automatyczna wersja (krzywa z rynku Jastarni) jest w przygotowaniu, dziś możesz ustawić własną zasadę.</p>
     <div class="stany">${[["wylaczony", "Wyłączony"], ["zasada", "Moja zasada"]].map(([k, n]) => `<button data-oc="${k}" class="${u.stan === k ? "on" : ""}">${n}</button>`).join("")}</div>
     ${u.stan === "zasada" ? `<div class="pola"><label>Ile dni przed przyjazdem<input type="number" min="1" max="30" id="ocDni" value="${u.dni ?? 7}"></label><label>Rabat (%)<input type="number" min="0" max="50" id="ocRabat" value="${u.rabat ?? 10}"></label></div>` : ""}`;
+}
+
+// „Tempo sprzedaży i obniżki” (nowa warstwa tempa): trzy stany, tryb działania i wartości „Mojej zasady”.
+// Domyślne wartości = „Automatycznie” (decyzje z 11.12.2026). Panel zapisuje jednostki dla człowieka, silnik przycina zakresy.
+const TEMPO_POLA = [
+  ["sama_max_proc", "Sama zmienia cenę najwyżej o (%)", 10, 0, 20, "Większa zmiana trafia do propozycji do zatwierdzenia."],
+  ["obnizka_max_proc", "Największa obniżka (%)", 20, 0, 30, "Nawet jako propozycja. Cena nigdy nie schodzi poniżej ceny minimalnej."],
+  ["doplata_max_proc", "Największa dopłata (%)", 20, 0, 30, "I nie wyżej niż 75. percentyl rynku + 10%."],
+  ["sila_obnizek_proc", "Siła obniżek (%)", 100, 0, 150, "100 = jak w teście na Twojej historii, 0 = bez obniżek za tempo."],
+  ["sila_doplat_proc", "Siła dopłat (%)", 100, 0, 150, "0 = bez dopłat za tempo."],
+  ["tolerancja_pp", "Tolerancja (pkt proc.)", 5, 2, 15, "Różnica do tylu punktów to szum (ok. jedna rezerwacja tygodniowo)."],
+  ["dni_blisko", "Pełna siła na ostatnie (dni)", 30, 7, 60, "Wcześniej algorytm reaguje o połowę słabiej, bo luki często się zamykają."],
+  ["potwierdzenia", "Zmiana po tylu odczytach z rzędu", 2, 1, 4, "Odczyt raz w tygodniu."],
+  ["potwierdzenia_zawrotu", "Zawrócenie ceny po tylu odczytach", 3, 2, 6, "W ostatnich dniach przed przyjazdem wystarczy zwykła liczba."],
+  ["dni_ochrony", "Ochrona miesięcy: bez obniżek wcześniej niż (dni)", 30, 0, 120, "Dotyczy miesięcy zaznaczonych niżej."]];
+let TEMPO_P = undefined;
+function sekcjaTempo(){
+  const u = sklU("tempo"), w = u.wartosci || {}, tryb = w.tryb || "podglad", zas = u.stan === "zasada";
+  const wart = k => w[k] ?? TEMPO_POLA.find(x => x[0] === k)[2];
+  const mies = w.miesiace_wyprzedajace ?? [7, 8];
+  if (TEMPO_P === undefined) { TEMPO_P = null; api("/panel/" + encodeURIComponent(KLIENT) + "/tempo-podglad").then(r => { TEMPO_P = r; if (SEKCJA === "tempo") rysujZakladke(); }).catch(() => {}); }
+  const P = TEMPO_P && TEMPO_P.miesiace ? TEMPO_P : null;
+  const podglad = P ? `<h3 style="margin-top:18px">Co dziś liczy nowa warstwa (odczyt ${dataPL(P.odczyt)})</h3>
+    <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Typowo na koniec</th><th>Typowo o tej porze</th><th>Sprzedane dziś</th><th>Różnica</th><th>Nowa warstwa (docelowo)</th><th>Dzisiejszy kalendarz</th></tr></thead><tbody>
+    ${Object.entries(P.miesiace).filter(([m]) => m >= 5 && m <= 9).map(([m, v]) => `<tr><td>${MGS[m - 1]}</td><td>${v.cel_proc}%</td><td>${String(v.oczekiwane_proc).replace(".", ",")}%</td><td>${String(v.rzeczywiste_proc).replace(".", ",")}%</td><td>${(v.luka_pp > 0 ? "+" : v.luka_pp < 0 ? "−" : "") + Math.abs(Math.round(v.luka_pp))} pkt</td><td>${znak(Math.round(v.nowa_docelowa_sr_proc))}</td><td>${znak(Math.round(v.stara_sr_doplata_proc))}</td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">Cały obiekt, ${P.zrodla ? esc(P.zrodla.rezerwacje_2027) : "zeszyt 2027"}; „sprzedane dziś” po odjęciu spodziewanych anulacji. Średnie z nocy miesiąca. Ostatnia kolumna: dopłata za tempo w dzisiejszym kalendarzu (stara zasada). Następny odczyt: ${dataPL(P.nastepny_odczyt)}</p>` : "";
+  return `<h2>Tempo sprzedaży i obniżki</h2>
+    <p class="sub">Porównujemy, ile nocy masz już sprzedanych, z tym, ile zwykle było sprzedane w tym samym momencie w poprzednich latach (ten sam miesiąc, tyle samo dni przed przyjazdem). Gdy sprzedajesz się szybciej, cena rośnie. Gdy wolniej i historia mówi, że taka luka zwykle zostaje do końca, cena spada stopniowo, po 5% na tydzień. Cena bazowa się nie zmienia.</p>
+    <div class="stany">${Object.entries(STANY).map(([k, n]) => `<button data-stan="${k}" class="${u.stan === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${u.stan === "wylaczony" ? `<p class="hint">Tempo sprzedaży nie wpływa na Twoje ceny.</p>` : `
+    <h3>Jak ma działać</h3>
+    <div class="metody">${Object.entries(TRYBY_T).map(([k, n]) => `<div class="tile${tryb === k ? " on" : ""}" data-ttryb="${k}"><b style="font-size:17px">${n}${k === "auto" ? ` ±${wart("sama_max_proc")}%` : ""}</b><span class="hint" style="margin:0">${{podglad: "Liczymy i pokazujemy, co byśmy zmienili. Ceny zostają bez zmian. Zalecane na pierwsze 4–6 tygodni.", propozycje: "Każda zmiana ceny czeka na Twoje zatwierdzenie.", auto: `Zmiany do ±${wart("sama_max_proc")}% wchodzą same, większe i każda poniżej ceny z 2026 r. czekają na Twoją zgodę.`}[k]}</span></div>`).join("")}</div>
+    ${zas ? `<h3>Moja zasada</h3><p class="hint">Puste pole = wartość automatyczna.</p><div class="pola">${TEMPO_POLA.map(([k, n, d, a, z, o]) => `<label title="${esc(o)}">${n}<input type="number" step="1" min="${a}" max="${z}" data-tpole="${k}" placeholder="${d}" value="${w[k] ?? ""}"><small class="hint" style="display:block;margin:2px 0 0">${o}</small></label>`).join("")}</div>`
+      : `<p class="hint">Automatycznie: obniżki najwyżej −20%, dopłaty najwyżej +20%, krok 5% na tydzień, zmiana po 2 odczytach z rzędu, zawrócenie po 3. Lipiec i sierpień bez obniżek wcześniej niż 30 dni przed przyjazdem (w latach 2022–2026 zawsze się zapełniały). Wszystko to zmienisz w „Mojej zasadzie”.</p>`}
+    <h3>Miesiące, które zwykle się wyprzedają</h3><p class="hint">Bez obniżek wcześniej niż ${wart("dni_ochrony")} dni przed przyjazdem, nawet gdy sprzedaż idzie wolniej niż zwykle.${zas ? "" : " Zmienisz to w „Mojej zasadzie”."}</p>
+    <div class="przel">${[4, 5, 6, 7, 8, 9, 10].map(m => `<button data-tmies="${m}" class="${mies.includes(m) ? "on" : ""}"${zas ? "" : " disabled"}>${MGS[m - 1]}</button>`).join("")}</div>`}
+    ${podglad}`;
 }
 
 function sekcjaDlugi(){
@@ -1242,7 +1281,7 @@ function sekcjaPrzeglad(){
 }
 
 function kartaStrategii(){
-  const sek = {przeglad: sekcjaPrzeglad, poziom: sekcjaPoziom, baza: sekcjaBaza, granice: sekcjaGranice, ostatnia_chwila: sekcjaOstatnia, dlugi_pobyt: sekcjaDlugi,
+  const sek = {przeglad: sekcjaPrzeglad, poziom: sekcjaPoziom, baza: sekcjaBaza, granice: sekcjaGranice, ostatnia_chwila: sekcjaOstatnia, dlugi_pobyt: sekcjaDlugi, tempo: sekcjaTempo,
     min_pobyt: sekcjaMinPobyt, konkurencja: sekcjaKonkurencja, zestaw: sekcjaZestaw, jak: sekcjaJak}[SEKCJA] || (() => sekcjaSkladnika(SEKCJA));
   return `<div class="strat"><nav>${SEKCJE.map(([g, l]) => `<div class="gr">${g}</div>${l.map(([id, n]) => `<button data-sek="${id}" class="${SEKCJA === id ? "on" : ""}">${n}<small>${stanTxt(id)}</small></button>`).join("")}`).join("")}</nav>
     <div class="card" id="sekcja">${sek()}
@@ -1266,6 +1305,11 @@ function podepnijStrategie(){
   document.querySelectorAll("[data-oc]").forEach(b => b.onclick = () => zmien(() => U.ostatnia_chwila = {...(U.ostatnia_chwila || {}), stan: b.dataset.oc}));
   ["ocDni", "ocRabat"].forEach(k => { if ($(k)) $(k).onchange = () => { U.ostatnia_chwila = {...U.ostatnia_chwila, [k === "ocDni" ? "dni" : "rabat"]: +$(k).value}; ZMIANY = true; odswiezZapis(); }; });
   document.querySelectorAll("[data-dp]").forEach(i => i.onchange = () => { U.dlugi_pobyt = {...(U.dlugi_pobyt || {}), [i.dataset.dp]: i.value === "" ? null : +i.value}; ZMIANY = true; odswiezZapis(); });
+  const tUst = f => { U.skladniki = U.skladniki || {}; const o = {...sklU("tempo"), wartosci: {...(sklU("tempo").wartosci || {})}}; f(o.wartosci); U.skladniki.tempo = o; };
+  document.querySelectorAll("[data-ttryb]").forEach(t => t.onclick = () => zmien(() => tUst(w => w.tryb = t.dataset.ttryb)));
+  document.querySelectorAll("[data-tpole]").forEach(i => i.onchange = () => { tUst(w => { if (i.value === "") delete w[i.dataset.tpole]; else w[i.dataset.tpole] = +i.value; }); ZMIANY = true; odswiezZapis(); });
+  document.querySelectorAll("[data-tmies]").forEach(b => b.onclick = () => zmien(() => tUst(w => { const l = new Set(w.miesiace_wyprzedajace ?? [7, 8]), m = +b.dataset.tmies;
+    if (l.has(m)) l.delete(m); else l.add(m); w.miesiace_wyprzedajace = [...l].sort((a, c) => a - c); })));
   if ($("zapiszBtn")) $("zapiszBtn").onclick = zapiszUstawienia;
 }
 function odswiezZapis(){ if ($("zapiszBtn")) { $("zapiszBtn").disabled = !ZMIANY; $("zapisInfo").textContent = ZMIANY ? "Masz niezapisane zmiany." : "Wszystko zapisane."; } }

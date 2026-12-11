@@ -106,3 +106,19 @@ const zz = JSON.parse(decodeURIComponent(escape(atob(wyzwolone[0].zmiany))));
 assert.deepEqual(zz["4"].dodaj, ["123456"]); assert.deepEqual(zz["4"].usun, []); assert.equal(zz["4"].filtry.ocena_min, 10); assert.equal(zz.kto, "klient");
 assert.equal((await wyslij("/panel/inny/zestawy-zmiany", "kod-klienta-1", {"4": {dodaj: []}})).status, 401);
 console.log("test_panel: OK");
+
+// „Tempo sprzedaży i obniżki”: tryb w każdym stanie, liczby w zakresach, nieznane klucze odrzucone
+{
+  const post = async b => worker.fetch(new Request("https://p.example/panel/mikroklimat/ustawienia", {method: "POST", headers: {"X-Kod": "admin"}, body: JSON.stringify(b)}), env, {});
+  let r = await post({skladniki: {tempo: {stan: "auto", wartosci: {tryb: "propozycje", obnizka_max_proc: 5}}}});
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).ustawienia.skladniki.tempo, {stan: "auto", wartosci: {tryb: "propozycje"}}, "w stanie auto tylko tryb");
+  r = await post({skladniki: {tempo: {stan: "zasada", wartosci: {tryb: "auto", obnizka_max_proc: 15, sama_max_proc: 5, miesiace_wyprzedajace: [8, 7, 7], dni_ochrony: 45}}}});
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).ustawienia.skladniki.tempo.wartosci, {tryb: "auto", obnizka_max_proc: 15, sama_max_proc: 5, miesiace_wyprzedajace: [7, 8], dni_ochrony: 45});
+  assert.equal((await post({skladniki: {tempo: {stan: "zasada", wartosci: {obnizka_max_proc: 90}}}})).status, 400, "ponad 30% odrzucone");
+  assert.equal((await post({skladniki: {tempo: {stan: "zasada", wartosci: {cokolwiek: 1}}}})).status, 400, "nieznany klucz odrzucony");
+  assert.equal((await post({skladniki: {tempo: {stan: "auto", wartosci: {tryb: "szalony"}}}})).status, 400, "nieznany tryb odrzucony");
+  assert.equal((await post({skladniki: {tempo: {stan: "zasada", wartosci: {potwierdzenia: 4, potwierdzenia_zawrotu: 2}}}})).status, 400);
+  console.log("tempo w ustawieniach: OK");
+}
