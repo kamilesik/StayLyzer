@@ -254,7 +254,7 @@ async function przeliczanie(env, req, klient) {
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
-const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json"};
+const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json", "tempo-podglad": "tempo/podglad-2027.json"};
 
 // Zmiany zestawu konkurencji przez klienta (silnik/zestawy.py): klienci/<id>/konkurencja/zmiany.json
 // {"4": {"dodaj": [booking_id], "usun": [booking_id]}, ...}. Po zapisie przeliczenie zestawów i kalendarza cen bez zapytań do Booking.com.
@@ -329,6 +329,11 @@ async function listaPaneli(env, req) {
 // kluczy i zakresy); silnik cen bierze ustawienia przy najbliższym przeliczeniu (obsluga ustawienia → plik klienta).
 const SKLADNIKI_CEN = ["sezon", "dzien_tygodnia", "rynek", "podaz", "hotele", "wydarzenia", "pogoda", "zainteresowanie", "tempo",
   "wyprzedzenie", "luki", "min_pobyt"];
+// „Tempo sprzedaży i obniżki” (nowa warstwa, silnik/tempo_krzywa.py w danych prywatnych): tryb działa w każdym stanie,
+// liczby tylko w „Mojej zasadzie”; jednostki dla człowieka (procenty, pkt proc., dni), silnik przycina je jeszcze raz
+const TEMPO_LICZBY = {sama_max_proc: [0, 20], obnizka_max_proc: [0, 30], doplata_max_proc: [0, 30], sila_obnizek_proc: [0, 150],
+  sila_doplat_proc: [0, 150], tolerancja_pp: [2, 15], dni_blisko: [7, 60], potwierdzenia: [1, 4], potwierdzenia_zawrotu: [2, 6], dni_ochrony: [0, 120]};
+const TEMPO_TRYBY = ["podglad", "propozycje", "auto"];
 const KLUCZE_ZASAD = {sezon: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paz", "lis", "gru"],
   dzien_tygodnia: ["pon", "wt", "sr", "czw", "pt", "sob", "nd"]};
 function sprawdzUstawienia(b) {
@@ -341,6 +346,27 @@ function sprawdzUstawienia(b) {
     if (!SKLADNIKI_CEN.includes(id) || typeof v !== "object" || !v) { bl.push(`składnik ${id}: nieznany`); continue; }
     const o = {stan: ["auto", "zasada", "wylaczony"].includes(v.stan) ? v.stan : "auto"};
     if (v.poziom && ["ostrozny", "zalecany", "odwazny"].includes(v.poziom)) o.poziom = v.poziom;
+    if (id === "tempo") {
+      const w = v.wartosci || {}; o.wartosci = {};
+      if (w.tryb != null) { if (TEMPO_TRYBY.includes(w.tryb)) o.wartosci.tryb = w.tryb; else bl.push("tempo: nieznany tryb"); }
+      if (o.stan === "zasada") {
+        for (const [k, x] of Object.entries(w)) {
+          if (k === "tryb") continue;
+          if (k === "miesiace_wyprzedajace") {
+            const l = Array.isArray(x) ? x.map(Number) : [];
+            if (l.some(m => !Number.isInteger(m) || m < 1 || m > 12)) bl.push("tempo: zły miesiąc");
+            o.wartosci.miesiace_wyprzedajace = [...new Set(l.filter(m => Number.isInteger(m) && m >= 1 && m <= 12))].sort((a, b) => a - b);
+            continue;
+          }
+          if (!TEMPO_LICZBY[k]) { bl.push(`tempo: klucz ${k}`); continue; }
+          const y = liczba(x, TEMPO_LICZBY[k][0], TEMPO_LICZBY[k][1], `tempo.${k}`); if (y != null) o.wartosci[k] = y;
+        }
+        if ((o.wartosci.potwierdzenia_zawrotu ?? 3) < (o.wartosci.potwierdzenia ?? 2)) bl.push("tempo: zawrócenie wymaga co najmniej tylu odczytów co zwykła zmiana");
+      }
+      if (!Object.keys(o.wartosci).length) delete o.wartosci;
+      out.skladniki[id] = o;
+      continue;
+    }
     if (o.stan === "zasada") {
       const kl = KLUCZE_ZASAD[id];
       if (!kl) { bl.push(`składnik ${id}: nie ma własnej zasady`); continue; }
