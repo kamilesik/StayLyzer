@@ -102,6 +102,14 @@ details.zw{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:8
 .zmiany{position:sticky;bottom:0;background:#fff8e6;border:1px solid var(--zl);border-radius:8px;padding:10px;margin-top:10px}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(max-width:700px){main{padding:8px}.dz{min-height:48px;padding:3px}.dz .st{display:none}.dz .bk{font-size:12px}}
+/* Mapa konkurencji (Leaflet + OpenStreetMap) */
+#mapaK{height:440px;border-radius:12px;margin:10px 0 0;background:#e8eef3;z-index:0}
+.mapaZr{display:inline-block;background:#EFF2F6;border-radius:999px;padding:3px 12px;font-size:12px;color:#5d6a85;margin:0 0 8px}
+.mapaMies{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:13px}.mapaMies button{border:1px solid var(--l);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}.mapaMies button.on{background:#389A87;border-color:#389A87;color:#fff;font-weight:600}
+.mapaLeg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:13px;color:#3b4652}.mapaLeg span{display:inline-flex;align-items:center;gap:6px}.mapaLeg i{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none}
+.mapaLeg .lh{width:100%;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#8a96a3;margin-top:4px}
+.mapaPop{font:13px/1.45 Lexend,system-ui,sans-serif;color:#293755;min-width:200px}.mapaPop b.n{display:block;font-size:14px;margin-bottom:2px}.mapaPop .st{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;margin:2px 0 4px}.mapaPop .cn{font-size:16px;font-weight:600;color:#7a4c06}.mapaPop small{display:block;color:#5d6a85;font-size:11.5px;line-height:1.35;margin-top:3px}
+@media(max-width:700px){#mapaK{height:360px}}
 /* Styl mikroKlimat (jak raport): granat #293755, morski #389A87, złoty #F7DB93, Comfortaa + Lexend */
 :root{--t:#293755;--s:#5d6a85;--l:#dfe3ea;--b:#EFF2F6;--a:#293755;--g:#1f7a52;--zl:#F7DB93;--mor:#389A87}
 body{font:15px/1.6 Lexend,system-ui,sans-serif;font-weight:300;background:var(--b);color:var(--t)}
@@ -234,6 +242,13 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
       <div class="przew konkp"><table class="zest" id="konkTab"></table></div>
       <div class="zmiany" id="konkZmiany" hidden></div>
     </section>
+  </div>
+  <div class="karta ramka" id="kartaMapa" data-strona="konkurencja">
+    <h2 id="tytMapa">Gdzie jest konkurencja</h2>
+    <div class="typmini" aria-label="Wybór typu apartamentu"></div>
+    <div id="mapaOpis"></div>
+    <div id="mapaK" role="region" aria-label="Mapa konkurencji"></div>
+    <div id="mapaLeg"></div>
   </div>
   <div class="karta ramka" id="kartaTempo" data-strona="konkurencja">
     <h2 id="tytTempo">Jak sprzedaje się konkurencja</h2>
@@ -961,7 +976,7 @@ function rysujKonkurencje() {
   $("tytMed").textContent = `Mediana i percentyle: co to jest i dlaczego ich używamy (przykład: apartament ${typ}-osobowy)`;
   $("tytKonk").textContent = `Konkurencja apartamentu ${typ}-osobowego` + (zestawy?.typy?.[typ] ? ` (${zestawy.typy[typ].obiekty.filter(o => ["w_obliczeniach", "dodany"].includes(o.status)).length} ogłoszeń w obliczeniach)` : "");
   const z = zestawy?.typy?.[typ];
-  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; $("konkFiltr").innerHTML = ""; $("konkWyr").innerHTML = ""; return; }
+  if (!z) { $("konkOpis").innerHTML = '<p class="szary">Zestaw konkurencji jeszcze się liczy.</p>'; $("konkTab").innerHTML = ""; $("konkFiltr").innerHTML = ""; $("konkWyr").innerHTML = ""; if (strona === "konkurencja") rysujMape(); return; }
   const c = z.klient, zs = zestawy.zasady, ile = s => z.obiekty.filter(o => o.status === s).length;
   const kl = (c.kluczowe || []).map(k => KLUCZOWE[k] || k).join(", ") || "żadnego z listy";
   $("konkOpis").innerHTML = `
@@ -1043,6 +1058,7 @@ function rysujKonkurencje() {
   const zm = JSON.stringify(zmiany) !== zmianyZapisane;
   $("konkZmiany").hidden = !zm;
   if (zm) { $("konkZmiany").innerHTML = `Macie niezapisane zmiany zestawu. <button class="btn" id="konkZapisz">Zapisz i przelicz ceny</button>`; $("konkZapisz").onclick = zapiszZmiany; }
+  if (strona === "konkurencja") rysujMape();
 }
 
 // Wielkość lokalu z listy pokoi Booking.com: tylko informacja (nie wpływa na dobór konkurencji ani ceny).
@@ -1054,6 +1070,84 @@ function wielkosc(o) {
   return `<td class="wielk">${m2}${syp ? `<br>${syp}` : ""}<br><span class="szary">${loz}</span></td>`;
 }
 
+// Mapa konkurencji wybranego typu (Leaflet + OpenStreetMap). Położenie ogłoszeń: wyszukiwarka Booking.com (zestawy.json,
+// pola lat/lon; tylko do mapy, nie wpływa na dobór ani ceny). Cena w okienku = ta sama co w tabeli: mediana dni miesiąca
+// z wolnym lokalem tego typu, odczyt kalendarza Booking.com, bez opłaty miejscowej; < 3 dni = brak ceny.
+let mapaL = null, mapaKlucz = "", mapaMies = 7, leafletP = null;
+const MIES_W = {4: "w kwietniu", 5: "w maju", 6: "w czerwcu", 7: "w lipcu", 8: "w sierpniu", 9: "we wrześniu", 10: "w październiku"};
+const KOL_MAPA = {ja: "#F7DB93", jaR: "#293755", med: "#389A87", poza: "#C3CBD6"};
+function zaladujLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (!leafletP) leafletP = new Promise((ok, bl) => {
+    const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    c.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; c.crossOrigin = ""; document.head.appendChild(c);
+    const sc = document.createElement("script"); sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    sc.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="; sc.crossOrigin = "";
+    sc.onload = ok; sc.onerror = () => { leafletP = null; bl(); }; document.head.appendChild(sc); });
+  return leafletP;
+}
+const dataOdczytu = k => k && /^\d{4}-\d\d-\d\d$/.test(k) ? `${+k.slice(8)}.${k.slice(5, 7)}.${k.slice(0, 4)}` : "ostatniego odczytu";
+const lokaliTxt = n => `${n} ${n === 1 ? "lokal" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "lokale" : "lokali"}`;
+function cenaMiesMapy(cm, odczyt, osob) {
+  const mies = MIES[mapaMies][0].toUpperCase() + MIES[mapaMies].slice(1) + " 2027";
+  if (!cm || cm[1] < 3) return `<div>${mies}: <b>brak ceny</b></div><small>${cm ? `tylko ${cm[1]} ${cm[1] === 1 ? "dzień" : "dni"} z wolnym lokalem tego typu (pokazujemy od 3)` : "w tym miesiącu brak dni z wolnym lokalem tego typu"}; odczyt kalendarza Booking.com z ${odczyt}</small>`;
+  return `<div>${mies}: <span class="cn">${zl(cm[0])}</span> za noc</div><small>mediana z ${cm[1]} dni z wolnym apartamentem ${osob}-osobowym${cm[2] ? `, minimalny pobyt ${noce(Math.round(cm[2]))}` : ""}; odczyt kalendarza Booking.com z ${odczyt}; bez opłaty miejscowej</small>`;
+}
+function rysujMape() {
+  const z = zestawy?.typy?.[typ], el = $("mapaK");
+  $("tytMapa").textContent = `Gdzie jest konkurencja apartamentu ${typ}-osobowego`;
+  const pk = z ? z.obiekty.filter(o => o.lat != null && o.lon != null) : [];
+  if (!z || !zestawy.punkt_klienta || !pk.length) {
+    $("mapaOpis").innerHTML = `<p class="szary">${z ? "Mapa pojawi się po najbliższym przeliczeniu zestawu konkurencji (potrzebne jest położenie ogłoszeń)." : "Zestaw konkurencji jeszcze się liczy."}</p>`;
+    el.hidden = true; $("mapaLeg").innerHTML = ""; if (mapaL) { mapaL.remove(); mapaL = null; mapaKlucz = ""; } return;
+  }
+  el.hidden = false;
+  const odczyt = dataOdczytu(zestawy.zrodla?.kalendarz), wyr = wyrZapisane();
+  const wMed = o => ["w_obliczeniach", "dodany"].includes(o.status);
+  const nMed = pk.filter(wMed).length, nPoza = pk.length - nMed, mm = medMies(z)[mapaMies], ja = (z.klient.ceny_miesiace || {})[mapaMies];
+  const wyrNaMapie = listaWyr().filter(w => pk.some(o => o.booking_id === w.booking_id));
+  const wyrBez = listaWyr().filter(w => !pk.some(o => o.booking_id === w.booking_id));
+  $("mapaOpis").innerHTML = `<div class="mapaZr">Źródło: Booking.com (położenie z wyszukiwarki, ceny z kalendarzy ogłoszeń, odczyt z ${odczyt}) · podkład © OpenStreetMap</div>
+    <p style="margin:0 0 6px">Na mapie są ogłoszenia z Jastarni z apartamentem ${typ}-osobowym, te same co w tabeli konkurencji wyżej: <b>${nMed} w medianie</b> i ${nPoza} poza medianą. Kliknij kropkę, żeby zobaczyć nazwę, odległość od mikroKlimatu, czy ogłoszenie liczy się do mediany i jego cenę.</p>
+    <p class="szary" style="margin:0">Cena w okienku to cena za noc za cały apartament ${typ}-osobowy (albo większy, jeśli ogłoszenie liczy się w zestawie większym apartamentem; okienko to wtedy podaje) w wybranym niżej miesiącu 2027: mediana cen z dni tego miesiąca, w które ogłoszenie ma taki apartament wolny (odczyt kalendarza Booking.com z ${odczyt}, bez opłaty miejscowej). Gdy takich dni jest mniej niż 3, ceny nie pokazujemy. Mapa pokazuje zapisany zestaw: niezapisane zmiany z tabeli pojawią się na niej po przeliczeniu.</p>
+    <div class="mapaMies"><span class="szary">Cena za miesiąc:</span>${[4, 5, 6, 7, 8, 9, 10].map(m => `<button type="button" data-mm="${m}" class="${m === mapaMies ? "on" : ""}">${MIES_KR[m]}</button>`).join("")}</div>
+    <p style="margin:8px 0 0">${MIES_W[mapaMies][0].toUpperCase() + MIES_W[mapaMies].slice(1)} 2027 mediana konkurencji: <b>${mm ? zl(mm[0]) + " za noc" : "brak"}</b>${mm ? ` <span class="szary">(z ${mm[1]} ogłoszeń w medianie, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem)</span>` : ""}; mikroKlimat na Booking.com dziś: <b>${ja && ja[1] >= 3 ? zl(ja[0]) + " za noc" : "brak wolnych dni"}</b>${ja && ja[1] >= 3 ? ` <span class="szary">(mediana ${ja[1]} dni z wolnym apartamentem ${typ}-osobowym)</span>` : ""}.</p>`;
+  $("mapaOpis").querySelectorAll("button[data-mm]").forEach(b => b.onclick = () => { mapaMies = +b.dataset.mm; rysujMape(); });
+  $("mapaLeg").innerHTML = `<div class="mapaLeg"><span><i style="background:${KOL_MAPA.ja};box-shadow:0 0 0 2px ${KOL_MAPA.jaR}"></i><b>mikroKlimat</b></span>
+    <span><i style="background:${KOL_MAPA.med}"></i>w medianie</span><span><i style="background:${KOL_MAPA.poza}"></i>poza medianą (np. kemping, domek, za daleko, usunięte przez Was)</span>
+    ${wyrNaMapie.length ? `<span class="lh">★ Wyróżnieni (duża kropka w kolorze z kart; pusty środek = poza medianą tego typu)</span>${wyrNaMapie.map(w => `<span><i style="background:${kolorWyr(w.booking_id)}"></i>${esc(w.nazwa)}</span>`).join("")}` : ""}</div>
+    ${wyrBez.length ? `<p class="szary" style="margin:8px 0 0">Wyróżnieni, których nie ma na tej mapie (brak apartamentu ${typ}-osobowego albo brak wolnych terminów 2027 na Booking.com): ${wyrBez.map(w => esc(w.nazwa)).join(", ")}.</p>` : ""}
+    ${matchMedia("(pointer:coarse)").matches ? `<p class="szary" style="margin:6px 0 0">Na telefonie mapę przesuwasz i powiększasz dwoma palcami albo przyciskami +/−.</p>` : ""}`;
+  const klucz = JSON.stringify([typ, mapaMies, zestawy.wygenerowano, zestawy.zrodla, [...wyr], pk.map(o => [o.booking_id, o.status])]);
+  if (mapaL && klucz === mapaKlucz) { setTimeout(() => mapaL && mapaL.invalidateSize(), 0); return; }
+  zaladujLeaflet().then(() => {
+    if (mapaL) { mapaL.remove(); mapaL = null; }
+    el.innerHTML = ""; mapaKlucz = klucz;
+    const m = mapaL = L.map(el, {scrollWheelZoom: false, dragging: !L.Browser.mobile});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(m);
+    const link = o => `https://www.booking.com/searchresults.pl.html?dest_id=${o.booking_id}&dest_type=hotel&checkin=2027-06-08&checkout=2027-06-11&group_adults=${typ}&no_rooms=1&group_children=0`;
+    const status = o => o.status === "w_obliczeniach" ? ["w medianie", "#DCEEEA", "#1f6b5c"] : o.status === "dodany" ? ["dodane przez Was, w medianie", "#DCEEEA", "#1f6b5c"]
+      : o.status === "usuniety" ? ["usunięte przez Was z mediany", "#eef0f3", "#5d6a85"] : [`poza medianą: ${(zestawy.powody || {})[o.powod] || o.powod || "nie spełnia zasad doboru"}`, "#eef0f3", "#5d6a85"];
+    const pop = o => { const [st, tlo, kol] = status(o), w = wyr.has(o.booking_id);
+      return `<div class="mapaPop"><b class="n">${w ? `<span style="color:${kolorWyr(o.booking_id)}">★</span> ` : ""}${esc(o.nazwa)}</b>
+        <span class="st" style="background:${tlo};color:${kol}">${esc(st)}</span>${w ? ` <span class="st" style="background:#f5f3ff;color:#6d28d9">wyróżniony</span>` : ""}
+        <div class="szary">${przec(o.km)} km od mikroKlimatu · ${o.lokali > 1 ? `${lokaliTxt(o.lokali)} ${o.osob_lokalu}-osobowych` : `apartament ${o.osob_lokalu}-osobowy`}${o.ocena ? ` · ocena ${przec(o.ocena)} (${o.opinii})` : ""}</div>
+        ${o.osob_lokalu !== typ ? `<small>Ogłoszenie nie ma apartamentu ${typ}-osobowego; w zestawie liczy się jego apartament ${o.osob_lokalu}-osobowy (zasada „większe apartamenty” w opisie doboru), więc cena dotyczy apartamentu ${o.osob_lokalu}-osobowego.</small>` : ""}${cenaMiesMapy((o.ceny_miesiace || {})[mapaMies], odczyt, o.osob_lokalu)}<div style="margin-top:4px"><a href="${link(o)}" target="_blank" rel="noopener">Ogłoszenie na Booking.com ›</a></div></div>`; };
+    const waga = o => wyr.has(o.booking_id) ? 2 : wMed(o) ? 1 : 0;
+    pk.slice().sort((a, b) => waga(a) - waga(b)).forEach(o => {
+      const w = wyr.has(o.booking_id), med_ = wMed(o);
+      const styl = w ? {radius: 10, color: kolorWyr(o.booking_id), weight: med_ ? 2 : 3, fillColor: med_ ? kolorWyr(o.booking_id) : "#fff", fillOpacity: 1}
+        : med_ ? {radius: 8, color: "#fff", weight: 2, fillColor: KOL_MAPA.med, fillOpacity: .95} : {radius: 5, color: "#fff", weight: 1, fillColor: KOL_MAPA.poza, fillOpacity: .95};
+      L.circleMarker([o.lat, o.lon], styl).bindPopup(pop(o), {maxWidth: 280}).bindTooltip(esc(o.nazwa), {direction: "top", offset: [0, -6]}).addTo(m); });
+    const c = z.klient, pkt = zestawy.punkt_klienta;
+    L.circleMarker([pkt.lat, pkt.lon], {radius: 12, color: KOL_MAPA.jaR, weight: 3, fillColor: KOL_MAPA.ja, fillOpacity: 1})
+      .bindPopup(`<div class="mapaPop"><b class="n">mikroKlimat</b><div class="szary">Wasz Booking.com dziś · ${c.lokali > 1 ? `${lokaliTxt(c.lokali)} ${typ}-osobowe` : `apartament ${typ}-osobowy`}</div>${cenaMiesMapy((c.ceny_miesiace || {})[mapaMies], odczyt, typ)}</div>`, {maxWidth: 280})
+      .bindTooltip("mikroKlimat", {direction: "top", offset: [0, -8]}).addTo(m);
+    const gr = pk.filter(o => wMed(o) || wyr.has(o.booking_id)).map(o => [o.lat, o.lon]).concat([[pkt.lat, pkt.lon]]);
+    if (gr.length >= 2) m.fitBounds(gr, {padding: [30, 30], maxZoom: 16}); else m.setView([pkt.lat, pkt.lon], 15);
+  }).catch(() => { el.innerHTML = '<p class="szary" style="padding:16px">Nie udało się wczytać mapy (OpenStreetMap). Odśwież stronę.</p>'; });
+}
+
 function rysujStrony() {
   $("strony").innerHTML = STRONY.map(([k], i) => `<button class="${k === strona ? "on" : ""} ${k === "gotowy" ? "cel" : ""}" data-s="${k}"><span class="nr">${i + 1}</span><span class="ik">${STRONY_OPIS[k][0]}</span><b>${NAZWA_KROKU[k]}</b><small>${STRONY_OPIS[k][1]}</small><span class="otw">${k === strona ? "jesteś tutaj" : "Otwórz ›"}</span></button>`).join("");
   $("strony").querySelectorAll("button").forEach(b => b.onclick = () => { strona = b.dataset.s; history.replaceState(null, "", "#" + strona); if (strona === "bazowy" && dane) rysuj(); else rysujStrony(); window.scrollTo(0, 0); });
@@ -1061,6 +1155,7 @@ function rysujStrony() {
   $("typy").parentElement.hidden = ["gotowy", "konkurencja", "analiza", "bazowy", "tempo"].includes(strona);
   if (strona === "gotowy") rysujGotowy();
   if (strona === "tempo") TempoStr.rysuj();
+  if (strona === "konkurencja" && zestawy) rysujMape();
 }
 function rysuj() {
   rysujStrony();
