@@ -204,7 +204,8 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
 #symStr .symkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#symStr .symkal span{font-size:11px;color:#8a96a3;text-align:center}#symStr .symkal div{border-radius:6px;background:#f6f7f9;padding:3px 2px;text-align:center;line-height:1.15;min-height:42px}#symStr .symkal div.pusta{background:none}#symStr .symkal small{display:block;font-size:10px;color:#8a96a3}#symStr .symkal b{font-size:12.5px}#symStr .symkal i{display:block;font-style:normal;font-size:10px;font-weight:600}#symStr .symkal .gora{background:#e6f4ea}#symStr .symkal .gora i{color:#1b7a3e}#symStr .symkal .dol{background:#fff1d6}#symStr .symkal .dol i{color:#a85b00}#symStr .symkal .minela{background:#eceef1;color:#a3abb5}
 #symStr ul.reg{list-style:none;padding:0;margin:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px}#symStr ul.reg li.ok{color:#14532d}#symStr ul.reg li.nie{color:#B42318;font-weight:600}#symStr .dobry{background:#e6f4ea;color:#14532d;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}#symStr .zly{background:#fdecea;color:#B42318;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}
 #symStr table.pr{width:100%;border-collapse:collapse;font-size:12.5px}#symStr table.pr th{text-align:left;font-size:11px;text-transform:uppercase;color:#5b6776;background:#f4f6f8;padding:6px 8px}#symStr table.pr td{padding:6px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}#symStr table.pr tr.tu td{background:#EAF4F2}#symStr details summary{cursor:pointer;color:#389A87;font-weight:600;margin:10px 0}
-@media(max-width:1000px){#symStr .symuk,#symStr .sym2{grid-template-columns:1fr}#symStr .konk .tiles{grid-template-columns:1fr 1fr}#symStr .symster{position:static;max-height:none}#symStr ul.reg{grid-template-columns:1fr}}
+#symStr .zgod{border-radius:10px;padding:9px 14px;margin:0 0 10px;font-size:13.5px}#symStr .zgod.ok{background:#e6f4ea;border:1px solid #a7d7b5}#symStr .zgod.zle{background:#fdecea;border:1px solid #f1aeb5}#symStr .tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}#symStr .tile .hint{display:block;font-size:12px;color:#5b6776;line-height:1.4}#symStr .symkal div.wyb{outline:2px solid #389A87}#symStr ol.uz,#symStr ul.uz,#symStr .cowpl ol,#symStr .cowpl ul{margin:4px 0 8px;padding-left:20px;font-size:13px;line-height:1.5}#symStr .cowpl{border:1px solid var(--l);border-radius:12px;padding:8px 14px;margin:12px 0;background:#fff}#symStr .cowpl h5{margin:10px 0 2px;font-size:13.5px}#symStr table.pr{width:100%;border-collapse:collapse;font-size:13.5px}#symStr table.pr th{text-align:left;font-size:11.5px;color:#5b6776;background:#f4f6f8;padding:7px 9px;vertical-align:bottom}#symStr table.pr td{padding:7px 9px;border-bottom:1px solid #eef0f3}#symStr table.pr tr.tu td{background:#EAF4F2}@media(max-width:1000px){#symStr .tiles.t4{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){#symStr .symuk,#symStr .sym2{grid-template-columns:minmax(0,1fr)}#symStr .symuk>*,#symStr .sym2>*{min-width:0}#symStr .scen button{white-space:normal;text-align:left}#symStr .konk .tiles{grid-template-columns:1fr 1fr}#symStr .symster{position:static;max-height:none}#symStr ul.reg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -303,7 +304,7 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
     <div class="okrK" id="gotOkresy"></div>
   </div>
   <div class="karta" data-strona="tempo" id="tempoStr"></div>
-  <div class="karta" data-strona="symulator" id="symStr"></div>
+  <div class="karta" data-strona="symulator" id="symStr"><div id="symTryb"></div><div id="symPrawdziwe"></div><div id="symTeoria" hidden></div></div>
   <div class="karta" data-strona="gotowy">
     <h2 id="tytAnal">Analiza miesięcy</h2>
     <div class="opis" id="gotOpis"></div>
@@ -329,7 +330,7 @@ let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = fa
 const POKAZ_WWW = true;
 const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"], ["tempo", "Tempo sprzedaży"], ["symulator", "Symulator"]];
 const STRONY_OPIS = {konkurencja: ["🏘️", "Kto jest naprawdę podobny: ten sam typ, najbliżej."], analiza: ["🎯", "Poziom cen z konkurencji, porównany z Excelem i Booking.com dziś."],
-  bazowy: ["📅", "Cena bazowa na każdy dzień 2027, z cen konkurencji tego dnia."], gotowy: ["✅", "Ceny do wpisania: dodana Wasza historia, wydarzenia i tempo 2027."], tempo: ["📈", "Jak szybko sprzedaje się 2027 na tle lat 2022–2026 i jak to zmienia ceny."], symulator: ["🧪", "Sprawdź regułę cen na danych testowych: słaba, wolna albo szybka sprzedaż."]};
+  bazowy: ["📅", "Cena bazowa na każdy dzień 2027, z cen konkurencji tego dnia."], gotowy: ["✅", "Ceny do wpisania: dodana Wasza historia, wydarzenia i tempo 2027."], tempo: ["📈", "Jak szybko sprzedaje się 2027 na tle lat 2022–2026 i jak to zmienia ceny."], symulator: ["🧪", "Jak zmieni się cena wybranej nocy: Wasze dane, ten sam silnik, różne scenariusze sprzedaży."]};
 const NAZWA_KROKU = {konkurencja: "Konkurencja", analiza: "Cena bazowa", bazowy: "Kalendarz bazowy", gotowy: "Kalendarz gotowy", tempo: "Tempo sprzedaży", symulator: "Symulator cen"};
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
 const LOGO_MK = document.querySelector(".glowa img.logo")?.src || "";
@@ -1168,7 +1169,7 @@ function rysujStrony() {
   $("typy").parentElement.hidden = ["gotowy", "konkurencja", "analiza", "bazowy", "tempo", "symulator"].includes(strona);
   if (strona === "gotowy") rysujGotowy();
   if (strona === "tempo") TempoStr.rysuj();
-  if (strona === "symulator") Symulator.rysuj();
+  if (strona === "symulator") SymWybor.rysuj();
   if (strona === "konkurencja" && zestawy) rysujMape();
 }
 function rysuj() {
@@ -1600,7 +1601,7 @@ self.onmessage = async e => {
       ${jak}</div>`;
   }
   function rysuj() {
-    const el = document.getElementById("symStr"); if (!el) return;
+    const el = document.getElementById("symTeoria"); if (!el) return;
     if (!W && !blad) uruchom();
     const sc = SCEN[st.scen];
     let wyn = "";
@@ -1637,7 +1638,7 @@ self.onmessage = async e => {
         <p class="hint" id="symStatus">Policzone w ${wynik._ms} ms tym samym kodem co ceny klienta (Python w przeglądarce), na danych teoretycznych.</p>
       </div>`;
     }
-    el.innerHTML = `<h2>Symulator cen</h2>
+    el.innerHTML = `
       <div class="jak"><b>Do czego to służy.</b> Tu możesz sprawdzić, jak reguła tempa zmieniałaby ceny w różnych sytuacjach, zanim się zdarzą. Wszystko liczy się na <b>danych teoretycznych</b>: sztuczny obiekt z 9 apartamentami i 5 sztucznymi latami historii; prawdziwe rezerwacje i ceny nie są tu używane i nic tu nie zmienia cen w kalendarzu. Wybierz miesiąc i scenariusz albo ustaw suwaki, a potem przesuwaj „dziś”, żeby zobaczyć tydzień po tygodniu, co reguła widzi i co robi.</div>
       <div class="symuk">
         <div class="symster">
@@ -1692,6 +1693,328 @@ self.onmessage = async e => {
     el.querySelectorAll("[data-odczyt]").forEach(k => k.onclick = () => { iOdczytu = +k.dataset.odczyt; rysuj(); });
     const los = el.querySelector("#symLos"); if (los) los.onclick = () => zmien(() => { st.ziarno = 1 + Math.floor(Math.random() * 9999); }, true);
     const rs = el.querySelector("#symReset"); if (rs) rs.onclick = () => zmien(() => Object.assign(st, {k_obn: [], k_wyp: [], k_proc: 15, k_dni: 42, k_preset: "nikt", k_mediana: START[st.miesiac], k_kotwica: Math.round(0.9 * START[st.miesiac] / 5) * 5, tryb: "auto", sama_max_proc: 10, obnizka_max_proc: 20, doplata_max_proc: 20, potwierdzenia: 2, ochrona: true, cena_min: 350, dolna_proc: 90, gorna_proc: 125, elastycznosc: -1, start: START[st.miesiac]}), true);
+  }
+  return {rysuj};
+})();
+// ===== Strona 6, tryb domyślny: symulator na PRAWDZIWYCH danych (start z cen gotowego kalendarza, ten sam silnik) =====
+const SymPrawdziwy = (() => {
+  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  const PLIKI = ["tempo_krzywa.py", "kalendarz_gotowy.py", "tempo_podglad.py", "symulator_prawdziwy.py"];
+  const MG = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+  const MD = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+  const MW = ["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"];
+  const DT = ["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
+  const DTK = ["nd","pn","wt","śr","cz","pt","so"];
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} zł`;
+  const pr = v => v == null ? "–" : `${String(Math.round(v * 10) / 10).replace(".", ",")}%`;
+  const znak = v => v == null ? "–" : v > 0 ? `+${v}%` : v < 0 ? `−${-v}%` : "0%";
+  const dd = s => new Date(s + "T12:00");
+  const dKr = s => { const d = dd(s); return `${d.getDate()} ${MG[d.getMonth()]}`; };
+  const dDl = s => { const d = dd(s); return `${DT[d.getDay()]}, ${d.getDate()} ${MD[d.getMonth()]} ${d.getFullYear()}`; };
+  // noce do szybkiego wyboru: dzień tygodnia liczony z daty, więc etykieta zawsze się zgadza
+  const SZYBKIE = [["2027-05-01", "Majówka"], ["2027-05-27", "Boże Ciało"], ["2027-06-16", "czerwiec, środek tygodnia"], ["2027-06-19", "czerwiec, weekend"],
+    ["2027-07-13", "lipiec, środek tygodnia"], ["2027-07-17", "lipiec, weekend"], ["2027-07-30", "Salt Wave Festival"], ["2027-08-14", "15 sierpnia (długi weekend)"],
+    ["2027-08-26", "koniec wakacji"], ["2027-09-14", "wrzesień, środek tygodnia"], ["2027-09-18", "wrzesień, weekend"]];
+  const SCEN = {
+    zwykle: ["Jak zwykle", "Tylu chętnych i tak wcześnie jak w latach 2022–2026.", {popyt_proc: 100, kiedy_proc: 100, wstrzas: "brak"}],
+    slaba: ["Sprzedaż nadal słaba", "Połowa zwykłych chętnych do samego końca.", {popyt_proc: 50, kiedy_proc: 100, wstrzas: "brak"}],
+    wolniej: ["Wolniej niż zwykle", "Tylu samo chętnych, ale rezerwują dwa razy później.", {popyt_proc: 100, kiedy_proc: 50, wstrzas: "brak"}],
+    szybciej: ["Szybciej niż zwykle", "O 60% więcej chętnych i rezerwują dwa razy wcześniej.", {popyt_proc: 160, kiedy_proc: 200, wstrzas: "brak"}],
+    deszcz: ["Deszcz na koniec", "W ostatnich 14 dniach przed przyjazdem o 70% mniej chętnych.", {popyt_proc: 100, kiedy_proc: 100, wstrzas: "pogoda"}],
+    anulacje: ["Fala anulacji", "40% rezerwacji tego miesiąca odwołanych naraz, 45 dni przed 15. dniem miesiąca.", {popyt_proc: 100, kiedy_proc: 100, wstrzas: "anulacje"}],
+    konkurencja: ["Nowy obiekt w okolicy", "O 30% mniej chętnych w tym miesiącu.", {popyt_proc: 100, kiedy_proc: 100, wstrzas: "podaz"}],
+  };
+  const KPRESET = {
+    nikt: ["Nikt nic nie zmienia", () => [[], []]],
+    drodzy_wyp: ["Drożsi się wyprzedają, zostają tańsi", ob => [[], [...ob].sort((a, b) => b.cena_mediana - a.cena_mediana).slice(0, Math.floor(ob.length / 2)).map(o => o.id)]],
+    tani_wyp: ["Tańsi się wyprzedają", ob => [[], [...ob].sort((a, b) => a.cena_mediana - b.cena_mediana).slice(0, Math.floor(ob.length / 2)).map(o => o.id)]],
+    kilka: ["3 najdroższe obniżają", ob => [[...ob].sort((a, b) => b.cena_mediana - a.cena_mediana).slice(0, 3).map(o => o.id), []]],
+    wszyscy: ["Wszyscy obniżają", ob => [ob.map(o => o.id), []]],
+    wyroznieni: ["Tylko wyróżnieni (☆) obniżają", ob => [ob.filter(o => o.wyrozniony).map(o => o.id), []]],
+  };
+  let st = {noc: "2027-05-27", osob: 4, scen: "zwykle", popyt_proc: 100, kiedy_proc: 100, wstrzas: "brak", elastycznosc: -1, ziarno: 1,
+            k_obn: [], k_wyp: [], k_proc: 15, k_dni: 30, k_preset: "nikt",
+            ust_wlasne: false, tryb: "auto", sama_max_proc: 10, obnizka_max_proc: 20, doplata_max_proc: 20, potwierdzenia: 2, ochrona: true, cena_min: 350};
+  let W = null, gotowy = false, blad = null, start = null, wynik = null, iOdczytu = 0, licze = false, czeka = false, timer = null, ostatnieId = 0, oczekuje = true;
+
+  function workerKod() {
+    return `importScripts("${PYODIDE}pyodide.js");
+let py = null;
+self.onmessage = async e => {
+  const d = e.data;
+  try {
+    if (d.typ === "start") {
+      py = await loadPyodide({indexURL: "${PYODIDE}"});
+      py.FS.mkdirTree("/home/pyodide/silnik");
+      py.FS.writeFile("/home/pyodide/silnik/__init__.py", "");
+      for (const [n, t] of Object.entries(d.pliki)) py.FS.writeFile("/home/pyodide/silnik/" + n, t);
+      py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); from silnik import symulator_prawdziwy as spr");
+      const t0 = performance.now();
+      const out = py.globals.get("spr").przygotuj_json(d.dane, d.baza, d.krok1, d.produkcja);
+      self.postMessage({typ: "gotowy", start: out, ms: Math.round(performance.now() - t0)});
+    } else if (d.typ === "licz") {
+      const t0 = performance.now();
+      const out = py.globals.get("spr").symuluj_json(d.wejscie);
+      self.postMessage({typ: "wynik", id: d.id, wynik: out, ms: Math.round(performance.now() - t0)});
+    }
+  } catch (err) { self.postMessage({typ: "blad", id: d.id, blad: String(err && err.message || err).slice(-600)}); }
+};`;
+  }
+  async function uruchom() {
+    if (W) return;
+    const kod = localStorage.getItem("sp_kod") || "", h = {headers: {"X-Kod": kod}};
+    try {
+      const pliki = {};
+      const tekst = async (u, co) => { const r = await fetch(`${POSREDNIK}/panel/${KLIENT}/${u}`, h); if (!r.ok) throw new Error(`nie udało się pobrać: ${co} (${r.status})`); return r.text(); };
+      await Promise.all(PLIKI.map(async n => { pliki[n] = await tekst(`silnik/${n}`, n); }));
+      const [dane, baza, krok1, produkcja] = await Promise.all([tekst("symulator-dane", "dane symulatora"), tekst("kalendarz-2027", "kalendarz bazowy"),
+        tekst("analiza", "analiza historii"), tekst("kalendarz-gotowy-2027", "kalendarz gotowy")]);
+      W = new Worker(URL.createObjectURL(new Blob([workerKod()], {type: "text/javascript"})));
+      W.onmessage = e => {
+        const d = e.data;
+        if (d.typ === "gotowy") {
+          gotowy = true; start = JSON.parse(d.start); start._ms = d.ms;
+          const u = start.ustawienia;
+          Object.assign(st, {tryb: u.tryb, sama_max_proc: Math.round(100 * u.duza_zmiana), obnizka_max_proc: Math.round(100 * u.dol_max),
+            doplata_max_proc: Math.round(100 * u.gora_max), potwierdzenia: u.potwierdzenia, ochrona: (u.miesiace_wyprzedajace || []).includes(7), cena_min: u.cena_min});
+          licz();
+        }
+        else if (d.typ === "wynik") { licze = false; if (d.id === ostatnieId) { wynik = JSON.parse(d.wynik); wynik._ms = d.ms; if (iOdczytu >= wynik.odczyty.length) iOdczytu = 0; } if (czeka) { czeka = false; licz(); } else { oczekuje = false; rysuj(); } }
+        else if (d.typ === "blad") { licze = false; blad = d.blad; rysuj(); }
+      };
+      W.onerror = e => { blad = "Silnik w przeglądarce nie wystartował: " + (e.message || "błąd"); rysuj(); };
+      W.postMessage({typ: "start", pliki, dane, baza, krok1, produkcja});
+    } catch (e) { blad = String(e.message || e); rysuj(); }
+  }
+  function wejscie() {
+    const wstrzasy = st.wstrzas === "pogoda" ? [{typ: "pogoda", dni: 14, popyt: 0.3}] : st.wstrzas === "anulacje" ? [{typ: "fala_anulacji", dni_przed: 45, udzial: 0.4}]
+      : st.wstrzas === "podaz" ? [{typ: "podaz", popyt: 0.7}] : [];
+    return {noc: st.noc, osob: st.osob, popyt_proc: st.popyt_proc, kiedy_proc: st.kiedy_proc, elastycznosc: st.elastycznosc, ziarno: st.ziarno, wstrzasy,
+      ustawienia: st.ust_wlasne ? {stan: "zasada", wartosci: {tryb: st.tryb, sama_max_proc: st.sama_max_proc, obnizka_max_proc: st.obnizka_max_proc,
+        doplata_max_proc: st.doplata_max_proc, potwierdzenia: st.potwierdzenia, cena_min: st.cena_min, miesiace_wyprzedajace: st.ochrona ? [7, 8] : []}} : null,
+      konkurencja: {obnizaja: st.k_obn, obnizka_proc: st.k_proc, wyprzedane: st.k_wyp, dni_przed: st.k_dni}};
+  }
+  function licz() {
+    if (!gotowy) return;
+    if (licze) { czeka = true; return; }
+    licze = true; ostatnieId++;
+    W.postMessage({typ: "licz", id: ostatnieId, wejscie: JSON.stringify(wejscie())});
+    const s = document.getElementById("sprStatus"); if (s) s.textContent = "Liczę…";
+  }
+  const zmien = (f, odrazu) => { f(); oczekuje = true; rysuj(); clearTimeout(timer); timer = setTimeout(licz, odrazu ? 0 : 250); };
+
+  // --- wykresy: oś X = dni do wybranej nocy, czas płynie w prawo ---
+  const linia = pp => pp.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
+  function osie(Wd, H, l, r, t, b, X0, ymin, ymax, fy, podpisY) {
+    const x = d => l + (X0 - Math.min(X0, Math.max(0, d))) / X0 * (Wd - l - r), y = v => t + (ymax - v) / (ymax - ymin || 1) * (H - t - b);
+    const kx = X0 > 200 ? [X0, 180, 120, 90, 60, 30, 0] : X0 > 100 ? [X0, 90, 60, 30, 14, 0] : [X0, 30, 14, 7, 0];
+    return {x, y, svg: podpisY.map(v => `<line x1="${l}" x2="${Wd - r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEAE3"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${fy(v)}</text>`).join("")
+      + kx.filter((v, i, a) => a.indexOf(v) === i).map(d => `<text x="${x(d)}" y="${H - b + 16}" text-anchor="middle" font-size="11" fill="#6B6B6B">${d}</text>`).join("")
+      + `<text x="${(l + Wd - r) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#3b4652">dni do nocy ${esc(dKr(wynik.noc))} (czas płynie w prawo)</text>`};
+  }
+  function wykresSprzedazy(o, X0, i) {
+    const z = o.filter(q => q.tempo && q.tempo.zarezerwowane_proc != null && q.dni_przed >= 0);
+    if (z.length < 2) return '<p class="hint">Za mało odczytów do wykresu.</p>';
+    const Wd = 720, H = 240, l = 44, r = 140, t = 12, b = 40;
+    const ymax = Math.min(100, Math.ceil(Math.max(20, ...z.map(q => Math.max(q.tempo.zarezerwowane_proc, q.tempo.zwykle_proc, q.tempo.cel_proc || 0))) / 25) * 25);
+    const A = osie(Wd, H, l, r, t, b, X0, 0, ymax, v => v + "%", [0, ymax / 2, ymax]);
+    const pz = z.map(q => [A.x(q.dni_przed), A.y(q.tempo.zarezerwowane_proc)]), pw = z.map(q => [A.x(q.dni_przed), A.y(q.tempo.zwykle_proc)]);
+    const c = z[z.length - 1].tempo.cel_proc, s = o[i];
+    return `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Sprzedaż: symulacja wobec historii">${A.svg}
+      ${c != null ? `<line x1="${l}" x2="${Wd - r}" y1="${A.y(c)}" y2="${A.y(c)}" stroke="#9A948A" stroke-dasharray="2 4"/><text x="${Wd - r + 6}" y="${A.y(c) + 4}" font-size="11.5" fill="#5b6776">zwykle na koniec ${Math.round(c)}%</text>` : ""}
+      <path d="${linia(pw)}" fill="none" stroke="#0F1115" stroke-width="2" stroke-dasharray="6 4"/><path d="${linia(pz)}" fill="none" stroke="#F2A33A" stroke-width="3"/>
+      <text x="${pw[pw.length - 1][0] + 6}" y="${pw[pw.length - 1][1] + 14}" font-size="11.5">zwykle</text><text x="${pz[pz.length - 1][0] + 6}" y="${pz[pz.length - 1][1] - 4}" font-size="11.5" font-weight="600" fill="#B45309">2027 w symulacji</text>
+      ${s && s.dni_przed >= 0 ? `<line x1="${A.x(s.dni_przed)}" x2="${A.x(s.dni_przed)}" y1="${t}" y2="${H - b}" stroke="#389A87" stroke-width="2"/>` : ""}
+      ${z.map((q, j) => `<circle cx="${pz[j][0]}" cy="${pz[j][1]}" r="3" fill="#F2A33A"><title>${q.dni_przed} dni przed: zarezerwowane ${pr(q.tempo.zarezerwowane_proc)}, zwykle ${pr(q.tempo.zwykle_proc)}</title></circle>`).join("")}</svg>`;
+  }
+  function wykresCeny(o, X0, i) {
+    const z = o.filter(q => q.dni_przed >= 0), t_ = String(st.osob);
+    const Wd = 720, H = 250, l = 56, r = 140, t = 12, b = 40;
+    const vals = z.flatMap(q => [q.typy[t_].cena, q.typy[t_].bez_reguly, q.typy[t_].cena_bez_tempa]).filter(v => v != null);
+    if (!vals.length) return "";
+    const ymin = Math.floor(Math.min(...vals) * 0.95 / 50) * 50, ymax = Math.ceil(Math.max(...vals) * 1.04 / 50) * 50;
+    const A = osie(Wd, H, l, r, t, b, X0, ymin, ymax, v => v + " zł", [ymin, Math.round((ymin + ymax) / 20) * 10, ymax]);
+    const schod = k => z.map((q, j) => [A.x(q.dni_przed), A.y(q.typy[t_][k])]).map((q, j, a) => (j ? `L${q[0].toFixed(1)} ${a[j - 1][1].toFixed(1)}L` : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
+    const ost = z[z.length - 1].typy[t_], s = o[i];
+    const zm = wynik.konkurencja.zmiana ? (() => { const x = A.x(wynik.konkurencja.dni_przed); return `<line x1="${x}" x2="${x}" y1="${t}" y2="${H - b}" stroke="#7c3aed" stroke-dasharray="5 3"/><text x="${x - 4}" y="${t + 10}" text-anchor="end" font-size="11" fill="#7c3aed">konkurencja zmienia ceny</text>`; })() : "";
+    return `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Cena nocy">${A.svg}${zm}
+      <path d="${schod("bez_reguly")}" fill="none" stroke="#5b6776" stroke-dasharray="3 3"/><text x="${Wd - r + 6}" y="${A.y(ost.bez_reguly) + 14}" font-size="11.5" fill="#5b6776">bez reguły tempa ${ost.bez_reguly}</text>
+      <path d="${schod("cena")}" fill="none" stroke="#389A87" stroke-width="3"/><text x="${Wd - r + 6}" y="${A.y(ost.cena) - 4}" font-size="11.5" font-weight="600" fill="#1f6f60">z regułą ${ost.cena}</text>
+      ${z.map((q, j) => `<circle cx="${A.x(q.dni_przed)}" cy="${A.y(q.typy[t_].cena)}" r="${o.indexOf(q) === i ? 6 : 3}" fill="${o.indexOf(q) === i ? "#389A87" : "#fff"}" stroke="#389A87" stroke-width="2" data-sprodczyt="${o.indexOf(q)}" style="cursor:pointer"><title>${q.dni_przed} dni przed (${dKr(q.dzien)}): ${zl(q.typy[t_].cena)} (reguła ${znak(q.typy[t_].mnoznik_proc)})</title></circle>`).join("")}
+      ${s && s.dni_przed >= 0 ? `<line x1="${A.x(s.dni_przed)}" x2="${A.x(s.dni_przed)}" y1="${t}" y2="${H - b}" stroke="#389A87" stroke-dasharray="3 3"/>` : ""}</svg>`;
+  }
+  function kalendarz(s) {
+    const n = wynik.noce, pierwszy = (dd(n[0]).getDay() + 6) % 7;
+    const kom = Array(pierwszy).fill('<div class="pusta"></div>').concat(n.map((d, i) => {
+      const c = s.ceny_miesiaca[i], m = s.mnozniki_miesiaca[i], minela = d < s.dzien;
+      const kl = minela ? "minela" : m < 0 ? "dol" : m > 0 ? "gora" : "";
+      return `<div class="${kl}${d === wynik.noc ? " wyb" : ""}" title="${dKr(d)}: ${c == null ? "brak ceny" : zl(c) + " (reguła tempa " + znak(m) + ")"}" data-sprnoc="${d}" style="cursor:pointer"><small>${+d.slice(8)}</small><b>${c == null ? "–" : c}</b>${m ? `<i>${znak(m)}</i>` : ""}</div>`;
+    }));
+    return `<div class="symkal">${["pn","wt","śr","cz","pt","so","nd"].map(x => `<span>${x}</span>`).join("")}${kom.join("")}</div>`;
+  }
+  // --- „skąd ta cena”: pola silnika z wiersza kalendarza gotowego ---
+  function rozpisanie(r, t, baza) {
+    if (!r || r.blad) return `<p class="hint">Brak ceny tej nocy: ${esc(r && r.blad)}</p>`;
+    const kafel = (et, w, op) => `<div class="tile"><small>${et}</small><b>${w}</b>${op ? `<span class="hint">${op}</span>` : ""}</div>`;
+    const tempo = r.tempo_nowa != null ? Math.round(100 * r.tempo_nowa) : null;
+    const b = baza || {};
+    return `<div class="tiles t4">
+        ${kafel("Mediana rynku (Wasz zestaw)", zl(r.rynek_mediana), `${r.obiektow} obiektów z wolnym apartamentem ${t}-os. tej nocy; 25.–75. percentyl ${r.rynek_p25}–${r.rynek_p75} zł`)}
+        ${kafel("Mediana wyróżnionych (☆)", r.wyroznieni_mediana ? zl(r.wyroznieni_mediana) : "–", r.wyroznieni_n ? `${r.wyroznieni_n} obiektów; tylko do porównania, w medianie rynku mają jeden głos` : "tej nocy żaden nie ma oferty")}
+        ${kafel("Obłożenie tej nocy w historii", r.oblozenie_hist != null ? r.oblozenie_hist + "%" : "brak historii", r.pozycja_percentyl != null ? `→ cena z ${r.pozycja_percentyl}. percentyla rynku (${zl(r.rynek_pozycja ?? r.rynek_mediana)})` : "")}
+        ${kafel("Kotwica: zapłacone w 2026 r.", r.kotwica != null ? zl(r.kotwica) : "–", r.waga_rynku != null ? `mieszanka: ${Math.round(100 * r.waga_rynku)}% rynek + ${100 - Math.round(100 * r.waga_rynku)}% kotwica = ${zl(r.mieszanka)}` : "")}
+        ${kafel("Cena bez tempa", zl(r.tempo_start), `granice reguły tempa: ${r.tempo_dolna}–${r.tempo_gorna} zł`)}
+        ${kafel("Reguła tempa", tempo == null ? "nie liczy (tryb)" : znak(tempo), (tempo < 0 && r.booking > r.tempo_start * (1 + tempo / 100) + 5 ? `nie schodzi niżej niż ${r.tempo_dolna} zł (dolna granica: zapłacone w 2026 r. albo minimum); ` : "") + (r.tempo_propozycja ? `propozycja do zatwierdzenia: ${zl(r.tempo_propozycja)}` : "mnożnik z ostatniego cotygodniowego odczytu"))}
+        ${kafel("Cena Booking.com", zl(r.booking), `bezzwrotna ${zl(r.bezzwrotna)}, strona WWW ${zl(r.strona)}; min. pobyt ${r.min_pobyt} n.${r.min_pobyt_30_dni ? ", od 30 dni przed 2 n." : ""}`)}
+        ${kafel("Wydarzenie / długi weekend", r.wydarzenie || r.dlugi_weekend ? "tak" : "nie", esc(r.wydarzenie || (r.dlugi_weekend ? r.dlugi_weekend.nazwa + (r.dlugi_weekend.noc === "po" ? ", noc tuż po" : "") : "")) + (r.drabinka ? `; kolejność typów: podniesione z ${r.drabinka.z} zł` : ""))}
+      </div>
+      <p class="hint"><b>Informacyjnie, dziś nie zmienia ceny:</b> w całej Jastarni ${b.rynek_jastarnia_2n != null ? `${b.rynek_jastarnia_2n} obiektów ma wolny lokal dla ${t} osób na 2 noce od tej nocy (odczyt wyszukiwarki Booking.com)` : "brak odczytu liczby wolnych obiektów na tę noc"}; cennik Excel ${zl(r.excel_booking)}; apartamentów ${t}-os. wolnych tej nocy według zeszytu: ${r.wolne_typu ?? "–"} z ${r.lokali_typu ?? "–"}.</p>
+      <details><summary>Pełne uzasadnienie silnika (to samo, co w kalendarzu gotowym)</summary><ol class="uz">${(r.uzasadnienie || []).map(u => `<li>${esc(u)}</li>`).join("")}</ol></details>`;
+  }
+  function kartaKonkurencji() {
+    const K = wynik.konkurencja, p = K.przed, q = K.po, d = (a, b) => a == null || b == null ? "" : b === a ? "bez zmian" : `${b > a ? "+" : "−"}${Math.abs(Math.round(100 * (b / a - 1)))}%`;
+    const kafel = (et, a, b, op) => `<div class="tile"><small>${et}</small><b>${K.zmiana ? `${zl(a)} → ${zl(b)}` : zl(a)}</b><span class="hint">${K.zmiana ? d(a, b) + (op ? "; " + op : "") : op || ""}</span></div>`;
+    const kiedy = !K.zmiana ? "Konkurencja niczego nie zmienia." : `Konkurencja zmienia ceny ${K.dni_przed} dni przed tą nocą (silnik widzi to w odczycie ${dKr(K.dzien)}). Zmiana dotyczy nocy ${MD[dd(wynik.noc).getMonth()]}.`;
+    return `<div class="konk"><h4>Konkurencja apartamentu ${st.osob}-os. (Wasz prawdziwy zestaw)</h4>
+      <p class="hint" style="margin-top:0">${kiedy} Kafelki: noc ${esc(dKr(wynik.noc))}, ceny bez reguły tempa.</p>
+      <div class="tiles t4">${kafel("Mediana cen konkurencji", p.rynek_mediana, q && q.rynek_mediana, `${(q || p).obiektow} obiektów z wolnym apartamentem`)}
+        ${kafel("Mediana wyróżnionych (☆)", p.wyroznieni_mediana, q && q.wyroznieni_mediana, "tylko do porównania")}
+        ${kafel("Cena bez tempa", p.tempo_start, q && q.tempo_start, "")}${kafel("Cena Booking.com", p.booking, q && q.booking, "")}</div>
+      <div style="overflow-x:auto;margin-top:6px;max-height:360px"><table><thead><tr><th>Obiekt</th><th>Mediana ceny w miesiącu</th><th>Dni z ofertą</th><th>Obniża</th><th>Wyprzedany</th></tr></thead><tbody>
+        ${K.obiekty.map(o => `<tr class="${o.wyprzedany ? "wyp" : ""}"><td>${esc(o.nazwa)}${o.wyrozniony ? ' <span class="gw" title="wyróżniony">☆</span>' : ""}</td><td>${zl(o.cena_mediana)}</td><td>${o.dni_z_oferta}</td>
+          <td class="c"><input type="checkbox" data-sprko="${esc(o.id)}" data-kt="obn"${st.k_obn.includes(o.id) ? " checked" : ""} aria-label="${esc(o.nazwa)} obniża cenę"></td>
+          <td class="c"><input type="checkbox" data-sprko="${esc(o.id)}" data-kt="wyp"${st.k_wyp.includes(o.id) ? " checked" : ""} aria-label="${esc(o.nazwa)} wyprzedany"></td></tr>`).join("")}</tbody></table></div>
+      <p class="hint">„Wyprzedany”: obiekt nie ma wolnego apartamentu w nocach tego miesiąca, więc wypada z mediany (silnik bierze jego cenę z dnia obok tylko do ±3 dni). „Dni z ofertą”: ile nocy miesiąca obiekt miał wolny apartament w ostatnim odczycie.</p></div>`;
+  }
+  // mnożnik reguły nie przeszedł w całości do ceny: zatrzymała go granica (np. cena zapłacona w 2026 r.) albo kolejność typów
+  const granica = x => x.mnoznik_proc < 0 && x.cena > x.cena_bez_tempa * (1 + x.mnoznik_proc / 100) + 5 ? `<br><small>${x.cena >= x.cena_bez_tempa ? "cena stoi: " : "część obniżki: "}zatrzymana na dolnej granicy</small>`
+    : x.mnoznik_proc > 0 && x.cena < x.cena_bez_tempa * (1 + x.mnoznik_proc / 100) - 5 ? `<br><small>ograniczona górną granicą</small>` : "";
+  const CO_WPLYWA = `<details class="cowpl"><summary><b>Co wpływa na cenę, a co nie</b> (stan silnika na dziś, sprawdzone w kodzie)</summary>
+    <h5>Cena bez tempa (kalendarz gotowy), po kolei</h5><ol>
+      <li><b>Ceny Waszego zestawu konkurencji</b> danego typu tej nocy: mediana oraz 25. i 75. percentyl, jeden głos na obiekt. Obiekt bez oferty tej nocy dostaje swoją cenę z najbliższego dnia (do ±3 dni), poza nocami wydarzeń. Wygładzenie ±1 dzień. W lipcu i sierpniu ceny przeliczone na pobyt 7 nocy.</li>
+      <li><b>Obłożenie tej nocy w Waszej historii</b>: miesiąc z zestawienia 2024–2026 razy kształt tej nocy w zeszytach (ta sama noc: ten sam odstęp od święta ruchomego, ta sama data przy święcie stałym, inaczej ten sam dzień tygodnia). Wyznacza, z którego percentyla rynku liczyć (40.–60.) i ile waży rynek wobec kotwicy.</li>
+      <li><b>Kotwica: ile goście zapłacili w 2026 r.</b> za te noce (jedna rezerwacja = jeden głos, co najmniej 3 rezerwacje), a gdy za mało: cennik Excel minus ówczesna promocja.</li>
+      <li><b>Słaby okres</b> (obłożenie w historii poniżej 70%, poza wakacjami): start od mediany rynku, bo zeszłoroczna cena zawierała już obniżki.</li>
+      <li><b>Wydarzenia</b>: majówka +15%, Boże Ciało +10%, Salt Wave +8% do części rynkowej, chyba że konkurencja już to wyceniła (mediana co najmniej +15% wobec ±7 dni). <b>Długie weekendy</b> (majówka, 15 sierpnia): nie taniej niż mediana rynku i niż zapłacone w 2026 r.</li>
+      <li><b>Granice</b>: minimum 350 zł (pobyt od 3 nocy) albo 380 zł (2 noce), maksimum 75. percentyl rynku albo kotwica +25%; w lipcu i sierpniu najwyżej 75. percentyl × 1,10.</li></ol>
+    <h5>Reguła tempa (co tydzień)</h5><ol>
+      <li><b>Tempo sprzedaży na tle historii</b>: zajęte noce całego obiektu (9 apartamentów) w oknie ±7 nocy wobec tego, ile było zwykle zajęte tyle samo dni przed przyjazdem w latach 2022–2026 (nowsze lata ważą więcej), po odjęciu spodziewanych anulacji.</li>
+      <li><b>Cel</b>: typowe końcowe obłożenie tych nocy w historii. Luka razem z tym, jak często w historii luka w tym miesiącu się utrzymywała, daje kierunek: obniżka albo dopłata.</li>
+      <li><b>Bezpieczniki</b>: krok 5% na odczyt, zmiana dopiero po 2 odczytach pod rząd, najwyżej ±20%, sama najwyżej 10% (więcej tylko jako propozycja), w lipcu i sierpniu bez obniżek wcześniej niż 30 dni przed przyjazdem, noc wyprzedana bez obniżki, nie poniżej ceny zapłaconej w 2026 r. ani minimum, nie powyżej 75. percentyla × 1,10.</li></ol>
+    <h5>Na końcu</h5><ol><li>Zaokrąglenie do 5 zł; <b>kolejność typów</b>: większy apartament nie tańszy niż mniejszy (z odstępem z 2026 r.); minimalny pobyt (lipiec–sierpień 7, czerwiec 5, maj i wrzesień 3, w słabych ciągach 2 noce od 30 dni przed); stawka bezzwrotna −10%, strona WWW −14%.</li></ol>
+    <h5>Dziś NIE wpływa na cenę (tylko pokazujemy)</h5><ul>
+      <li><b>Liczba wolnych obiektów w całej Jastarni</b> (odczyt wyszukiwarki Booking.com): pokazujemy ją, ale nie zmienia ceny. Pośrednio działa tylko to, że obiekt z zestawu, który nie ma wolnego apartamentu dłużej niż ±3 dni, wypada z mediany. Gdy wyprzedają się najpierw drożsi, mediana i Wasza cena <b>spadają</b> (sprawdź gotowym scenariuszem „Drożsi się wyprzedają”).</li>
+      <li><b>Tempo sprzedaży konkurencji</b> (% niedostępnych lokali w zakładce Tempo sprzedaży).</li>
+      <li><b>Pogoda, ferie w Niemczech i Czechach, Google Trends</b>: zaplanowane, jeszcze niepodłączone.</li>
+      <li><b>Ceny konkurencji nie odświeżają się same w kalendarzu</b>: pełny odczyt jest ręczny. Symulator zakłada odczyt co tydzień.</li>
+      <li><b>Osobna dopłata za weekend</b>: nie ma jej; różnica weekend / środek tygodnia bierze się z cen konkurencji tych nocy i z kształtu Waszej historii.</li>
+      <li><b>Plan „ostatnie 30 dni”</b> (schodki) jest opisany w kalendarzu, ale silnik go sam nie stosuje; obniżki przed przyjazdem robi reguła tempa.</li></ul></details>`;
+  const suwak = (k, et, min, max, krok, opis, fmt) => `<label class="sp"><span>${et} <b>${fmt ? fmt(st[k]) : st[k]}</b></span><input type="range" min="${min}" max="${max}" step="${krok}" value="${st[k]}" data-sprk="${k}">${opis ? `<small>${opis}</small>` : ""}</label>`;
+
+  function rysuj() {
+    const el = document.getElementById("symPrawdziwe"); if (!el) return;
+    if (!W && !blad) uruchom();
+    let wyn = "";
+    if (blad) wyn = `<div class="jak" style="border-color:#B42318;background:#fdecea">Nie udało się uruchomić symulatora: ${esc(blad)}. Odśwież stronę; jeśli nie pomoże, napisz do nas.</div>`;
+    else if (!wynik) wyn = `<div class="jak">Uruchamiam silnik w przeglądarce i wczytuję Wasze dane (pierwszy raz kilkanaście sekund)…</div>`;
+    else {
+      const o = wynik.odczyty, i = Math.min(iOdczytu, o.length - 1), s = o[i], Z = wynik.zgodnosc;
+      const X0 = Math.max(60, Math.ceil(o[0].dni_przed / 30) * 30), T = s.tempo;
+      const zg = Z ? (Z.zgodnych === Z.porownanych ? `<div class="zgod ok">✔ <b>Zgodność z kalendarzem gotowym:</b> dziś symulator daje ${Z.zgodnych} z ${Z.porownanych} cen identycznych z kalendarzem produkcyjnym (wszystkie typy i noce 2027, co do złotówki).</div>`
+        : `<div class="zgod zle">✘ <b>Zgodność z kalendarzem gotowym:</b> ${Z.zgodnych} z ${Z.porownanych} cen identycznych. Różnice: ${Z.rozne.slice(0, 3).map(x => `${dKr(x.dzien)} ${x.osob}-os.: ${Object.entries(x.pola).map(([k, v]) => `${k} ${v[0]} → ${v[1]}`).join(", ")}`).join("; ")}. Dane symulatora mogą być starsze niż kalendarz; dajcie nam znać.</div>`) : "";
+      const typy = ["4", "5", "6"].map(t => { const x = s.typy[t], d0 = o[0].typy[t]; return `<tr${+t === st.osob ? ' class="tu"' : ""}><td>${t}-os.</td><td>${zl(d0.cena)}</td><td><b>${zl(x.cena)}</b></td><td>${znak(x.mnoznik_proc)}${granica(x)}</td><td>${zl(x.cena_bez_tempa)}</td><td>${zl(x.bez_reguly)}</td></tr>`; }).join("");
+      const opisT = !T ? (i === 0 ? `Stan na dziś: ostatni odczyt reguły tempa ${start && start.ostatni_odczyt_tempa ? dKr(start.ostatni_odczyt_tempa) : "–"}; ceny są dokładnie takie jak w kalendarzu gotowym.` : "Noc minęła: reguła jej już nie zmienia.")
+        : `Zarezerwowane ${pr(T.zarezerwowane_proc)} nocy całego obiektu w oknie ±7 nocy, zwykle o tej porze ${pr(T.zwykle_proc)} (${T.luka_pp == null ? "za mało danych" : (T.luka_pp > 0 ? "+" : "") + String(T.luka_pp).replace(".", ",") + " pkt"}); zwykle na koniec ${pr(T.cel_proc)}, prognoza ${pr(T.prognoza_proc)}. Reguła chce iść w stronę <b>${znak(T.docelowy_proc)}</b>: ${esc(T.opis)}${T.powod ? " (" + esc(T.powod) + ")" : ""}${T.poza_historia ? "; sprzedaż słabsza niż w najgorszym roku historii" : ""} → mnożnik ${znak(T.mnoznik_proc)}.`;
+      const Wm = wynik.wynik;
+      wyn = `${zg}
+        <div class="jak"><b>${esc(dDl(wynik.noc))}</b>, odczyt ${i + 1} z ${o.length}: <b>${s.dzis ? "dziś" : dKr(s.dzien)}</b>, ${s.dni_przed >= 0 ? s.dni_przed + " dni przed tą nocą" : "po tej nocy"}. Zajęte apartamenty tej nocy: ${s.zajete_noc} z 9.<br>${opisT}</div>
+        <label class="sp czas"><span>Dziś w symulacji: <b>${s.dzis ? "dziś (stan z kalendarza gotowego)" : dKr(s.dzien) + ", " + s.dni_przed + " dni przed"}</b></span><input type="range" min="0" max="${o.length - 1}" step="1" value="${i}" id="sprCzas"><small>Przesuń, żeby zobaczyć tydzień po tygodniu, co reguła widzi i jaką cenę ustawia. Odczyt jest raz w tygodniu, jak w kalendarzu.</small></label>
+        <h4>Cena tej nocy po tym odczycie</h4>
+        <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Typ</th><th>Dziś w kalendarzu gotowym</th><th>Po tym odczycie</th><th>Reguła tempa</th><th>Cena bez tempa</th><th>Ci sami goście bez reguły tempa</th></tr></thead><tbody>${typy}</tbody></table></div>
+        <div class="sym1"><div><h4>Sprzedaż: 2027 w symulacji wobec historii</h4>${wykresSprzedazy(o, X0, i)}<p class="hint">Procent nocy całego obiektu w oknie ±7 nocy wokół wybranej nocy zajętych w dniu odczytu, po odjęciu spodziewanych anulacji (tak liczy reguła tempa). Czarna przerywana: tyle było zwykle w latach 2022–2026.</p></div>
+          <div><h4>Cena apartamentu ${st.osob}-os. tej nocy</h4>${wykresCeny(o, X0, i)}<p class="hint">Zielona: cena po każdym odczycie (kliknij kropkę). Szara przerywana: ci sami goście, ale bez reguły tempa.</p></div></div>
+        <h4>Skąd ta cena: apartament ${st.osob}-os., ${esc(dKr(wynik.noc))}, ${s.dzis ? "dziś" : "po odczycie " + dKr(s.dzien)}</h4>
+        <div class="przel">${[4, 5, 6].map(t => `<button data-sprt="${t}" class="${st.osob === t ? "on" : ""}">${t}-os.</button>`).join("")}</div>
+        ${rozpisanie(s.rozpisanie[String(st.osob)], st.osob, wynik.baza_noc[String(st.osob)])}
+        <div class="sym2"><div><h4>Ceny ${st.osob}-os. w ${MW[dd(wynik.noc).getMonth()]} po tym odczycie</h4>${kalendarz(s)}<p class="hint">Kliknij dzień, żeby go wybrać. Zielone tło: dopłata reguły tempa, pomarańczowe: obniżka, szare: noc minęła.</p></div>
+          <div><h4>Wynik miesiąca na koniec</h4><div class="tiles">
+            <div class="tile"><small>Obłożenie z regułą tempa</small><b>${pr(Wm.z_regula.oblozenie_proc)}</b><span class="hint">bez reguły ${pr(Wm.bez_reguly.oblozenie_proc)}; już dziś zarezerwowane ${pr(Wm.juz_zarezerwowane.oblozenie_proc)}</span></div>
+            <div class="tile"><small>Przychód z nowych rezerwacji</small><b>${zl(Wm.z_regula.przychod_nowych)}</b><span class="hint">bez reguły ${zl(Wm.bez_reguly.przychod_nowych)}; ${Wm.z_regula.nowych_rezerwacji} nowych rezerwacji</span></div></div>
+            <p class="hint">Tylko noce tego miesiąca, 9 apartamentów, ceny Booking.com. Przychód liczony z nowych rezerwacji z symulacji (rezerwacje już przyjęte mają swoje ceny w zeszycie).</p></div></div>
+        ${kartaKonkurencji()}
+        <details><summary>Dziennik odczytów: noc ${esc(dKr(wynik.noc))}, wszystkie typy</summary><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Odczyt</th><th>Dni przed</th><th>Zarezerwowane</th><th>Zwykle</th><th>Różnica</th><th>Kierunek</th><th>Decyzja</th><th>4-os.</th><th>5-os.</th><th>6-os.</th></tr></thead><tbody>
+        ${o.map((q, j) => `<tr${j === i ? ' class="tu"' : ""}><td>${q.dzis ? "dziś" : dKr(q.dzien)}</td><td>${q.dni_przed}</td><td>${pr(q.tempo && q.tempo.zarezerwowane_proc)}</td><td>${pr(q.tempo && q.tempo.zwykle_proc)}</td><td>${q.tempo && q.tempo.luka_pp != null ? (q.tempo.luka_pp > 0 ? "+" : "") + String(q.tempo.luka_pp).replace(".", ",") + " pkt" : "–"}</td><td>${q.tempo ? znak(q.tempo.docelowy_proc) : "–"}</td><td>${q.tempo ? esc(q.tempo.opis) + (q.tempo.powod ? "<br><small>" + esc(q.tempo.powod) + "</small>" : "") : q.dzis ? "stan z kalendarza" : "–"}</td>${["4", "5", "6"].map(t => `<td>${zl(q.typy[t].cena)} <small>${znak(q.typy[t].mnoznik_proc)}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+        ${CO_WPLYWA}
+        <details><summary><b>Założenia symulacji</b> (czego nie wiemy o przyszłości)</summary><ul class="uz">
+          <li>Start: dzisiejsze ceny z kalendarza gotowego, dzisiejszy stan reguły tempa (mnożniki z ostatniego odczytu), prawdziwe rezerwacje 2027 z zeszytu, Wasz zestaw konkurencji i jego ceny, Wasze ustawienia reguły tempa.</li>
+          <li>Przyszli goście: rezerwacje z lat 2022–2026 przyjęte później niż dzisiejszy dzień roku, przeniesione na te same noce 2027 (ten sam dzień tygodnia, ten sam odstęp od święta), z wagą roku jak w regule tempa. Scenariusz i suwaki zmieniają tylko miesiąc wybranej nocy.</li>
+          <li>Goście reagują na cenę: porównują ją z ceną bez tempa (po zmianie cen konkurencji: z ceną zmienioną jak mediana rynku); siła reakcji to suwak „Reakcja gości na cenę”. Gość, którego termin jest zajęty, bierze apartament tego samego typu do ±3 dni obok albo inny typ.</li>
+          <li>Ceny konkurencji: silnik widzi zmianę w najbliższym cotygodniowym odczycie (w prawdziwym kalendarzu dziś po ręcznym odczycie).</li>
+          <li>Nic tu nie zmienia cen w kalendarzu ani u klienta.</li></ul></details>
+        <p class="hint" id="sprStatus">${oczekuje ? "Liczę…" : `Policzone w ${wynik._ms} ms`} tym samym kodem, który liczy kalendarz gotowy (Python w przeglądarce), na Waszych danych.</p>`;
+    }
+    const sc = SCEN[st.scen];
+    el.innerHTML = `<div class="jak"><b>Prawdziwe dane mikroKlimatu.</b> Symulator startuje z cen, które są dziś w kalendarzu gotowym, i liczy dalej tym samym silnikiem na tych samych danych: historia z zeszytów 2022–2026, rezerwacje 2027, Wasz zestaw konkurencji i ustawienia. Wybierz noc i scenariusz, a potem przesuwaj „dziś”, żeby zobaczyć tydzień po tygodniu, jak zmienia się cena każdego typu i dlaczego. Nic tu nie zmienia cen w kalendarzu.</div>
+      <div class="symuk"><div class="symster">
+        <h4>1. Noc</h4><label class="sp"><input type="date" min="2027-04-01" max="2027-10-31" value="${st.noc}" data-sprk="noc"></label>
+        <div class="scen">${SZYBKIE.map(([d, n]) => `<button data-sprn="${d}" class="${st.noc === d ? "on" : ""}" title="${esc(dDl(d))}">${DTK[dd(d).getDay()]} ${dKr(d)}: ${n}</button>`).join("")}</div>
+        <h4>2. Scenariusz sprzedaży w tym miesiącu</h4><div class="scen">${Object.entries(SCEN).map(([k, v]) => `<button data-sprsc="${k}" class="${st.scen === k ? "on" : ""}" title="${esc(v[1])}">${v[0]}</button>`).join("")}</div>
+        <p class="hint">${sc ? esc(sc[1]) : "Własne ustawienia suwaków."}</p>
+        ${suwak("popyt_proc", "Ilu chętnych wobec historii:", 0, 300, 10, "100% = jak w latach 2022–2026; 50% = połowa", v => v + "%")}
+        ${suwak("kiedy_proc", "Jak wcześnie rezerwują:", 25, 300, 25, "100% = jak zwykle; 50% = dwa razy później; 200% = dwa razy wcześniej", v => v + "%")}
+        <label class="sp"><span>Wydarzenie</span><select data-sprk="wstrzas">${[["brak", "brak"], ["pogoda", "deszcz w ostatnich 14 dniach (−70% chętnych)"], ["anulacje", "fala anulacji 45 dni przed 15. (40% rezerwacji)"], ["podaz", "nowy obiekt w okolicy (−30% chętnych)"]].map(([k, n]) => `<option value="${k}"${st.wstrzas === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        ${suwak("elastycznosc", "Reakcja gości na cenę:", -3, 0, 0.5, "0 = cena nie ma znaczenia; −1 = cena o 10% niższa daje ok. 10% więcej chętnych", v => String(v).replace(".", ","))}
+        <h4>3. Konkurencja</h4>
+        <div class="scen">${Object.entries(KPRESET).map(([k, v]) => `<button data-sprkp="${k}" class="${st.k_preset === k ? "on" : ""}"${wynik ? "" : " disabled"}>${v[0]}</button>`).join("")}</div>
+        ${suwak("k_proc", "Obniżka zaznaczonych obiektów:", 0, 50, 5, "", v => v + "%")}
+        ${suwak("k_dni", "Kiedy:", 0, 210, 7, "silnik zauważa zmianę przy najbliższym cotygodniowym odczycie", v => v === 0 ? "od dziś" : v + " dni przed wybraną nocą")}
+        <h4>4. Reguła tempa</h4>
+        <label class="sp chk"><input type="checkbox" data-sprk="ust_wlasne"${st.ust_wlasne ? " checked" : ""}> Zmień ustawienia (domyślnie jak u klienta; zmiana działa od najbliższego odczytu)</label>
+        ${st.ust_wlasne ? `<div class="przel">${[["podglad", "tylko podgląd"], ["propozycje", "propozycje"], ["auto", "automatycznie"]].map(([k, n]) => `<button data-sprtr="${k}" class="${st.tryb === k ? "on" : ""}">${n}</button>`).join("")}</div>
+        ${suwak("sama_max_proc", "Sama zmienia najwyżej o:", 0, 20, 5, "większa zmiana = propozycja do zatwierdzenia", v => v + "%")}
+        ${suwak("obnizka_max_proc", "Największa obniżka:", 0, 30, 5, "", v => v + "%")}
+        ${suwak("doplata_max_proc", "Największa dopłata:", 0, 30, 5, "", v => v + "%")}
+        ${suwak("potwierdzenia", "Ile odczytów pod rząd przed zmianą:", 1, 4, 1, "")}
+        <label class="sp chk"><input type="checkbox" data-sprk="ochrona"${st.ochrona ? " checked" : ""}> Ochrona lipca i sierpnia (bez obniżek wcześniej niż 30 dni przed)</label>
+        <p class="hint">W trybie „tylko podgląd” i „propozycje” kalendarz liczy starą dopłatę za tempo, tak jak w prawdziwym kalendarzu.</p>` : `<p class="hint">Teraz: ${start ? `tryb ${esc(start.ustawienia.tryb === "auto" ? "automatycznie" : start.ustawienia.tryb)}, sama najwyżej ${Math.round(100 * start.ustawienia.duza_zmiana)}%, obniżka do ${Math.round(100 * start.ustawienia.dol_max)}%, dopłata do ${Math.round(100 * start.ustawienia.gora_max)}%, ${start.ustawienia.potwierdzenia} odczyty pod rząd` : "wczytuję…"}.</p>`}
+        <p><button class="btn" id="sprLos">Inni goście (losuj jeszcze raz)</button></p>
+      </div><div>${wyn}</div></div>`;
+    el.dataset.stan = blad ? "blad" : oczekuje || !wynik ? "licze" : "gotowe";
+    podepnij(el);
+  }
+  function podepnij(el) {
+    const ob = () => wynik ? wynik.konkurencja.obiekty : [];
+    el.querySelectorAll("[data-sprn]").forEach(b => b.onclick = () => zmien(() => { st.noc = b.dataset.sprn; iOdczytu = 0; }, true));
+    el.querySelectorAll("[data-sprnoc]").forEach(b => b.onclick = () => zmien(() => { st.noc = b.dataset.sprnoc; }, true));
+    el.querySelectorAll("[data-sprt]").forEach(b => b.onclick = () => zmien(() => { st.osob = +b.dataset.sprt; st.k_obn = []; st.k_wyp = []; st.k_preset = "nikt"; }, true));
+    el.querySelectorAll("[data-sprsc]").forEach(b => b.onclick = () => zmien(() => { st.scen = b.dataset.sprsc; Object.assign(st, SCEN[st.scen][2]); }, true));
+    el.querySelectorAll("[data-sprkp]").forEach(b => b.onclick = () => zmien(() => { [st.k_obn, st.k_wyp] = KPRESET[b.dataset.sprkp][1](ob()); st.k_preset = b.dataset.sprkp; }, true));
+    el.querySelectorAll("[data-sprko]").forEach(x => x.onchange = () => zmien(() => { const n = x.dataset.sprko, k = x.dataset.kt === "obn" ? "k_obn" : "k_wyp"; st[k] = x.checked ? [...new Set([...st[k], n])] : st[k].filter(i => i !== n); st.k_preset = ""; }, true));
+    el.querySelectorAll("[data-sprtr]").forEach(b => b.onclick = () => zmien(() => { st.tryb = b.dataset.sprtr; }, true));
+    el.querySelectorAll("input[data-sprk],select[data-sprk]").forEach(x => {
+      const k = x.dataset.sprk;
+      const ust = () => { st[k] = x.type === "checkbox" ? x.checked : (x.tagName === "SELECT" || x.type === "date") ? x.value : +x.value; if (["popyt_proc", "kiedy_proc", "wstrzas"].includes(k)) st.scen = ""; };
+      if (x.type === "range") { x.oninput = () => { ust(); oczekuje = true; const b = x.parentElement.querySelector("b"); if (b) b.textContent = x.value; clearTimeout(timer); timer = setTimeout(licz, 250); }; x.onchange = () => zmien(ust); }
+      else x.onchange = () => { if (k === "noc" && !/^2027-(0[4-9]|10)-\d\d$/.test(x.value)) return; zmien(ust, true); };
+    });
+    const c = el.querySelector("#sprCzas"); if (c) c.oninput = () => { iOdczytu = +c.value; rysuj(); el.querySelector("#sprCzas")?.focus(); };
+    el.querySelectorAll("[data-sprodczyt]").forEach(k => k.onclick = () => { iOdczytu = +k.dataset.sprodczyt; rysuj(); });
+    const los = el.querySelector("#sprLos"); if (los) los.onclick = () => zmien(() => { st.ziarno = 1 + Math.floor(Math.random() * 9999); }, true);
+  }
+  return {rysuj};
+})();
+
+// Wybór danych symulatora: prawdziwe (domyślnie) albo teoretyczne
+const SymWybor = (() => {
+  let tryb = "prawdziwe";
+  function rysuj() {
+    const t = document.getElementById("symTryb"); if (!t) return;
+    t.innerHTML = `<h2>Symulator cen</h2><div class="przel" style="margin:0 0 10px">${[["prawdziwe", "Prawdziwe dane mikroKlimatu"], ["teoria", "Dane teoretyczne"]].map(([k, n]) => `<button data-symtr="${k}" class="${tryb === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+    t.querySelectorAll("[data-symtr]").forEach(b => b.onclick = () => { tryb = b.dataset.symtr; rysuj(); });
+    document.getElementById("symPrawdziwe").hidden = tryb !== "prawdziwe";
+    document.getElementById("symTeoria").hidden = tryb !== "teoria";
+    if (tryb === "prawdziwe") SymPrawdziwy.rysuj(); else Symulator.rysuj();
   }
   return {rysuj};
 })();
