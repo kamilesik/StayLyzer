@@ -38,5 +38,5 @@ console.log(JSON.stringify({{ok: cenaMiesMapy([1131, 27, 7], "11.12.2026", 6), m
 
 def test_mapa_ma_karte_i_wczytuje_leaflet_z_sri():
     src = HTML.read_text(encoding="utf-8")
-    assert 'id="kartaMapa" data-strona="konkurencja"' in src and 'id="mapaK"' in src
+    assert 'id="kartaMapa"' in src and 'id="mapaK"' in src
     assert "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" in src

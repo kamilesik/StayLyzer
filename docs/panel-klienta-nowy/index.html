@@ -230,6 +230,12 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
     <h2 id="tytKonk"></h2>
     <div class="typmini typbig" aria-label="Wybór typu apartamentu"></div>
     <div class="opis" id="konkOpis"></div>
+    <section class="sekK" id="kartaMapa">
+      <h3 id="tytMapa" style="font-size:18px;margin:4px 0 10px">Gdzie jest konkurencja</h3>
+      <div id="mapaOpis"></div>
+      <div id="mapaK" role="region" aria-label="Mapa konkurencji"></div>
+      <div id="mapaLeg"></div>
+    </section>
     <section class="sekK sekW"><div id="konkWyr"></div></section>
     <section class="sekK sekC">
       <div class="sekH"><div><span class="sekN">Konkurencja</span><h3>Kto liczy się do mediany: wybierz i usuń ogłoszenia</h3>
@@ -242,13 +248,6 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
       <div class="przew konkp"><table class="zest" id="konkTab"></table></div>
       <div class="zmiany" id="konkZmiany" hidden></div>
     </section>
-  </div>
-  <div class="karta ramka" id="kartaMapa" data-strona="konkurencja">
-    <h2 id="tytMapa">Gdzie jest konkurencja</h2>
-    <div class="typmini" aria-label="Wybór typu apartamentu"></div>
-    <div id="mapaOpis"></div>
-    <div id="mapaK" role="region" aria-label="Mapa konkurencji"></div>
-    <div id="mapaLeg"></div>
   </div>
   <div class="karta ramka" id="kartaTempo" data-strona="konkurencja">
     <h2 id="tytTempo">Jak sprzedaje się konkurencja</h2>
@@ -1108,7 +1107,7 @@ function rysujMape() {
   const wyrNaMapie = listaWyr().filter(w => pk.some(o => o.booking_id === w.booking_id));
   const wyrBez = listaWyr().filter(w => !pk.some(o => o.booking_id === w.booking_id));
   $("mapaOpis").innerHTML = `<div class="mapaZr">Źródło: Booking.com (położenie z wyszukiwarki, ceny z kalendarzy ogłoszeń, odczyt z ${odczyt}) · podkład © OpenStreetMap</div>
-    <p style="margin:0 0 6px">Na mapie są ogłoszenia z Jastarni z apartamentem ${typ}-osobowym, te same co w tabeli konkurencji wyżej: <b>${nMed} w medianie</b> i ${nPoza} poza medianą. Kliknij kropkę, żeby zobaczyć nazwę, odległość od mikroKlimatu, czy ogłoszenie liczy się do mediany i jego cenę.</p>
+    <p style="margin:0 0 6px">Na mapie są ogłoszenia z Jastarni z apartamentem ${typ}-osobowym, te same co w tabeli konkurencji niżej: <b>${nMed} w medianie</b> i ${nPoza} poza medianą. Kliknij kropkę, żeby zobaczyć nazwę, odległość od mikroKlimatu, czy ogłoszenie liczy się do mediany i jego cenę.</p>
     <p class="szary" style="margin:0">Cena w okienku to cena za noc za cały apartament ${typ}-osobowy (albo większy, jeśli ogłoszenie liczy się w zestawie większym apartamentem; okienko to wtedy podaje) w wybranym niżej miesiącu 2027: mediana cen z dni tego miesiąca, w które ogłoszenie ma taki apartament wolny (odczyt kalendarza Booking.com z ${odczyt}, bez opłaty miejscowej). Gdy takich dni jest mniej niż 3, ceny nie pokazujemy. Mapa pokazuje zapisany zestaw: niezapisane zmiany z tabeli pojawią się na niej po przeliczeniu.</p>
     <div class="mapaMies"><span class="szary">Cena za miesiąc:</span>${[4, 5, 6, 7, 8, 9, 10].map(m => `<button type="button" data-mm="${m}" class="${m === mapaMies ? "on" : ""}">${MIES_KR[m]}</button>`).join("")}</div>
     <p style="margin:8px 0 0">${MIES_W[mapaMies][0].toUpperCase() + MIES_W[mapaMies].slice(1)} 2027 mediana konkurencji: <b>${mm ? zl(mm[0]) + " za noc" : "brak"}</b>${mm ? ` <span class="szary">(z ${mm[1]} ogłoszeń w medianie, które mają w tym miesiącu co najmniej 3 dni z wolnym lokalem)</span>` : ""}; mikroKlimat na Booking.com dziś: <b>${ja && ja[1] >= 3 ? zl(ja[0]) + " za noc" : "brak wolnych dni"}</b>${ja && ja[1] >= 3 ? ` <span class="szary">(mediana ${ja[1]} dni z wolnym apartamentem ${typ}-osobowym)</span>` : ""}.</p>`;
