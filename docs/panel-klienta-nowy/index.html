@@ -1795,12 +1795,12 @@ self.onmessage = async e => {
         doplata_max_proc: st.doplata_max_proc, potwierdzenia: st.potwierdzenia, cena_min: st.cena_min, miesiace_wyprzedajace: st.ochrona ? [7, 8] : []}} : null,
       konkurencja: {obnizaja: st.k_obn, obnizka_proc: st.k_proc, wyprzedane: st.k_wyp, dni_przed: st.k_dni, ostatnia_cena: !!st.k_ost}};
   }
-  // warianty szybszych obniżek z 12.12 (silnik/warianty_obnizek.py): do porównania, w kalendarzu działają dopiero po decyzji
+  // od 12.12 u klienta działa wariant B szybszych obniżek (decyzja Kamila); A i C do porównania (silnik/warianty_obnizek.py)
   const WARIANTY_OBN = {
-    B: ["B: szybciej", "pełna siła od 45 dni przed przyjazdem, obniżka już po 1 odczycie, do −10% na odczyt, sama do −15%, przy sprzedaży poniżej historii co najmniej −5%, obniżka zostaje, dopóki sprzedaż jest poniżej historii, obniżka może zejść do 10% pod cenę startową",
-        {tryb: "auto", dni_blisko: 45, potwierdzenia_obnizki: 1, kroki_obnizki: 2, sama_max_proc: 15, podloga_pod_startem_proc: 10, min_krok_obnizki: true, trzymaj_obnizke: true}],
-    C: ["C: mocniej", "jak B oraz mocniejsza reakcja ponad 45 dni przed przyjazdem (siła 0,8 zamiast 0,5), tolerancja 4 zamiast 5 pkt proc., sama do −20%",
-        {tryb: "auto", dni_blisko: 45, potwierdzenia_obnizki: 1, kroki_obnizki: 2, sama_max_proc: 20, podloga_pod_startem_proc: 10, min_krok_obnizki: true, trzymaj_obnizke: true, k: 0.8, tolerancja_pp: 4}]};
+    A: ["A: reguła sprzed 12.12", "obniżki pełną siłą dopiero od 30 dni przed przyjazdem, po 2 odczytach, o 5% na odczyt, sama najwyżej −10%, bez minimalnej obniżki i bez trzymania obniżki; przy starcie poniżej ceny zapłaconej w 2026 obniżka nie dociera do ceny",
+        {tryb: "auto", dni_blisko: 30, potwierdzenia_obnizki: 0, kroki_obnizki: 1, sama_obnizka_max_proc: 0, podloga_pod_startem_proc: 0, min_krok_obnizki: false, trzymaj_obnizke: false}],
+    C: ["C: mocniej", "jak obecna reguła B oraz mocniejsza reakcja ponad 45 dni przed przyjazdem (siła 0,8 zamiast 0,5), tolerancja 4 zamiast 5 pkt proc., sama obniża do −20%",
+        {tryb: "auto", k: 0.8, tolerancja_pp: 4, sama_obnizka_max_proc: 20}]};
   function licz() {
     if (!gotowy) return;
     if (licze) { czeka = true; return; }
@@ -1977,8 +1977,8 @@ self.onmessage = async e => {
         ${suwak("k_dni", "Kiedy:", 0, 210, 7, "silnik zauważa zmianę przy najbliższym cotygodniowym odczycie", v => v === 0 ? "od dziś" : v + " dni przed wybraną nocą")}
         <label class="sp chk"><input type="checkbox" data-sprk="k_ost"${st.k_ost ? " checked" : ""}> Wyprzedani liczą się do mediany z ostatnią widzianą ceną (propozycja z 12.12, w kalendarzu jeszcze nie działa)</label>
         <h4>4. Reguła tempa</h4>
-        <div class="przel"><button data-sprwar="" class="${!st.wariant ? "on" : ""}">jak u klienta</button>${Object.entries(WARIANTY_OBN).map(([k, v]) => `<button data-sprwar="${k}" class="${st.wariant === k ? "on" : ""}" title="${esc(v[1])}">${esc(v[0])}</button>`).join("")}</div>
-        ${st.wariant ? `<p class="hint">Wariant ${esc(WARIANTY_OBN[st.wariant][0])}: ${esc(WARIANTY_OBN[st.wariant][1])}. Do porównania: w kalendarzu działa dopiero po Waszej decyzji.</p>` : ""}
+        <div class="przel"><button data-sprwar="" class="${!st.wariant ? "on" : ""}" title="wariant B od 12.12: obniżki od 45 dni przed przyjazdem, po 1 odczycie, do −10% na odczyt, sama do −15%">jak u klienta (B: szybciej)</button>${Object.entries(WARIANTY_OBN).map(([k, v]) => `<button data-sprwar="${k}" class="${st.wariant === k ? "on" : ""}" title="${esc(v[1])}">${esc(v[0])}</button>`).join("")}</div>
+        ${st.wariant ? `<p class="hint">Wariant ${esc(WARIANTY_OBN[st.wariant][0])}: ${esc(WARIANTY_OBN[st.wariant][1])}. Tylko do porównania: w kalendarzu działa wariant B.</p>` : ""}
         ${st.wariant ? "" : `<label class="sp chk"><input type="checkbox" data-sprk="ust_wlasne"${st.ust_wlasne ? " checked" : ""}> Zmień ustawienia (domyślnie jak u klienta; zmiana działa od najbliższego odczytu)</label>
         ${st.ust_wlasne ? `<div class="przel">${[["podglad", "tylko podgląd"], ["propozycje", "propozycje"], ["auto", "automatycznie"]].map(([k, n]) => `<button data-sprtr="${k}" class="${st.tryb === k ? "on" : ""}">${n}</button>`).join("")}</div>
         ${suwak("sama_max_proc", "Sama zmienia najwyżej o:", 0, 20, 5, "większa zmiana = propozycja do zatwierdzenia", v => v + "%")}
@@ -1986,7 +1986,7 @@ self.onmessage = async e => {
         ${suwak("doplata_max_proc", "Największa dopłata:", 0, 30, 5, "", v => v + "%")}
         ${suwak("potwierdzenia", "Ile odczytów pod rząd przed zmianą:", 1, 4, 1, "")}
         <label class="sp chk"><input type="checkbox" data-sprk="ochrona"${st.ochrona ? " checked" : ""}> Ochrona lipca i sierpnia (bez obniżek wcześniej niż 30 dni przed)</label>
-        <p class="hint">W trybie „tylko podgląd” i „propozycje” kalendarz liczy starą dopłatę za tempo, tak jak w prawdziwym kalendarzu.</p>` : `<p class="hint">Teraz: ${start ? `tryb ${esc(start.ustawienia.tryb === "auto" ? "automatycznie" : start.ustawienia.tryb)}, sama najwyżej ${Math.round(100 * start.ustawienia.duza_zmiana)}%, obniżka do ${Math.round(100 * start.ustawienia.dol_max)}%, dopłata do ${Math.round(100 * start.ustawienia.gora_max)}%, ${start.ustawienia.potwierdzenia} odczyty pod rząd` : "wczytuję…"}.</p>`}`}
+        <p class="hint">W trybie „tylko podgląd” i „propozycje” kalendarz liczy starą dopłatę za tempo, tak jak w prawdziwym kalendarzu.</p>` : `<p class="hint">Teraz: ${start ? `tryb ${esc(start.ustawienia.tryb === "auto" ? "automatycznie" : start.ustawienia.tryb)}, sama obniża najwyżej o ${Math.round(100 * (start.ustawienia.duza_obnizka || start.ustawienia.duza_zmiana))}% i podnosi o ${Math.round(100 * start.ustawienia.duza_zmiana)}%, obniżka po ${start.ustawienia.potwierdzenia_obnizki || start.ustawienia.potwierdzenia} odczycie od ${start.ustawienia.dni_blisko} dni przed przyjazdem, obniżka łącznie do ${Math.round(100 * start.ustawienia.dol_max)}%, dopłata do ${Math.round(100 * start.ustawienia.gora_max)}%, ${start.ustawienia.potwierdzenia} odczyty pod rząd przed dopłatą` : "wczytuję…"}.</p>`}`}
         <p><button class="btn" id="sprLos">Inni goście (losuj jeszcze raz)</button></p>
       </div><div>${wyn}</div></div>`;
     el.dataset.stan = blad ? "blad" : oczekuje || !wynik ? "licze" : "gotowe";
