@@ -1791,10 +1791,16 @@ self.onmessage = async e => {
     const wstrzasy = st.wstrzas === "pogoda" ? [{typ: "pogoda", dni: 14, popyt: 0.3}] : st.wstrzas === "anulacje" ? [{typ: "fala_anulacji", dni_przed: 45, udzial: 0.4}]
       : st.wstrzas === "podaz" ? [{typ: "podaz", popyt: 0.7}] : [];
     return {noc: st.noc, osob: st.osob, popyt_proc: st.popyt_proc, kiedy_proc: st.kiedy_proc, elastycznosc: st.elastycznosc, ziarno: st.ziarno, wstrzasy,
-      ustawienia: st.ust_wlasne ? {stan: "zasada", wartosci: {tryb: st.tryb, sama_max_proc: st.sama_max_proc, obnizka_max_proc: st.obnizka_max_proc,
+      ustawienia: st.wariant && WARIANTY_OBN[st.wariant] ? {stan: "zasada", wartosci: WARIANTY_OBN[st.wariant][2]} : st.ust_wlasne ? {stan: "zasada", wartosci: {tryb: st.tryb, sama_max_proc: st.sama_max_proc, obnizka_max_proc: st.obnizka_max_proc,
         doplata_max_proc: st.doplata_max_proc, potwierdzenia: st.potwierdzenia, cena_min: st.cena_min, miesiace_wyprzedajace: st.ochrona ? [7, 8] : []}} : null,
-      konkurencja: {obnizaja: st.k_obn, obnizka_proc: st.k_proc, wyprzedane: st.k_wyp, dni_przed: st.k_dni}};
+      konkurencja: {obnizaja: st.k_obn, obnizka_proc: st.k_proc, wyprzedane: st.k_wyp, dni_przed: st.k_dni, ostatnia_cena: !!st.k_ost}};
   }
+  // warianty szybszych obniżek z 12.12 (silnik/warianty_obnizek.py): do porównania, w kalendarzu działają dopiero po decyzji
+  const WARIANTY_OBN = {
+    B: ["B: szybciej", "pełna siła od 45 dni przed przyjazdem, obniżka już po 1 odczycie, do −10% na odczyt, sama do −15%, przy sprzedaży poniżej historii co najmniej −5%, obniżka zostaje, dopóki sprzedaż jest poniżej historii, obniżka może zejść do 10% pod cenę startową",
+        {tryb: "auto", dni_blisko: 45, potwierdzenia_obnizki: 1, kroki_obnizki: 2, sama_max_proc: 15, podloga_pod_startem_proc: 10, min_krok_obnizki: true, trzymaj_obnizke: true}],
+    C: ["C: mocniej", "jak B oraz mocniejsza reakcja ponad 45 dni przed przyjazdem (siła 0,8 zamiast 0,5), tolerancja 4 zamiast 5 pkt proc., sama do −20%",
+        {tryb: "auto", dni_blisko: 45, potwierdzenia_obnizki: 1, kroki_obnizki: 2, sama_max_proc: 20, podloga_pod_startem_proc: 10, min_krok_obnizki: true, trzymaj_obnizke: true, k: 0.8, tolerancja_pp: 4}]};
   function licz() {
     if (!gotowy) return;
     if (licze) { czeka = true; return; }
@@ -1969,15 +1975,18 @@ self.onmessage = async e => {
         <div class="scen">${Object.entries(KPRESET).map(([k, v]) => `<button data-sprkp="${k}" class="${st.k_preset === k ? "on" : ""}"${wynik ? "" : " disabled"}>${v[0]}</button>`).join("")}</div>
         ${suwak("k_proc", "Obniżka zaznaczonych obiektów:", 0, 50, 5, "", v => v + "%")}
         ${suwak("k_dni", "Kiedy:", 0, 210, 7, "silnik zauważa zmianę przy najbliższym cotygodniowym odczycie", v => v === 0 ? "od dziś" : v + " dni przed wybraną nocą")}
+        <label class="sp chk"><input type="checkbox" data-sprk="k_ost"${st.k_ost ? " checked" : ""}> Wyprzedani liczą się do mediany z ostatnią widzianą ceną (propozycja z 12.12, w kalendarzu jeszcze nie działa)</label>
         <h4>4. Reguła tempa</h4>
-        <label class="sp chk"><input type="checkbox" data-sprk="ust_wlasne"${st.ust_wlasne ? " checked" : ""}> Zmień ustawienia (domyślnie jak u klienta; zmiana działa od najbliższego odczytu)</label>
+        <div class="przel"><button data-sprwar="" class="${!st.wariant ? "on" : ""}">jak u klienta</button>${Object.entries(WARIANTY_OBN).map(([k, v]) => `<button data-sprwar="${k}" class="${st.wariant === k ? "on" : ""}" title="${esc(v[1])}">${esc(v[0])}</button>`).join("")}</div>
+        ${st.wariant ? `<p class="hint">Wariant ${esc(WARIANTY_OBN[st.wariant][0])}: ${esc(WARIANTY_OBN[st.wariant][1])}. Do porównania: w kalendarzu działa dopiero po Waszej decyzji.</p>` : ""}
+        ${st.wariant ? "" : `<label class="sp chk"><input type="checkbox" data-sprk="ust_wlasne"${st.ust_wlasne ? " checked" : ""}> Zmień ustawienia (domyślnie jak u klienta; zmiana działa od najbliższego odczytu)</label>
         ${st.ust_wlasne ? `<div class="przel">${[["podglad", "tylko podgląd"], ["propozycje", "propozycje"], ["auto", "automatycznie"]].map(([k, n]) => `<button data-sprtr="${k}" class="${st.tryb === k ? "on" : ""}">${n}</button>`).join("")}</div>
         ${suwak("sama_max_proc", "Sama zmienia najwyżej o:", 0, 20, 5, "większa zmiana = propozycja do zatwierdzenia", v => v + "%")}
         ${suwak("obnizka_max_proc", "Największa obniżka:", 0, 30, 5, "", v => v + "%")}
         ${suwak("doplata_max_proc", "Największa dopłata:", 0, 30, 5, "", v => v + "%")}
         ${suwak("potwierdzenia", "Ile odczytów pod rząd przed zmianą:", 1, 4, 1, "")}
         <label class="sp chk"><input type="checkbox" data-sprk="ochrona"${st.ochrona ? " checked" : ""}> Ochrona lipca i sierpnia (bez obniżek wcześniej niż 30 dni przed)</label>
-        <p class="hint">W trybie „tylko podgląd” i „propozycje” kalendarz liczy starą dopłatę za tempo, tak jak w prawdziwym kalendarzu.</p>` : `<p class="hint">Teraz: ${start ? `tryb ${esc(start.ustawienia.tryb === "auto" ? "automatycznie" : start.ustawienia.tryb)}, sama najwyżej ${Math.round(100 * start.ustawienia.duza_zmiana)}%, obniżka do ${Math.round(100 * start.ustawienia.dol_max)}%, dopłata do ${Math.round(100 * start.ustawienia.gora_max)}%, ${start.ustawienia.potwierdzenia} odczyty pod rząd` : "wczytuję…"}.</p>`}
+        <p class="hint">W trybie „tylko podgląd” i „propozycje” kalendarz liczy starą dopłatę za tempo, tak jak w prawdziwym kalendarzu.</p>` : `<p class="hint">Teraz: ${start ? `tryb ${esc(start.ustawienia.tryb === "auto" ? "automatycznie" : start.ustawienia.tryb)}, sama najwyżej ${Math.round(100 * start.ustawienia.duza_zmiana)}%, obniżka do ${Math.round(100 * start.ustawienia.dol_max)}%, dopłata do ${Math.round(100 * start.ustawienia.gora_max)}%, ${start.ustawienia.potwierdzenia} odczyty pod rząd` : "wczytuję…"}.</p>`}`}
         <p><button class="btn" id="sprLos">Inni goście (losuj jeszcze raz)</button></p>
       </div><div>${wyn}</div></div>`;
     el.dataset.stan = blad ? "blad" : oczekuje || !wynik ? "licze" : "gotowe";
@@ -1991,6 +2000,7 @@ self.onmessage = async e => {
     el.querySelectorAll("[data-sprsc]").forEach(b => b.onclick = () => zmien(() => { st.scen = b.dataset.sprsc; Object.assign(st, SCEN[st.scen][2]); }, true));
     el.querySelectorAll("[data-sprkp]").forEach(b => b.onclick = () => zmien(() => { [st.k_obn, st.k_wyp] = KPRESET[b.dataset.sprkp][1](ob()); st.k_preset = b.dataset.sprkp; }, true));
     el.querySelectorAll("[data-sprko]").forEach(x => x.onchange = () => zmien(() => { const n = x.dataset.sprko, k = x.dataset.kt === "obn" ? "k_obn" : "k_wyp"; st[k] = x.checked ? [...new Set([...st[k], n])] : st[k].filter(i => i !== n); st.k_preset = ""; }, true));
+    el.querySelectorAll("[data-sprwar]").forEach(b => b.onclick = () => zmien(() => { st.wariant = b.dataset.sprwar; }, true));
     el.querySelectorAll("[data-sprtr]").forEach(b => b.onclick = () => zmien(() => { st.tryb = b.dataset.sprtr; }, true));
     el.querySelectorAll("input[data-sprk],select[data-sprk]").forEach(x => {
       const k = x.dataset.sprk;
