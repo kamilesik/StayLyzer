@@ -1178,12 +1178,12 @@ let TEMPO_P = undefined, TMIES = 7;
 function wykresTempa(k){
   const W = 720, H = 316, l = 44, r = 96, t = 14, b = 44, X0 = 270;
   const x = d => l + (X0 - Math.min(X0, Math.max(0, d))) / X0 * (W - l - r), y = v => t + (100 - v) / 100 * (H - t - b);
-  const L = k.L, pts = (arr) => L.map((d, i) => arr[i] == null ? null : [x(d), y(arr[i])]).filter(Boolean);
+  const L = k.L, pts = (arr) => L.map((d, i) => arr[i] == null || d > X0 ? null : [x(d), y(arr[i])]).filter(Boolean);
   const linia = (pp) => pp.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
   const pasmo = linia(pts(k.najwiecej)) + linia(pts(k.najmniej).reverse()).replace(/^M/, "L") + "Z";
   const siatka = [0, 25, 50, 75, 100].map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEAE3"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${v}%</text>`).join("");
   const osX = [270, 180, 120, 90, 60, 30, 0].map(d => `<text x="${x(d)}" y="${H - 26}" text-anchor="middle" font-size="11" fill="#6B6B6B">${d}</text>`).join("");
-  const m27 = L.map((d, i) => k["2027"][i] == null ? null : [d, k["2027"][i]]).filter(Boolean);
+  const m27 = L.map((d, i) => k["2027"][i] == null || d > X0 ? null : [d, k["2027"][i]]).filter(Boolean);
   if (k.dzis_dni_przed >= 0 && k.dzis_dni_przed <= X0) m27.push([k.dzis_dni_przed, k.dzis_2027]);
   m27.sort((a, c) => c[0] - a[0]);
   const p27 = m27.map(([d, v]) => [x(d), y(v)]);

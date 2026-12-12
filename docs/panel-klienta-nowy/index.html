@@ -190,7 +190,7 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
 .typbig button:hover{border-color:#3E5C99}.typbig button.on{background:#3E5C99;border-color:#3E5C99;color:#fff}.typbig button.on small{color:#dbe4f5}
 .typmini button.on{background:#3E5C99!important;border-color:#3E5C99!important}
 .sekW .sekH{background:#293755;border:0;color:#fff}.sekW .sekN{background:#F7DB93;color:#293755}.sekW h3{color:#fff}
-#tempoStr h2{margin-top:0}#tempoStr h3{margin:22px 0 8px;font-size:17px}#tempoStr .hint{display:block;font-size:12.5px;color:#5b6776;margin:6px 0 10px;line-height:1.5}#tempoStr .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 10px}#tempoStr .tile{border:1px solid var(--l);border-radius:10px;padding:12px 14px;background:var(--w)}#tempoStr .tile small{display:block;color:#5b6776;font-size:12.5px}#tempoStr .tile b{font-size:20px}#tempoStr table.pr{width:100%;border-collapse:collapse;font-size:13.5px}#tempoStr table.pr th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#5b6776;background:#f4f6f8;padding:8px 10px;vertical-align:bottom}#tempoStr table.pr td{padding:8px 10px;border-bottom:1px solid #eef0f3}#tempoStr .przel{display:inline-flex;border:1.5px solid #389A87;border-radius:10px;overflow:hidden;margin:4px 0 8px}#tempoStr .przel button{border:0;background:#fff;color:#389A87;font:inherit;font-weight:600;padding:7px 14px;cursor:pointer}#tempoStr .przel button.on{background:#389A87;color:#fff}#tempoStr .legk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#3b4652;margin:6px 0;align-items:center}#tempoStr .legk span{display:inline-flex;align-items:center;gap:6px}#tempoStr .legk i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}#tempoStr table.pr td{text-align:left}@media(max-width:700px){#tempoStr .tiles{grid-template-columns:1fr}}
+#tempoStr h2{margin-top:0}#tempoStr h3{margin:22px 0 8px;font-size:17px}#tempoStr .hint{display:block;font-size:12.5px;color:#5b6776;margin:6px 0 10px;line-height:1.5}#tempoStr .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 10px}#tempoStr .tile{border:1px solid var(--l);border-radius:10px;padding:12px 14px;background:var(--w)}#tempoStr .tile small{display:block;color:#5b6776;font-size:12.5px}#tempoStr .tile b{font-size:20px}#tempoStr table.pr{width:100%;border-collapse:collapse;font-size:13.5px}#tempoStr table.pr th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#5b6776;background:#f4f6f8;padding:8px 10px;vertical-align:bottom}#tempoStr table.pr td{padding:8px 10px;border-bottom:1px solid #eef0f3}#tempoStr .przel{display:inline-flex;border:1.5px solid #389A87;border-radius:10px;overflow:hidden;margin:4px 0 8px}#tempoStr .przel button{border:0;background:#fff;color:#389A87;font:inherit;font-weight:600;padding:7px 14px;cursor:pointer}#tempoStr .przel button.on{background:#389A87;color:#fff}#tempoStr .jak{background:#EAF4F2;border-left:4px solid #389A87;border-radius:8px;padding:10px 14px;margin:8px 0 12px;font-size:13.5px;line-height:1.55;color:#1f2933}#tempoStr button.lnk{border:0;background:none;padding:0;font:inherit;color:#389A87;font-weight:600;cursor:pointer;text-decoration:underline}#tempoStr .legk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#3b4652;margin:6px 0;align-items:center}#tempoStr .legk span{display:inline-flex;align-items:center;gap:6px}#tempoStr .legk i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}#tempoStr table.pr td{text-align:left}@media(max-width:700px){#tempoStr .tiles{grid-template-columns:1fr}}
 #strony.strony{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){#strony.strony{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -316,7 +316,7 @@ let sortKonk = {k: "status", kier: 1}, filtrWszystkie = false, filtrOtwarty = fa
 const POKAZ_WWW = true;
 const STRONY = [["konkurencja", "Konkurencja"], ["analiza", "Analiza ceny"], ["bazowy", "Kalendarz bazowy"], ["gotowy", "Kalendarz gotowy"], ["tempo", "Tempo sprzedaży"]];
 const STRONY_OPIS = {konkurencja: ["🏘️", "Kto jest naprawdę podobny: ten sam typ, najbliżej."], analiza: ["🎯", "Poziom cen z konkurencji, porównany z Excelem i Booking.com dziś."],
-  bazowy: ["📅", "Cena bazowa na każdy dzień 2027, z cen konkurencji tego dnia."], gotowy: ["✅", "Ceny do wpisania: dodana Wasza historia, wydarzenia i tempo 2027."], tempo: ["📈", "Jak szybko sprzedaje się 2027 na tle lat 2022–2026 i konkurencji (podgląd)."]};
+  bazowy: ["📅", "Cena bazowa na każdy dzień 2027, z cen konkurencji tego dnia."], gotowy: ["✅", "Ceny do wpisania: dodana Wasza historia, wydarzenia i tempo 2027."], tempo: ["📈", "Jak szybko sprzedaje się 2027 na tle lat 2022–2026 i jak to zmienia ceny."]};
 const NAZWA_KROKU = {konkurencja: "Konkurencja", analiza: "Cena bazowa", bazowy: "Kalendarz bazowy", gotowy: "Kalendarz gotowy", tempo: "Tempo sprzedaży"};
 let strona = STRONY.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : "konkurencja";
 const LOGO_MK = document.querySelector(".glowa img.logo")?.src || "";
@@ -1267,76 +1267,90 @@ wczytaj();
 const TempoStr = (() => {
   const MG = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
   const MGS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+  const MMIA = ["", "", "", "", "", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień"];
+  const MLOC = ["", "", "", "", "", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu"];
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const zl = v => v == null ? "–" : `${Math.round(v).toLocaleString("pl-PL")} zł`;
   const znak = v => v > 0 ? `+${v}%` : v < 0 ? `−${-v}%` : "0%";
+  const pr = v => v == null ? "–" : `${String(Math.round(v * 10) / 10).replace(".", ",")}%`;
+  const pkt = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${String(Math.abs(Math.round(v * 10) / 10)).replace(".", ",")} pkt`;
   const dt = iso => new Date(iso + "T12:00");
   const dataPL = s => { const d = dt(s); return `${d.getDate()} ${MG[d.getMonth()]} ${d.getFullYear()} r.`; };
   const dKr = s => { const d = dt(s); return `${d.getDate()} ${MGS[d.getMonth()]}`; };
   const nocTxt = n => n === 1 ? "1 noc" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? `${n} noce` : `${n} nocy`;
   const KOL = {ja: "#F2A33A", konk: "#0E7490", baza: "#0F1115"};
-  let P0 = undefined;
-  const rysujZakladke = () => rysuj();
-let TMIES = 7;
-// Wykres tempa miesiąca: oś X = dni przed środkiem miesiąca (czas płynie w prawo), oś Y = % nocy miesiąca zajętych.
-// Szare pasmo = najsłabszy i najlepszy sezon, przerywana = typowo (ważone lata), pomarańczowa = 2027, morskie kropki = konkurencja.
-function wykresTempa(k){
-  const W = 720, H = 316, l = 44, r = 96, t = 14, b = 44, X0 = 270;
-  const x = d => l + (X0 - Math.min(X0, Math.max(0, d))) / X0 * (W - l - r), y = v => t + (100 - v) / 100 * (H - t - b);
-  const L = k.L, pts = (arr) => L.map((d, i) => arr[i] == null ? null : [x(d), y(arr[i])]).filter(Boolean);
-  const linia = (pp) => pp.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
-  const pasmo = linia(pts(k.najwiecej)) + linia(pts(k.najmniej).reverse()).replace(/^M/, "L") + "Z";
-  const siatka = [0, 25, 50, 75, 100].map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEAE3"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${v}%</text>`).join("");
-  const osX = [270, 180, 120, 90, 60, 30, 0].map(d => `<text x="${x(d)}" y="${H - 26}" text-anchor="middle" font-size="11" fill="#6B6B6B">${d}</text>`).join("");
-  const m27 = L.map((d, i) => k["2027"][i] == null ? null : [d, k["2027"][i]]).filter(Boolean);
-  if (k.dzis_dni_przed >= 0 && k.dzis_dni_przed <= X0) m27.push([k.dzis_dni_przed, k.dzis_2027]);
-  m27.sort((a, c) => c[0] - a[0]);
-  const p27 = m27.map(([d, v]) => [x(d), y(v)]);
-  const typ = pts(k.typowo), ost = typ[typ.length - 1];
-  const kon = (k.konkurencja || []).filter(z => z.dni_przed >= 0 && z.dni_przed <= X0);
-  const dz = k.dzis_dni_przed >= 0 && k.dzis_dni_przed <= X0 ? `<line x1="${x(k.dzis_dni_przed)}" x2="${x(k.dzis_dni_przed)}" y1="${t}" y2="${H - b}" stroke="#BDB7AD" stroke-dasharray="2 3"/><text x="${x(k.dzis_dni_przed) + 4}" y="${t + 10}" font-size="11" fill="#6B6B6B">dziś</text>` : "";
-  const typDzis = (() => { let i = L.findIndex(d => d <= k.dzis_dni_przed); if (i <= 0) return null; const a = L[i - 1], c = L[i], f = (a - k.dzis_dni_przed) / (a - c); return k.typowo[i - 1] + f * (k.typowo[i] - k.typowo[i - 1]); })();
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Tempo sprzedaży miesiąca na tle lat 2022–2026">
-    ${siatka}${osX}<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#6B6B6B">dni przed środkiem miesiąca</text>
-    <path d="${pasmo}" fill="#E7E4DE" opacity=".7"><title>Najsłabszy i najlepszy sezon 2022–2026</title></path>
-    <path d="${linia(typ)}" fill="none" stroke="#0F1115" stroke-width="2" stroke-dasharray="6 4"/>
-    ${ost ? `<text x="${ost[0] + 6}" y="${ost[1] + 4}" font-size="12" fill="#0F1115">typowo ${Math.round(k.typowo[k.typowo.length - 1])}%</text>` : ""}
-    ${dz}
-    ${p27.length > 1 ? `<path d="${linia(p27)}" fill="none" stroke="${KOL.ja}" stroke-width="3"/>` : ""}
-    ${p27.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${KOL.ja}" stroke="#fff" stroke-width="2"><title>2027, ${m27[i][0]} dni przed: ${String(m27[i][1]).replace(".", ",")}% nocy zajętych</title></circle>`).join("")}
-    ${p27.length ? `<text x="${p27[p27.length - 1][0] + 8}" y="${p27[p27.length - 1][1] - 8}" font-size="12" font-weight="600" fill="#0F1115">2027: ${Math.round(k.dzis_2027)}%</text>` : ""}
-    ${typDzis != null ? `<circle cx="${x(k.dzis_dni_przed)}" cy="${y(typDzis)}" r="4" fill="#0F1115"><title>Typowo o tej porze: ${Math.round(typDzis)}%</title></circle>` : ""}
-    ${kon.map(z => `<rect x="${x(z.dni_przed) - 5}" y="${y(z.proc) - 5}" width="10" height="10" rx="2" fill="${KOL.konk}" stroke="#fff" stroke-width="2"><title>Konkurencja ${dataPL(z.odczyt)}: ${String(z.proc).replace(".", ",")}% lokali niedostępnych (sprzedane albo zamknięte)</title></rect>`).join("")}
-    ${kon.length ? `<text x="${x(kon[kon.length - 1].dni_przed) + 8}" y="${y(kon[kon.length - 1].proc) + 14}" font-size="12" fill="#0F1115">konkurencja ${Math.round(kon[kon.length - 1].proc)}%</text>` : ""}
-  </svg>`;
-}
-function monitorTempa(P){
-  if (!P || !P.krzywe) return "";
-  const k = P.krzywe[TMIES] || P.krzywe[String(TMIES)], rt = (P.rok_temu || {})[TMIES], z = P.zdrowie || {};
-  const leg = `<div class="legk"><span><i style="background:${KOL.ja}"></i>2027 (zeszyt, cały obiekt)</span><span><i style="background:#0F1115"></i>typowo 2022–2026 (przerywana, nowsze lata ważą więcej)</span><span><i style="background:#E7E4DE"></i>najsłabszy–najlepszy sezon</span><span><i style="background:${KOL.konk}"></i>konkurencja: % lokali niedostępnych</span></div>`;
-  const tab = k ? `<details><summary>Tabela z wykresu</summary><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Dni przed</th><th>Typowo</th><th>Najmniej</th><th>Najwięcej</th><th>2027</th></tr></thead><tbody>${k.L.map((d, i) => `<tr><td>${d}</td><td>${k.typowo[i]}%</td><td>${k.najmniej[i]}%</td><td>${k.najwiecej[i]}%</td><td>${k["2027"][i] ?? "–"}${k["2027"][i] != null ? "%" : ""}</td></tr>`).join("")}</tbody></table></div></details>` : "";
-  const kaf = (tyt, wart, opis) => `<div class="tile"><small>${tyt}</small><b style="display:block;margin:2px 0">${wart}</b><span class="hint" style="margin:0;display:block">${opis}</span></div>`;
-  const przeb = (P.przebieg || {})[TMIES] || (P.przebieg || {})[String(TMIES)] || [];
-  const dzien = (P.dziennik || []).slice(0, 12);
-  const prop = (P.noce || []).filter(n => n.docelowy_proc).sort((a, c) => Math.abs(c.docelowy_proc) - Math.abs(a.docelowy_proc)).slice(0, 8);
-  return `<h3 style="margin-top:22px">Monitoring tempa sprzedaży</h3>
-    <p class="hint">Każdy miesiąc na tle lat 2022–2026: ile nocy miesiąca było zajętych tyle samo dni przed jego środkiem. Kropki i kwadraty mają opisy po najechaniu.</p>
-    <div class="przel">${[5, 6, 7, 8, 9].map(m => `<button data-tm="${m}" class="${TMIES === m ? "on" : ""}">${MGS[m - 1]}</button>`).join("")}</div>
-    ${k ? wykresTempa(k) + leg : ""}
-    <p class="hint">Zeszyt 2027: większość wpisów nie ma daty przyjęcia rezerwacji, więc linia 2027 zaczyna się wysoko (traktujemy je jak zarezerwowane dawno). Konkurencja to inna miara (lokale sprzedane albo zamknięte), pokazujemy ją dla porównania kierunku.</p>${tab}
-    ${rt ? `<h3>Ten sam dzień rok temu (${MGS[TMIES - 1]})</h3><div class="tiles">${kaf("Zarezerwowane dziś (2027)", `${String(rt.proc_2027).replace(".", ",")}%`, `${nocTxt(rt.noce_2027)} z ${rt.nocy * 9} możliwych`)}${kaf("Tyle samo dni przed, 2026", `${String(rt.proc_2026_wtedy).replace(".", ",")}%`, `${nocTxt(rt.noce_2026_wtedy)}; noce równoważne`)}${kaf("Na koniec 2026", `${String(rt.proc_2026_koniec).replace(".", ",")}%`, `${nocTxt(rt.noce_2026_koniec)}`)}</div><p class="hint">Średnia cena i przychód na dostępny apartament (ADR, RevPAR) dojdą po podłączeniu kalendarza strony i eksportu z Booking.com.</p>` : ""}
-    <h3>Czy algorytm działa jak trzeba</h3>
-    <div class="tiles">${kaf("Noce z obniżką / z dopłatą", `${z.nocy_z_obnizka ?? 0} / ${z.nocy_z_doplata ?? 0}`, `z ${z.nocy_z_sygnalem ?? 0} nocy z sygnałem (obecny stan warstwy)`)}
-      ${kaf("Noce na limicie", z.nocy_na_limicie_proc != null ? `${String(z.nocy_na_limicie_proc).replace(".", ",")}%` : "–", "dużo nocy na limicie = limity robią robotę zamiast algorytmu; alarm powyżej 20%")}
-      ${kaf("Ceny, które zawracały", `${z.nocy_z_kilkoma_zawroceniami ?? 0}`, "noce, w których cena zmieniła kierunek więcej niż raz (powinno być 0)")}
-      ${kaf("Trafność obniżek", z.trafnosc_obnizek_proc != null ? `${z.trafnosc_obnizek_proc}%` : "–", z.uwaga_trafnosc || "")}
-      ${kaf("Luka głębsza niż kiedykolwiek", `${z.poza_historia ?? 0}`, "noce z luką spoza historii (działa bezpiecznik)")}
-      ${kaf("Odczyty", `${przeb.length}`, `ostatni ${dataPL(P.odczyt)}, następny ${dataPL(P.nastepny_odczyt)}`)}</div>
-    ${przeb.length >= 2 ? `<div style="overflow-x:auto"><table class="pr"><thead><tr><th>Odczyt</th><th>Różnica wobec typowego</th><th>Cel algorytmu</th><th>Nowa warstwa</th></tr></thead><tbody>${przeb.slice().reverse().map(r => `<tr><td>${dataPL(r.odczyt)}</td><td>${r.luka_pp > 0 ? "+" : ""}${String(r.luka_pp).replace(".", ",")} pkt</td><td>${znak(Math.round(r.docelowy_proc))}</td><td>${znak(Math.round(r.mnoznik_proc))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">Przebieg w czasie (różnica, cel, zmiany) pokażemy od drugiego odczytu.</p>`}
-    <h3>Dziennik zmian nowej warstwy</h3>
-    ${dzien.length ? `<div style="overflow-x:auto"><table class="pr"><thead><tr><th>Odczyt</th><th>Noce</th><th>Zmiana</th><th>Ile nocy</th></tr></thead><tbody>${dzien.map(d => `<tr><td>${dataPL(d.odczyt)}</td><td>${dKr(d.od)}–${dKr(d.do)}</td><td>${znak(d.z_proc)} → ${znak(d.na_proc)}</td><td>${d.nocy}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">Jeszcze bez zmian. W trybie podglądu zmiany zapisujemy tylko tutaj, ceny w kalendarzu się nie ruszają.</p>`}
-    ${prop.length ? `<h3>Gdzie algorytm chce zmienić cenę najbardziej</h3><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Noc</th><th>Dni przed</th><th>Różnica</th><th>Cel algorytmu</th><th>4 os. dziś (stara zasada)</th><th>4 os. bez tempa</th><th>4 os. po dojściu do celu</th></tr></thead><tbody>${prop.map(n => { const t4 = (n.typy || {})["4"] || Object.values(n.typy || {})[0] || {}; const s = t4.start_bez_tempa, docel = s ? Math.round(Math.min(t4.gorna ?? Infinity, Math.max(t4.dolna ?? 0, s * (1 + (n.docelowy_proc || 0) / 100))) / 5) * 5 : null; return `<tr><td>${dKr(n.noc)}</td><td>${n.dni_przed}</td><td style="white-space:nowrap">${n.luka_pp > 0 ? "+" : ""}${String(n.luka_pp ?? "–").replace(".", ",")} pkt</td><td>${znak(n.docelowy_proc)}</td><td>${t4.kalendarz_dzis ? zl(t4.kalendarz_dzis) : "–"}${t4.stara_doplata_proc ? ` <span class="hint">(${znak(Math.round(t4.stara_doplata_proc))})</span>` : ""}</td><td>${s ? zl(s) : "–"}</td><td>${docel ? zl(docel) : "–"}</td></tr>`; }).join("")}</tbody></table></div><p class="hint">„Bez tempa” to cena kalendarza bez starej dopłaty za tempo: od niej startuje nowa warstwa. Cel algorytmu to kierunek; cena idzie do niego po 5% na odczyt, dopiero po 2 odczytach z rzędu, i nie przekracza limitu (lipiec i sierpień: rynkowe P75 +10%). W trybie podglądu kalendarz się nie zmienia.</p>` : ""}`;
-}
+  const tempoTxt = l => l >= 5 ? "<b>szybciej niż zwykle</b>" : l <= -5 ? "<b>wolniej niż zwykle</b>" : "<b>tak jak zwykle</b>";
+  let P0 = undefined, TMIES = 7;
+
+  // Wykres jednego miesiąca. Oś pozioma: ile dni zostało do 15. dnia miesiąca (lewo = dawno, prawo = przyjazd).
+  // Oś pionowa: jaka część wszystkich nocy miesiąca (9 apartamentów × liczba nocy) była już zarezerwowana.
+  function wykres(k) {
+    const W = 720, H = 330, l = 44, r = 110, t = 16, b = 50;
+    const X0 = [270, 300, 330, 360].find(v => v >= k.dzis_dni_przed + 5) || 360;
+    const L = k.L.map((d, i) => [d, i]).filter(([d]) => d <= X0);
+    const x = d => l + (X0 - Math.min(X0, Math.max(0, d))) / X0 * (W - l - r), y = v => t + (100 - v) / 100 * (H - t - b);
+    const pts = arr => L.filter(([, i]) => arr[i] != null).map(([d, i]) => [x(d), y(arr[i])]);
+    const linia = pp => pp.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
+    const pasmo = linia(pts(k.najwiecej)) + linia(pts(k.najmniej).reverse()).replace(/^M/, "L") + "Z";
+    const siatka = [0, 25, 50, 75, 100].map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEAE3"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${v}%</text>`).join("");
+    const osX = [X0, 180, 120, 90, 60, 30, 0].map(d => `<text x="${x(d)}" y="${H - 32}" text-anchor="middle" font-size="11" fill="#6B6B6B">${d}</text>`).join("");
+    const m27 = L.filter(([, i]) => k["2027"][i] != null).map(([d, i]) => [d, k["2027"][i]]);
+    m27.push([k.dzis_dni_przed, k.dzis_2027]); m27.sort((a, c) => c[0] - a[0]);
+    const p27 = m27.map(([d, v]) => [x(d), y(v)]);
+    const typ = pts(k.typowo), ost = typ[typ.length - 1];
+    const kon = (k.konkurencja || []).filter(z => z.dni_przed >= 0 && z.dni_przed <= X0);
+    const td = typDzis(k);
+    const xd = x(k.dzis_dni_przed);
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Rezerwacje ${MMIA[TMIES]} 2027 na tle lat 2022–2026">
+      ${siatka}${osX}
+      <text x="${(l + W - r) / 2}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="#3b4652">ile dni zostało do połowy miesiąca (czas płynie w prawo, 0 = przyjazd)</text>
+      <path d="${pasmo}" fill="#E7E4DE" opacity=".75"><title>Od najsłabszego do najlepszego roku 2022–2026</title></path>
+      <path d="${linia(typ)}" fill="none" stroke="#0F1115" stroke-width="2" stroke-dasharray="6 4"/>
+      ${ost ? `<text x="${ost[0] + 6}" y="${ost[1] + 4}" font-size="12" fill="#0F1115">zwykle na koniec</text><text x="${ost[0] + 6}" y="${ost[1] + 19}" font-size="12" font-weight="600" fill="#0F1115">${Math.round(k.typowo[k.typowo.length - 1])}%</text>` : ""}
+      <line x1="${xd}" x2="${xd}" y1="${t}" y2="${H - b}" stroke="#9A948A" stroke-dasharray="3 3"/>
+      <text x="${xd + 5}" y="${t + 11}" font-size="11.5" font-weight="700" fill="#0F1115">dziś</text>
+      ${p27.length > 1 ? `<path d="${linia(p27)}" fill="none" stroke="${KOL.ja}" stroke-width="3"/>` : ""}
+      ${p27.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${KOL.ja}" stroke="#fff" stroke-width="2"><title>2027, ${m27[i][0]} dni przed: zarezerwowane ${pr(m27[i][1])} nocy miesiąca</title></circle>`).join("")}
+      ${p27.length ? `<text x="${p27[p27.length - 1][0] + 9}" y="${p27[p27.length - 1][1] - 9}" font-size="12" font-weight="600" fill="#B45309">2027 dziś: ${Math.round(k.dzis_2027)}%</text>` : ""}
+      ${td != null ? `<circle cx="${xd}" cy="${y(td)}" r="4.5" fill="#0F1115"><title>Zwykle o tej porze: ${Math.round(td)}%</title></circle><text x="${xd + 9}" y="${y(td) + 15}" font-size="12" fill="#0F1115">zwykle o tej porze: ${Math.round(td)}%</text>` : ""}
+      ${kon.map(z => `<rect x="${x(z.dni_przed) - 5}" y="${y(z.proc) - 5}" width="10" height="10" rx="2" fill="${KOL.konk}" stroke="#fff" stroke-width="2"><title>Konkurencja, odczyt ${dataPL(z.odczyt)}: ${pr(z.proc)} lokali niedostępnych (sprzedane albo zamknięte)</title></rect>`).join("")}
+      ${kon.length ? `<text x="${x(kon[kon.length - 1].dni_przed) + 9}" y="${y(kon[kon.length - 1].proc) + 4}" font-size="12" fill="${KOL.konk}">konkurencja: ${Math.round(kon[kon.length - 1].proc)}%</text>` : ""}
+    </svg>`;
+  }
+  function typDzis(k) { const L = k.L, i = L.findIndex(d => d <= k.dzis_dni_przed); if (i <= 0) return i === 0 ? k.typowo[0] : null; const a = L[i - 1], c = L[i], f = (a - k.dzis_dni_przed) / (a - c); return k.typowo[i - 1] + f * (k.typowo[i] - k.typowo[i - 1]); }
+
+  function monitor(P) {
+    if (!P || !P.krzywe) return "";
+    const k = P.krzywe[TMIES] || P.krzywe[String(TMIES)], rt = (P.rok_temu || {})[TMIES], z = P.zdrowie || {};
+    const kaf = (tyt, wart, opis) => `<div class="tile"><small>${tyt}</small><b style="display:block;margin:2px 0">${wart}</b><span class="hint" style="margin:0;display:block">${opis}</span></div>`;
+    const td = k ? typDzis(k) : null;
+    const kon = k && (k.konkurencja || []).length ? k.konkurencja[k.konkurencja.length - 1] : null;
+    const jak = k && td != null ? `<div class="jak"><b>Jak czytać ten wykres (${MLOC[TMIES]}):</b> dziś w ${MLOC[TMIES]} 2027 mamy zarezerwowane <b>${Math.round(k.dzis_2027)}%</b> wszystkich nocy miesiąca. W latach 2022–2026 o tej samej porze było zwykle <b>${Math.round(td)}%</b>. Pomarańczowa kropka jest ${k.dzis_2027 > td + 2 ? "nad czarną, więc sprzedajemy <b>szybciej niż zwykle</b>" : k.dzis_2027 < td - 2 ? "pod czarną, więc sprzedajemy <b>wolniej niż zwykle</b>" : "przy czarnej, więc sprzedajemy <b>tak jak zwykle</b>"}. Czarna przerywana linia pokazuje, jak zwykle rosły rezerwacje aż do przyjazdu (na koniec ok. ${Math.round(k.typowo[k.typowo.length - 1])}%); szare tło to rozrzut od najsłabszego do najlepszego roku.${kon ? ` U konkurencji ${Math.round(kon.proc)}% lokali jest niedostępnych (sprzedane albo zamknięte przez właściciela), więc to tylko wskazówka kierunku, nie ta sama miara.` : ""}</div>` : "";
+    const leg = `<div class="legk"><span><i style="background:${KOL.ja}"></i>2027: zarezerwowane dotąd (cały obiekt, wg zeszytu)</span><span><i style="background:#0F1115"></i>zwykle (średnia lat 2022–2026, nowsze lata liczą się bardziej)</span><span><i style="background:#E7E4DE"></i>od najsłabszego do najlepszego roku</span><span><i style="background:${KOL.konk}"></i>konkurencja: % lokali niedostępnych</span></div>`;
+    const tab = k ? `<details><summary>Liczby z wykresu</summary><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Dni do połowy miesiąca</th><th>Zwykle</th><th>Najsłabszy rok</th><th>Najlepszy rok</th><th>2027</th></tr></thead><tbody>${k.L.map((d, i) => `<tr><td>${d}</td><td>${pr(k.typowo[i])}</td><td>${pr(k.najmniej[i])}</td><td>${pr(k.najwiecej[i])}</td><td>${k["2027"][i] != null ? pr(k["2027"][i]) : "–"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+    const przeb = (P.przebieg || {})[TMIES] || (P.przebieg || {})[String(TMIES)] || [];
+    const dzien = (P.dziennik || []).slice(0, 12);
+    const prop = (P.noce || []).filter(n => n.docelowy_proc).sort((a, c) => Math.abs(c.docelowy_proc) - Math.abs(a.docelowy_proc)).slice(0, 8);
+    return `<h3 style="margin-top:26px">Jak sprzedaje się każdy miesiąc</h3>
+      <p class="hint">Wybierz miesiąc. Wykres porównuje rezerwacje 2027 z tym, jak ten sam miesiąc sprzedawał się w latach 2022–2026. Po najechaniu na kropkę lub kwadrat zobaczysz dokładną liczbę.</p>
+      <div class="przel">${[5, 6, 7, 8, 9].map(m => `<button data-tm="${m}" class="${TMIES === m ? "on" : ""}">${MGS[m - 1]}</button>`).join("")}</div>
+      ${jak}${k ? wykres(k) + leg : ""}
+      <p class="hint">Uwaga do linii 2027: w zeszycie 2027 tylko część rezerwacji ma datę, kiedy ją przyjęto. Rezerwacje bez tej daty liczymy jako przyjęte dawno, dlatego linia 2027 zaczyna się wysoko i jest prawie płaska. Kolejne tygodniowe odczyty będą już dokładne. Na wykresie liczymy wszystkie wpisy z zeszytu; w tabeli u góry odejmujemy jeszcze spodziewane anulacje, stąd niewielka różnica.</p>${tab}
+      ${rt ? `<h3>Ten sam dzień rok temu (${MLOC[TMIES]})</h3><p class="hint">Porównanie z 2026 r. w dokładnie tym samym momencie (tyle samo dni przed przyjazdem, te same dni tygodnia i święta).</p><div class="tiles">${kaf("2027: zarezerwowane dziś", pr(rt.proc_2027), `${nocTxt(rt.noce_2027)} z ${rt.nocy * 9} wszystkich nocy miesiąca`)}${kaf("2026: w tym samym momencie", pr(rt.proc_2026_wtedy), nocTxt(rt.noce_2026_wtedy))}${kaf("2026: na koniec", pr(rt.proc_2026_koniec), `${nocTxt(rt.noce_2026_koniec)}, tyle było zajęte w dniu przyjazdu`)}</div>` : ""}
+      <h3>Kontrola: czy reguła działa rozsądnie</h3>
+      <p class="hint">Te kafelki pilnują, żeby nowa reguła nie robiła głupstw. Dobre wartości są podane przy każdym.</p>
+      <div class="tiles">${kaf("Noce z obniżką / z podwyżką", `${z.nocy_z_obnizka ?? 0} / ${z.nocy_z_doplata ?? 0}`, `z ${z.nocy_z_sygnalem ?? 0} nocy sezonu. Na początku 0 / 0: reguła zmienia cenę dopiero po 2 odczytach pod rząd.`)}
+        ${kaf("Noce oparte o limit", z.nocy_na_limicie_proc != null ? pr(z.nocy_na_limicie_proc) : "–", "ile nocy doszło do najwyższej podwyżki lub obniżki. Dobrze: poniżej 20%.")}
+        ${kaf("Ceny, które skakały", `${z.nocy_z_kilkoma_zawroceniami ?? 0}`, "noce, w których cena szła raz w górę, raz w dół więcej niż raz. Dobrze: 0.")}
+        ${kaf("Trafność obniżek", z.trafnosc_obnizek_proc != null ? pr(z.trafnosc_obnizek_proc) : "–", "czy obniżki trafiały w noce, które bez nich zostałyby puste. Pojawi się, gdy miną pierwsze noce z obniżką.")}
+        ${kaf("Sytuacje bez precedensu", `${z.poza_historia ?? 0}`, "noce, które sprzedają się słabiej niż w najgorszym roku 2022–2026. Wtedy działa dodatkowy bezpiecznik.")}
+        ${kaf("Odczyty", `${Math.max(przeb.length, 1)}`, `ostatni ${dataPL(P.odczyt)}, następny ${dataPL(P.nastepny_odczyt)}. Odczyt jest raz w tygodniu.`)}</div>
+      ${przeb.length >= 2 ? `<div style="overflow-x:auto"><table class="pr"><thead><tr><th>Odczyt</th><th>Szybciej (+) czy wolniej (−) niż zwykle</th><th>Kierunek ceny wg nowej reguły</th><th>Zmiana ceny wg nowej reguły</th></tr></thead><tbody>${przeb.slice().reverse().map(r => `<tr><td>${dataPL(r.odczyt)}</td><td>${pkt(r.luka_pp)}</td><td>${znak(Math.round(r.docelowy_proc))}</td><td>${znak(Math.round(r.mnoznik_proc))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">Od drugiego odczytu (${dataPL(P.nastepny_odczyt)}) pokażemy tu, jak to się zmienia tydzień po tygodniu.</p>`}
+      <h3>Dziennik zmian ceny</h3>
+      ${dzien.length ? `<div style="overflow-x:auto"><table class="pr"><thead><tr><th>Odczyt</th><th>Noce</th><th>Zmiana ceny</th><th>Ile nocy</th></tr></thead><tbody>${dzien.map(d => `<tr><td>${dataPL(d.odczyt)}</td><td>${dKr(d.od)}–${dKr(d.do)}</td><td>${znak(d.z_proc)} → ${znak(d.na_proc)}</td><td>${d.nocy}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">Na razie bez zmian. Każda zmiana ceny, którą proponuje nowa reguła, zapisze się tutaj. ${P.tryb === "auto" ? "Każda taka zmiana od razu trafia do kalendarza gotowego." : "W trybie podglądu ceny w kalendarzu się nie zmieniają."}</p>`}
+      ${prop.length ? `<h3>Noce, w których nowa reguła chce zmienić cenę najbardziej</h3><p class="hint">Przykład dla apartamentu 4-osobowego. Cena idzie w stronę „docelowej” po 5% na tydzień, dopiero gdy 2 odczyty pod rząd pokażą to samo, i nigdy nie przekracza limitu (w lipcu i sierpniu: 10% ponad droższą ćwiartkę cen konkurencji).</p><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Noc</th><th>Dni do przyjazdu</th><th>Szybciej (+) niż zwykle</th><th>Kierunek ceny</th><th>Cena dziś</th><th>Bez dopłaty za tempo</th><th>Docelowa wg nowej reguły</th></tr></thead><tbody>${prop.map(n => { const t4 = (n.typy || {})["4"] || Object.values(n.typy || {})[0] || {}; const s = t4.start_bez_tempa, docel = s ? Math.round(Math.min(t4.gorna ?? Infinity, Math.max(t4.dolna ?? 0, s * (1 + (n.docelowy_proc || 0) / 100))) / 5) * 5 : null; return `<tr><td>${dKr(n.noc)}</td><td>${n.dni_przed}</td><td style="white-space:nowrap">${pkt(n.luka_pp ?? 0)}</td><td>${znak(n.docelowy_proc)}</td><td>${t4.kalendarz_dzis ? zl(t4.kalendarz_dzis) : "–"}${t4.stara_doplata_proc ? ` <span class="hint" style="display:inline">${P.tryb === "auto" ? "(stara reguła dodawała " + znak(Math.round(t4.stara_doplata_proc)) + ")" : "(w tym " + znak(Math.round(t4.stara_doplata_proc)) + " za tempo)"}</span>` : ""}</td><td>${s ? zl(s) : "–"}</td><td>${docel ? zl(docel) : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : ""}`;
+  }
+
   function rysuj() {
     const el = $("tempoStr"); if (!el) return;
     if (P0 === undefined) {
@@ -1345,15 +1359,18 @@ function monitorTempa(P){
         .then(r => r.ok ? r.json() : null).catch(() => null).then(j => { P0 = j; rysuj(); });
       return;
     }
-    const TEMPO_P = P0, P = TEMPO_P && TEMPO_P.miesiace ? TEMPO_P : null;
-  const podglad = P ? `<h3 style="margin-top:18px">Co dziś liczy nowa warstwa (odczyt ${dataPL(P.odczyt)})</h3>
-    <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Typowo na koniec</th><th>Typowo o tej porze</th><th>Sprzedane dziś</th><th>Różnica</th><th>Nowa warstwa (docelowo)</th><th>Dzisiejszy kalendarz</th></tr></thead><tbody>
-    ${Object.entries(P.miesiace).filter(([m]) => m >= 5 && m <= 9).map(([m, v]) => `<tr><td>${MGS[m - 1]}</td><td>${v.cel_proc}%</td><td>${String(v.oczekiwane_proc).replace(".", ",")}%</td><td>${String(v.rzeczywiste_proc).replace(".", ",")}%</td><td>${(v.luka_pp > 0 ? "+" : v.luka_pp < 0 ? "−" : "") + Math.abs(Math.round(v.luka_pp))} pkt</td><td>${znak(Math.round(v.nowa_docelowa_sr_proc))}</td><td>${znak(Math.round(v.stara_sr_doplata_proc))}</td></tr>`).join("")}</tbody></table></div>
-    <p class="hint">Cały obiekt, ${P.zrodla ? esc(P.zrodla.rezerwacje_2027) : "zeszyt 2027"}; „sprzedane dziś” po odjęciu spodziewanych anulacji. Średnie z nocy miesiąca. Ostatnia kolumna: dopłata za tempo w dzisiejszym kalendarzu (stara zasada). Następny odczyt: ${dataPL(P.nastepny_odczyt)}</p>` : "";
-    el.innerHTML = P ? `<h2>Tempo sprzedaży 2027</h2>
-      <p class="szary">Nowa warstwa tempa działa w <b>trybie podglądu</b>: co tydzień liczy, o ile zmieniłaby cenę, ale ceny w kalendarzu gotowym się nie zmieniają. Ustawienia (tryb, limity, ochrona lipca i sierpnia) są w panelu ustawień: <a href="../panel-klienta/?k=${encodeURIComponent(KLIENT)}#strategia">Strategia → Tempo sprzedaży i obniżki</a>.</p>
-      ${podglad}${monitorTempa(P)}` : '<p class="szary">Brak odczytu tempa dla tego obiektu.</p>';
-    el.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { TMIES = +b.dataset.tm; rysuj(); });
+    const P = P0 && P0.miesiace ? P0 : null;
+    if (!P) { el.innerHTML = '<p class="szary">Brak odczytu tempa dla tego obiektu.</p>'; return; }
+    const wiersze = Object.entries(P.miesiace).filter(([m]) => m >= 5 && m <= 9);
+    el.innerHTML = `<h2>Tempo sprzedaży 2027</h2>
+      <div class="jak"><b>O co tu chodzi.</b> Co tydzień sprawdzamy, ile nocy 2027 macie już zarezerwowanych, i porównujemy to z tym, ile było zarezerwowane w tym samym momencie w latach 2022–2026. Gdy sprzedajecie się szybciej niż zwykle, cena może pójść w górę. Gdy wolniej, a historia pokazuje, że takie zaległości się nie nadrabiają, cena może pójść w dół. ${P.tryb === "auto" && P.stan !== "wylaczony" ? `<b>Od ${P.auto_od ? dataPL(P.auto_od) : "12 grudnia 2026 r."} ta reguła ustala ceny w kalendarzu gotowym</b> (sama zmienia cenę najwyżej o 10%; większe zmiany tylko jako propozycja). Stara dopłata za tempo jest wyłączona.` : `Teraz to <b>tylko podgląd</b>: liczymy, ale ceny w kalendarzu gotowym się nie zmieniają.`}</div>
+      <h3>Podsumowanie miesięcy (odczyt ${dataPL(P.odczyt)})</h3>
+      <p class="hint">Jak czytać: porównaj „Zarezerwowane dziś” ze „Zwykle zajęte o tej porze”. Jeśli dziś macie więcej, sprzedajecie szybciej niż zwykle. Wszystkie procenty to część wszystkich nocy miesiąca w 9 apartamentach.</p>
+      <div style="overflow-x:auto"><table class="pr"><thead><tr><th>Miesiąc</th><th>Zwykle zajęte o tej porze</th><th>Zarezerwowane dziś</th><th>Szybciej (+) / wolniej (−)</th><th>Zwykle zajęte w dniu przyjazdu</th><th>Kierunek ceny wg reguły</th><th>${P.tryb === "auto" ? "Zmiana ceny dziś w kalendarzu" : "Dopłata za tempo dziś (stara reguła)"}</th></tr></thead><tbody>
+      ${wiersze.map(([m, v]) => `<tr><td><button class="lnk" data-tm="${m}">${MMIA[m]}</button></td><td>${pr(v.oczekiwane_proc)}</td><td><b>${pr(v.rzeczywiste_proc)}</b></td><td style="white-space:nowrap">${pkt(v.luka_pp)}<br><span class="hint" style="display:inline;margin:0">${tempoTxt(v.luka_pp)}</span></td><td>${pr(v.cel_proc)}</td><td>${znak(Math.round(v.nowa_docelowa_sr_proc))}</td><td>${znak(Math.round(P.tryb === "auto" ? v.nowa_sr_proc : v.stara_sr_doplata_proc))}${P.tryb === "auto" ? `<br><span class="hint" style="display:inline;margin:0">dawniej ${znak(Math.round(v.stara_sr_doplata_proc))}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint">„Zarezerwowane dziś”: wpisy z zeszytu 2027 (${P.zrodla ? esc(P.zrodla.rezerwacje_2027) : "zeszyt 2027"}) pomniejszone o anulacje, których się spodziewamy na podstawie historii. „Pkt” to punkty procentowe, czyli różnica dwóch procentów (np. 39% − 24% = +15 pkt). „Kierunek ceny wg reguły”: średnio dla nocy miesiąca, w stronę której reguła chce iść (najwyżej ±20%); cena idzie tam krokami po 5% na tydzień. ${P.tryb === "auto" ? "„Zmiana ceny dziś w kalendarzu”: o ile reguła rzeczywiście zmieniła cenę (średnio); „dawniej”: ile dodawała stara dopłata za tempo." : "Ostatnia kolumna: ile do ceny dolicza obecna, starsza reguła tempa."} Nowa reguła jest ostrożniejsza, bo uwzględnia anulacje i to, że w lipcu i sierpniu wczesna przewaga zwykle znika. Ustawienia są w panelu ustawień: <a href="../panel-klienta/?k=${encodeURIComponent(KLIENT)}#strategia">Strategia → Tempo sprzedaży i obniżki</a>.</p>
+      ${monitor(P)}`;
+    el.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { TMIES = +b.dataset.tm; rysuj(); if (b.classList.contains("lnk")) el.querySelector(".przel").scrollIntoView({block: "start", behavior: "smooth"}); });
   }
   return {rysuj};
 })();
