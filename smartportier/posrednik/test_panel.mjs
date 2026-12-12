@@ -13,6 +13,7 @@ const PLIKI = {
   "monitoring/panel.json": JSON.stringify({miejscowosci: []}),
   "klienci/mikroklimat/kalendarz-2027.json": JSON.stringify({klient: "mikroklimat", dni: []}),
   "klienci/mikroklimat/konkurencja/tempo.json": JSON.stringify({klient: "mikroklimat", odczyty: []}),
+  "silnik/symulator_panel.py": "def symuluj(p):\n    return {}\n",
 };
 let zapisane = null;
 const wyzwolone = [];
@@ -122,3 +123,11 @@ console.log("test_panel: OK");
   assert.equal((await post({skladniki: {tempo: {stan: "zasada", wartosci: {potwierdzenia: 4, potwierdzenia_zawrotu: 2}}}})).status, 400);
   console.log("tempo w ustawieniach: OK");
 }
+
+// symulator cen: pliki silnika tylko z listy i tylko z kodem
+assert.equal((await zapytaj("/panel/mikroklimat/silnik/symulator_panel.py", "kod-klienta-1")).status, 200);
+assert.match(await (await zapytaj("/panel/mikroklimat/silnik/symulator_panel.py", "admin")).text(), /def symuluj/);
+assert.equal((await zapytaj("/panel/mikroklimat/silnik/symulator_panel.py")).status, 401, "bez kodu nie ma silnika");
+assert.notEqual((await zapytaj("/panel/mikroklimat/silnik/..%2Fklienci%2Fmikroklimat%2Fdostep.json", "kod-klienta-1")).status, 200);
+assert.notEqual((await zapytaj("/panel/mikroklimat/silnik/zestawy.py", "kod-klienta-1")).status, 200, "tylko pliki z listy");
+console.log("symulator: pliki silnika OK");

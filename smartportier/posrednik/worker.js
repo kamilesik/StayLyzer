@@ -254,6 +254,15 @@ async function przeliczanie(env, req, klient) {
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
+// Pliki silnika dla symulatora cen w panelu (Pyodide liczy w przeglądarce ten sam kod co produkcja; dane teoretyczne).
+const PLIKI_SILNIKA = {"tempo_krzywa.py": "silnik/tempo_krzywa.py", "symulator_tempa.py": "silnik/symulator_tempa.py",
+  "symulator_panel.py": "silnik/symulator_panel.py", "kalendarz_gotowy.py": "silnik/kalendarz_gotowy.py"};
+async function plikSilnika(env, req, nazwa) {
+  const txt = await plik(env, PLIKI_SILNIKA[nazwa]);
+  if (!txt) return json(env, req, {blad: "Brak pliku silnika."}, 404);
+  return new Response(txt, {headers: {...cors(env, req), "Content-Type": "text/x-python; charset=utf-8", "Cache-Control": "no-store"}});
+}
+
 const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json", "tempo-podglad": "tempo/podglad-2027.json"};
 
 // Zmiany zestawu konkurencji przez klienta (silnik/zestawy.py): klienci/<id>/konkurencja/zmiany.json
@@ -983,6 +992,7 @@ export default {
     if (p[0] === "panel" && p[1] && await kodKlienta(env, p[1], req.headers.get("X-Kod"))) {
       if (req.method === "GET" && !p[2]) return await panelKlienta(env, req, p[1]);
       if (req.method === "GET" && PLIKI_PANELU[p[2]] && !p[3]) return await panelKlienta(env, req, p[1], PLIKI_PANELU[p[2]]);
+      if (req.method === "GET" && p[2] === "silnik" && PLIKI_SILNIKA[p[3]] && !p[4]) return await plikSilnika(env, req, p[3]);
       // wyszukiwarka obiektów do dodania jako konkurencja (zakładka Konkurencja)
       if (req.method === "GET" && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method)) return await ustawieniaKlienta(env, req, p[1], "klient");
@@ -1006,6 +1016,8 @@ export default {
       if (req.method === "GET" && p[0] === "panel" && p[1] && !p[2]) return await panelKlienta(env, req, p[1]);
       if (req.method === "GET" && p[0] === "panel" && p[1] && PLIKI_PANELU[p[2]] && !p[3])
         return await panelKlienta(env, req, p[1], PLIKI_PANELU[p[2]]);
+      if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "silnik" && PLIKI_SILNIKA[p[3]] && !p[4])
+        return await plikSilnika(env, req, p[3]);
       if (req.method === "GET" && p[0] === "panel" && p[1] && p[2] === "szukaj" && !p[3]) return await szukaj(env, req, url.searchParams.get("q"));
       if (p[0] === "panel" && p[1] && p[2] === "ustawienia" && !p[3] && ["GET", "POST"].includes(req.method))
         return await ustawieniaKlienta(env, req, p[1], "administrator");
