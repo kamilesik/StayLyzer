@@ -199,11 +199,12 @@ th{font-size:12px;color:#5d6a85;font-weight:500}
 #symStr label.sp{display:block;margin:10px 0}#symStr label.sp>span{display:block;font-size:13px}#symStr label.sp input[type=range]{width:100%;accent-color:#389A87}#symStr label.sp input[type=number],#symStr label.sp select{width:100%;padding:5px 8px;border:1px solid var(--l);border-radius:8px;font:inherit}#symStr label.sp small{display:block;color:#8a96a3;font-size:11.5px;line-height:1.35}#symStr label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}
 #symStr label.czas{border:2px solid #389A87;border-radius:12px;padding:10px 14px;background:#fff}#symStr label.czas span{font-size:14px}
 #symStr .sym1>div{margin-top:6px}#symStr .sym2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:6px}
+#symStr .konk{border:1px solid var(--l);border-radius:12px;padding:6px 14px 10px;margin:6px 0 14px;background:#fff}#symStr .konk .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#symStr .konk table{width:100%;border-collapse:collapse;font-size:13px}#symStr .konk th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#5b6776;background:#f4f6f8;padding:6px 8px}#symStr .konk td{padding:5px 8px;border-bottom:1px solid #eef0f3}#symStr .konk td.c{text-align:center}#symStr .konk tr.wyp td{color:#a3abb5}#symStr .konk ol{margin:4px 0 8px;padding-left:20px;font-size:13px;line-height:1.5}#symStr .gw{color:#7c3aed;font-weight:700}#symStr .scen button:disabled{opacity:.45;cursor:default}
 #symStr .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}#symStr .tile{border:1px solid var(--l);border-radius:10px;padding:10px 12px;background:#fff}#symStr .tile small{display:block;color:#5b6776;font-size:12.5px}#symStr .tile b{display:block;font-size:20px;margin:2px 0}
 #symStr .symkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#symStr .symkal span{font-size:11px;color:#8a96a3;text-align:center}#symStr .symkal div{border-radius:6px;background:#f6f7f9;padding:3px 2px;text-align:center;line-height:1.15;min-height:42px}#symStr .symkal div.pusta{background:none}#symStr .symkal small{display:block;font-size:10px;color:#8a96a3}#symStr .symkal b{font-size:12.5px}#symStr .symkal i{display:block;font-style:normal;font-size:10px;font-weight:600}#symStr .symkal .gora{background:#e6f4ea}#symStr .symkal .gora i{color:#1b7a3e}#symStr .symkal .dol{background:#fff1d6}#symStr .symkal .dol i{color:#a85b00}#symStr .symkal .minela{background:#eceef1;color:#a3abb5}
 #symStr ul.reg{list-style:none;padding:0;margin:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px}#symStr ul.reg li.ok{color:#14532d}#symStr ul.reg li.nie{color:#B42318;font-weight:600}#symStr .dobry{background:#e6f4ea;color:#14532d;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}#symStr .zly{background:#fdecea;color:#B42318;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}
 #symStr table.pr{width:100%;border-collapse:collapse;font-size:12.5px}#symStr table.pr th{text-align:left;font-size:11px;text-transform:uppercase;color:#5b6776;background:#f4f6f8;padding:6px 8px}#symStr table.pr td{padding:6px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}#symStr table.pr tr.tu td{background:#EAF4F2}#symStr details summary{cursor:pointer;color:#389A87;font-weight:600;margin:10px 0}
-@media(max-width:1000px){#symStr .symuk,#symStr .sym2{grid-template-columns:1fr}#symStr .symster{position:static;max-height:none}#symStr ul.reg{grid-template-columns:1fr}}
+@media(max-width:1000px){#symStr .symuk,#symStr .sym2{grid-template-columns:1fr}#symStr .konk .tiles{grid-template-columns:1fr 1fr}#symStr .symster{position:static;max-height:none}#symStr ul.reg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1422,7 +1423,8 @@ const Symulator = (() => {
   };
   let st = {miesiac: 5, scen: "slaba", popyt_proc: 50, kiedy_proc: 100, elastycznosc: -1, start: 550, cena_min: 350, dolna_proc: 90,
             gorna_proc: 125, tryb: "auto", sama_max_proc: 10, obnizka_max_proc: 20, doplata_max_proc: 20, potwierdzenia: 2,
-            ochrona: true, wstrzas: "brak", ziarno: 1};
+            ochrona: true, wstrzas: "brak", ziarno: 1,
+            k_wl: false, k_mediana: 550, k_kotwica: 495, k_proc: 15, k_dni: 42, k_obn: [], k_wyp: [], k_preset: "nikt"};
   let W = null, gotowy = false, blad = null, wynik = null, iOdczytu = null, licze = false, czeka = false, timer = null, ostatnieId = 0;
 
   function workerKod() {
@@ -1478,8 +1480,18 @@ self.onmessage = async e => {
       kiedy_proc: st.kiedy_proc, elastycznosc: st.elastycznosc, ziarno: st.ziarno, wstrzasy,
       ustawienia: {stan: "zasada", wartosci: {tryb: st.tryb, sama_max_proc: st.sama_max_proc, obnizka_max_proc: st.obnizka_max_proc,
         doplata_max_proc: st.doplata_max_proc, potwierdzenia: st.potwierdzenia, cena_min: st.cena_min,
-        miesiace_wyprzedajace: st.ochrona ? [7, 8] : []}}};
+        miesiace_wyprzedajace: st.ochrona ? [7, 8] : []}},
+      konkurencja: {wlaczona: st.k_wl, mediana: st.k_mediana, kotwica: st.k_kotwica, obnizaja: st.k_obn, obnizka_proc: st.k_proc,
+        wyprzedane: st.k_wyp, dni_przed: st.k_dni >= 231 ? 400 : st.k_dni}};
   }
+  // gotowe zestawy zmian konkurencji (numery obiektów z wyniku silnika: ceny przed zmianą i gwiazdki)
+  const KPRESET = {
+    nikt: ["Nikt nic nie zmienia", () => [[], []]],
+    kilka: ["3 najdroższe obniżają", ob => [[...ob].sort((a, b) => b.przed - a.przed).slice(0, 3).map(o => o.nr), []]],
+    wszyscy: ["Wszyscy obniżają", ob => [ob.map(o => o.nr), []]],
+    wyroznieni: ["Tylko wyróżnieni (☆) obniżają", ob => [ob.filter(o => o.wyrozniony).map(o => o.nr), []]],
+    wyprzedaja: ["Połowa się wyprzedaje (najtańsi pierwsi)", ob => [[], [...ob].sort((a, b) => a.przed - b.przed).slice(0, Math.floor(ob.length / 2)).map(o => o.nr)]],
+  };
   function licz() {
     if (!gotowy) return;
     if (licze) { czeka = true; return; }
@@ -1516,17 +1528,27 @@ self.onmessage = async e => {
   }
   function wykresCeny(o, X0, wyb) {
     const Wd = 720, H = 270, l = 56, r = 150, t = 12, b = 40;
-    const vals = [wynik.start, wynik.dolna, wynik.gorna, ...o.map(q => q.cena), ...o.map(q => q.propozycja).filter(v => v != null)];
+    const vals = [...o.map(q => q.start), ...o.map(q => q.dolna), ...o.map(q => q.gorna), ...o.map(q => q.cena), ...o.map(q => q.propozycja).filter(v => v != null)];
     const ymin = Math.floor(Math.min(...vals) * 0.95 / 50) * 50, ymax = Math.ceil(Math.max(...vals) * 1.03 / 50) * 50;
     const A = osie(Wd, H, l, r, t, b, X0, ymin, ymax, v => v + " zł", [ymin, Math.round((ymin + ymax) / 2 / 10) * 10, ymax]);
     const p = o.map(q => [A.x(q.dni_przed), A.y(q.cena)]);
     const schod = p.map((q, i) => (i ? `L${q[0].toFixed(1)} ${p[i - 1][1].toFixed(1)}L` : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
-    const pozioma = (v, kol, txt, dash) => `<line x1="${l}" x2="${Wd - r}" y1="${A.y(v)}" y2="${A.y(v)}" stroke="${kol}" ${dash ? `stroke-dasharray="${dash}"` : ""}/><text x="${Wd - r + 6}" y="${A.y(v) + 4}" font-size="11.5" fill="${kol}">${txt}</text>`;
+    // granice i cena bez tempa po każdym odczycie (zmieniają się, gdy w symulacji zmieniają się ceny konkurencji)
+    const pozioma = (k, kol, txt, dash) => {
+      const pk = o.map(q => [A.x(q.dni_przed), A.y(q[k])]), last = pk[pk.length - 1];
+      const d = `M${l} ${pk[0][1].toFixed(1)}` + pk.map((q, i) => i ? `L${q[0].toFixed(1)} ${pk[i - 1][1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}` : "").join("") + `L${Wd - r} ${last[1].toFixed(1)}`;
+      return `<path d="${d}" fill="none" stroke="${kol}" ${dash ? `stroke-dasharray="${dash}"` : ""}/><text x="${Wd - r + 6}" y="${(etY[k] ?? last[1]) + 4}" font-size="11.5" fill="${kol}">${txt} ${o[o.length - 1][k]}</text>`;
+    };
+    // podpisy trzech linii po prawej nie mogą na siebie nachodzić (np. cena bez tempa tuż pod dolną granicą)
+    const etY = {}, ost = o[o.length - 1];
+    ["gorna", "start", "dolna"].map(k => [k, A.y(ost[k])]).sort((a, b) => a[1] - b[1]).forEach(([k, y], i, a) => { etY[k] = i ? Math.max(y, etY[a[i - 1][0]] + 13) : y; });
+    const R = wynik.rynek, zm = R && R.zmiana && !R.od_poczatku ? `<line x1="${A.x(R.dni_przed)}" x2="${A.x(R.dni_przed)}" y1="${t}" y2="${H - b}" stroke="#7c3aed" stroke-dasharray="5 3"/><text x="${A.x(R.dni_przed) - 4}" y="${t + 10}" text-anchor="end" font-size="11" fill="#7c3aed">konkurencja zmienia ceny</text>` : "";
     const s = o[wyb];
     return `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Cena nocy 15. w symulacji">${A.svg}
-      ${pozioma(wynik.gorna, "#B42318", `górna granica ${wynik.gorna}`, "4 3")}
-      ${pozioma(wynik.start, "#5b6776", `cena bez tempa ${wynik.start}`, "2 3")}
-      ${pozioma(wynik.dolna, "#B42318", `dolna granica ${wynik.dolna}`, "4 3")}
+      ${zm}
+      ${pozioma("gorna", "#B42318", "górna granica", "4 3")}
+      ${pozioma("start", "#5b6776", "cena bez tempa", "2 3")}
+      ${pozioma("dolna", "#B42318", "dolna granica", "4 3")}
       <path d="${schod}" fill="none" stroke="#389A87" stroke-width="3"/>
       ${o.map((q, i) => q.propozycja != null ? `<circle cx="${p[i][0]}" cy="${A.y(q.propozycja)}" r="4.5" fill="#fff" stroke="#7c3aed" stroke-width="2"><title>${q.dni_przed} dni przed: propozycja ${zl(q.propozycja)} (czeka na zatwierdzenie)</title></circle>` : "").join("")}
       ${o.map((q, i) => q.bezpieczniki.filter(k => k !== "ukryty").length ? `<text x="${p[i][0]}" y="${p[i][1] - 8}" text-anchor="middle" font-size="12">${q.bezpieczniki.filter(k => BEZP[k] && k !== "ukryty").map(k => BEZP[k][0]).join("")}<title>${q.bezpieczniki.map(k => BEZP[k] ? BEZP[k][1] : k).join("; ")}</title></text>` : "").join("")}
@@ -1537,7 +1559,7 @@ self.onmessage = async e => {
   function kalendarz(s) {
     const n = wynik.noce, pierwszy = (new Date(n[0] + "T12:00").getDay() + 6) % 7;
     const kom = Array(pierwszy).fill('<div class="pusta"></div>').concat(n.map((d, i) => {
-      const c = s.ceny_miesiaca[i], minela = d < s.dzien, m = c == null ? 0 : Math.round(100 * (c / wynik.start - 1));
+      const c = s.ceny_miesiaca[i], minela = d < s.dzien, m = c == null ? 0 : Math.round(100 * (c / s.starty_miesiaca[i] - 1));
       const kl = minela ? "minela" : m < 0 ? "dol" : m > 0 ? "gora" : "";
       return `<div class="${kl}" title="${dKr(d)}: ${c == null ? "noc minęła" : zl(c) + " (" + znak(m ?? 0) + ")"}"><small>${+d.slice(8)}</small><b>${c == null ? "–" : c}</b>${m ? `<i>${znak(m)}</i>` : ""}</div>`;
     }));
@@ -1546,6 +1568,37 @@ self.onmessage = async e => {
   const suwak = (k, et, min, max, krok, opis, fmt) => `<label class="sp"><span>${et} <b>${fmt ? fmt(st[k]) : st[k]}</b></span><input type="range" min="${min}" max="${max}" step="${krok}" value="${st[k]}" data-k="${k}">${opis ? `<small>${opis}</small>` : ""}</label>`;
   const liczba = (k, et, min, max, krok, opis) => `<label class="sp"><span>${et}</span><input type="number" min="${min}" max="${max}" step="${krok}" value="${st[k]}" data-k="${k}">${opis ? `<small>${opis}</small>` : ""}</label>`;
 
+  function kartaKonkurencji() {
+    const R = wynik.rynek;
+    const jak = `<details${R ? "" : " open"}><summary><b>Co z konkurencji wpływa na cenę, a co nie</b> (stan silnika na dziś)</summary><ol>
+      <li><b>Ceny konkurencji wpływają na cenę bez tempa.</b> Kalendarz liczy medianę cen obiektów konkurencji, które danej nocy mają wolny apartament tego typu (jeden głos na obiekt), oraz 25. i 75. percentyl. Razem z Waszą historią (typowe obłożenie tej nocy, cena zapłacona rok wcześniej) daje to cenę bez tempa. Górna granica reguły tempa to 75. percentyl × 1,10.</li>
+      <li><b>Wyróżnieni (☆) liczą się jak każdy inny obiekt:</b> jeden głos w medianie, bez większej wagi. Ich obniżka zmienia Waszą cenę tylko wtedy, gdy przesunie medianę (zwykle, gdy ich ceny są w środku zestawu).</li>
+      <li><b>Tempo sprzedaży konkurencji dziś nie zmienia Waszej ceny.</b> Reguła tempa porównuje Waszą sprzedaż z Waszą historią, nie z konkurencją (sprzedaż konkurencji widać w zakładce Konkurencja). Działa tylko pośrednio: obiekt bez wolnych apartamentów w całym okresie wypada z mediany, więc gdy najpierw wyprzedają się tańsi, mediana i Wasza cena bez tempa rosną.</li>
+      <li><b>W prawdziwym kalendarzu ceny konkurencji odczytujemy ponownie dziś tylko ręcznie</b> (np. po zmianie zestawu w panelu), nie co tydzień. Symulator zakłada, że silnik zauważa zmianę przy najbliższym cotygodniowym odczycie.</li>
+      <li><b>Goście w symulacji porównują Waszą cenę z medianą rynku:</b> gdy konkurencja tanieje, przy tej samej cenie macie mniej chętnych; gdy tańsi się wyprzedadzą, więcej (siła: suwak „Reakcja gości na cenę”).</li></ol></details>`;
+    if (!R) return `<div class="konk"><h4>Konkurencja</h4><p class="hint">Teraz cena bez tempa jest wpisana ręcznie (pole „Cena bez tempa”). Zaznacz „Licz cenę bez tempa z cen konkurencji”, żeby sprawdzić, co się dzieje, gdy konkurencja obniża ceny albo szybko się wyprzedaje.</p>${jak}</div>`;
+    const p = R.przed, q = R.po, d = (a, b) => a == null || b == null ? "" : b === a ? "bez zmian" : `${b > a ? "+" : "−"}${Math.abs(Math.round(100 * (b / a - 1)))}%`;
+    const kafel = (et, a, b, opis) => `<div class="tile"><small>${et}</small><b>${R.zmiana ? `${zl(a)} → ${zl(b)}` : zl(a)}</b><span class="hint">${R.zmiana ? d(a, b) + (opis ? "; " + opis : "") : opis || ""}</span></div>`;
+    const kiedy = !R.zmiana ? "Konkurencja niczego nie zmienia." : R.od_poczatku ? "Zmiana obowiązuje od początku sprzedaży." : `Konkurencja zmienia ceny ${R.dni_przed} dni przed 15 ${MIESD[st.miesiac]} (silnik widzi to w odczycie ${dKr(R.dzien)}).`;
+    return `<div class="konk"><h4>Konkurencja w symulacji: noc 15 ${MIESD[st.miesiac]}</h4>
+      <p class="hint" style="margin-top:0">${kiedy} Ceny bez tempa liczy funkcja prawdziwego kalendarza (ta sama, co ceny klienta) na sztucznym zestawie 14 obiektów; apartament 4-osobowy, ceny za noc.</p>
+      <div class="tiles">
+        ${kafel("Mediana cen konkurencji", p.mediana, q.mediana, `${q.obiektow} z 14 obiektów z wolnym apartamentem`)}
+        ${kafel("Mediana wyróżnionych (☆)", p.wyroznieni_mediana, q.wyroznieni_mediana, "tylko do porównania")}
+        ${kafel("Cena bez tempa", p.start, q.start, "")}
+        ${kafel("Górna granica", p.gorna, q.gorna, "75. percentyl × 1,10")}
+      </div>
+      <details${R.zmiana ? " open" : ""}><summary>Jak silnik policzył cenę bez tempa${R.zmiana ? " po zmianie" : ""} (ten sam opis, który pisze w kalendarzu)</summary><ol>${q.uzasadnienie.map(u => `<li>${esc(u)}</li>`).join("")}</ol>
+      ${q.start < q.dolna ? `<p class="hint">Cena bez tempa (${zl(q.start)}) jest niższa niż cena zapłacona rok wcześniej (${zl(q.dolna)}): ta granica zatrzymuje tylko obniżki reguły tempa; gdy tanieje cały rynek, cena bez tempa może zejść niżej (najniżej do ceny minimalnej).</p>` : ""}</details>
+      <div style="overflow-x:auto;margin-top:6px"><table><thead><tr><th>Obiekt</th><th>Cena przed</th><th>Obniża</th><th>Wyprzedany</th><th>Cena po</th></tr></thead><tbody>
+        ${R.obiekty.map(o => `<tr class="${o.wyprzedany ? "wyp" : ""}"><td>${esc(o.nazwa)}${o.wyrozniony ? ' <span class="gw" title="wyróżniony">☆</span>' : ""}</td><td>${zl(o.przed)}</td>
+          <td class="c"><input type="checkbox" data-ko="${o.nr}" data-kt="obn"${st.k_obn.includes(o.nr) ? " checked" : ""} aria-label="${esc(o.nazwa)} obniża cenę"></td>
+          <td class="c"><input type="checkbox" data-ko="${o.nr}" data-kt="wyp"${st.k_wyp.includes(o.nr) ? " checked" : ""} aria-label="${esc(o.nazwa)} wyprzedany"></td>
+          <td>${o.po == null ? "brak oferty" : zl(o.po)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="hint">„Wyprzedany”: obiekt nie ma wolnego apartamentu przez cały miesiąc, więc nie liczy się do mediany. Obniżka dotyczy zaznaczonych obiektów o procent z suwaka.</p>
+      ${jak}</div>`;
+  }
   function rysuj() {
     const el = document.getElementById("symStr"); if (!el) return;
     if (!W && !blad) uruchom();
@@ -1563,17 +1616,18 @@ self.onmessage = async e => {
           ${s.luka != null ? `→ ${Math.abs(s.luka) <= wynik.ustawienia.tol_pp ? "różnica w granicach szumu (do " + wynik.ustawienia.tol_pp + " pkt)" : s.luka > 0 ? "sprzedaż <b>szybciej</b> niż zwykle" : "sprzedaż <b>wolniej</b> niż zwykle"} (${s.luka > 0 ? "+" : ""}${String(s.luka).replace(".", ",")} pkt)` : "→ za mało danych w oknie"}.
           Reguła chce iść w stronę <b>${znak(s.docelowy)}</b>; ${esc(s.opis)}${s.powod ? " (" + esc(s.powod) + ")" : ""} → ${decyzja}.
           ${s.bezpieczniki.filter(k => k !== "ukryty").length ? "<br>Zadziałało: " + s.bezpieczniki.filter(k => BEZP[k] && k !== "ukryty").map(k => `${BEZP[k][0]} ${BEZP[k][1]}`).join("; ") + "." : ""}</div>
+        ${kartaKonkurencji()}
         <label class="sp czas"><span>Dziś w symulacji: <b>${s.dni_przed} dni przed przyjazdem</b> (odczyt ${i + 1} z ${o.length}, ${dKr(s.dzien)})</span><input type="range" min="0" max="${o.length - 1}" step="1" value="${i}" id="symCzas"><small>Przesuń, żeby zobaczyć, co reguła wiedziała i zrobiła w danym tygodniu. Odczyt jest raz w tygodniu.</small></label>
         <div class="sym1">
           <div><h4>Sprzedaż: symulacja wobec historii</h4>${wykresSprzedazy(o, X0, i)}<p class="hint">Procent nocy wokół 15 ${MIESD[st.miesiac]} (±7 dni) zarezerwowanych w danym dniu, po odjęciu spodziewanych anulacji. Czarna przerywana: tyle było zwykle w sztucznej historii.</p></div>
           <div><h4>Cena nocy 15 ${MIESD[st.miesiac]}</h4>${wykresCeny(o, X0, i)}<p class="hint">Zielona: cena w kalendarzu po każdym odczycie (kliknij kropkę, żeby przejść do tego tygodnia). Fioletowe kółka: propozycje do zatwierdzenia. Ikony nad ceną: który bezpiecznik zadziałał (opis po najechaniu).</p></div>
         </div>
         <div class="sym2">
-          <div><h4>Ceny wszystkich nocy ${MIESD[st.miesiac]} w tym tygodniu</h4>${kalendarz(s)}<p class="hint">Cena każdej nocy po tym odczycie i zmiana wobec ceny bez tempa (${wynik.start} zł). Zielone tło: drożej, pomarańczowe: taniej, szare: noc minęła.</p></div>
+          <div><h4>Ceny wszystkich nocy ${MIESD[st.miesiac]} w tym tygodniu</h4>${kalendarz(s)}<p class="hint">Cena każdej nocy po tym odczycie i zmiana wobec ceny bez tempa tej nocy (noc 15.: ${s.start} zł). Zielone tło: drożej, pomarańczowe: taniej, szare: noc minęła.</p></div>
           <div><h4>Wynik całego miesiąca (koniec sezonu)</h4><div class="tiles">
             <div class="tile"><small>Obłożenie z regułą</small><b>${pr(wynik.wynik.oblozenie_z)}</b><span class="hint">bez reguły: ${pr(wynik.wynik.oblozenie_bez)}; zwykle ${pr(wynik.wynik.zwykle_na_koniec)}</span></div>
             <div class="tile"><small>Przychód z regułą</small><b>${zl(wynik.wynik.przychod_z)}</b><span class="hint">bez reguły: ${zl(wynik.wynik.przychod_bez)} (${znak(Math.round(100 * (wynik.wynik.przychod_z / Math.max(1, wynik.wynik.przychod_bez) - 1)))})</span></div>
-          </div><p class="hint">„Bez reguły”: ci sami goście, ta sama cena bez tempa przez cały sezon. Przychód tylko z nocy ${MIESD[st.miesiac]}, 9 apartamentów.</p></div>
+          </div><p class="hint">„Bez reguły”: ci sami goście, cena bez tempa bez obniżek i dopłat reguły${wynik.rynek && wynik.rynek.zmiana ? " (po zmianie cen konkurencji też nowa cena bez tempa)" : " przez cały sezon"}. Przychód tylko z nocy ${MIESD[st.miesiac]}, 9 apartamentów.</p></div>
         </div>
         <h4>Sprawdzone reguły bezpieczeństwa ${zle.length ? `<span class="zly">${zle.length} złamanych</span>` : `<span class="dobry">wszystkie dotrzymane</span>`}</h4>
         <ul class="reg">${reg.map(r => `<li class="${r.ok ? "ok" : "nie"}">${r.ok ? "✔" : "✘"} ${esc(r.opis)}${r.ok ? "" : `<br><small>${r.naruszenia.map(esc).join("<br>")}</small>`}</li>`).join("")}</ul>
@@ -1594,11 +1648,21 @@ self.onmessage = async e => {
           ${suwak("kiedy_proc", "Jak wcześnie rezerwują:", 25, 300, 25, "100% = jak zwykle; 50% = dwa razy później; 200% = dwa razy wcześniej", v => v + "%")}
           <label class="sp"><span>Wydarzenie</span><select data-k="wstrzas"><option value="brak"${st.wstrzas === "brak" ? " selected" : ""}>brak</option><option value="pogoda"${st.wstrzas === "pogoda" ? " selected" : ""}>deszcz w ostatnich 14 dniach (−70% chętnych)</option><option value="anulacje"${st.wstrzas === "anulacje" ? " selected" : ""}>fala anulacji 45 dni przed (40% rezerwacji)</option><option value="podaz"${st.wstrzas === "podaz" ? " selected" : ""}>nowa konkurencja (−30% chętnych)</option></select></label>
           ${suwak("elastycznosc", "Reakcja gości na cenę:", -3, 0, 0.5, "0 = cena nie ma znaczenia; −1 = obniżka o 10% daje ok. 10% więcej chętnych", v => String(v).replace(".", ","))}
-          <h4>3. Ceny</h4>
+          <h4>3. Ceny i konkurencja</h4>
+          <label class="sp chk"><input type="checkbox" data-k="k_wl"${st.k_wl ? " checked" : ""}> Licz cenę bez tempa z cen konkurencji (jak w prawdziwym kalendarzu)</label>
+          ${st.k_wl ? `
+          ${liczba("k_mediana", "Mediana cen konkurencji (zł)", 100, 5000, 10, "środkowa cena 14 sztucznych obiektów konkurencji przed zmianą")}
+          ${liczba("k_kotwica", "Cena zapłacona rok wcześniej (zł)", 100, 5000, 5, "w kalendarzu: kotwica z Waszej historii; sama reguła tempa nie zejdzie niżej")}
+          ${liczba("cena_min", "Cena minimalna (zł)", 100, 5000, 10, "twarde minimum; domyślnie 350 zł")}
+          <p class="hint" style="margin:8px 0 4px"><b>Co robi konkurencja</b></p>
+          <div class="scen">${Object.entries(KPRESET).map(([k, v]) => `<button data-kp="${k}" class="${st.k_preset === k ? "on" : ""}"${wynik && wynik.rynek ? "" : " disabled"}>${v[0]}</button>`).join("")}</div>
+          <p class="hint">Albo zaznacz obiekty w tabeli „Konkurencja w symulacji” po prawej. Żeby sprawdzić „konkurencja sprzedaje się szybko, a my wolno”, wybierz „Połowa się wyprzedaje” i scenariusz „Wolniej niż zwykle”.</p>
+          ${suwak("k_proc", "Obniżka zaznaczonych obiektów:", 0, 50, 5, "", v => v + "%")}
+          ${suwak("k_dni", "Kiedy:", 7, 231, 7, "silnik zauważa zmianę przy najbliższym cotygodniowym odczycie", v => v >= 231 ? "od początku sprzedaży" : v + " dni przed 15 " + MIESD[st.miesiac])}` : `
           ${liczba("start", "Cena bez tempa (zł)", 100, 5000, 10, "cena z kalendarza przed regułą tempa")}
           ${liczba("cena_min", "Cena minimalna (zł)", 100, 5000, 10, "twarde minimum; domyślnie 350 zł")}
           ${suwak("dolna_proc", "Cena zapłacona rok wcześniej:", 30, 100, 5, "sama reguła nie zejdzie niżej (tylko propozycja)", v => v + "% ceny bez tempa")}
-          ${suwak("gorna_proc", "Górna granica:", 100, 200, 5, "w kalendarzu: droższa ćwiartka rynku + 10%", v => v + "% ceny bez tempa")}
+          ${suwak("gorna_proc", "Górna granica:", 100, 200, 5, "w kalendarzu: droższa ćwiartka rynku + 10%", v => v + "% ceny bez tempa")}`}
           <h4>4. Reguła</h4>
           <div class="przel">${[["podglad", "tylko podgląd"], ["propozycje", "propozycje"], ["auto", "automatycznie"]].map(([k, n]) => `<button data-tr="${k}" class="${st.tryb === k ? "on" : ""}">${n}</button>`).join("")}</div>
           ${suwak("sama_max_proc", "Sama zmienia najwyżej o:", 0, 20, 5, "większa zmiana = propozycja do zatwierdzenia", v => v + "%")}
@@ -1613,7 +1677,9 @@ self.onmessage = async e => {
     podepnij(el);
   }
   function podepnij(el) {
-    el.querySelectorAll("[data-sm]").forEach(b => b.onclick = () => zmien(() => { st.miesiac = +b.dataset.sm; st.start = START[st.miesiac]; iOdczytu = null; }, true));
+    el.querySelectorAll("[data-sm]").forEach(b => b.onclick = () => zmien(() => { st.miesiac = +b.dataset.sm; st.start = st.k_mediana = START[st.miesiac]; st.k_kotwica = Math.round(0.9 * START[st.miesiac] / 5) * 5; iOdczytu = null; }, true));
+    el.querySelectorAll("[data-kp]").forEach(b => b.onclick = () => zmien(() => { const ob = wynik && wynik.rynek ? wynik.rynek.obiekty : []; [st.k_obn, st.k_wyp] = KPRESET[b.dataset.kp][1](ob); st.k_preset = b.dataset.kp; if (b.dataset.kp === "nikt") st.k_proc = 15; }, true));
+    el.querySelectorAll("[data-ko]").forEach(x => x.onchange = () => zmien(() => { const n = +x.dataset.ko, k = x.dataset.kt === "obn" ? "k_obn" : "k_wyp"; st[k] = x.checked ? [...new Set([...st[k], n])] : st[k].filter(i => i !== n); st.k_preset = ""; }, true));
     el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => zmien(() => { st.scen = b.dataset.sc; Object.assign(st, SCEN[st.scen][2]); iOdczytu = null; }, true));
     el.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => zmien(() => { st.tryb = b.dataset.tr; }, true));
     el.querySelectorAll("input[data-k],select[data-k]").forEach(x => {
@@ -1625,7 +1691,7 @@ self.onmessage = async e => {
     const c = el.querySelector("#symCzas"); if (c) c.oninput = () => { iOdczytu = +c.value; rysuj(); el.querySelector("#symCzas")?.focus(); };
     el.querySelectorAll("[data-odczyt]").forEach(k => k.onclick = () => { iOdczytu = +k.dataset.odczyt; rysuj(); });
     const los = el.querySelector("#symLos"); if (los) los.onclick = () => zmien(() => { st.ziarno = 1 + Math.floor(Math.random() * 9999); }, true);
-    const rs = el.querySelector("#symReset"); if (rs) rs.onclick = () => zmien(() => Object.assign(st, {tryb: "auto", sama_max_proc: 10, obnizka_max_proc: 20, doplata_max_proc: 20, potwierdzenia: 2, ochrona: true, cena_min: 350, dolna_proc: 90, gorna_proc: 125, elastycznosc: -1, start: START[st.miesiac]}), true);
+    const rs = el.querySelector("#symReset"); if (rs) rs.onclick = () => zmien(() => Object.assign(st, {k_obn: [], k_wyp: [], k_proc: 15, k_dni: 42, k_preset: "nikt", k_mediana: START[st.miesiac], k_kotwica: Math.round(0.9 * START[st.miesiac] / 5) * 5, tryb: "auto", sama_max_proc: 10, obnizka_max_proc: 20, doplata_max_proc: 20, potwierdzenia: 2, ochrona: true, cena_min: 350, dolna_proc: 90, gorna_proc: 125, elastycznosc: -1, start: START[st.miesiac]}), true);
   }
   return {rysuj};
 })();
