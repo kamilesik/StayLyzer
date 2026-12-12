@@ -254,16 +254,19 @@ async function przeliczanie(env, req, klient) {
 }
 
 // Pliki danych klienta, które może czytać panel (lista zamknięta: nic poza nimi nie wychodzi z danych prywatnych).
-// Pliki silnika dla symulatora cen w panelu (Pyodide liczy w przeglądarce ten sam kod co produkcja; dane teoretyczne).
+// Pliki silnika dla symulatora cen w panelu (Pyodide liczy w przeglądarce ten sam kod co produkcja).
 const PLIKI_SILNIKA = {"tempo_krzywa.py": "silnik/tempo_krzywa.py", "symulator_tempa.py": "silnik/symulator_tempa.py",
-  "symulator_panel.py": "silnik/symulator_panel.py", "kalendarz_gotowy.py": "silnik/kalendarz_gotowy.py"};
+  "symulator_panel.py": "silnik/symulator_panel.py", "kalendarz_gotowy.py": "silnik/kalendarz_gotowy.py",
+  "tempo_podglad.py": "silnik/tempo_podglad.py", "symulator_prawdziwy.py": "silnik/symulator_prawdziwy.py"};
 async function plikSilnika(env, req, nazwa) {
   const txt = await plik(env, PLIKI_SILNIKA[nazwa]);
   if (!txt) return json(env, req, {blad: "Brak pliku silnika."}, 404);
   return new Response(txt, {headers: {...cors(env, req), "Content-Type": "text/x-python; charset=utf-8", "Cache-Control": "no-store"}});
 }
 
-const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json", "tempo-podglad": "tempo/podglad-2027.json"};
+const PLIKI_PANELU = {"kalendarz-2027": "kalendarz-2027.json", "kalendarz-gotowy-2027": "kalendarz-gotowy-2027.json", "analiza": "analiza/krok1.json", "zestawy": "konkurencja/zestawy.json", "tempo": "konkurencja/tempo.json", "tempo-podglad": "tempo/podglad-2027.json",
+  // symulator na prawdziwych danych: daty pobytów, apartament, kanał, ceny za noc (bez danych osobowych gości)
+  "symulator-dane": "tempo/symulator-dane.json"};
 
 // Zmiany zestawu konkurencji przez klienta (silnik/zestawy.py): klienci/<id>/konkurencja/zmiany.json
 // {"4": {"dodaj": [booking_id], "usun": [booking_id]}, ...}. Po zapisie przeliczenie zestawów i kalendarza cen bez zapytań do Booking.com.
