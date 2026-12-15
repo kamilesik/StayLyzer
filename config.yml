@@ -38,7 +38,7 @@ open_margin_days: 21             # skanujemy terminy do (ostatnia znaleziona ofe
 # w tej samej miejscowości i zapamięta klucz w data/resolved_keys.json).
 properties:
   - {name: "mikroKlimat II (Apartament 1)", key: g815488-d15847702, role: own}
-  - {name: "Wydma Las",                 key: g815488-d26578160, role: competitor}
+  - {name: "Wydma Las",                 key: g815488-d26578160, role: competitor, aktywny: false}
   - {name: "Corka Rybaka",              key: g815488-d15661243, role: competitor}
   - {name: "Blue Apart",                key: g815488-d23791593, role: competitor}
   - {name: "Sun & Sea",                 key: g815488-d21387813, role: competitor, aktywny: false}
