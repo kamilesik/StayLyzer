@@ -1,31 +1,31 @@
 {
  "g815488-d12535581": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-13",
   "open_until": "2027-09-24",
   "since": "2026-12-06",
   "status": "active"
  },
  "g815488-d15661243": {
-  "empty_probes": 8,
+  "empty_probes": 9,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d15734600": {
-  "empty_probes": 8,
+  "empty_probes": 9,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d15828037": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-15",
   "open_until": "2027-09-13",
   "since": "2026-12-08",
@@ -33,16 +33,16 @@
  },
  "g815488-d15847702": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-17",
   "open_until": "2027-09-28",
   "since": "2026-12-03",
   "status": "active"
  },
  "g815488-d15872572": {
-  "empty_probes": 7,
+  "empty_probes": 8,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-05",
   "status": "dormant"
@@ -56,9 +56,9 @@
   "status": "dormant"
  },
  "g815488-d21236696": {
-  "empty_probes": 8,
+  "empty_probes": 9,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
@@ -72,24 +72,24 @@
   "status": "dormant"
  },
  "g815488-d23026353": {
-  "empty_probes": 6,
+  "empty_probes": 7,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-07",
   "status": "dormant"
  },
  "g815488-d23269304": {
-  "empty_probes": 8,
+  "empty_probes": 9,
   "last_price": null,
-  "last_probe": "2026-12-17",
+  "last_probe": "2026-12-19",
   "open_until": null,
   "since": "2026-12-03",
   "status": "dormant"
  },
  "g815488-d23284300": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-17",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -97,7 +97,7 @@
  },
  "g815488-d23791593": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-17",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -121,7 +121,7 @@
  },
  "g815488-d4508810": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-17",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
@@ -129,7 +129,7 @@
  },
  "g815488-d4739436": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-14",
   "open_until": "2027-09-28",
   "since": "2026-12-07",
@@ -137,7 +137,7 @@
  },
  "g815488-d617599": {
   "empty_probes": 0,
-  "last_price": "2026-12-18",
+  "last_price": "2026-12-19",
   "last_probe": "2026-12-17",
   "open_until": "2027-10-31",
   "since": "2026-12-03",
