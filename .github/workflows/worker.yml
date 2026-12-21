@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   wdroz:
+    if: ${{ false }}  # WYLACZONE 21.12.2026 decyzja Kamila: stary system nic nie zbiera ani nie uruchamia. Zeby wlaczyc: usun ten warunek
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

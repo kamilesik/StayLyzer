@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   test:
+    if: ${{ false }}  # WYLACZONE 21.12.2026 decyzja Kamila: stary system nic nie zbiera ani nie uruchamia. Zeby wlaczyc: usun ten warunek
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,7 +35,7 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     # tylko przy PR i ręcznie: źródła mają limity zapytań (GUS: 100 na 15 min bez klucza)
-    if: github.event_name != 'push'
+    if: ${{ false }}  # WYLACZONE 21.12.2026 decyzja Kamila: stary system nic nie zbiera ani nie uruchamia. Zeby wlaczyc: usun ten warunek. Bylo: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   plan:
+    if: ${{ false }}  # WYLACZONE 21.12.2026 decyzja Kamila: stary system nic nie zbiera ani nie uruchamia. Zeby wlaczyc: usun ten warunek
     runs-on: ubuntu-latest
     outputs:
       ids: ${{ steps.list.outputs.ids }}
@@ -26,7 +27,7 @@ jobs:
 
   scan:
     needs: plan
-    if: needs.plan.outputs.ids != '[]'
+    if: ${{ false }}  # WYLACZONE 21.12.2026 decyzja Kamila: stary system nic nie zbiera ani nie uruchamia. Zeby wlaczyc: usun ten warunek. Bylo: needs.plan.outputs.ids != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
