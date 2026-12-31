@@ -5,7 +5,9 @@ Repozytorium zawiera dwie powiązane części:
 1. **StayLyzer** (kolektor cen Xotelo + panel GitHub Pages): `staylyzer/`, `config.yml`, `data/`, `docs/`, `.github/workflows/`. Opis w `README.md`.
 2. **SmartPortier / Apartmeter** (strona hubu + narzędzie raportu cen, prototypy): katalog `smartportier/`.
 
-**Zacznij od `smartportier/HANDOFF.md`.** Tam jest pełny stan projektu, decyzje właściciela, mapa plików i sugerowane kroki. Wersja bazowa jest oznaczona tagiem git `wersja-bazowa`.
+**Stan (31.12.2026):** kolektor i automatyczne zadania są wyłączone od 21.12.2026. Rozwijana będzie tylko strona firmy z bezpłatnymi narzędziami. Panel i silnik cen są w osobnym, prywatnym repozytorium.
+
+`smartportier/HANDOFF.md` opisuje stan z 4.12.2026. To mapa plików i historia, a nie aktualny plan. Wersja bazowa jest oznaczona tagiem git `wersja-bazowa`. Zmiany wysyłaj tylko za zgodą właściciela.
 
 ## Zasady pracy
 - Rozmawiaj po polsku z właścicielem (Kamil Bławat). Interfejs produktów po polsku.
