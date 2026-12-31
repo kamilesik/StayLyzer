@@ -1,5 +1,7 @@
 # StayLyzer
 
+> **Stan na 31.12.2026:** codzienne zbieranie cen i publikowanie panelu są wyłączone. Dane kończą się na 21.12.2026. Opis niżej pokazuje, jak uruchomić narzędzie u siebie.
+
 Darmowe narzędzie dla właścicieli obiektów noclegowych: wybierasz kilka obiektów, a StayLyzer codziennie sprawdza ich ceny i pokazuje je w czytelnym panelu w przeglądarce. Ceny pochodzą z TripAdvisor (Booking.com, Agoda i inne portale) przez darmowe API [Xotelo](https://xotelo.com).
 
 Panel (po polsku): kalendarz cen, pasmo rynku z Twoją ceną, dostępność konkurencji, wpływ długości pobytu, zmiana ceny jednego terminu w czasie oraz lista ostatnich zmian.

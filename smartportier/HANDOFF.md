@@ -1,5 +1,7 @@
 # SmartPortier / Apartmeter / StayLyzer: przekazanie projektu do Claude Code
 
+> **Dokument historyczny, stan z 4.12.2026.** Aktualne zasady są w `CLAUDE.md` w katalogu głównym.
+
 Stan na **2026-12-04**. Wersja bazowa: tag git `wersja-bazowa` (nazwa: „SmartPortier wersja bazowa v16”).
 Właściciel: **Kamil Bławat** (apartamenty mikroKlimat, Jastarnia; kontakt przez repo `kamilesik/staylyzer`). Język pracy: **polski**.
 
